@@ -151,3 +151,12 @@ suite after U1: 00:41 +42 ~3: All tests passed!
 - `example/test/infrastructure/scenario_driver_test.dart` pins all five, including
   that the timeout path awaits exactly the injected `timeoutDelay` (no real sleep).
 - example suite -> green; analyzer clean.
+
+## U9/U10 dependency recorded
+
+- Exactly-once replay (`U9`) and failed-intent-no-mutation (`U10`) live on the
+  WAL dispatch path (`ZfaWalJournal.dispatch` + `ZfaIntentRegistry`) driven by the
+  app's use cases. With the use-case generation blocked (zuraffa_codegen#947),
+  a test now would only exercise zuraffa_core's WAL machinery (framework under
+  test) rather than this feature. Both stay PENDING until the application layer
+  can be generated.
