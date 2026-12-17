@@ -36,9 +36,8 @@ void main() {
       reason: 'relative URI',
     );
     expect(
-      ZuraffaCommerceConfig(
-        vendureEndpoint: Uri.parse('ftp://shop.example'),
-      ).validate(),
+      ZuraffaCommerceConfig(vendureEndpoint: Uri.parse('ftp://shop.example'))
+          .validate(),
       isA<Err<void, AppFailure>>(),
       reason: 'non-http scheme',
     );

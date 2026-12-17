@@ -1,0 +1,6 @@
+# Acceptance tests stay red until their outer-loop behavior closes, so the
+# default suite skips them. Run them explicitly with:
+#   flutter test --tags acceptance --run-skipped [file]
+tags:
+  acceptance:
+    skip: "outer-loop acceptance: run with --tags acceptance --run-skipped"

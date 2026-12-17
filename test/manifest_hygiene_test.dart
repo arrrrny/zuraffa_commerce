@@ -34,7 +34,9 @@ void main() {
       for (final name in banned) {
         expect(
           manifest,
-          isNot(contains(RegExp('^\\s+${RegExp.escape(name)}:', multiLine: true))),
+          isNot(
+            contains(RegExp('^\\s+${RegExp.escape(name)}:', multiLine: true)),
+          ),
           reason: '$name is permanently banned',
         );
       }

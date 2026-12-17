@@ -35,12 +35,8 @@ final class MockCommerceBrowserAgentPort implements CommerceBrowserAgentPort {
     required String sku,
   }) {
     return _play<SupplierStock>(
-      happyPath: () => (
-        sku: sku,
-        available: 12,
-        backordered: false,
-        observedAt: _now(),
-      ),
+      happyPath: () =>
+          (sku: sku, available: 12, backordered: false, observedAt: _now()),
     );
   }
 

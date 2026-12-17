@@ -24,7 +24,8 @@ extension ZuraffaCommerceConfigX on ZuraffaCommerceConfig {
     if (!endpoint.isAbsolute || endpoint.host.isEmpty || !validScheme) {
       return Err<void, AppFailure>(
         AppFailure.boundaryViolation(
-          message: 'vendureEndpoint must be an absolute http(s) URI with a host',
+          message:
+              'vendureEndpoint must be an absolute http(s) URI with a host',
           violations: <FieldViolation>[
             FieldViolation(
               path: 'vendureEndpoint',

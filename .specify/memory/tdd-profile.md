@@ -8,11 +8,11 @@ stacks:
     runner: flutter_test
     single: 'flutter test {file} --plain-name "{name}"'
     file: flutter test {file}
-    suite: flutter test --exclude-tags acceptance
+    suite: flutter test
     watch: null
     coverage: flutter test --coverage
     mutation: null
-    acceptance: flutter test --tags acceptance {file}
+    acceptance: flutter test --tags acceptance --run-skipped {file}
     property: null
     approval: null
     contract: null

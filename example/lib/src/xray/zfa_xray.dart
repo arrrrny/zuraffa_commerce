@@ -24,7 +24,8 @@ final class ZfaXray {
   Object? get uiTree => _tree;
 
   /// The store snapshot by entity type.
-  Map<String, Object?> get storeSnapshot => Map<String, Object?>.unmodifiable(_store);
+  Map<String, Object?> get storeSnapshot =>
+      Map<String, Object?>.unmodifiable(_store);
 
   /// Registers the app state after composition; a no-op when disabled.
   void attach({
