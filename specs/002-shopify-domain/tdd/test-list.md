@@ -46,9 +46,9 @@ One per acceptance scenario in `spec.md` (`USn.m` = user story n, scenario m).
 | id  | behavior                                                                 | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
 | U1  | `StoreProduct` equality keys on (sellerId, sku): same sku, different seller are distinct | FR-001 | example | DONE | `test/domain/store_product_identity_test.dart::StoreProduct equality keys on (sellerId, sku)` |
-| U2  | `ProductVariant` identity is (sellerId, sku, variantId)                     | FR-001 | example | PENDING | |
-| U3  | `CartLine` identity is (cartId, variantKey)                                 | FR-002 | example | PENDING | |
-| U4  | `CustomerProfile` identity is (tenantId, customerId)                        | FR-003 | example | PENDING | |
+| U2  | `ProductVariant` identity is (sellerId, sku, variantId)                     | FR-001 | example | DONE | `test/domain/product_variant_identity_test.dart::ProductVariant equality keys on (sellerId, sku, variantId)` |
+| U3  | `CartLine` identity is (cartId, variantKey)                                 | FR-002 | example | DONE | `test/domain/cart_line_identity_test.dart::CartLine equality keys on (cartId, variantKey)` |
+| U4  | `CustomerProfile` identity is (tenantId, customerId)                        | FR-003 | example | DONE | `test/domain/customer_profile_identity_test.dart::CustomerProfile equality keys on (tenantId, customerId)` |
 | U5  | Every archetype round-trips its wire codec unchanged                       | FR-001..003 | property | PENDING | |
 | U6  | Malformed wire payloads yield `BoundaryErr`, never a throw                 | FR-017 | example | PENDING | |
 | U7  | Money fields are `ZfaMoney`; a raw double never enters a total             | FR-005 | example | PENDING | |

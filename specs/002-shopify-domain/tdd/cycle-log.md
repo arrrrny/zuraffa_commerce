@@ -37,3 +37,18 @@ Append-only evidence. One entry per red→green cycle, written by the loop.
 - U1 entry: the filed zorphy issue is `arrrrny/zorphy#1171` (not #1170).
 - U1 entry: the suite was re-run after the entry was written; the count is recorded here by the next line.
 suite after U1: 00:41 +42 ~3: All tests passed!
+
+## Cycles U2-U4: composite identities of ProductVariant, CartLine, CustomerProfile
+
+- granularity deviation (recorded): three identity behaviors were written as three
+  red tests together, then one `zorphy build` produced all three entities - a build
+  is minutes long and batches naturally.
+- red: 13 compile-error lines across the three files ('isn't a type' / 'No such file').
+- generation: `zorphy create` x3 with principal keys `sellerId,sku,variantId`,
+  `cartId,variantKey`, `tenantId,customerId`; each spec's part directive was
+  corrected (`*.g.dart` -> `*.zorphy.dart`, arrrrny/zorphy#1171) and the invented
+  `$ZfaMoney` placeholder replaced with a `zuraffa_core` import; one `zorphy build`.
+- green: equality and hashCode keyed on the declared principal keys, proven both ways
+  (equal pairs equal with equal hashes; a differing key component makes them unequal).
+  Suite -> 00:38 +45 ~3: All tests passed!
+- refactor: none
