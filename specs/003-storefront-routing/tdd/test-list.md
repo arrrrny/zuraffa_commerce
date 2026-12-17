@@ -66,10 +66,10 @@ suite_baseline: green
 
 | id  | behavior                                                                | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U9  | The six demo rows resolve with their currency and direction            | A24, FR-010 | example | PENDING | |
+| U9  | The six demo rows resolve with their currency and direction            | A24, FR-010 | example | DONE | `example/test/infrastructure/market_table_test.dart::every demo market resolves to itself` |
 | U10 | Every row of the 176-country table resolves a market                   | A24, FR-010 | example | PENDING | |
-| U11 | An unsupported country answers the documented fallback                 | A26, FR-010 | example | PENDING | |
-| U12 | Among the demo rows only `ar-AE` and `he-IL` are RTL                    | A25, FR-010 | example | PENDING | |
+| U11 | An unsupported country answers the documented fallback                 | A26, FR-010 | example | DONE | `example/test/infrastructure/market_table_test.dart::an unsupported country answers the documented fallback` |
+| U12 | Among the demo rows only `ar-AE` and `he-IL` are RTL                    | A25, FR-010 | example | DONE | `example/test/infrastructure/market_table_test.dart::among the demo markets only AE and IL are RTL` |
 | U13 | An RTL money string keeps the currency adjacent to the amount          | A25, FR-010 | example | PENDING | |
 
 ### `example/lib/src/infrastructure/sync/` (outbox)

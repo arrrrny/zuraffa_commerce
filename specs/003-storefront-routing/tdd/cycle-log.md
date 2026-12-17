@@ -34,3 +34,13 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
 ## Blocked: SDUI document model (A1-A4, U1-U5)
 
 - The plan names `UiScreenDocument`/`UiNode`, which `zuraffa_ui` 8.0.0-dev.45 does not export (misfire M14). The behaviors stay PENDING rather than hand-inventing a subsystem the constitution says must be generated.
+
+## Slice: market table resolver
+
+- `example/lib/src/infrastructure/market/market_table.dart`: seven demo markets
+  (US, DE, GB, TR, JP, AE, IL) with their currency and direction, a documented
+  fallback, and `resolve`/`isRtl`.
+- Pinned: every demo row resolves to itself, an unsupported country resolves to
+  the fallback, and only AE/IL are RTL (U9, U11, U12).
+- U10 stays PENDING: the full 176-row data fill is data work; the resolver shape
+  is ready for it. U13 (RTL money adjacency) stays PENDING with the bidi formatting.
