@@ -189,3 +189,13 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   selects `AED · AE (RTL)` and asserts the scope now reports `AED` with `isRtl`.
 - test-after admission: the selector landed before its test (the mutant route is
   not applicable here - the assertion reads the scope state directly).
+
+## Slice: the identity matrix is complete for all 14 archetypes
+
+- `example/test/domain/remaining_identities_test.dart` pins the ten archetypes not
+  covered by U1-U4 (Collection, InventoryItem, ProductReview, StorefrontPage, Cart,
+  PromotionRule, CheckoutSession, Order, ReturnClaim, SupportMessage).
+- Each test asserts both directions of the principal key: equal keys are equal with
+  equal hashes, and any differing key component separates the values.
+- test-after admission: pinning generated identity, with the generated code as the
+  implementation (no mutant possible without editing generated output).
