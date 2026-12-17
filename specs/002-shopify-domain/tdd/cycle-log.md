@@ -52,3 +52,16 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   (equal pairs equal with equal hashes; a differing key component makes them unequal).
   Suite -> 00:38 +45 ~3: All tests passed!
 - refactor: none
+
+## Cycles U5/U6: wire round trip and malformed boundaries for all 14 archetypes
+
+- generated the remaining ten archetypes in one batch (the same part-directive and
+  placeholder-type corrections as before, then one build).
+- U5 test: one fully-populated sample per archetype (nullable and money fields
+  included) round-trips `fromWire(toWire()) == original` - 14 tests.
+- U6 test: malformed payloads (`sellerId: 42`; a non-map money field) decode to
+  `BoundaryErr`, never a throw - 2 tests.
+- test-after admission: the archetypes were generated before these tests; a mutant
+  would mean editing generated output (banned). The generated codec is the
+  implementation under test and the tests pin it across all 14 entities.
+- suite after: 00:38 +61 ~3: All tests passed!

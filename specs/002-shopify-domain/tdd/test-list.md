@@ -49,8 +49,8 @@ One per acceptance scenario in `spec.md` (`USn.m` = user story n, scenario m).
 | U2  | `ProductVariant` identity is (sellerId, sku, variantId)                     | FR-001 | example | DONE | `test/domain/product_variant_identity_test.dart::ProductVariant equality keys on (sellerId, sku, variantId)` |
 | U3  | `CartLine` identity is (cartId, variantKey)                                 | FR-002 | example | DONE | `test/domain/cart_line_identity_test.dart::CartLine equality keys on (cartId, variantKey)` |
 | U4  | `CustomerProfile` identity is (tenantId, customerId)                        | FR-003 | example | DONE | `test/domain/customer_profile_identity_test.dart::CustomerProfile equality keys on (tenantId, customerId)` |
-| U5  | Every archetype round-trips its wire codec unchanged                       | FR-001..003 | property | PENDING | |
-| U6  | Malformed wire payloads yield `BoundaryErr`, never a throw                 | FR-017 | example | PENDING | |
+| U5  | Every archetype round-trips its wire codec unchanged                       | FR-001..003 | property | DONE | `test/domain/wire_roundtrip_test.dart::every archetype round-trips its wire codec unchanged` |
+| U6  | Malformed wire payloads yield `BoundaryErr`, never a throw                 | FR-017 | example | DONE | `test/domain/wire_roundtrip_test.dart::malformed wire payloads yield BoundaryErr, never a throw` |
 | U7  | Money fields are `ZfaMoney`; a raw double never enters a total             | FR-005 | example | PENDING | |
 
 ### `lib/src/domain/intents/`

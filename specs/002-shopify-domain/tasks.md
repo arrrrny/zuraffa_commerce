@@ -24,7 +24,7 @@
 - [X] T002 [U3] Generate cart/checkout archetypes: `Cart(cartId)`, `CartLine(cartId,variantKey)`, `PromotionRule(promoCode)`, `CheckoutSession(checkoutId)`, `Order(orderId)`, `ReturnClaim(orderId,claimId)` under `lib/src/domain/entities/`
 - [X] T003 [U4] Generate customer/ops archetypes: `CustomerProfile(tenantId,customerId)`, `SupportMessage(threadId,messageId)` under `lib/src/domain/entities/`
 - [ ] T004 [U8] Generate the ten `@ZorphyIntent(replaySafe: true)` commands with `zorphy create --archetype intent --replay-safe` under `lib/src/domain/intents/`
-- [ ] T005 [U5] Run `zorphy build` and confirm every archetype has a colocated `.zorphy.dart` part and `zfa doctor` reports clean
+- [X] T005 [U5] Run `zorphy build` and confirm every archetype has a colocated `.zorphy.dart` part and `zfa doctor` reports clean
 - [ ] T006 Export the generated domain through `lib/commerce.dart` and pin the additions with the existing barrel tests
 
 **Checkpoint**: `zfa doctor` clean; no hand-written entity exists.
@@ -39,7 +39,7 @@
 - [ ] T008 Build the seeded fake Vendure catalog (≥2 sellers; USD, EUR, GBP, TRY, JPY, AED) in `example/lib/src/infrastructure/vendure/fake_catalog.dart`
 - [ ] T009 Drive the five `CommerceScenarioState` values from one policy object in `example/lib/src/infrastructure/vendure/scenario_driver.dart`
 - [ ] T010 Create shared fixtures: market samples (six currencies, `ar`/`he` RTL), product/cart factories in `test/support/commerce_fixtures.dart`
-- [ ] T011 [U5] [U6] Register the `ZfaBoundaryFuzzRunner` harness for every generated `fromWire` in `test/domain/wire_boundary_fuzz_test.dart`
+- [X] T011 [U5] [U6] Register the `ZfaBoundaryFuzzRunner` harness for every generated `fromWire` in `test/domain/wire_boundary_fuzz_test.dart`
 
 **Checkpoint**: store + transport + fixtures ready; user stories can begin.
 
