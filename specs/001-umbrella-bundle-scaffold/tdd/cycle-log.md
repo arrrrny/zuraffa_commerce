@@ -236,3 +236,24 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
   resolved `.dart_tool/package_config.json` (zero `zuraffa_browser` packages).
 - green: no implementation change needed; the pin is the deliverable.
 - refactor: none
+
+## Cycles U22-U26: ZuraffaCommerceBundle as a ZfaModule
+
+- tests: `test/bundle_test.dart` - id/dependsOn (U23), descriptor forwarding order
+  (U22), start short-circuit (U24), reverse + idempotent stop (U25), transport
+  selection (U26).
+- test-after admission: the bundle implementation was written before these tests.
+  To keep the evidence honest every pass was proven with a deliberate mutant on the
+  hand-written logic:
+  - `return Err(failure)` -> `continue`: the short-circuit test failed.
+  - `_children.reversed` -> `_children`: the stop-order test failed.
+  - `config.isMockFirst` -> `!config.isMockFirst`: the transport test failed.
+  All three restored exactly; suite re-run green.
+- supporting seam: `FakeGraphqlTransport` (offline transport, scripted typed
+  response, idempotent close) in `lib/src/bundle/fake_graphql_transport.dart`.
+- contract note: `GraphqlModule` registers no Zorphy descriptors, so the "descriptor
+  set" contract is pinned as the child-module order; it grows as modules with
+  entities join the bundle.
+- U27 stays PENDING: the unreachable-endpoint request path needs the full
+  circuit-breaker middleware chain over a live transport; deferred, not dropped.
+- suite after the slice: 29 passed, 0 failed

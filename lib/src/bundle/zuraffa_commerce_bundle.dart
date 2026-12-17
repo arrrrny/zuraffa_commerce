@@ -1,0 +1,95 @@
+import 'package:zuraffa_core/zuraffa_core.dart';
+import 'package:zuraffa_graphql/zuraffa_graphql.dart';
+
+import 'fake_graphql_transport.dart';
+import 'zuraffa_commerce_config/zuraffa_commerce_config.dart';
+import 'zuraffa_commerce_config/zuraffa_commerce_config_x.dart';
+
+/// The one-call commerce module: registers the whole stack as a [ZfaModule].
+///
+/// Mock-first by default: with no `vendureEndpoint` the GraphQL module runs on
+/// an offline [FakeGraphqlTransport]. Setting the endpoint swaps ONLY that
+/// transport for an [HttpGraphqlTransport] - every other registration stays
+/// identical (US2.3).
+final class ZuraffaCommerceBundle extends ZfaModule {
+  factory ZuraffaCommerceBundle({
+    required ZuraffaCommerceConfig config,
+    GraphqlTransport? graphqlTransport,
+    List<ZfaModule>? children,
+  }) {
+    final transport = graphqlTransport ?? _defaultTransport(config);
+    return ZuraffaCommerceBundle._(
+      config: config,
+      graphqlTransport: transport,
+      children: children ?? <ZfaModule>[GraphqlModule(transport: transport)],
+    );
+  }
+
+  ZuraffaCommerceBundle._({
+    required this.config,
+    required GraphqlTransport graphqlTransport,
+    required List<ZfaModule> children,
+  }) : _graphqlTransport = graphqlTransport,
+       _children = List<ZfaModule>.unmodifiable(children);
+
+  /// The configuration this bundle was built from.
+  final ZuraffaCommerceConfig config;
+
+  final GraphqlTransport _graphqlTransport;
+  final List<ZfaModule> _children;
+  bool _stopped = false;
+
+  static GraphqlTransport _defaultTransport(ZuraffaCommerceConfig config) =>
+      config.isMockFirst
+      ? FakeGraphqlTransport()
+      : HttpGraphqlTransport(endpoint: config.vendureEndpoint!);
+
+  /// The transport the GraphQL child runs on (visible for testing).
+  GraphqlTransport get graphqlTransport => _graphqlTransport;
+
+  /// The child modules, in start order (visible for testing).
+  List<ZfaModule> get modules => _children;
+
+  @override
+  String get id => 'zuraffa_commerce';
+
+  @override
+  Set<String> get dependsOn => <String>{
+    for (final child in _children) child.id,
+    for (final child in _children) ...child.dependsOn,
+  };
+
+  @override
+  void registerDescriptors(ZfaTypeRegistry registry) {
+    for (final child in _children) {
+      child.registerDescriptors(registry);
+    }
+  }
+
+  @override
+  void configure(ZfaBootstrapBuilder builder) {
+    for (final child in _children) {
+      child.configure(builder);
+    }
+  }
+
+  @override
+  Future<Result<void, AppFailure>> start(ZfaContext context) async {
+    for (final child in _children) {
+      final result = await child.start(context);
+      if (result case Err<void, AppFailure>(:final failure)) {
+        return Err<void, AppFailure>(failure);
+      }
+    }
+    return const Ok<void, AppFailure>(null);
+  }
+
+  @override
+  Future<void> stop() async {
+    if (_stopped) return;
+    _stopped = true;
+    for (final child in _children.reversed) {
+      await child.stop();
+    }
+  }
+}

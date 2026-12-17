@@ -82,11 +82,11 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 
 | id  | behavior                                                                       | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
-| U22 | The registered descriptor set equals the contract list                          | A5, FR-011 | example | PENDING | |
-| U23 | `id` is `zuraffa_commerce` and `dependsOn` names every child module id           | A5, FR-011 | example | PENDING | |
-| U24 | `start` short-circuits on the first child failure with that `AppFailure`         | A8, FR-013 | example | PENDING | |
-| U25 | `stop` runs in reverse order and is idempotent                                  | A5, FR-011 | example | PENDING | |
-| U26 | Live config swaps only the GraphQL child; all other child ids are identical     | A7, FR-013 | example | PENDING | |
+| U22 | The registered descriptor set equals the contract list                          | A5, FR-011 | example | DONE | `test/bundle_test.dart::registerDescriptors forwards to every child in start order` |
+| U23 | `id` is `zuraffa_commerce` and `dependsOn` names every child module id           | A5, FR-011 | example | DONE | `test/bundle_test.dart::the bundle id and dependency set name its children` |
+| U24 | `start` short-circuits on the first child failure with that `AppFailure`         | A8, FR-013 | example | DONE | `test/bundle_test.dart::start short-circuits on the first child failure` |
+| U25 | `stop` runs in reverse order and is idempotent                                  | A5, FR-011 | example | DONE | `test/bundle_test.dart::stop runs in reverse order and is idempotent` |
+| U26 | Live config swaps only the GraphQL child; all other child ids are identical     | A7, FR-013 | example | DONE | `test/bundle_test.dart::the live config swaps only the GraphQL transport` |
 | U27 | A request to an unreachable endpoint crosses the circuit breaker and returns `Err` | A8, FR-013 | example | PENDING | |
 
 ### `example/lib/src/xray/zfa_xray.dart`

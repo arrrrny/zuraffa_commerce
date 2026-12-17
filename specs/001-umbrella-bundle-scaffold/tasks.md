@@ -100,9 +100,9 @@
 
 - [X] T030 [US2] [U9] [U10] [U11] [U12] [U13] [U14] [U15] Generate `ZuraffaCommerceConfig` with `zorphy create` + `zorphy add-field` + `zorphy build` into `lib/src/bundle/zuraffa_commerce_config.dart` (+ `.zorphy.dart` part)
 - [X] T031 [P] [US2] [U21] Write `lib/src/ports/commerce_browser_agent_port.dart` (`abstract interface class`, typed `Result` outcomes, pure Dart) plus the example mock adapter driven by `MockScenarioPolicy`
-- [ ] T032 [US2] [U22] [U23] [U24] [U25] Write `lib/src/bundle/zuraffa_commerce_bundle.dart` extending `ZfaModule` (id, dependsOn, descriptor/configure/start/stop forwarding, reverse-order stop) (depends on T030)
+- [X] T032 [US2] [U22] [U23] [U24] [U25] Write `lib/src/bundle/zuraffa_commerce_bundle.dart` extending `ZfaModule` (id, dependsOn, descriptor/configure/start/stop forwarding, reverse-order stop) (depends on T030)
 - [ ] T033 [US2] [U26] [U27] Wire the GraphQL child selection in the bundle: fake transport for mock-first, HTTP transport wrapped by `CircuitBreaker`, `Bulkhead`, dedupe, store cache, failure classifier and flight recorder for live mode
-- [ ] T034 [US2] [U22] Register every fleet module descriptor in the bundle's child list and assert the list matches contracts/public-api.md
+- [X] T034 [US2] [U22] Register every fleet module descriptor in the bundle's child list and assert the list matches contracts/public-api.md
 
 **Checkpoint**: US2 green in isolation; mock-first boot and live swap proven.
 
