@@ -117,3 +117,8 @@ Append-only evidence. One entry per red→green cycle, written by the loop
   entered the graph; per-cycle full runs stay viable but the profile's suite_seconds
   is stale and a `/skill:speckit-tdd-setup refresh` is advisable before the audit.
 - commit: <pending>
+
+## Corrections
+
+- U5 entry's commit placeholder resolves to `fe396bf`.
+- U6 entry's commit placeholder resolves to `25ffc2a`.
