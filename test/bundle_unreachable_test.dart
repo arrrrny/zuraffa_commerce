@@ -32,17 +32,18 @@ void main() {
             decodeData: (data) => BoundaryOk<Map<String, Object?>>(data),
           );
 
-      // Three retryable failures trip the breaker (its default threshold).
+      // Each request retries up to three attempts inside the breaker.
       for (var i = 0; i < 3; i++) {
         final result = await port.execute(operation, context: context);
         expect(result, isA<Err<GraphqlResponseEnvelope<Map<String, Object?>>, AppFailure>>());
       }
-      expect(transport.sends, 3);
+      expect(transport.sends, 9, reason: '3 requests x 3 retry attempts');
 
-      // The fourth call fast-fails: the transport is never reached again.
+      // Three breaker-visible failures tripped it: the fourth request
+      // fast-fails and the transport is never reached again.
       final fastFail = await port.execute(operation, context: context);
       expect(fastFail, isA<Err<GraphqlResponseEnvelope<Map<String, Object?>>, AppFailure>>());
-      expect(transport.sends, 3, reason: 'an open breaker must not call the transport');
+      expect(transport.sends, 9, reason: 'an open breaker must not call the transport');
 
       await bundle.stop();
     },

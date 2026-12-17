@@ -418,3 +418,14 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
 - still open from the review: four unpublished fleet packages block a clean-checkout
   resolve (upstream release blocker); FR-013 chain incomplete; TDD verdict FAIL.
 - suite after: 41 passed, 3 skipped
+
+## Review fix: live chain widened (breaker -> bulkhead -> retry)
+
+- red: the extended U27 test expected 9 transport sends after three requests
+  (3 attempts each) and observed 3.
+- green: the live GraphQL child now composes `CircuitBreakerMiddleware`,
+  `BulkheadMiddleware` and `RetryMiddleware` (all clock-injected). The fourth
+  request still fast-fails with the transport untouched.
+- remaining FR-013 gap, recorded: dedupe, store cache, chained failure classifier
+  and flight recorder are not yet wired.
+- suite: 41 passed, 3 skipped; acceptance: 7 passed.

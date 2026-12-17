@@ -37,6 +37,12 @@ final class ZuraffaCommerceBundle extends ZfaModule {
                         clock: clock ?? const ZfaSystemClock(),
                         channel: 'zuraffa_commerce.graphql',
                       ),
+                      BulkheadMiddleware<GraphqlRequest, GraphqlWireResponse>(
+                        channel: 'zuraffa_commerce.graphql',
+                      ),
+                      RetryMiddleware<GraphqlRequest, GraphqlWireResponse>(
+                        clock: clock ?? const ZfaSystemClock(),
+                      ),
                     ],
             ),
           ],
