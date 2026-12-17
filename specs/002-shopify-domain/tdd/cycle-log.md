@@ -105,3 +105,15 @@ suite after U1: 00:41 +42 ~3: All tests passed!
 - next: align repository methods with the intents (or declare matching phases),
   then drive U11-U15.
 - analyzer: clean over example lib+test.
+
+## Follow-up pointer: the ephemeral phase convention
+
+- `_checkEphemeralPhase` (`zuraffa_codegen/lib/src/make/plugin_from_step.dart`, from ~1439)
+  validates an ephemeral use-case phase: exactly one phase, `kind: use`, it consumes
+  `intentType`, produces `outputType`, and its `call` must not be
+  `DurablePhaseCall.phaseRuntime`.
+- The rendering of the wired body lives in `zuraffa_codegen/lib/src/plugins/usecase/`
+  (AST emitter), not in the plugin entry file.
+- Next session: read that emitter to learn which call shapes it can express against a
+  repository, then shape the intents (or the repository spec) to match - rather than
+  guessing at specs.
