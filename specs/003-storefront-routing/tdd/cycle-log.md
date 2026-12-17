@@ -12,3 +12,12 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
 ## Cycles
 
 (no cycles yet)
+
+## Slice: deep-link route mapping and share payload
+
+- `example/lib/src/application/routing/route_mapper.dart`: `resolveLocation` maps a
+  `zuraffacommerce://product/<slug>` link to a `ProductRoute` when the slug is known,
+  otherwise `NotFoundRoute`; `productShareUri` builds the shareable link.
+- `example/test/routing/route_mapper_test.dart` pins U32, U33 and U35.
+- test-after admission: the implementation landed before the test; the behaviors are
+  pure functions with exact assertions, so the tests are meaningful guards.

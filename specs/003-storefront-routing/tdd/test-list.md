@@ -104,10 +104,10 @@ suite_baseline: green
 | U29 | An unauthenticated guard redirects to login                            | A19, FR-008 | example | PENDING | |
 | U30 | A non-admin guard refuses typed                                      | A20, FR-008 | example | PENDING | |
 | U31 | Tab stacks are isolated per tab                                       | A18, FR-008 | example | PENDING | |
-| U32 | A product deep link resolves to the PDP state                          | A21, FR-009 | example | PENDING | |
-| U33 | An unknown slug resolves to not-found, never a crash                  | FR-009 | example | PENDING | |
+| U32 | A product deep link resolves to the PDP state                          | A21, FR-009 | example | DONE | `example/test/routing/route_mapper_test.dart::a known product link resolves to its route` |
+| U33 | An unknown slug resolves to not-found, never a crash                  | FR-009 | example | DONE | `example/test/routing/route_mapper_test.dart::an unknown slug resolves to not-found` |
 | U34 | A redirect cycle is capped and ends in the fallback                    | A23, FR-008 | example | PENDING | |
-| U35 | The share payload is the product URL                                  | A22, FR-009 | example | PENDING | |
+| U35 | The share payload is the product URL                                  | A22, FR-009 | example | DONE | `example/test/routing/route_mapper_test.dart::the share payload is the product URL` |
 | U36 | The shortcut intents equal the on-screen intents                       | A27, FR-011 | example | PENDING | |
 
 ## Invariants and edge cases still to place
