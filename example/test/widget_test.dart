@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_commerce/ui.dart';
 import 'package:zuraffa_commerce_example/app.dart';
 import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
 
@@ -55,5 +56,24 @@ void main() {
 
     expect(find.text('Summit Boot'), findsOneWidget);
     expect(find.text('Trail Runner'), findsNothing);
+  });
+
+  testWidgets('the account tab switches the market scope', (tester) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DropdownButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AED · AE (RTL)').last);
+    await tester.pumpAndSettle();
+
+    final scope = ZfaMarketScope.maybeOf(
+      tester.element(find.byType(CommerceTabShell)),
+    );
+    expect(scope?.currencyCode, 'AED');
+    expect(scope?.isRtl, isTrue);
   });
 }

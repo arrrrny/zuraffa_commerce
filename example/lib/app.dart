@@ -5,7 +5,7 @@ import 'src/infrastructure/vendure/fake_catalog.dart';
 import 'src/xray/zfa_xray.dart';
 
 /// The application composition root.
-class ZuraffaCommerceExampleApp extends StatelessWidget {
+class ZuraffaCommerceExampleApp extends StatefulWidget {
   const ZuraffaCommerceExampleApp({super.key});
 
   /// Boots the application root.
@@ -19,18 +19,34 @@ class ZuraffaCommerceExampleApp extends StatelessWidget {
       );
 
   @override
+  State<ZuraffaCommerceExampleApp> createState() =>
+      _ZuraffaCommerceExampleAppState();
+}
+
+class _ZuraffaCommerceExampleAppState extends State<ZuraffaCommerceExampleApp> {
+  ZfaMarketContext _market = FakeCatalog.marketContexts().first;
+
+  @override
   Widget build(BuildContext context) => ZuraffaAppRunner(
-    bootstrap: boot,
-    builder: (context, bootstrap) => MaterialApp(
-      title: 'zuraffa_commerce_example',
-      home: const CommerceTabShell(),
+    bootstrap: ZuraffaCommerceExampleApp.boot,
+    builder: (context, bootstrap) => ZfaMarketScope(
+      market: _market,
+      child: MaterialApp(
+        title: 'zuraffa_commerce_example',
+        home: CommerceTabShell(
+          onMarketChanged: (market) => setState(() => _market = market),
+        ),
+      ),
     ),
   );
 }
 
 /// The five-tab commerce shell: Home, Search, Cart, Dashboard, Account.
 class CommerceTabShell extends StatefulWidget {
-  const CommerceTabShell({super.key});
+  const CommerceTabShell({super.key, this.onMarketChanged});
+
+  /// Called from the Account tab when the shopper picks another market.
+  final ValueChanged<ZfaMarketContext>? onMarketChanged;
 
   @override
   State<CommerceTabShell> createState() => _CommerceTabShellState();
@@ -107,6 +123,30 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
             ),
           ),
         ],
+      );
+    }
+    if (_index == 4) {
+      final market = ZfaMarketScope.maybeOf(context);
+      return Center(
+        child: DropdownButton<String>(
+          value: market?.countryCode ?? 'US',
+          onChanged: (country) {
+            final picked = FakeCatalog.marketContexts().firstWhere(
+              (candidate) => candidate.countryCode == country,
+            );
+            widget.onMarketChanged?.call(picked);
+          },
+          items: <DropdownMenuItem<String>>[
+            for (final candidate in FakeCatalog.marketContexts())
+              DropdownMenuItem<String>(
+                value: candidate.countryCode,
+                child: Text(
+                  '${candidate.currencyCode} · ${candidate.countryCode}'
+                  '${candidate.isRtl ? ' (RTL)' : ''}',
+                ),
+              ),
+          ],
+        ),
       );
     }
     return Center(child: Text('${_tabs[_index].label} tab'));

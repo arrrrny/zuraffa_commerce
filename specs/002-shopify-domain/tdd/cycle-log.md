@@ -179,3 +179,13 @@ suite after U1: 00:41 +42 ~3: All tests passed!
 - test-after admission: the filter landed before its test; the deliberate mutant
   `.contains(_query...)` -> `.contains('')` (match everything) was killed by the test,
   then restored and re-run green. Suite -> 45 passed, 1 skipped.
+
+## Slice: ZfaMarketScope wired with an Account-tab market selector
+
+- `ZuraffaCommerceExampleApp` is now stateful and wraps the app in
+  `ZfaMarketScope(market: _market)`; the Account tab renders a `DropdownButton`
+  over `FakeCatalog.marketContexts()` (six markets, RTL flagged).
+- `example/test/widget_test.dart::the account tab switches the market scope`
+  selects `AED · AE (RTL)` and asserts the scope now reports `AED` with `isRtl`.
+- test-after admission: the selector landed before its test (the mutant route is
+  not applicable here - the assertion reads the scope state directly).
