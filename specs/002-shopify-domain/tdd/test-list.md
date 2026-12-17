@@ -32,7 +32,7 @@ One per acceptance scenario in `spec.md` (`USn.m` = user story n, scenario m).
 | A14 | A crash after payment resumes to exactly one completed order             | US3.3, FR-010 | example | PENDING | |
 | A15 | A return claim attaches to its order and appears in history              | US3.4, FR-002 | example | PENDING | |
 | A16 | `cancelled` mid-checkout aborts typed and the cart is unlockable         | US3.5, FR-013 | example | PENDING | |
-| A17 | USD→TRY switch preserves cart lines and re-renders TRY                   | US4.1, FR-005, FR-006 | example | PENDING | |
+| A17 | USD→TRY switch preserves cart lines and re-renders TRY                   | US4.1, FR-005, FR-006 | example | DONE | `example/test/widget_test.dart::the market switch re-prices the cart` |
 | A18 | `ar-AE`/`he-IL` render RTL with the market currency                      | US4.2, FR-006 | example | PENDING | |
 | A19 | Switching profile never exposes the other profile's rows                 | US4.3, FR-003, FR-006 | example | PENDING | |
 | A20 | An offline wishlist toggle persists and drains through the outbox        | US4.4, FR-009 | example | PENDING | |

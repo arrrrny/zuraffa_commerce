@@ -309,3 +309,13 @@ suite after U1: 00:41 +42 ~3: All tests passed!
 - `example/test/widget_test.dart::a stock mutation updates the ops view without
   refresh` pins the live update (0 -> 1 on the same row).
 - The store-backed ops query stays blocked on the use-case layer (zuraffa_codegen#947).
+
+## Slice: the cart re-prices on market switch (A17)
+
+- Cart line subtotals and the grand total are now computed from the CURRENT
+  market's price table (`_lineSubtotal`), and the footer currency comes from
+  `ZfaMarketScope` instead of the line's original currency.
+- `example/test/widget_test.dart::the market switch re-prices the cart` adds a
+  product in USD, switches to TRY and asserts `Total: 189999 TRY`.
+- The first run failed honestly (`Total: 189999 TRY` not found) because the footer
+  still used the line currency; the fix was one line.

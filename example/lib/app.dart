@@ -157,7 +157,12 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   }
 
   String get _currency =>
-      _lines.isEmpty ? 'USD' : _lines.first.unitPrice.currencyCode;
+      ZfaMarketScope.maybeOf(context)?.currencyCode ?? 'USD';
+
+  int _lineSubtotal(CartLine line) =>
+      (FakeCatalog.priceMinorByCurrency[_currency] ??
+          line.unitPrice.amountMinor) *
+      line.quantity;
 
   void _beginCheckout() {
     if (_lines.isEmpty || _checkout != null) return;
@@ -190,10 +195,8 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     });
   }
 
-  int get _totalMinor => _lines.fold(
-    0,
-    (sum, line) => sum + line.unitPrice.amountMinor * line.quantity,
-  );
+  int get _totalMinor =>
+      _lines.fold(0, (sum, line) => sum + _lineSubtotal(line));
 
   List<StoreProduct> _visible(List<StoreProduct> products) {
     final selected = _collection;
@@ -357,9 +360,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       );
     }
     if (_index == 2) {
-      final currency = _lines.isEmpty
-          ? 'USD'
-          : _lines.first.unitPrice.currencyCode;
+      final currency = _currency;
       return Column(
         children: <Widget>[
           Expanded(
@@ -371,10 +372,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                         ListTile(
                           title: Text(line.variantKey),
                           subtitle: Text('x${line.quantity}'),
-                          trailing: Text(
-                            '${line.unitPrice.amountMinor * line.quantity} '
-                            '${line.unitPrice.currencyCode}',
-                          ),
+                          trailing: Text('${_lineSubtotal(line)} $_currency'),
                           onTap: () => _decrement(line.variantKey),
                         ),
                     ],

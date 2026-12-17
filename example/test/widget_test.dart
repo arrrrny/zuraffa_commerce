@@ -264,4 +264,28 @@ void main() {
 
     expect(find.text('SKU-001-USD: 1'), findsOneWidget);
   });
+
+  testWidgets('the market switch re-prices the cart', (tester) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+
+    final addButton = find.descendant(
+      of: find.byKey(const ValueKey<String>('product-SKU-001')),
+      matching: find.byIcon(Icons.add_shopping_cart),
+    );
+    await tester.tap(addButton);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Account').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('TRY · TR').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Cart').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Total: 189999 TRY'), findsOneWidget);
+  });
 }
