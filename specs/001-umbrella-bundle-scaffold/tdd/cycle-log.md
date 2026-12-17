@@ -70,3 +70,24 @@ Append-only evidence. One entry per red→green cycle, written by the loop
 - green: `lib/ui.dart` exports `zuraffa_code_editor`, `zuraffa_flutter`, `zuraffa_markdown`, `zuraffa_ui`. Suite -> 6 passed, 0 failed
 - refactor: none, export list only
 - commit: `1831715`
+
+## Cycle U4: plugins.dart exports the plugin package group
+
+- test: `test/plugins_barrel_test.dart::plugins.dart exports the plugin package group` (new)
+- red: `flutter test test/plugins_barrel_test.dart`
+  -> `Error: Undefined name 'DashboardModule'` (and 13 more undefined names, compilation failed)
+- discovered: five same-named declarations across plugin packages - `EntityQuery`
+  (notifications/permissions), `Freshness` (observability/storage),
+  `EntitlementPatch` (purchase/subscriptions), `PortableSession` (session/webview),
+  `AuthCredentials` (auth/webview).
+- resolution: one documented ownership rule in `lib/plugins.dart` - the package
+  exported first owns the name, later packages `hide` it; the hidden declaration
+  stays reachable by importing that package directly. Pinned later by U8.
+- test correction (stated reason): `WebViewModule` is not part of
+  `zuraffa_webview`'s public surface (the module is internal), so the test now
+  references its exported `Cookie` domain type. The package's public API was the
+  constraint; no implementation was changed to satisfy the test.
+- green: `lib/plugins.dart` exports the fourteen plugin packages with hide clauses.
+  Suite -> 7 passed, 0 failed
+- refactor: none
+- commit: `bb56ae9`
