@@ -215,4 +215,32 @@ void main() {
     expect(find.text('Where is my order?'), findsOneWidget);
     expect(find.text('Thanks - looking into it now.'), findsOneWidget);
   });
+
+  testWidgets('checkout creates exactly one order and clears the cart', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+
+    final addButton = find.descendant(
+      of: find.byKey(const ValueKey<String>('product-SKU-001')),
+      matching: find.byIcon(Icons.add_shopping_cart),
+    );
+    await tester.tap(addButton);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Cart').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Begin checkout'));
+    await tester.pumpAndSettle();
+    expect(find.text('Checkout: payment'), findsOneWidget);
+
+    await tester.tap(find.text('Complete order'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your cart is empty'), findsOneWidget);
+    expect(find.text('Last order: ord-1 12999 USD'), findsOneWidget);
+    expect(find.text('Complete order'), findsNothing);
+  });
 }

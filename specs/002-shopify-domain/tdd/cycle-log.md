@@ -290,3 +290,14 @@ suite after U1: 00:41 +42 ~3: All tests passed!
 - `example/test/widget_test.dart::the support chat sends a buyer message and gets a
   reply` pins the send. The stream-backed version (ZfaStreamUseCase) stays blocked
   on zuraffa_codegen#947.
+
+## Slice: begin/complete checkout over CheckoutSession and Order
+
+- The cart footer drives the lifecycle: `Begin checkout` creates a
+  `CheckoutSession` (locked while active), `Complete order` appends an `Order`
+  with the exact cart total, clears the cart and shows the last order.
+- `example/test/widget_test.dart::checkout creates exactly one order and clears the
+  cart` drives add -> begin -> complete and pins the single order and the emptied
+  cart. Double-completion is impossible from the UI (the session is nulled).
+- The durable, resumable version (ZfaDurableUseCase) stays blocked on
+  zuraffa_codegen#947.

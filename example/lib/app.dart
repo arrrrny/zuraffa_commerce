@@ -72,6 +72,8 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   String _query = '';
   final List<CartLine> _lines = <CartLine>[];
   final Set<String> _wishlist = <String>{};
+  CheckoutSession? _checkout;
+  final List<Order> _orders = <Order>[];
   CommerceScenarioState _scenario = CommerceScenarioState.happyPath;
   String? _collection;
   late Future<Result<List<StoreProduct>, AppFailure>> _catalogFuture =
@@ -147,6 +149,40 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       } else {
         _lines[index] = line.copyWith(quantity: line.quantity - 1);
       }
+    });
+  }
+
+  String get _currency =>
+      _lines.isEmpty ? 'USD' : _lines.first.unitPrice.currencyCode;
+
+  void _beginCheckout() {
+    if (_lines.isEmpty || _checkout != null) return;
+    setState(() {
+      _checkout = CheckoutSession.fromTrusted(
+        checkoutId: 'co-${_orders.length + 1}',
+        cartId: 'cart-1',
+        step: 'payment',
+        idempotencyKey: 'idem-${_orders.length + 1}',
+        paymentRef: null,
+      );
+    });
+  }
+
+  void _completeOrder() {
+    final session = _checkout;
+    if (session == null) return;
+    setState(() {
+      _orders.add(
+        Order.fromTrusted(
+          orderId: 'ord-${_orders.length + 1}',
+          checkoutId: session.checkoutId,
+          total: ZfaMoney(amountMinor: _totalMinor, currencyCode: _currency),
+          status: 'placed',
+          placedAt: DateTime.utc(2026, 12, 17, 12),
+        ),
+      );
+      _checkout = null;
+      _lines.clear();
     });
   }
 
@@ -325,7 +361,29 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
           ),
           Padding(
             padding: const EdgeInsets.all(12),
-            child: Text('Total: $_totalMinor $currency'),
+            child: Column(
+              children: <Widget>[
+                Text('Total: $_totalMinor $currency'),
+                if (_checkout != null)
+                  Text('Checkout: ${_checkout!.step}')
+                else
+                  TextButton(
+                    onPressed: _lines.isEmpty ? null : _beginCheckout,
+                    child: const Text('Begin checkout'),
+                  ),
+                if (_checkout != null)
+                  TextButton(
+                    onPressed: _completeOrder,
+                    child: const Text('Complete order'),
+                  ),
+                if (_orders.isNotEmpty)
+                  Text(
+                    'Last order: ${_orders.last.orderId} '
+                    '${_orders.last.total.amountMinor} '
+                    '${_orders.last.total.currencyCode}',
+                  ),
+              ],
+            ),
           ),
         ],
       );
