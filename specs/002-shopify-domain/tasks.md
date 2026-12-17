@@ -1,0 +1,207 @@
+# Tasks: ZC-002 Shopify-Like Domain + 100% Generated Use Cases + Mock Vendure
+
+**Input**: Design documents from `/specs/002-shopify-domain/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/domain-api.md, quickstart.md
+
+**Tests**: REQUIRED. The constitution mandates 100% TDD; every behavior task is preceded by its failing test (red), then the smallest implementation (green), then refactor.
+
+**Organization**: Tasks are grouped by user story so each story is independently implementable and testable. All generated artifacts come from `zorphy`/`zfa`; hand-written files are limited to widgets, fixtures and tests.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: Can run in parallel (different files, no dependencies)
+- **[Story]**: US1–US5
+- Every task names the exact file path it touches
+
+---
+
+## Phase 1: Setup (Domain Generation)
+
+**Purpose**: Generate every archetype, intent and enum via the CLI.
+
+- [ ] T001 Generate catalog archetypes with `zorphy create` (identities per data-model.md): `Collection(collectionId)`, `StoreProduct(sellerId,sku)` + `handle`, `ProductVariant(sellerId,sku,variantId)`, `InventoryItem(warehouseId,sku)`, `ProductReview(productKey,reviewId)`, `StorefrontPage(slug)` under `lib/src/domain/entities/`
+- [ ] T002 Generate cart/checkout archetypes: `Cart(cartId)`, `CartLine(cartId,variantKey)`, `PromotionRule(promoCode)`, `CheckoutSession(checkoutId)`, `Order(orderId)`, `ReturnClaim(orderId,claimId)` under `lib/src/domain/entities/`
+- [ ] T003 Generate customer/ops archetypes: `CustomerProfile(tenantId,customerId)`, `SupportMessage(threadId,messageId)` under `lib/src/domain/entities/`
+- [ ] T004 Generate the ten `@ZorphyIntent(replaySafe: true)` commands with `zorphy create --archetype intent --replay-safe` under `lib/src/domain/intents/`
+- [ ] T005 Run `zorphy build` and confirm every archetype has a colocated `.zorphy.dart` part and `zfa doctor` reports clean
+- [ ] T006 Export the generated domain through `lib/commerce.dart` and pin the additions with the existing barrel tests
+
+**Checkpoint**: `zfa doctor` clean; no hand-written entity exists.
+
+---
+
+## Phase 2: Foundational (Blocking Prerequisites)
+
+**⚠️ CRITICAL**: No user story work begins until this phase is complete.
+
+- [ ] T007 Wire the example store: `ZfaPersistenceDescriptor` for the example app and `ZfaStoreAdapter` registration for every generated descriptor in `example/lib/src/infrastructure/store/`
+- [ ] T008 Build the seeded fake Vendure catalog (≥2 sellers; USD, EUR, GBP, TRY, JPY, AED) in `example/lib/src/infrastructure/vendure/fake_catalog.dart`
+- [ ] T009 Drive the five `CommerceScenarioState` values from one policy object in `example/lib/src/infrastructure/vendure/scenario_driver.dart`
+- [ ] T010 Create shared fixtures: market samples (six currencies, `ar`/`he` RTL), product/cart factories in `test/support/commerce_fixtures.dart`
+- [ ] T011 Register the `ZfaBoundaryFuzzRunner` harness for every generated `fromWire` in `test/domain/wire_boundary_fuzz_test.dart`
+
+**Checkpoint**: store + transport + fixtures ready; user stories can begin.
+
+---
+
+## Phase 3: User Story 1 - Catalog browse and search (Priority: P1) 🎯 MVP
+
+**Goal**: Shopper browses collections, searches, and opens a product detail; reads are store-first.
+
+**Independent Test**: Seed the catalog, then exercise browse/search/detail through generated use cases in all five states.
+
+### Tests for User Story 1 (REQUIRED)
+
+- [ ] T012 [P] [US1] Red test: collection browse returns exactly that collection's products with market-formatted money in `example/test/application/catalog_browse_test.dart`
+- [ ] T013 [P] [US1] Red test: search matches one product and a no-match term returns an empty result, never an error, in `example/test/application/catalog_search_test.dart`
+- [ ] T014 [P] [US1] Red test: `failure` state yields a typed `AppFailure`, never an uncaught exception, in `example/test/infrastructure/scenario_states_test.dart`
+- [ ] T015 [P] [US1] Red test: `timeout` state resolves to a timeout failure within the budget in `example/test/infrastructure/scenario_states_test.dart`
+- [ ] T016 [P] [US1] Red test: PDP lists every variant with stock badges and out-of-stock variants are listed but not addable in `example/test/presentation/pdp_test.dart`
+
+### Implementation for User Story 1
+
+- [ ] T017 [US1] Generate `CollectionRepository` and `StoreProductRepository` over `ZfaStoreAdapter<T>` with indexes by category, brand, slug, isWishlisted via `zfa make --store`
+- [ ] T018 [US1] Generate browse/search/bySlug `ZfaUseCase`s via `zfa make --spec` and keep them in `example/lib/src/application/catalog/`
+- [ ] T019 [US1] Generate the catalog controller via `zfa make` and wire it in `example/lib/src/presentation/catalog/`
+- [ ] T020 [US1] Build catalog + PDP widgets with deterministic `contractId`s in `example/lib/src/presentation/catalog/`
+
+**Checkpoint**: US1 green in isolation (MVP).
+
+---
+
+## Phase 4: User Story 2 - Cart and promotions (Priority: P1)
+
+**Goal**: Shopper adds/updates/removes lines and applies promos; writes are journaled and idempotent.
+
+**Independent Test**: Drive the cart intents against the seeded transport and assert the cart document plus replay idempotence.
+
+### Tests for User Story 2 (REQUIRED)
+
+- [ ] T021 [P] [US2] Red test: adding a variant creates one line at quantity 1 and the total equals its price in `example/test/application/cart_test.dart`
+- [ ] T022 [P] [US2] Red test: adding the same variant twice yields quantity 2, never a duplicate line, in `example/test/application/cart_test.dart`
+- [ ] T023 [P] [US2] Red test: setting quantity 0 removes the line; a negative quantity is rejected typed, in `example/test/application/cart_test.dart`
+- [ ] T024 [P] [US2] Red test: a valid promo discounts exactly once and re-applying is a no-op in `example/test/application/promo_test.dart`
+- [ ] T025 [P] [US2] Red test: an invalid promo leaves the cart unchanged and names the code in a typed failure in `example/test/application/promo_test.dart`
+- [ ] T026 [P] [US2] Red test: a journaled cart mutation interrupted before completion recovers exactly once in `example/test/application/cart_recovery_test.dart`
+
+### Implementation for User Story 2
+
+- [ ] T027 [US2] Generate `CartRepository` and `CartLineRepository` (composite key `cartId,variantKey`) via `zfa make --store --sync`
+- [ ] T028 [US2] Generate `AddToCartIntent`/`ApplyPromoIntent` dispatch use cases via `zfa make` in `example/lib/src/application/cart/`
+- [ ] T029 [US2] Generate the cart controller via `zfa make` and build cart widgets in `example/lib/src/presentation/cart/`
+
+**Checkpoint**: US1 and US2 both work independently.
+
+---
+
+## Phase 5: User Story 3 - Durable checkout (Priority: P1)
+
+**Goal**: Multi-step checkout is resumable and exactly-once.
+
+**Independent Test**: Run checkout with injected faults between every pair of steps and assert one order and one charge.
+
+### Tests for User Story 3 (REQUIRED)
+
+- [ ] T030 [P] [US3] Red test: beginning checkout snapshots the session and locks the cart in `example/test/application/checkout_test.dart`
+- [ ] T031 [P] [US3] Red test: completing twice with one idempotency key yields exactly one order in `example/test/application/checkout_test.dart`
+- [ ] T032 [P] [US3] Red test: a crash after payment authorization resumes to exactly one completed order in `example/test/application/checkout_durable_test.dart`
+- [ ] T033 [P] [US3] Red test: a return claim attaches to its order and appears in history in `example/test/application/return_claim_test.dart`
+- [ ] T034 [P] [US3] Red test: `cancelled` mid-checkout aborts typed and restores the cart as unlockable in `example/test/application/checkout_test.dart`
+
+### Implementation for User Story 3
+
+- [ ] T035 [US3] Generate `CheckoutSessionRepository`, `OrderRepository`, `ReturnClaimRepository` via `zfa make --store --persistence sqlite`
+- [ ] T036 [US3] Generate the durable checkout use case (`ZfaDurableUseCase` with `ZfaTaskRunner` + `ZfaMemo`) via `zfa make`
+- [ ] T037 [US3] Generate checkout + claim controllers and build the checkout widgets in `example/lib/src/presentation/checkout/`
+
+**Checkpoint**: Money path proven exactly-once.
+
+---
+
+## Phase 6: User Story 4 - Market and profile switching (Priority: P2)
+
+**Goal**: Six markets, RTL, tenant isolation, offline wishlist.
+
+**Independent Test**: Switch all six markets and two profiles; assert survival, formatting, direction and isolation.
+
+### Tests for User Story 4 (REQUIRED)
+
+- [ ] T038 [P] [US4] Red test: switching USD→TRY keeps cart lines/quantities and re-renders TRY in `example/test/presentation/market_switch_test.dart`
+- [ ] T039 [P] [US4] Red test: `ar-AE`/`he-IL` render RTL with the market currency in `example/test/presentation/market_switch_test.dart`
+- [ ] T040 [P] [US4] Red test: switching profile never exposes the other profile's orders/cart in `example/test/application/profile_isolation_test.dart`
+- [ ] T041 [P] [US4] Red test: an offline wishlist toggle persists and drains through the outbox on reconnect in `example/test/application/wishlist_sync_test.dart`
+
+### Implementation for User Story 4
+
+- [ ] T042 [US4] Generate `SwitchMarketIntent`/`SwitchProfileIntent` dispatch use cases and wire `ZfaMarketScope` in `example/lib/src/application/market/`
+- [ ] T043 [US4] Configure the wishlist `ZfaSyncOutbox` + sync worker drain policy in `example/lib/src/infrastructure/sync/`
+- [ ] T044 [US4] Build the market/profile switcher widgets in `example/lib/src/presentation/market/`
+
+**Checkpoint**: Multi-market and multi-tenant behavior proven.
+
+---
+
+## Phase 7: User Story 5 - Support and ops (Priority: P2)
+
+**Goal**: Buyer↔support stream; merchant ops views.
+
+**Independent Test**: Send a support message and observe it in the thread stream; mutate stock and observe the ops view.
+
+### Tests for User Story 5 (REQUIRED)
+
+- [ ] T045 [P] [US5] Red message: a sent support message appears in the thread stream with sender and timestamp in `example/test/application/support_chat_test.dart`
+- [ ] T046 [P] [US5] Red message: a stock mutation updates the inventory view without manual refresh in `example/test/presentation/ops_dashboard_test.dart`
+- [ ] T047 [P] [US5] Red message: a scenario flip mid-stream terminates the stream typed, never hangs, in `example/test/application/support_chat_test.dart`
+
+### Implementation for User Story 5
+
+- [ ] T048 [US5] Generate the `SupportMessage` stream use case (`ZfaStreamUseCase`) via `zfa make`
+- [ ] T049 [US5] Generate ops queries and the dashboard controller via `zfa make` in `example/lib/src/application/ops/`
+- [ ] T050 [US5] Build support chat and ops widgets in `example/lib/src/presentation/support/`
+
+**Checkpoint**: All five stories independently functional.
+
+---
+
+## Phase 8: Polish & Cross-Cutting Concerns
+
+- [ ] T051 Boundary fuzz proof green: malformed payloads yield `BoundaryErr`, never a throw (`test/domain/wire_boundary_fuzz_test.dart`)
+- [ ] T052 Tenant fail-closed proof: an unscoped tenant query is a typed failure (`example/test/application/profile_isolation_test.dart`)
+- [ ] T053 Run `zfa tdd verify` and record the red-green evidence in `specs/002-shopify-domain/tdd/cycle-log.md`
+- [ ] T054 Reach 100% line coverage and 100% mutation kill rate on hand-written surfaces
+- [ ] T055 Run the quickstart.md matrix end-to-end (six currencies including JPY zero-decimal)
+- [ ] T056 `dart format --set-exit-if-changed` + `dart analyze --fatal-infos` clean across `lib test example`
+- [ ] T057 Open the stacked PR once ZC-001 merges and hand it to the pool
+
+---
+
+## Dependencies & Execution Order
+
+- Setup (Phase 1) → Foundational (Phase 2) → US1 → US2 → US3 (all P1, in that order because US3 consumes the cart) → US4 → US5 → Polish.
+- US4 and US5 depend on US1–US3 for entities but are independently testable.
+- Within a story: red test → generated model/repository → use case → controller → widget.
+
+### Parallel Opportunities
+
+- T001–T004 generation groups run sequentially (same build), but T012–T016, T021–T026, T030–T034, T038–T041 and T045–T047 are each parallel within their story.
+- Fixture work (T010) parallels the domain generation once the archetypes build.
+
+---
+
+## Implementation Strategy
+
+### MVP First
+
+1. Setup + Foundational.
+2. US1 (catalog) → validate independently.
+3. US2 (cart) → US3 (checkout) → US4 → US5.
+4. Polish gates, then the stacked PR.
+
+---
+
+## Notes
+
+- Never hand-edit `*.zorphy.dart` or generated `.zfa.dart` output.
+- Every money field is `ZfaMoney`; every tenant query fails closed.
+- Commit after each green cycle; keep the TDD cycle log current.
