@@ -299,3 +299,13 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
 - The real fleet `XrayTestClient` is agent-session scoped, so the commerce Day-1
   probe is a compact registry; the agent X-Ray integration belongs to ZC-005.
 - U32 (deep-link parser) stays PENDING: the scaffold has no route parser yet.
+
+## Cycles A10 / A15 (example hosts)
+
+- A10: `example/test/widget_test.dart::boots and mounts the home tab of the five-tab
+  shell` runs the real `ZuraffaBootstrap.run` through `ZuraffaAppRunner` and asserts the
+  mounted home surface. DONE.
+- A15: the widget host (`flutter test` in example/) is proven (11 passed). The Dart VM
+  host is NOT viable in this Flutter package: `dart test` fails to load any test that
+  imports `flutter_test` (`Dart library 'dart:ui' is not available on this platform`).
+  Recorded as a host limitation, not silently claimed.

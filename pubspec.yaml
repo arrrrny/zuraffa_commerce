@@ -13,7 +13,6 @@ dependencies:
 
   # Core & UI
   zorphy_annotation: ^3.9.5
-  zuraffa: ^8.0.0-dev.45
   zuraffa_core: ^8.0.0-dev.45
   zuraffa_flutter: ^8.0.0-dev.45
   zuraffa_ui: ^8.0.0-dev.45

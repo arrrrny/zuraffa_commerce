@@ -1,7 +1,7 @@
 name: zuraffa_commerce_example
 description: Shopify-like showcase app for zuraffa_commerce.
 publish_to: none
-version: 0.1.0
+version: 8.0.0-dev.45
 environment:
   sdk: ^3.14.0
 dependencies:
@@ -11,7 +11,6 @@ dependencies:
     path: ../
   zuraffa_tui: ^8.0.0-dev.45
   zuraffa_flutter: ^8.0.0-dev.45
-  zuraffa: ^8.0.0-dev.45
   zuraffa_core: ^8.0.0-dev.45
   zorphy_annotation: ^3.9.5
 dev_dependencies:
