@@ -321,3 +321,20 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
   `Future<void> Function(Duration)` delay (default `Future.delayed`) and the timeout
   test passes a no-op - the real 5 ms sleep is gone.
 - suite after: 35 passed, 2 skipped
+
+## Remediation T074 / cycles U34-U36 (gate contracts)
+
+- The API golden was stale (24k-line drift after the dependency changes): regenerated
+  with `api_summary --write` (2.35 MB) and `--check` now exits 0.
+- Added `test/gates/gates_test.dart`:
+  - U34: runs `dart run api_summary:api_summary --check` and expects exit 0. The drift
+    rejection itself is the tool's behavior; the feature's contract is that the golden
+    is current.
+  - U35: scans both manifests for the seven banned packages (the earlier hygiene test
+    covered only the root).
+  - U36: asserts `scripts/local_ci.sh` execs `zuraffa_ci:local_ci` and every reusable
+    workflow reference is SHA-pinned.
+- test-after admission: these are contract pins written after the artifacts exist;
+  the deliberate-mutant proof is the stale-golden failure observed above (exit 1 with
+  24216 added lines) before regeneration.
+- suite after: 38 passed, 2 skipped

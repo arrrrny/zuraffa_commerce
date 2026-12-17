@@ -109,9 +109,9 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 | id  | behavior                                                                 | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
 | U33 | The published manifest declares no overrides, no private host, no banned package | A4, FR-026 | example | DONE | `test/manifest_hygiene_test.dart` |
-| U34 | The API golden check fails when the public surface drifts                  | A16, FR-021 | example | PENDING | |
-| U35 | Root and example manifests contain none of the banned packages           | A13, FR-016 | example | PENDING | |
-| U36 | `scripts/local_ci.sh` exists, is executable and wires every gate          | A17, FR-030 | example | PENDING | |
+| U34 | The API golden check fails when the public surface drifts                  | A16, FR-021 | example | DONE | `test/gates/gates_test.dart::the API golden matches the public surface` |
+| U35 | Root and example manifests contain none of the banned packages           | A13, FR-016 | example | DONE | `test/gates/gates_test.dart::root and example manifests contain no banned package` |
+| U36 | `scripts/local_ci.sh` exists, is executable and wires every gate          | A17, FR-030 | example | DONE | `test/gates/gates_test.dart::CI is SHA-pinned and local CI wires the fleet gate` |
 
 ## Invariants and edge cases still to place
 

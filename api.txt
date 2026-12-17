@@ -7597,68 +7597,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     unregister (method: Future<void> Function(String))
   FailureReportingPort (class extends Object implements ObservabilityPort, abstract, interface):
     reportFailure (method: Future<Result@1<void, AppFailure>> Function(AppFailure, {Map<String, String>? attributes, required ZfaContext context, StackTrace? stackTrace}))
-  FaultInjectingDataSource (class extends Object, final):
-    new (const constructor: FaultInjectingDataSource Function())
-    faultableOps (getter: List<ZfaStoreOp>)
-  FaultInjectingIdempotencyStorage (class extends Object implements ZfaIdempotencyStorage, final):
-    new (constructor: FaultInjectingIdempotencyStorage Function(ZfaIdempotencyStorage))
-    calls (getter: List<ZfaIdempotencyStorageOp>)
-    delegate (getter: ZfaIdempotencyStorage)
-    faultLog (getter: List<String>)
-    commit (method: Future<void> Function(ZfaIdempotencyRecord))
-    compactExpired (method: Future<int> Function({required int beforeMillis}))
-    delay (method: void Function(ZfaIdempotencyStorageOp, Duration))
-    fail (method: void Function(ZfaIdempotencyStorageOp, {required AppFailure failure, int times = 1}))
-    hangUntil (method: void Function(ZfaIdempotencyStorageOp, Future<void>))
-    inject (method: void Function(ZfaIdempotencyStorageOp, AppFailure))
-    load (method: Future<ZfaIdempotencyRecord?> Function(String))
-    queuedFaults (method: int Function(ZfaIdempotencyStorageOp))
-    release (method: Future<void> Function(String, {required String ownerId}))
-    renew (method: Future<bool> Function({required int newLeaseExpiresAtMillis, required String ownerId, required String requestId}))
-    tornWrite (method: void Function(ZfaIdempotencyStorageOp))
-    tryAcquire (method: Future<bool> Function(ZfaIdempotencyRecord, {required int nowMillis}))
-  FaultInjectingJournalStorage (class extends Object implements ZfaJournalStorage, final):
-    new (constructor: FaultInjectingJournalStorage Function(ZfaJournalStorage))
-    calls (getter: List<ZfaJournalStorageOp>)
-    delegate (getter: ZfaJournalStorage)
-    faultLog (getter: List<String>)
-    append (method: Future<void> Function(ZfaWalRecord))
-    compactThrough (method: Future<void> Function(int))
-    delay (method: void Function(ZfaJournalStorageOp, Duration))
-    fail (method: void Function(ZfaJournalStorageOp, {required AppFailure failure, int times = 1}))
-    hangUntil (method: void Function(ZfaJournalStorageOp, Future<void>))
-    inject (method: void Function(ZfaJournalStorageOp, AppFailure))
-    markCommitted (method: Future<void> Function(String, {Map<String, Object?>? commitMetadata}))
-    maxSequence (method: Future<int> Function())
-    queuedFaults (method: int Function(ZfaJournalStorageOp))
-    readAll (method: Future<List<ZfaWalRecord>> Function())
-    readUncommitted (method: Future<List<ZfaWalRecord>> Function())
-    tornWrite (method: void Function(ZfaJournalStorageOp))
-  FaultInjectingOutboxStorage (class extends Object implements ZfaOutboxStorage, final):
-    new (constructor: FaultInjectingOutboxStorage Function(ZfaOutboxStorage))
-    calls (getter: List<ZfaOutboxStorageOp>)
-    delegate (getter: ZfaOutboxStorage)
-    faultLog (getter: List<String>)
-    clearCursor (method: Future<void> Function())
-    compactDelivered (method: Future<void> Function())
-    delay (method: void Function(ZfaOutboxStorageOp, Duration))
-    enqueue (method: Future<void> Function(ZfaOutboxEntry))
-    fail (method: void Function(ZfaOutboxStorageOp, {required AppFailure failure, int times = 1}))
-    findByKey (method: Future<ZfaOutboxEntry?> Function(String, Map<String, Object?>))
-    hangUntil (method: void Function(ZfaOutboxStorageOp, Future<void>))
-    inject (method: void Function(ZfaOutboxStorageOp, AppFailure))
-    loadCursor (method: Future<String?> Function())
-    markDelivered (method: Future<void> Function(String))
-    queuedFaults (method: int Function(ZfaOutboxStorageOp))
-    readDue (method: Future<List<ZfaOutboxEntry>> Function(int, {int? limit}))
-    readPending (method: Future<List<ZfaOutboxEntry>> Function())
-    saveCursor (method: Future<void> Function(String))
-    stampAttempt (method: Future<void> Function(Iterable<String>, {required int attemptDelta, required String lastError, required int nextRetryAtMillis}))
-    tornWrite (method: void Function(ZfaOutboxStorageOp))
-    upsert (method: Future<void> Function(ZfaOutboxEntry))
-  FaultInjectingProvider (class extends Object, final):
-    new (const constructor: FaultInjectingProvider Function())
-    faultableOps (getter: List<ZfaStoreOp>)
   FaultInjectingStoreAdapter (class<T extends ZorphyEntityBase<Object?>> extends Object implements ZfaStoreAdapter<T>, final):
     new (constructor: FaultInjectingStoreAdapter<T> Function(ZfaStoreAdapter<T>))
     delegate (getter: ZfaStoreAdapter<T>)
@@ -7678,28 +7616,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     upsert (method: Future<Result@1<T, AppFailure>> Function(T))
     watch (method: Stream<List<T>> Function({ZorphyFilter<T>? where}))
     watchQuery (method: Stream<List<T>> Function(ZfaQuery<T>, {Duration debounce = Duration(seconds: 0)}))
-  FaultInjectingTaskStorage (class extends Object implements ZfaTaskStorage, final):
-    new (constructor: FaultInjectingTaskStorage Function(ZfaTaskStorage))
-    calls (getter: List<ZfaTaskStorageOp>)
-    delegate (getter: ZfaTaskStorage)
-    faultLog (getter: List<String>)
-    compactCompletedBefore (method: Future<void> Function(int))
-    delay (method: void Function(ZfaTaskStorageOp, Duration))
-    fail (method: void Function(ZfaTaskStorageOp, {required AppFailure failure, int times = 1}))
-    hangUntil (method: void Function(ZfaTaskStorageOp, Future<void>))
-    inject (method: void Function(ZfaTaskStorageOp, AppFailure))
-    listDueTasks (method: Future<List<ZfaTaskRecord>> Function(int))
-    listIncompleteTasks (method: Future<List<ZfaTaskRecord>> Function())
-    loadCheckpoints (method: Future<List<ZfaTaskCheckpoint>> Function(String))
-    loadTask (method: Future<ZfaTaskRecord?> Function(String))
-    queuedFaults (method: int Function(ZfaTaskStorageOp))
-    recordAttempt (method: Future<bool> Function({required int attemptCount, required Map<String, Object?> lastFailure, required int? nextAttemptAtMillis, required String ownerId, required String taskId, required int updatedAtMillis}))
-    renewLease (method: Future<bool> Function({required int newLeaseExpiresAtMillis, required String ownerId, required String taskId}))
-    saveCheckpoint (method: Future<bool> Function(ZfaTaskCheckpoint, {required String ownerId}))
-    tornWrite (method: void Function(ZfaTaskStorageOp))
-    tryAcquire (method: Future<bool> Function(ZfaTaskRecord, {required int nowMillis}))
-    updateTaskStatus (method: Future<bool> Function(String, ZfaTaskStatus, {required String ownerId}))
-    upsertTask (method: Future<void> Function(ZfaTaskRecord))
   FaultTolerantEngagementReporter (class extends Object implements NotificationEngagementReporter):
     new (constructor: FaultTolerantEngagementReporter Function(NotificationEngagementReporter))
     failures (getter: int)
@@ -10195,14 +10111,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<LazySingletonPolicy> Function({int count = 10}))
     maybeSingle (static method: LazySingletonPolicy? Function({int depth = 0, int seed = 0}))
     single (static method: LazySingletonPolicy Function({int depth = 0, int seed = 0}))
-  LeaseStealer (class extends Object, final):
-    new (constructor: LeaseStealer Function(ZfaTaskStorage, ZfaClock))
-    clock (getter: ZfaClock)
-    storage (getter: ZfaTaskStorage)
-    acquire (method: Future<bool> Function(String, String, {Duration leaseDuration = Duration(seconds: 1)}))
-    expire (method: Future<bool> Function(String))
-    reown (method: Future<bool> Function(String, {Duration leaseDuration = Duration(minutes: 1), required String newOwnerId}))
-    runnerFor (method: ZfaTaskRunner Function(String, {Duration leaseDuration = Duration(seconds: 1)}))
   LegacyPurchaseResult (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     expiresAtPointer (static const getter: String = '/expires_at')
     lenses (static const getter: LegacyPurchaseResultLenses = LegacyPurchaseResultLenses())
@@ -15756,31 +15664,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<Redirect> Function({int count = 10}))
     maybeSingle (static method: Redirect? Function({int depth = 0, int seed = 0}))
     single (static method: Redirect Function({int depth = 0, int seed = 0}))
-  RefreshCycleProof (class extends Object, final):
-    new (constructor: RefreshCycleProof Function({required ZfaVirtualClock clock, required Duration interval}))
-    clock (getter: ZfaVirtualClock)
-    firedAtMillis (getter: List<int>)
-    interval (getter: Duration)
-    expectFired (method: void Function(int))
-    run (method: Future<void> Function(int, Future<void> Function(ZfaClock)))
-    runCycle (method: Future<void> Function(Future<void> Function(ZfaClock)))
-  RefreshCycleScenario (class extends Object, final):
-    new (constructor: RefreshCycleScenario Function({required String Function(Object?) listingKey, required Future<List<Object?>> Function() loadListings, required Future<void> Function(Object?) publish, int sellers = 1, int targetsPerSeller = 1}))
-    listingKey (getter: String Function(Object?))
-    loadListings (getter: Future<List<Object?>> Function())
-    publish (getter: Future<void> Function(Object?))
-    sellers (getter: int)
-    targetsPerSeller (getter: int)
-    killBefore (method: RefreshCycleScenario Function({required String phase, required int seller}))
-    restart (method: RefreshCycleScenario Function())
-    run (method: Future<RefreshCycleScenarioProof> Function(ZfaVirtualClock))
-  RefreshCycleScenarioProof (class extends Object, final):
-    new (const constructor: RefreshCycleScenarioProof Function({required Map<int, int> fetchCounts, required List<Object?> listings, required Map<String, int> publishCounts}))
-    fetchCounts (getter: Map<int, int>)
-    listings (getter: List<Object?>)
-    publishCounts (getter: Map<String, int>)
-    fetchCount (method: int Function({required int seller}))
-    publishCount (method: int Function({required String listing}))
   RegistryFailureReportingPort (class extends Object implements FailureReportingPort, final):
     new (const constructor: RegistryFailureReportingPort Function(FailureReporterRegistry))
     id (getter: String)
@@ -21241,14 +21124,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<WindowRequested> Function({int count = 10}))
     maybeSingle (static method: WindowRequested? Function({int depth = 0, int seed = 0}))
     single (static method: WindowRequested Function({int depth = 0, int seed = 0}))
-  WorldDifferentialGate (class extends Object, final):
-    worlds (static const getter: List<String> = ['InMemory', 'Hive', 'SQLite', 'FileWal'])
-    new (const constructor: WorldDifferentialGate Function())
-    isParity (method: bool Function(Map<String, Object?>))
-    outboxSnapshot (method: Future<List<String>> Function(ZfaOutboxStorage))
-    run (method: Map<String, Object?> Function(Map<String, Object? Function()>))
-    runDurable (method: Future<bool> Function({required Map<String, ZfaOutboxStorage> outboxes, required Future<void> Function(String, ZfaTaskStorage, ZfaOutboxStorage) program, required Map<String, ZfaTaskStorage> tasks}))
-    taskSnapshot (method: Future<List<String>> Function(ZfaTaskStorage))
   WriteFaultInjector (class extends Object):
     new (constructor: WriteFaultInjector Function({Type? entityType, required CommitPhase phase, required int writeNumber}))
     crashAt (constructor: WriteFaultInjector Function({Type? entityType, required CommitPhase phase, required int writeNumber}))
@@ -22293,14 +22168,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     release (method: Future<void> Function(String, {required String ownerId}))
     renew (method: Future<bool> Function({required int newLeaseExpiresAtMillis, required String ownerId, required String requestId}))
     tryAcquire (method: Future<bool> Function(ZfaIdempotencyRecord, {required int nowMillis}))
-  ZfaIdempotencyStorageOp (enum):
-    commit (enum constant: ZfaIdempotencyStorageOp)
-    compactExpired (enum constant: ZfaIdempotencyStorageOp)
-    load (enum constant: ZfaIdempotencyStorageOp)
-    release (enum constant: ZfaIdempotencyStorageOp)
-    renew (enum constant: ZfaIdempotencyStorageOp)
-    tryAcquire (enum constant: ZfaIdempotencyStorageOp)
-    values (static const getter: List<ZfaIdempotencyStorageOp>)
   ZfaIdempotencyStore (class extends Object, final):
     new (const constructor: ZfaIdempotencyStore Function({Duration defaultLeaseDuration = Duration(seconds: 30), required String ownerId, required ZfaIdempotencyStorage storage}))
     defaultLeaseDuration (getter: Duration)
@@ -22441,14 +22308,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     maxSequence (method: Future<int> Function())
     readAll (method: Future<List<ZfaWalRecord>> Function())
     readUncommitted (method: Future<List<ZfaWalRecord>> Function())
-  ZfaJournalStorageOp (enum):
-    append (enum constant: ZfaJournalStorageOp)
-    compactThrough (enum constant: ZfaJournalStorageOp)
-    markCommitted (enum constant: ZfaJournalStorageOp)
-    maxSequence (enum constant: ZfaJournalStorageOp)
-    readAll (enum constant: ZfaJournalStorageOp)
-    readUncommitted (enum constant: ZfaJournalStorageOp)
-    values (static const getter: List<ZfaJournalStorageOp>)
   ZfaLayerSpec (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     capabilitiesPointer (static const getter: String = '/capabilities')
     diContractPointer (static const getter: String = '/diContract')
@@ -22792,19 +22651,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     saveCursor (method: Future<void> Function(String))
     stampAttempt (method: Future<void> Function(Iterable<String>, {required int attemptDelta, required String lastError, required int nextRetryAtMillis}))
     upsert (method: Future<void> Function(ZfaOutboxEntry))
-  ZfaOutboxStorageOp (enum):
-    clearCursor (enum constant: ZfaOutboxStorageOp)
-    compactDelivered (enum constant: ZfaOutboxStorageOp)
-    enqueue (enum constant: ZfaOutboxStorageOp)
-    findByKey (enum constant: ZfaOutboxStorageOp)
-    loadCursor (enum constant: ZfaOutboxStorageOp)
-    markDelivered (enum constant: ZfaOutboxStorageOp)
-    readDue (enum constant: ZfaOutboxStorageOp)
-    readPending (enum constant: ZfaOutboxStorageOp)
-    saveCursor (enum constant: ZfaOutboxStorageOp)
-    stampAttempt (enum constant: ZfaOutboxStorageOp)
-    upsert (enum constant: ZfaOutboxStorageOp)
-    values (static const getter: List<ZfaOutboxStorageOp>)
   ZfaPage (class<T> extends Page<T>, final):
     new (const constructor: ZfaPage<T> Function({required Widget child, LocalKey? key}))
     child (getter: Widget)
@@ -23019,11 +22865,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   ZfaProofHarness (class extends Object, final):
     new (constructor: ZfaProofHarness Function({required List<ZfaSeededMutant> mutants}))
     run (method: ZfaProofReport Function())
-  ZfaProofHarnessBuilder (class extends Object, final):
-    new (const constructor: ZfaProofHarnessBuilder Function({bool deterministicClock = true, bool injectFakes = true}))
-    deterministicClock (getter: bool)
-    injectFakes (getter: bool)
-    certify (method: ZfaProofSuiteReport Function(List<ZfaProofFlow>))
   ZfaProofReport (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     lenses (static const getter: ZfaProofReportLenses = ZfaProofReportLenses())
     mutantsPointer (static const getter: String = '/mutants')
@@ -23928,19 +23769,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     tryAcquire (method: Future<bool> Function(ZfaTaskRecord, {required int nowMillis}))
     updateTaskStatus (method: Future<bool> Function(String, ZfaTaskStatus, {required String ownerId}))
     upsertTask (method: Future<void> Function(ZfaTaskRecord))
-  ZfaTaskStorageOp (enum):
-    compactCompletedBefore (enum constant: ZfaTaskStorageOp)
-    listDueTasks (enum constant: ZfaTaskStorageOp)
-    listIncompleteTasks (enum constant: ZfaTaskStorageOp)
-    loadCheckpoints (enum constant: ZfaTaskStorageOp)
-    loadTask (enum constant: ZfaTaskStorageOp)
-    recordAttempt (enum constant: ZfaTaskStorageOp)
-    renewLease (enum constant: ZfaTaskStorageOp)
-    saveCheckpoint (enum constant: ZfaTaskStorageOp)
-    tryAcquire (enum constant: ZfaTaskStorageOp)
-    updateTaskStatus (enum constant: ZfaTaskStorageOp)
-    upsertTask (enum constant: ZfaTaskStorageOp)
-    values (static const getter: List<ZfaTaskStorageOp>)
   ZfaTestingContract (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     deterministicClockPointer (static const getter: String = '/deterministicClock')
     injectFakesPointer (static const getter: String = '/injectFakes')
@@ -27495,13 +27323,11 @@ package:zuraffa_commerce/commerce.dart:
   mustCallSuper (see above)
   nonVirtual (see above)
   optionalTypeArgs (see above)
-  packageVersion (see above)
   protected (see above)
   redeclare (see above)
   reopen (see above)
   sealed (see above)
   useResult (see above)
-  version (see above)
   visibleForOverriding (see above)
   visibleForTesting (see above)
   zfaDefaultMarket (see above)
@@ -27602,7 +27428,6 @@ package:zuraffa_commerce/commerce.dart:
   And (see above)
   AppFailure (see above)
   AppFailureMockData (see above)
-  AppVersionGateProvider (see above)
   AppVersionGateService (see above)
   AppVersionPolicySource (see above)
   AppVersionStatus (see above)
@@ -27639,7 +27464,6 @@ package:zuraffa_commerce/commerce.dart:
   CancelledFailureLenses (see above)
   CancelledFailureMockData (see above)
   CircuitBreakerMiddleware (see above)
-  ClockSchedulerProvider (see above)
   ClockService (see above)
   CompositeAbortFailure (see above)
   CompositeAbortFailureCopyWith (see above)
@@ -27664,22 +27488,16 @@ package:zuraffa_commerce/commerce.dart:
   Eq (see above)
   Err (see above)
   FeatureFlagCache (see above)
-  FeatureFlagProvider (see above)
   FeatureFlagService (see above)
   FeatureFlagSource (see above)
   Field (see above)
   FieldViolation (see above)
-  FileFlightRecorderArchive (see above)
-  FileKeyValueStoreProvider (see above)
   FileWalPersistenceDescriptor (see above)
   FileWalPersistenceDescriptorCopyWith (see above)
   FileWalPersistenceDescriptorFields (see above)
   FileWalPersistenceDescriptorLenses (see above)
   FileWalPersistenceDescriptorMockData (see above)
-  FileWalRows (see above)
-  FileWalStoreDataSource (see above)
   Filter (see above)
-  GraphQLSyncTransport (see above)
   GraphqlClient (see above)
   GraphqlError (see above)
   GraphqlFailureMapper (see above)
@@ -27711,7 +27529,6 @@ package:zuraffa_commerce/commerce.dart:
   HiveCePersistenceDescriptorLenses (see above)
   HiveCePersistenceDescriptorMockData (see above)
   HttpGraphqlTransport (see above)
-  HttpJsonSyncTransport (see above)
   I18nService (see above)
   IdempotencyOwnerService (see above)
   IdempotentRetryInterceptor (see above)
@@ -27721,29 +27538,21 @@ package:zuraffa_commerce/commerce.dart:
   InMemoryIdempotencyStorage (see above)
   InMemoryJournalSegment (see above)
   InMemoryJournalStorage (see above)
-  InMemoryKeyValueStoreProvider (see above)
   InMemoryOutboxStorage (see above)
   InMemoryPersistenceDescriptor (see above)
   InMemoryPersistenceDescriptorCopyWith (see above)
   InMemoryPersistenceDescriptorMockData (see above)
   InMemoryReactionDeadLetter (see above)
-  InMemorySessionProvider (see above)
-  InMemoryStoreDataSource (see above)
-  InMemorySyncTransport (see above)
   InMemoryTaskStorage (see above)
   InMemoryZfaLink (see above)
   InMemoryZfaStore (see above)
-  InProcessZfaLink (see above)
   InlineComputePool (see above)
   InterruptedFailure (see above)
   InterruptedFailureCopyWith (see above)
   InterruptedFailureFields (see above)
   InterruptedFailureLenses (see above)
   InterruptedFailureMockData (see above)
-  IsolateComputePool@1 (see above)
   IsolateZfaLink (see above)
-  IsolateZfaLinkAdapter (see above)
-  JsonlDurableStorage (see above)
   JsonlJournalStorage (see above)
   KeyValueStore (see above)
   LazySingletonPolicy (see above)
@@ -27761,7 +27570,6 @@ package:zuraffa_commerce/commerce.dart:
   Lt (see above)
   Lte (see above)
   MapEquality (see above)
-  MapI18nProvider (see above)
   MapPatchDelta (see above)
   MapPatchOp (see above)
   MapPut (see above)
@@ -27800,15 +27608,12 @@ package:zuraffa_commerce/commerce.dart:
   PatchValue (see above)
   PatchWireReplacement (see above)
   PatchWireSet (see above)
-  PersistedSessionProvider (see above)
-  PersistentStoreRows (see above)
   PolicyDeniedFailure (see above)
   PolicyDeniedFailureCopyWith (see above)
   PolicyDeniedFailureFields (see above)
   PolicyDeniedFailureLenses (see above)
   PolicyDeniedFailureMockData (see above)
   PolicyMiddleware (see above)
-  ProcessIdempotencyOwnerProvider (see above)
   RandomIdService (see above)
   RateLimitFailure (see above)
   RateLimitFailureCopyWith (see above)
@@ -27824,19 +27629,14 @@ package:zuraffa_commerce/commerce.dart:
   RetryMiddleware (see above)
   SchedulerService (see above)
   SecureCredentialService (see above)
-  SeededRandomIdProvider (see above)
   SessionService@1 (see above)
-  Sha256CryptoHashProvider (see above)
   SocketZfaLink (see above)
-  SocketZfaLinkAdapter (see above)
   Sort (see above)
-  SqliteDurableStorage (see above)
   SqlitePersistenceDescriptor (see above)
   SqlitePersistenceDescriptorCopyWith (see above)
   SqlitePersistenceDescriptorFields (see above)
   SqlitePersistenceDescriptorLenses (see above)
   SqlitePersistenceDescriptorMockData (see above)
-  SqliteStoreDataSource (see above)
   StaleWhileRevalidatePolicy (see above)
   StaleWhileRevalidatePolicyCopyWith (see above)
   StaleWhileRevalidatePolicyFields (see above)
@@ -27853,7 +27653,6 @@ package:zuraffa_commerce/commerce.dart:
   SyncCursorRejectedFailureFields (see above)
   SyncCursorRejectedFailureLenses (see above)
   SyncCursorRejectedFailureMockData (see above)
-  SystemClockProvider (see above)
   TelemetryInstrumentation (see above)
   TelemetryInterceptor (see above)
   TelemetryMiddleware (see above)
@@ -27883,9 +27682,6 @@ package:zuraffa_commerce/commerce.dart:
   UnexpectedFailureLenses (see above)
   UnexpectedFailureMockData (see above)
   UseResult (see above)
-  UuidRandomIdProvider (see above)
-  VirtualClockProvider (see above)
-  WalCorruption (see above)
   WebSocketChannelGraphqlSocket (see above)
   WsGraphqlTransport (see above)
   ZfaAppVersionPolicy (see above)
@@ -27905,10 +27701,8 @@ package:zuraffa_commerce/commerce.dart:
   ZfaComputePool (see above)
   ZfaComputed (see above)
   ZfaConflictStrategy (see above)
-  ZfaConnectivityProvider (see above)
   ZfaConnectivityService (see above)
   ZfaConnectivityState (see above)
-  ZfaContainer (see above)
   ZfaContext (see above)
   ZfaContextAbortedException (see above)
   ZfaController (see above)
@@ -27941,7 +27735,6 @@ package:zuraffa_commerce/commerce.dart:
   ZfaFlightRecordMockData (see above)
   ZfaFlightRecorder (see above)
   ZfaFlightRecorderArchive (see above)
-  ZfaFlightRecorderProvider (see above)
   ZfaFxRate (see above)
   ZfaFxRateCopyWith (see above)
   ZfaFxRateFields (see above)
@@ -27977,7 +27770,6 @@ package:zuraffa_commerce/commerce.dart:
   ZfaMarketContextFields (see above)
   ZfaMarketContextLenses (see above)
   ZfaMarketContextMockData (see above)
-  ZfaMarketContextProvider (see above)
   ZfaMediaCacheService (see above)
   ZfaMemo (see above)
   ZfaMiddleware (see above)
@@ -28048,7 +27840,6 @@ package:zuraffa_commerce/commerce.dart:
   ZfaSignalLeakDetector (see above)
   ZfaSingletonPolicy (see above)
   ZfaSingletonPolicyMockData (see above)
-  ZfaStartupReport (see above)
   ZfaStore (see above)
   ZfaStoreAdapter (see above)
   ZfaStoreBatch (see above)
@@ -28060,14 +27851,9 @@ package:zuraffa_commerce/commerce.dart:
   ZfaStreamUseCase (see above)
   ZfaSupervisor (see above)
   ZfaSyncConflict (see above)
-  ZfaSyncCoordinator (see above)
   ZfaSyncDrainPolicy (see above)
-  ZfaSyncEntityReport (see above)
   ZfaSyncOutbox (see above)
-  ZfaSyncOutcome (see above)
   ZfaSyncPull (see above)
-  ZfaSyncRegistration (see above)
-  ZfaSyncReport (see above)
   ZfaSyncTick (see above)
   ZfaSyncTransport (see above)
   ZfaSyncUseCase (see above)
@@ -28156,7 +27942,6 @@ package:zuraffa_commerce/commerce.dart:
   ZorphyValueBase (see above)
   ZorphyWireEncodable (see above)
   ZorphyWireMode (see above)
-  ZuraffaBootstrap (see above)
   ZuraffaCommerceBundle (see above)
   ZuraffaCommerceConfig (see above)
   ZuraffaCommerceConfigCopyWith (see above)
@@ -28228,8 +28013,6 @@ package:zuraffa_commerce/commerce.dart:
   ZorphyStringFieldX (see above)
   ZuraffaCommerceConfigX (see above)
   FailureClassifier (see above)
-  FileRowsReader (see above)
-  FileRowsWriter (see above)
   GraphqlWebSocketConnector (see above)
   ZfaCacheDecoder (see above)
   ZfaCancellation (see above)
@@ -30548,24 +30331,13 @@ package:zuraffa_commerce/testing.dart:
   $ZfaMutantRow (see above)
   $ZfaProofReport (see above)
   $ZfaProofSuiteReport (see above)
-  FaultInjectingDataSource (see above)
-  FaultInjectingIdempotencyStorage (see above)
-  FaultInjectingJournalStorage (see above)
-  FaultInjectingOutboxStorage (see above)
-  FaultInjectingProvider (see above)
   FaultInjectingStoreAdapter (see above)
-  FaultInjectingTaskStorage (see above)
   InMemoryAppVersionPolicySource (see above)
   InMemoryFeatureFlagCache (see above)
   InMemoryFeatureFlagSource (see above)
-  LeaseStealer (see above)
   MockScenarioPolicy@2 (see above)
   NoopTelemetrySink (see above)
   RecordingTelemetrySink (see above)
-  RefreshCycleProof (see above)
-  RefreshCycleScenario (see above)
-  RefreshCycleScenarioProof (see above)
-  WorldDifferentialGate (see above)
   ZfaBoundaryFuzzRunner (see above)
   ZfaConformanceHarness (see above)
   ZfaDiffClass (see above)
@@ -30602,22 +30374,18 @@ package:zuraffa_commerce/testing.dart:
   ZfaFuzzReportFields (see above)
   ZfaFuzzReportLenses (see above)
   ZfaFuzzReportMockData (see above)
-  ZfaIdempotencyStorageOp (see above)
   ZfaIncidentReplay (see above)
   ZfaIncidentReplayResult (see above)
-  ZfaJournalStorageOp (see above)
   ZfaMutantRow (see above)
   ZfaMutantRowCopyWith (see above)
   ZfaMutantRowFields (see above)
   ZfaMutantRowLenses (see above)
   ZfaMutantRowMockData (see above)
   ZfaMutantVariant (see above)
-  ZfaOutboxStorageOp (see above)
   ZfaPlatformConformanceSubject (see above)
   ZfaPlatformConformanceSuite (see above)
   ZfaProofFlow (see above)
   ZfaProofHarness (see above)
-  ZfaProofHarnessBuilder (see above)
   ZfaProofReport (see above)
   ZfaProofReportCopyWith (see above)
   ZfaProofReportFields (see above)
@@ -30630,7 +30398,6 @@ package:zuraffa_commerce/testing.dart:
   ZfaProofSuiteReportLenses (see above)
   ZfaProofSuiteReportMockData (see above)
   ZfaSeededMutant (see above)
-  ZfaTaskStorageOp (see above)
   ZfaVirtualClock (see above)
   ZfaWireBoundaryProof (see above)
   ZfaWorldDifferentialGate (see above)
@@ -31988,110 +31755,84 @@ package:zorphy_annotation/src/zorphy_query_predicates.dart (^3.9.5):
   ZorphyStartsWith (see above)
 package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.9.5):
   ZorphyWireMode (see above)
-package:zuraffa/src/capabilities/clock_scheduler_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/capabilities/clock_scheduler_provider.dart:
   ClockSchedulerProvider (see above)
-package:zuraffa/src/capabilities/file_key_value_store_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/capabilities/file_key_value_store_provider.dart:
   FileKeyValueStoreProvider (see above)
   FileRowsReader (see above)
   FileRowsWriter (see above)
-package:zuraffa/src/capabilities/in_memory_key_value_store_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/capabilities/in_memory_key_value_store_provider.dart:
   InMemoryKeyValueStoreProvider (see above)
-package:zuraffa/src/capabilities/in_memory_session_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/capabilities/in_memory_session_provider.dart:
   InMemorySessionProvider (see above)
-package:zuraffa/src/capabilities/map_i18n_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/capabilities/map_i18n_provider.dart:
   MapI18nProvider (see above)
-package:zuraffa/src/capabilities/persisted_session_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/capabilities/persisted_session_provider.dart:
   PersistedSessionProvider (see above)
-package:zuraffa/src/capabilities/process_idempotency_owner_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/capabilities/process_idempotency_owner_provider.dart:
   ProcessIdempotencyOwnerProvider (see above)
-package:zuraffa/src/capabilities/seeded_random_id_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/capabilities/seeded_random_id_provider.dart:
   SeededRandomIdProvider (see above)
-package:zuraffa/src/capabilities/sha256_crypto_hash_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/capabilities/sha256_crypto_hash_provider.dart:
   Sha256CryptoHashProvider (see above)
-package:zuraffa/src/capabilities/system_clock_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/capabilities/system_clock_provider.dart:
   SystemClockProvider (see above)
-package:zuraffa/src/capabilities/uuid_random_id_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/capabilities/uuid_random_id_provider.dart:
   UuidRandomIdProvider (see above)
-package:zuraffa/src/capabilities/virtual_clock_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/capabilities/virtual_clock_provider.dart:
   VirtualClockProvider (see above)
-package:zuraffa/src/di/zfa_container.dart (^8.0.0-dev.45):
+package:zuraffa/src/di/zfa_container.dart:
   ZfaContainer (see above)
-package:zuraffa/src/di/zuraffa_bootstrap.dart (^8.0.0-dev.45):
+package:zuraffa/src/di/zuraffa_bootstrap.dart:
   ZfaStartupReport (see above)
   ZuraffaBootstrap (see above)
-package:zuraffa/src/infrastructure/durable/jsonl_durable_storage.dart (^8.0.0-dev.45):
+package:zuraffa/src/infrastructure/durable/jsonl_durable_storage.dart:
   JsonlDurableStorage (see above)
-package:zuraffa/src/infrastructure/durable/sqlite_durable_storage.dart (^8.0.0-dev.45):
+package:zuraffa/src/infrastructure/durable/sqlite_durable_storage.dart:
   SqliteDurableStorage (see above)
-package:zuraffa/src/link/in_process_zfa_link.dart (^8.0.0-dev.45):
+package:zuraffa/src/link/in_process_zfa_link.dart:
   InProcessZfaLink (see above)
-package:zuraffa/src/link/isolate_zfa_link.dart (^8.0.0-dev.45):
+package:zuraffa/src/link/isolate_zfa_link.dart:
   IsolateZfaLinkAdapter (see above)
-package:zuraffa/src/link/socket_zfa_link.dart (^8.0.0-dev.45):
+package:zuraffa/src/link/socket_zfa_link.dart:
   SocketZfaLinkAdapter (see above)
-package:zuraffa/src/persistence/file_wal_store_datasource.dart (^8.0.0-dev.45):
+package:zuraffa/src/persistence/file_wal_store_datasource.dart:
   FileWalStoreDataSource (see above)
-package:zuraffa/src/persistence/in_memory_store_datasource.dart (^8.0.0-dev.45):
+package:zuraffa/src/persistence/in_memory_store_datasource.dart:
   InMemoryStoreDataSource (see above)
-package:zuraffa/src/persistence/persistent_rows.dart (^8.0.0-dev.45):
+package:zuraffa/src/persistence/persistent_rows.dart:
   FileWalRows (see above)
   PersistentStoreRows (see above)
   WalCorruption (see above)
-package:zuraffa/src/persistence/sqlite_store_datasource.dart (^8.0.0-dev.45):
+package:zuraffa/src/persistence/sqlite_store_datasource.dart:
   SqliteStoreDataSource (see above)
-package:zuraffa/src/runtime/zfa_app_version_gate_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/runtime/zfa_app_version_gate_provider.dart:
   AppVersionGateProvider (see above)
-package:zuraffa/src/runtime/zfa_compute_pool_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/runtime/zfa_compute_pool_provider.dart:
   IsolateComputePool@1 (see above)
-package:zuraffa/src/runtime/zfa_connectivity_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/runtime/zfa_connectivity_provider.dart:
   ZfaConnectivityProvider (see above)
-package:zuraffa/src/runtime/zfa_feature_flag_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/runtime/zfa_feature_flag_provider.dart:
   FeatureFlagProvider (see above)
-package:zuraffa/src/runtime/zfa_flight_recorder_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/runtime/zfa_flight_recorder_provider.dart:
   FileFlightRecorderArchive (see above)
   ZfaFlightRecorderProvider (see above)
-package:zuraffa/src/runtime/zfa_market_context_provider.dart (^8.0.0-dev.45):
+package:zuraffa/src/runtime/zfa_market_context_provider.dart:
   ZfaMarketContextProvider (see above)
-package:zuraffa/src/sync/graphql_sync_transport.dart (^8.0.0-dev.45):
+package:zuraffa/src/sync/graphql_sync_transport.dart:
   GraphQLSyncTransport (see above)
-package:zuraffa/src/sync/http_json_sync_transport.dart (^8.0.0-dev.45):
+package:zuraffa/src/sync/http_json_sync_transport.dart:
   HttpJsonSyncTransport (see above)
-package:zuraffa/src/sync/in_memory_sync_transport.dart (^8.0.0-dev.45):
+package:zuraffa/src/sync/in_memory_sync_transport.dart:
   InMemorySyncTransport (see above)
-package:zuraffa/src/sync/zfa_sync_coordinator.dart (^8.0.0-dev.45):
+package:zuraffa/src/sync/zfa_sync_coordinator.dart:
   ZfaSyncCoordinator (see above)
   ZfaSyncRegistration (see above)
-package:zuraffa/src/sync/zfa_sync_report.dart (^8.0.0-dev.45):
+package:zuraffa/src/sync/zfa_sync_report.dart:
   ZfaSyncEntityReport (see above)
   ZfaSyncOutcome (see above)
   ZfaSyncReport (see above)
-package:zuraffa/src/testing/fault_injecting_datasource.dart (^8.0.0-dev.45):
-  FaultInjectingDataSource (see above)
-package:zuraffa/src/testing/fault_injecting_idempotency_storage.dart (^8.0.0-dev.45):
-  FaultInjectingIdempotencyStorage (see above)
-  ZfaIdempotencyStorageOp (see above)
-package:zuraffa/src/testing/fault_injecting_journal_storage.dart (^8.0.0-dev.45):
-  FaultInjectingJournalStorage (see above)
-  ZfaJournalStorageOp (see above)
-package:zuraffa/src/testing/fault_injecting_outbox_storage.dart (^8.0.0-dev.45):
-  FaultInjectingOutboxStorage (see above)
-  ZfaOutboxStorageOp (see above)
-package:zuraffa/src/testing/fault_injecting_provider.dart (^8.0.0-dev.45):
-  FaultInjectingProvider (see above)
-package:zuraffa/src/testing/fault_injecting_task_storage.dart (^8.0.0-dev.45):
-  FaultInjectingTaskStorage (see above)
-  ZfaTaskStorageOp (see above)
-package:zuraffa/src/testing/lease_stealer.dart (^8.0.0-dev.45):
-  LeaseStealer (see above)
-package:zuraffa/src/testing/refresh_cycle_proof.dart (^8.0.0-dev.45):
-  RefreshCycleProof (see above)
-  RefreshCycleScenario (see above)
-  RefreshCycleScenarioProof (see above)
-package:zuraffa/src/testing/world_differential_gate.dart (^8.0.0-dev.45):
-  WorldDifferentialGate (see above)
-package:zuraffa/src/testing/zfa_proof_harness.dart (^8.0.0-dev.45):
-  ZfaProofHarnessBuilder (see above)
-package:zuraffa/src/version.dart (^8.0.0-dev.45):
+package:zuraffa/src/version.dart:
   packageVersion (see above)
   version (see above)
 package:zuraffa_agent/src/approvals/approval_gate.dart (^8.0.0-dev.5):

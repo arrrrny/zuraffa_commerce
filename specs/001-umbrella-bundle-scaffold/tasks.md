@@ -256,7 +256,7 @@ Each story lands as an independently verifiable increment on the same feature br
 - [X] T071 [MED] Cover `FakeGraphqlTransport` (finding 3): send with/without a scripted response, subscribe, idempotent close in `test/fake_graphql_transport_test.dart`; prove with `flutter test --coverage` showing `lib/src/bundle/fake_graphql_transport.dart` fully hit
 - [ ] T072 [MED] Add U27 (finding 5): a request to an unreachable live endpoint returns a typed `AppFailure` through the circuit breaker in `test/bundle_unreachable_test.dart`
 - [ ] T073 [MED] Add U32: deep-link parser round trip once the routing layer exists in `example/test/routing/route_parser_test.dart`
-- [ ] T074 [MED] Add U34-U36 gate tests (API golden drift, banned dependency scan, local CI wiring) under `test/gates/`
+- [X] T074 [MED] Add U34-U36 gate tests (API golden drift, banned dependency scan, local CI wiring) under `test/gates/`
 - [X] T075 [LOW] Replace the real 5 ms delay in the timeout test (finding 6) with a virtual clock in `test/commerce_browser_agent_port_test.dart`
 - [ ] T076 [LOW] Convert admitted test-after behaviors (U10/U11/U14/U22-U26/U31/U33) to red-first cycles where a red is honestly possible, or record the accepted deviation per behavior
 - [ ] T077 [BLOCKED] Re-add the vendure export (U37) in `lib/commerce.dart` when `arrrrny/zuraffa_vendure#35` lands; prove with `flutter test test/commerce_barrel_test.dart`
