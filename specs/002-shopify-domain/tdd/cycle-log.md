@@ -117,3 +117,16 @@ suite after U1: 00:41 +42 ~3: All tests passed!
 - Next session: read that emitter to learn which call shapes it can express against a
   repository, then shape the intents (or the repository spec) to match - rather than
   guessing at specs.
+
+## Slice: use-case wiring blocked upstream (recorded)
+
+- The ephemeral phase convention (`DurablePhaseCall.context`) renders
+  `service.method(intent, ctx)`. `ZfaUseCase<I extends ZorphyIntentBase, O>` forces I to
+  be an intent, but the generated repository only accepts String / ZfaQuery<T> / entity.
+- A generic intent type (`typedef StoreProductQuery = ZfaQuery<StoreProduct>`) generates
+  code Dart rejects as not regular-bounded; a non-intent input is rejected by the bound.
+- Filed: arrrrny/zuraffa_codegen#947 (repository emits no intent-typed method; phase has
+  no argument mapping; ZfaQuery not regular-bounded as an input).
+- Temporary state: `SearchCatalogUseCase` skeleton kept with its skipped test; the
+  uncompilable generated files (`browse_collection`, `save_store_product`) were removed
+  and are recorded here rather than left red. Example: analyze clean, 35 passed, 1 skipped.
