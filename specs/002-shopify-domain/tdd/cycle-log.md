@@ -281,3 +281,12 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   `Set<String> _wishlist` (filled/outline icon).
 - `example/test/widget_test.dart::the wishlist heart toggles on a product` pins the
   toggle. The offline outbox half of A20 stays blocked on the use-case layer.
+
+## Slice: support chat over the SupportMessage entity
+
+- `SupportChatScreen` (pushed from the shell's app bar) keeps a
+  `List<SupportMessage>` seeded with a support greeting; sending appends the buyer
+  message and a canned support reply, both with the generated entity's fields.
+- `example/test/widget_test.dart::the support chat sends a buyer message and gets a
+  reply` pins the send. The stream-backed version (ZfaStreamUseCase) stays blocked
+  on zuraffa_codegen#947.

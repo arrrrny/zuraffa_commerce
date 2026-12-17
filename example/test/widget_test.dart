@@ -198,4 +198,21 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('the support chat sends a buyer message and gets a reply', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.support_agent));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Where is my order?');
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Where is my order?'), findsOneWidget);
+    expect(find.text('Thanks - looking into it now.'), findsOneWidget);
+  });
 }
