@@ -378,3 +378,14 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
   `ZuraffaCommerceBundle` through `ZuraffaBootstrap.run(modules: ...)` and its widget
   suite passes (11 tests). Root suite 39 passed, 3 skipped.
 - example manifest: `flutter: uses-material-design: true`.
+
+## Cycle U32: deep-link parser round trip
+
+- test: `example/test/routing/route_parser_test.dart::a deep-link path parses to a
+  route state and round-trips` (new)
+- it passed on first run: `ZfaRouteInformationParser` is fleet code, so this is a
+  framework contract pin (MED smell: framework under test), not a behavior of this
+  feature. It pins the commerce scheme (`zuraffacommerce://product/<slug>?ref=share`)
+  until ZC-003 generates the routed delegate.
+- no mutant applied: the parser is not this feature's code to mutate.
+- example suite -> 12 passed

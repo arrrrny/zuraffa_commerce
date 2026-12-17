@@ -103,7 +103,7 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 | id  | behavior                                                              | traces | kind    | state   | test |
 | --- | --------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
 | U31 | The initial location is the home tab and the shell mounts five tabs   | A10, FR-015 | example | DONE | `example/test/widget_test.dart::boots and mounts the home tab of the five-tab shell` |
-| U32 | A deep-link path parses to a route state and round-trips through the parser | A10, FR-015 | example | PENDING | |
+| U32 | A deep-link path parses to a route state and round-trips through the parser | A10, FR-015 | example | DONE | `example/test/routing/route_parser_test.dart::a deep-link path parses to a route state and round-trips` |
 
 ### Gates and tooling
 
