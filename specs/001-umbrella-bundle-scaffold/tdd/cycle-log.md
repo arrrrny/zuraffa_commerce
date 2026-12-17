@@ -171,3 +171,37 @@ Append-only evidence. One entry per red→green cycle, written by the loop
 - test import corrected to the unit's own file (the barrel re-export is U38, still pending).
 - green: generated value with constructor defaults. Suite -> 13 passed, 0 failed
 - refactor: none
+
+## Cycle U15: isMockFirst is true exactly when the endpoint is null
+
+- test: `test/config_test.dart::isMockFirst is true exactly when the endpoint is null` (new)
+- red: `flutter test test/config_test.dart`
+  -> `Error: The getter 'isMockFirst' isn't defined for the type 'ZuraffaCommerceConfig'`
+- green: added `lib/src/bundle/zuraffa_commerce_config/zuraffa_commerce_config_x.dart`
+  with `extension ZuraffaCommerceConfigX` exposing `isMockFirst`. Suite -> 14 passed
+- refactor: none
+
+## Cycle U12/U13: validate accepts absolute http(s) endpoints and rejects others
+
+- test: `test/config_test.dart::validate accepts absolute http(s) endpoints and rejects others` (new;
+  one cycle covering both sides of the boundary: relative URI and non-http scheme rejected,
+  absolute http(s) and mock-first accepted)
+- red: `flutter test test/config_test.dart`
+  -> `Error: The method 'validate' isn't defined for the type 'ZuraffaCommerceConfig'`
+  (`validate()` had been written early inside the U15 cycle; it was reverted before this
+  cycle so the red is real, then re-added)
+- green: `validate()` returns `Ok` for mock-first and absolute http(s) endpoints with a
+  host, and `AppFailure.boundaryViolation` (with a `FieldViolation` on `vendureEndpoint`)
+  otherwise. Suite -> 15 passed
+- refactor: none
+
+## Cycle U10/U11/U14: value preservation and wire round trip
+
+- tests: `an explicit market is preserved exactly`, `a live endpoint is kept and marks the
+  config live`, `the config survives a wire round trip unchanged` (new)
+- test-after admission: these behaviors belong to the Zorphy-generated value class. A
+  deliberate mutant would mean hand-editing generated output, which the constitution
+  bans, so no honest red is possible here. They are pinned as regression tests instead
+  and recorded as test-after, not as red-green cycles.
+- green: 6 passed in `test/config_test.dart`. Suite -> 18 passed
+- refactor: none

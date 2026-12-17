@@ -60,12 +60,12 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 | id  | behavior                                                                 | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
 | U9  | The default constructor is mock-first: USD market, null endpoint           | A5, FR-009 | example | DONE | `test/config_test.dart::the default config is mock-first: USD market, null endpoint` |
-| U10 | `mockFirst(initialMarket: x)` preserves `x` exactly                        | A6, FR-009 | example | PENDING | |
-| U11 | `liveVendure()` keeps an absolute https endpoint and marks itself live     | A7, FR-010 | example | PENDING | |
-| U12 | `liveVendure()` rejects a relative URI with a typed failure                | A7, FR-010 | example | PENDING | |
-| U13 | `liveVendure()` rejects a non-http(s) scheme with a typed failure          | A7, FR-010 | example | PENDING | |
-| U14 | Config survives a Zorphy wire encode/decode round trip unchanged          | A6, FR-009 | example | PENDING | |
-| U15 | `isMockFirst` is true exactly when the endpoint is null (both sides)       | A5, A7, FR-010 | example | PENDING | |
+| U10 | `mockFirst(initialMarket: x)` preserves `x` exactly                        | A6, FR-009 | example | DONE | `test/config_test.dart::an explicit market is preserved exactly` |
+| U11 | `liveVendure()` keeps an absolute https endpoint and marks itself live     | A7, FR-010 | example | DONE | `test/config_test.dart::a live endpoint is kept and marks the config live` |
+| U12 | `liveVendure()` rejects a relative URI with a typed failure                | A7, FR-010 | example | DONE | `test/config_test.dart::validate accepts absolute http(s) endpoints and rejects others` |
+| U13 | `liveVendure()` rejects a non-http(s) scheme with a typed failure          | A7, FR-010 | example | DONE | `test/config_test.dart::validate accepts absolute http(s) endpoints and rejects others` |
+| U14 | Config survives a Zorphy wire encode/decode round trip unchanged          | A6, FR-009 | example | DONE | `test/config_test.dart::the config survives a wire round trip unchanged` |
+| U15 | `isMockFirst` is true exactly when the endpoint is null (both sides)       | A5, A7, FR-010 | example | DONE | `test/config_test.dart::isMockFirst is true exactly when the endpoint is null` |
 
 ### `lib/src/ports/commerce_browser_agent_port.dart`
 
