@@ -89,3 +89,19 @@ suite after U1: 00:41 +42 ~3: All tests passed!
 - pins: `test/commerce_barrel_test.dart` references all 14 archetypes and two
   intents through the barrel; the api golden was regenerated.
 - suite: 63 passed, 3 skipped; acceptance: 7 passed.
+
+## Slice: catalog use cases generated (bodies pending)
+
+- `zfa make repository:StoreProduct --only --store` -> store-bound repository + datasource.
+- `zfa make usecase:BrowseCollection --only --spec '{"outputType":"StoreProductList","intentType":"BrowseCollectionIntent","dependencies":["StoreProductRepository"]}'`
+  and the same for `SearchCatalog` -> use case + generated test per use case.
+- the usecase plugin's spec contract (read from `zuraffa_codegen/lib/src/make/plugin_from_step.dart`):
+  `outputType` defaults to the target, `intentType` to `Update<target>`, `dependencies`
+  to `<target>Repository`; `outputType` must resolve to exactly ONE named type (a
+  generic like `List<StoreProduct>` is rejected), hence the `StoreProductList`
+  typedef. A phase is `{name, inputType, outputType, serviceField, executeMethod}`.
+- generated tests are skipped with `scaffold: wire the generated use-case body`: the
+  body is a stub until a phase names a repository method matching the intent.
+- next: align repository methods with the intents (or declare matching phases),
+  then drive U11-U15.
+- analyzer: clean over example lib+test.
