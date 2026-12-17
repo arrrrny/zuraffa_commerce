@@ -446,3 +446,20 @@ guard it instead.
 | U8 | pinning existing resolution | deliberate mutant (hide removed -> ambiguity error) |
 
 Not accepted, still open: the A12/A14/A15/A17/A19 criteria.
+
+## Cycles U41/U42: dedupe in the live chain
+
+- tests: `test/bundle_dedupe_test.dart` - two concurrent identical queries share one
+  transport send (U41); two concurrent mutations are never deduped (U42), using a
+  held transport so the calls really overlap.
+- red: `Expected: <1>` / `Actual: <2>` (no dedupe in the chain).
+- green: `DedupeMiddleware` added between bulkhead and retry, keyed on the request
+  digest for idempotent requests and a unique key otherwise. Suite -> 43 passed, 3 skipped.
+- remaining FR-013 gap: store cache, chained failure classifier, flight recorder.
+
+## Review rebuttal (recorded, not fixed)
+
+- The pool review claimed `flutter test` does not read `dart_test.yaml`. On
+  Flutter 3.50.1 it does: `flutter test test/acceptance/umbrella_import_test.dart`
+  reports `Skip: outer-loop acceptance: run with --tags acceptance --run-skipped`
+  and `All tests skipped`. No change made.

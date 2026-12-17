@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/src/bundle/fake_graphql_transport.dart';
 import 'package:zuraffa_commerce/src/bundle/zuraffa_commerce_bundle.dart';
 import 'package:zuraffa_commerce/src/bundle/zuraffa_commerce_config/zuraffa_commerce_config.dart';
-import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_graphql/zuraffa_graphql.dart';
 
@@ -127,31 +126,6 @@ void main() {
       live.modules.map((module) => module.id),
       mock.modules.map((module) => module.id),
     );
-  });
-
-  test('concurrent identical queries coalesce before the transport', () async {
-    final transport = FakeGraphqlTransport();
-    final bundle = ZuraffaCommerceBundle(
-      config: ZuraffaCommerceConfig(
-        vendureEndpoint: Uri.parse('https://shop.example/shop-api'),
-      ),
-      graphqlTransport: transport,
-    );
-    final context = ZfaContext.root();
-    expect(await bundle.start(context), isA<Ok<void, AppFailure>>());
-
-    final module = bundle.modules.single as GraphqlModule;
-    final operation =
-        GraphqlOperation<Map<String, Object?>, Map<String, Object?>>(
-          document: '{ __typename }',
-          decodeData: (data) => BoundaryOk<Map<String, Object?>>(data),
-        );
-    final first = module.port.execute(operation, context: context);
-    final second = module.port.execute(operation, context: context);
-    await Future.wait(<Future<Object?>>[first, second]);
-
-    expect(transport.sends, 1, reason: 'the in-flight duplicate coalesced');
-    await bundle.stop();
   });
 
   test('stop tolerates a throwing child and still stops the rest', () async {

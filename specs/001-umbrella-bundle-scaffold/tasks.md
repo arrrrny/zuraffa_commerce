@@ -262,3 +262,5 @@ Each story lands as an independently verifiable increment on the same feature br
 - [ ] T077 [BLOCKED] Re-add the vendure export (U37) in `lib/commerce.dart` when `arrrrny/zuraffa_vendure#35` lands; prove with `flutter test test/commerce_barrel_test.dart`
 
 ## Notes
+
+- [ ] T078 [MED] Wire the store cache, chained failure classifier and flight recorder into the live GraphQL chain (the rest of FR-013); prove with a suite run and the middleware-order test
