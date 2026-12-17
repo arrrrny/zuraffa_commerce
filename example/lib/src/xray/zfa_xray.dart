@@ -9,6 +9,9 @@ import 'package:flutter/foundation.dart';
 final class ZfaXray {
   ZfaXray({bool? enabled}) : _enabled = enabled ?? (kDebugMode || kProfileMode);
 
+  /// The attached probe, or `null` in release builds and before composition.
+  static ZfaXray? current;
+
   final bool _enabled;
   final List<String> _routes = <String>[];
   final Map<String, Object?> _store = <String, Object?>{};
@@ -34,6 +37,7 @@ final class ZfaXray {
     required Map<String, Object?> store,
   }) {
     if (!_enabled) return;
+    current = this;
     _routes
       ..clear()
       ..addAll(routeStack);
@@ -45,6 +49,7 @@ final class ZfaXray {
 
   /// Unregisters everything; idempotent.
   void dispose() {
+    if (identical(current, this)) current = null;
     _routes.clear();
     _tree = null;
     _store.clear();

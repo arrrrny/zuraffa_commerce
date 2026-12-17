@@ -27,7 +27,7 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 | A8  | An unreachable live endpoint yields a typed `AppFailure`, never an uncaught exception                  | US2.4, FR-013 | example | DONE | `test/acceptance/bundle_swap_test.dart::A8: an unreachable endpoint answers a typed failure` |
 | A9  | The browser port resolves with no private package and honors all five scenario states                  | US2.5, FR-014 | example | DONE | `test/acceptance/bundle_swap_test.dart::A9: the browser port honors all five scenario states` |
 | A10 | The example app boots through the bootstrap and mounts the initial tab                                  | US3.1, FR-015 | example | DONE | `example/test/widget_test.dart::boots and mounts the home tab of the five-tab shell` |
-| A11 | In debug/profile the X-Ray probe reports route, UI tree and store snapshot                              | US3.2, FR-018 | example | PENDING | |
+| A11 | In debug/profile the X-Ray probe reports route, UI tree and store snapshot                              | US3.2, FR-018 | example | DONE | `example/test/widget_test.dart::the X-Ray probe reports the mounted route and unregisters` |
 | A12 | A release build retains zero X-Ray extensions or inspector state (`ZFA020`)                              | US3.3, FR-020 | example | PENDING | |
 | A13 | The example dependency graph contains none of the seven banned packages                                 | US3.4, FR-016 | example | DONE | `test/gates/gates_test.dart::root and example manifests contain no banned package` |
 | A14 | The example's domain/application layers are generated-only (`zfa doctor`/`audit` clean)                  | US3.5, FR-017 | example | PENDING | |

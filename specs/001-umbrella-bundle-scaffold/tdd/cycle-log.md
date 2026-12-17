@@ -389,3 +389,13 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
   until ZC-003 generates the routed delegate.
 - no mutant applied: the parser is not this feature's code to mutate.
 - example suite -> 12 passed
+
+## Cycle A11: the X-Ray probe reports the mounted route in the real app
+
+- test: `example/test/widget_test.dart::the X-Ray probe reports the mounted route and
+  unregisters` (new)
+- red: `Error: Member not found: 'current'` (four references)
+- green: `ZfaXray` gained a static `current` registry (set on attach only when
+  enabled, cleared on dispose) and `CommerceTabShell` attaches it on mount,
+  re-attaches on tab change, and disposes it on teardown. Example suite -> 14 passed
+- refactor: none

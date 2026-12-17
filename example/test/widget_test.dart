@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce_example/app.dart';
+import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
 
 void main() {
   testWidgets('boots and mounts the home tab of the five-tab shell', (
@@ -22,5 +23,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Cart tab'), findsOneWidget);
+  });
+
+  testWidgets('the X-Ray probe reports the mounted route and unregisters', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+
+    expect(ZfaXray.current, isNotNull);
+    expect(ZfaXray.current!.routeStack, <String>['/home']);
+
+    await tester.tap(find.text('Cart'));
+    await tester.pumpAndSettle();
+    expect(ZfaXray.current!.routeStack, <String>['/cart']);
+
+    // Leaving the app unregisters the probe.
+    await tester.pumpWidget(const SizedBox());
+    expect(ZfaXray.current, isNull);
   });
 }
