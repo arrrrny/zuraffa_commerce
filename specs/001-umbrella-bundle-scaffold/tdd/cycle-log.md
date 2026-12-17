@@ -463,3 +463,17 @@ Not accepted, still open: the A12/A14/A15/A17/A19 criteria.
   Flutter 3.50.1 it does: `flutter test test/acceptance/umbrella_import_test.dart`
   reports `Skip: outer-loop acceptance: run with --tags acceptance --run-skipped`
   and `All tests skipped`. No change made.
+
+## Cycle U37: the vendure export is unblocked
+
+- zuraffa_vendure#35 closed upstream; the local checkout was fast-forwarded
+  (master -> 3d45732) and `dart analyze lib` reports 0 issues after `pub get`.
+- The local zorphy_annotation checkout (3.9.5) lacks `ZorphyValueDescriptor`, which
+  vendure's generated parts need (its constraint is ^3.9.6); the machine-local
+  override for zorphy_annotation was dropped in favor of the published 3.9.6.
+- `commerce.dart` now exports `package:vendure/vendure.dart` hiding
+  `GraphqlOperation`; the barrel test references `VendureClient` and the `vendure`
+  package again.
+- Composing the ROOT surfaced vendure-vs-plugins collisions (`Permission`, `Role*`,
+  `Product*`); resolved under the documented first-owner rule and pinned.
+- root suite: 43 passed, 3 skipped; acceptance: 7 passed.
