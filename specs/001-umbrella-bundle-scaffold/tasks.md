@@ -116,7 +116,7 @@
 
 ### Tests for User Story 3 (REQUIRED)
 
-- [ ] T035 [P] [US3] [A13] [U35] Red test: dependency graph contains none of the banned packages in `test/banned_dependencies_test.dart` (root and `example/`)
+- [X] T035 [P] [US3] [A13] [U35] Red test: dependency graph contains none of the banned packages in `test/banned_dependencies_test.dart` (root and `example/`)
 - [ ] T036 [P] [US3] [A10] [A15] [U31] Red test: Day-1 bootstrap smoke E2E (boot + initial tab mount via `XrayTestClient`) in `example/test/xray/bootstrap_smoke_test.dart` (widget host) and `example/test/xray/bootstrap_smoke_vm_test.dart` (VM host)
 - [ ] T037 [P] [US3] [A12] [U28] Red test: release-mode audit asserts zero X-Ray extensions/inspector state (`ZFA020`) in `example/test/xray/release_audit_test.dart`
 - [ ] T038 [P] [US3] [A14] Red test: generated-layer audit (`zfa doctor`/`zfa audit`) finds zero hand-written domain/application classes in `example/`
@@ -143,13 +143,13 @@
 
 ### Tests for User Story 4 (REQUIRED)
 
-- [ ] T046 [P] [US4] [A16] [U34] Red gate test: adding a public symbol without regenerating `api.txt` fails the API check in `test/gates/api_golden_test.dart`
+- [X] T046 [P] [US4] [A16] [U34] Red gate test: adding a public symbol without regenerating `api.txt` fails the API check in `test/gates/api_golden_test.dart`
 - [ ] T047 [P] [US4] [A4] [U33] Red gate test: adding `dependency_overrides` to the published manifest fails `zci manifest-check` in `test/gates/manifest_hygiene_test.dart`
 
 ### Implementation for User Story 4
 
 - [ ] T048 [US4] [U34] Record `api.txt` with `api_summary` and wire `--check` into `scripts/local_ci.sh`
-- [ ] T049 [US4] [A18] Write SHA-pinned `.github/workflows/ci.yml` (reusable-flutter + reusable-zuraffa-app) and `.github/workflows/mutation.yml` (`--auto-scope --auto-workspace`, 100% kill floor)
+- [X] T049 [US4] [A18] Write SHA-pinned `.github/workflows/ci.yml` (reusable-flutter + reusable-zuraffa-app) and `.github/workflows/mutation.yml` (`--auto-scope --auto-workspace`, 100% kill floor)
 - [ ] T050 [US4] Run the TDD extension's `zfa tdd verify` gate and record the red-green-refactor evidence in `specs/001-umbrella-bundle-scaffold/tdd/cycle-log.md`
 - [ ] T051 [US4] [U34] Reach 100% line coverage (`zci coverage --min 100`) and 100% mutation kill rate (`zuraffa_mutation_gate`) on the hand-written surfaces, filling any test gaps
 

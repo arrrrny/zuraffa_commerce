@@ -29,12 +29,12 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 | A10 | The example app boots through the bootstrap and mounts the initial tab                                  | US3.1, FR-015 | example | DONE | `example/test/widget_test.dart::boots and mounts the home tab of the five-tab shell` |
 | A11 | In debug/profile the X-Ray probe reports route, UI tree and store snapshot                              | US3.2, FR-018 | example | PENDING | |
 | A12 | A release build retains zero X-Ray extensions or inspector state (`ZFA020`)                              | US3.3, FR-020 | example | PENDING | |
-| A13 | The example dependency graph contains none of the seven banned packages                                 | US3.4, FR-016 | example | PENDING | |
+| A13 | The example dependency graph contains none of the seven banned packages                                 | US3.4, FR-016 | example | DONE | `test/gates/gates_test.dart::root and example manifests contain no banned package` |
 | A14 | The example's domain/application layers are generated-only (`zfa doctor`/`audit` clean)                  | US3.5, FR-017 | example | PENDING | |
 | A15 | The Day-1 smoke suite passes on both the VM host and the widget host                                    | US3.6, FR-019 | example | PENDING | |
-| A16 | A public-surface change without a golden regeneration fails the API check                               | US4.1, FR-021 | example | PENDING | |
+| A16 | A public-surface change without a golden regeneration fails the API check                               | US4.1, FR-021 | example | DONE | `test/gates/gates_test.dart::the API golden matches the public surface` (drift failures observed twice in practice) |
 | A17 | The local CI script passes every gate on a clean checkout                                              | US4.2, FR-030 | example | PENDING | |
-| A18 | CI executes the SHA-pinned reusable Flutter/app and mutation workflows                                  | US4.3, FR-023 | example | PENDING | |
+| A18 | CI executes the SHA-pinned reusable Flutter/app and mutation workflows                                  | US4.3, FR-023 | example | DONE | `test/gates/gates_test.dart::CI is SHA-pinned and local CI wires the fleet gate` |
 | A19 | Pre-commit/pre-push hooks enforce the same gates as CI                                                 | US4.4, FR-022 | example | PENDING | |
 
 ## Inner loop: unit behaviors
