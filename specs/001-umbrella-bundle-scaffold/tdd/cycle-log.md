@@ -43,3 +43,21 @@ Append-only evidence. One entry per red→green cycle, written by the loop
   -> 4 passed, 0 failed
 - refactor: none needed, exports-only files
 - commit: `ef79e9f`
+
+## Cycle U2: commerce.dart exports the core and GraphQL package group
+
+- test: `test/commerce_barrel_test.dart::commerce.dart exports the core and commerce package group` (new)
+- red: `flutter test test/commerce_barrel_test.dart --plain-name "commerce.dart exports the core and commerce package group"`
+  -> `Error: Undefined name 'ZfaModule'` / `'GraphqlPort'` / `'VendureClient'` (compilation failed)
+- discovered mid-cycle: exporting `package:vendure/vendure.dart` cannot compile against
+  the current fleet - `VendureClient` no longer implements `GraphqlPort`
+  (`subscribe` return type and parameters diverge) and `VendureModule` uses removed
+  `parse:` / `config:` parameters. This is the plan's known upstream blocker
+  `zuraffa_vendure#35` (`arrrrny/zuraffa_vendure`), out of scope to fix here.
+- resolution: split, reported - U2 now covers the core/GraphQL group; `U37`
+  (vendure export) appended as BLOCKED with the upstream issue; `U38` (bundle/config
+  re-export through the barrel) appended as PENDING for US2.
+- green: `lib/commerce.dart` exports `zorphy_annotation`, `zuraffa`, `zuraffa_core`,
+  `zuraffa_graphql`. Suite `flutter test --exclude-tags acceptance` -> 5 passed, 0 failed
+- refactor: none, export list only
+- commit: `65c0ae6`
