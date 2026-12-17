@@ -73,7 +73,8 @@ final class ZuraffaCommerceBundle extends ZfaModule {
 
   @override
   Set<String> get dependsOn => <String>{
-    for (final child in _children) child.id,
+    // Only EXTERNAL ids: the children are composed inside this bundle, so the
+    // bootstrap must not look for them as separately registered modules.
     for (final child in _children) ...child.dependsOn,
   };
 

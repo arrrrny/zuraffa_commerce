@@ -36,7 +36,11 @@ void main() {
     final bundle = ZuraffaCommerceBundle(config: ZuraffaCommerceConfig());
 
     expect(bundle.id, 'zuraffa_commerce');
-    expect(bundle.dependsOn, contains('zuraffa_graphql'));
+    expect(
+      bundle.dependsOn,
+      isNot(contains('zuraffa_graphql')),
+      reason: 'aggregated children are internal, not separately registered',
+    );
     expect(bundle.modules.map((module) => module.id), <String>[
       'zuraffa_graphql',
     ]);

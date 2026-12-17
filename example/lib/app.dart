@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_commerce/zuraffa_commerce.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
 /// The application composition root.
@@ -9,6 +10,9 @@ class ZuraffaCommerceExampleApp extends StatelessWidget {
   static Future<Result<ZuraffaBootstrap, AppFailure>> boot() =>
       ZuraffaBootstrap.run(
         descriptors: const <ZorphyEntityDescriptor>[],
+        modules: <ZfaModule>[
+          ZuraffaCommerceBundle(config: ZuraffaCommerceConfig()),
+        ],
         persistence: const ZfaPersistenceDescriptor.inMemory(),
       );
 

@@ -83,7 +83,8 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 | id  | behavior                                                                       | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
 | U22 | The registered descriptor set equals the contract list                          | A5, FR-011 | example | DONE | `test/bundle_test.dart::registerDescriptors forwards to every child in start order` |
-| U23 | `id` is `zuraffa_commerce` and `dependsOn` names every child module id           | A5, FR-011 | example | DONE | `test/bundle_test.dart::the bundle id and dependency set name its children` |
+| U23 | `id` is `zuraffa_commerce` and `dependsOn` names every child module id           | A5, FR-011 | example | DROPPED | superseded by U40: the bootstrap refused the child id as a missing module |
+| U40 | The bundle's `dependsOn` exposes no aggregated child id (external deps only) | A5, FR-011 | example | DONE | `test/bundle_test.dart::the bundle id and dependency set name its children` |
 | U24 | `start` short-circuits on the first child failure with that `AppFailure`         | A8, FR-013 | example | DONE | `test/bundle_test.dart::start short-circuits on the first child failure` |
 | U25 | `stop` runs in reverse order and is idempotent                                  | A5, FR-011 | example | DONE | `test/bundle_test.dart::stop runs in reverse order and is idempotent` |
 | U26 | Live config swaps only the GraphQL child; all other child ids are identical     | A7, FR-013 | example | DONE | `test/bundle_test.dart::the live config swaps only the GraphQL transport` |

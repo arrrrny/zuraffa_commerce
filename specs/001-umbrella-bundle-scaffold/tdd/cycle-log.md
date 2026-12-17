@@ -364,3 +364,17 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
 - Honest limit: for pure export barrels the compile IS the strongest available
   proof; the finding is mitigated (a real assertion now exists), not eliminated.
 - suite after: 39 passed, 2 skipped
+
+## Cycle U40: the bundle composes its children instead of naming them as dependencies
+
+- discovered by the example booting through the real bundle:
+  `BOOT: Err(PolicyDeniedFailure(message: ZfaModule "zuraffa_commerce" depends on missing
+  module "zuraffa_graphql" ... code: bootstrap.module_missing_dependency))`
+- the old U23 rule ("dependsOn names every child module id") was WRONG: the bootstrap
+  reads dependsOn as "separately registered modules", so a bundle that composes its
+  children must expose only their EXTERNAL ids. U23 is marked DROPPED (superseded);
+  U40 records the corrected behavior and its test flips the assertion.
+- green: `dependsOn` spreads `child.dependsOn` only. The example now boots the real
+  `ZuraffaCommerceBundle` through `ZuraffaBootstrap.run(modules: ...)` and its widget
+  suite passes (11 tests). Root suite 39 passed, 3 skipped.
+- example manifest: `flutter: uses-material-design: true`.
