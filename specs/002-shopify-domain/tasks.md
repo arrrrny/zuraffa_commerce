@@ -23,7 +23,7 @@
 - [X] T001 [U1] [U2] Generate catalog archetypes with `zorphy create` (identities per data-model.md): `Collection(collectionId)`, `StoreProduct(sellerId,sku)` + `handle`, `ProductVariant(sellerId,sku,variantId)`, `InventoryItem(warehouseId,sku)`, `ProductReview(productKey,reviewId)`, `StorefrontPage(slug)` under `lib/src/domain/entities/`
 - [X] T002 [U3] Generate cart/checkout archetypes: `Cart(cartId)`, `CartLine(cartId,variantKey)`, `PromotionRule(promoCode)`, `CheckoutSession(checkoutId)`, `Order(orderId)`, `ReturnClaim(orderId,claimId)` under `lib/src/domain/entities/`
 - [X] T003 [U4] Generate customer/ops archetypes: `CustomerProfile(tenantId,customerId)`, `SupportMessage(threadId,messageId)` under `lib/src/domain/entities/`
-- [ ] T004 [U8] Generate the ten `@ZorphyIntent(replaySafe: true)` commands with `zorphy create --archetype intent --replay-safe` under `lib/src/domain/intents/`
+- [X] T004 [U8] Generate the ten `@ZorphyIntent(replaySafe: true)` commands with `zorphy create --archetype intent --replay-safe` under `lib/src/domain/intents/`
 - [X] T005 [U5] Run `zorphy build` and confirm every archetype has a colocated `.zorphy.dart` part and `zfa doctor` reports clean
 - [ ] T006 Export the generated domain through `lib/commerce.dart` and pin the additions with the existing barrel tests
 

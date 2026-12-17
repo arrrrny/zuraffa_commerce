@@ -65,3 +65,14 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   would mean editing generated output (banned). The generated codec is the
   implementation under test and the tests pin it across all 14 entities.
 - suite after: 00:38 +61 ~3: All tests passed!
+
+## Cycle U8: every command intent declares replaySafe
+
+- generated the ten intents with `zorphy create --archetype intent --replay-safe`
+  (part directives corrected as before, one build). The generated classes expose
+  `bool get replaySafe => true`.
+- test: `test/domain/intent_replay_safe_test.dart` constructs all ten and asserts
+  `replaySafe` is true for each.
+- test-after admission: the intents were generated before the test; the annotation
+  is compile-time metadata whose runtime mirror is the getter this test pins.
+- suite after: 00:41 +62 ~3: All tests passed!

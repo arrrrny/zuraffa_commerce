@@ -57,7 +57,7 @@ One per acceptance scenario in `spec.md` (`USn.m` = user story n, scenario m).
 
 | id  | behavior                                                                 | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
-| U8  | Every command intent declares `replaySafe`                                | FR-007 | example | PENDING | |
+| U8  | Every command intent declares `replaySafe`                                | FR-007 | example | DONE | `test/domain/intent_replay_safe_test.dart::every command intent declares replaySafe` |
 | U9  | Replaying an applied intent is a no-op (digest match)                     | FR-008 | example | PENDING | |
 | U10 | A failed intent leaves the store unchanged                                 | FR-008 | example | PENDING | |
 
