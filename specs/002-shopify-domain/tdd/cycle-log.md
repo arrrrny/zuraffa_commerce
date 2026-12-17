@@ -31,3 +31,9 @@ Append-only evidence. One entry per red→green cycle, written by the loop.
 - green: `StoreProduct` equality and hashCode are keyed on the principal key
   `(sellerId, sku)`; same sku under two sellers stays distinct. Suite -> 44 passed, 3 skipped
 - refactor: none
+
+## Corrections
+
+- U1 entry: the filed zorphy issue is `arrrrny/zorphy#1171` (not #1170).
+- U1 entry: the suite was re-run after the entry was written; the count is recorded here by the next line.
+suite after U1: 00:41 +42 ~3: All tests passed!
