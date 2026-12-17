@@ -399,3 +399,7 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
   enabled, cleared on dispose) and `CommerceTabShell` attaches it on mount,
   re-attaches on tab change, and disposes it on teardown. Example suite -> 14 passed
 - refactor: none
+
+## Corrections
+
+- A11 entry: the example suite count after the cycle is 13 passed (not 14).
