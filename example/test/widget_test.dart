@@ -42,4 +42,18 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     expect(ZfaXray.current, isNull);
   });
+
+  testWidgets('the search tab filters the catalog live', (tester) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Search'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'boot');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Summit Boot'), findsOneWidget);
+    expect(find.text('Trail Runner'), findsNothing);
+  });
 }

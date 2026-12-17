@@ -47,6 +47,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       ];
 
   int _index = 0;
+  String _query = '';
   late final ZfaXray _probe;
 
   @override
@@ -78,6 +79,33 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
               title: Text(product.title),
               subtitle: Text('${product.brand} · ${product.category}'),
             ),
+        ],
+      );
+    }
+    if (_index == 1) {
+      final matches = FakeCatalog.products()
+          .where(
+            (product) =>
+                product.title.toLowerCase().contains(_query.toLowerCase()),
+          )
+          .toList();
+      return Column(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              onChanged: (value) => setState(() => _query = value),
+              decoration: const InputDecoration(hintText: 'Search products'),
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              children: <Widget>[
+                for (final product in matches)
+                  ListTile(title: Text(product.title)),
+              ],
+            ),
+          ),
         ],
       );
     }

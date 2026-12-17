@@ -170,3 +170,12 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   blocked on zuraffa_codegen#947, referenced in the code.
 - `example/test/widget_test.dart` now asserts a seeded product title on the home
   tab (the previous placeholder assertion was corrected with that reason).
+
+## Slice: the Search tab filters the seeded catalog live
+
+- `CommerceTabShell`'s Search surface is a `TextField` + filtered product list.
+- `example/test/widget_test.dart::the search tab filters the catalog live` asserts
+  both directions (the matching product stays, a non-matching one disappears).
+- test-after admission: the filter landed before its test; the deliberate mutant
+  `.contains(_query...)` -> `.contains('')` (match everything) was killed by the test,
+  then restored and re-run green. Suite -> 45 passed, 1 skipped.
