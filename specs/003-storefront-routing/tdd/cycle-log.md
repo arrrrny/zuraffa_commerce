@@ -30,3 +30,7 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
 - `example/test/presentation/async_slice_view_test.dart` pins all five plus the
   refreshing-keeps-data and failure-surfaces-stale rules (U6, U7).
 - test-after admission: the widget landed before the test.
+
+## Blocked: SDUI document model (A1-A4, U1-U5)
+
+- The plan names `UiScreenDocument`/`UiNode`, which `zuraffa_ui` 8.0.0-dev.45 does not export (misfire M14). The behaviors stay PENDING rather than hand-inventing a subsystem the constitution says must be generated.
