@@ -1,4 +1,2 @@
-# Replay the seeded feature: `zfa make --all --from chain.yaml`
-steps:
-  - entity:Workout
-  - repository:Workout
+# The commerce domain is generated with the zorphy/zfa commands recorded in
+# specs/002-shopify-domain and the tdd cycle log; this scaffold chain is retired.
