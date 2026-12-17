@@ -75,7 +75,7 @@
 - [X] T020 [P] [US1] [U4] Implement `lib/plugins.dart` exporting auth, session, purchase, subscriptions, storage, minio, permissions, notifications, messaging, file_picker, intents, webview, observability and dashboard
 - [X] T021 [P] [US1] [U5] Implement `lib/ai.dart` exporting `zuraffa_agent` and `src/ports/commerce_browser_agent_port.dart`
 - [X] T022 [P] [US1] [U6] Implement `lib/native.dart` exporting `zuraffa_ffi`, `zuraffa_html_to_markdown_ffi`, `zuraffa_wasm`, `zuraffa_ocr`, `zuraffa_tesseract`
-- [ ] T023 [P] [US1] [U7] Implement `lib/testing.dart` exporting `zuraffa_testing` plus mock seeders and `MockScenarioPolicy` fixtures
+- [X] T023 [P] [US1] [U7] Implement `lib/testing.dart` exporting `zuraffa_testing` plus mock seeders and `MockScenarioPolicy` fixtures
 - [X] T024 [US1] [U1] Implement `lib/zuraffa_commerce.dart` re-exporting exactly the six sub-barrels (depends on T018–T023)
 
 **Checkpoint**: US1 green in isolation; no UI or bundle needed to verify the import surface.

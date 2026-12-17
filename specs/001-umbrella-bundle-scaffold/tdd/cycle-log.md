@@ -122,3 +122,15 @@ Append-only evidence. One entry per red→green cycle, written by the loop
 
 - U5 entry's commit placeholder resolves to `fe396bf`.
 - U6 entry's commit placeholder resolves to `25ffc2a`.
+
+## Cycle U7: testing.dart exports the testing library
+
+- test: `test/testing_barrel_test.dart::testing.dart exports the testing library` (new)
+- red: `flutter test test/testing_barrel_test.dart`
+  -> `Error: Undefined name 'ZfaWorldDifferentialGate'` (compilation failed)
+- green: `lib/testing.dart` exports `package:zuraffa/zuraffa_testing.dart` (which
+  re-exports `zuraffa_core/testing.dart`). Suite -> 10 passed, 0 failed
+- refactor: none
+- note: the commerce mock seeders / scenario fixtures are test-side helpers
+  (`test/support/fixtures.dart`) and are not part of the published barrel; the
+  behavior text was narrowed to the publishable surface.
