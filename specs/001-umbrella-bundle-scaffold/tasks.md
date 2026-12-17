@@ -250,7 +250,7 @@ Each story lands as an independently verifiable increment on the same feature br
 
 **The feature is not done until the blocking findings below are cleared.** (Verdict: FAIL - see `tdd/verification.md`.)
 
-- [ ] T068 [HIGH] Replace the vacuous barrel-surface assertions (finding 1) with distinguishing assertions or an explicit compile-time rationale in `test/acceptance/umbrella_import_test.dart` and `test/*_barrel_test.dart`; prove with `flutter test`
+- [X] T068 [HIGH] Replace the vacuous barrel-surface assertions (finding 1) with distinguishing assertions or an explicit compile-time rationale in `test/acceptance/umbrella_import_test.dart` and `test/*_barrel_test.dart`; prove with `flutter test`
 - [ ] T069 [HIGH] Add the US2 acceptance tests A5-A9 through the public barrels (mock-first boot with zero network, market carry, live swap, unreachable endpoint typed failure, port five states) in `test/acceptance/bundle_swap_test.dart`; prove with `flutter test --tags acceptance --run-skipped`
 - [ ] T070 [HIGH] Add the US3/US4 acceptance tests A11-A19 (probe visibility, release audit, banned deps, generated layers, smoke hosts, API golden gate, local CI, CI wiring, hooks) in `test/acceptance/` and `example/test/acceptance/`; prove with `flutter test --tags acceptance --run-skipped`
 - [X] T071 [MED] Cover `FakeGraphqlTransport` (finding 3): send with/without a scripted response, subscribe, idempotent close in `test/fake_graphql_transport_test.dart`; prove with `flutter test --coverage` showing `lib/src/bundle/fake_graphql_transport.dart` fully hit

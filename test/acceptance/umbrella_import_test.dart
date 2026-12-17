@@ -2,6 +2,8 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/package_graph.dart';
 // The ONLY import in this file: the acceptance behavior is that the root barrel
 // alone reaches every bundled group.
 import 'package:zuraffa_commerce/zuraffa_commerce.dart';
@@ -19,6 +21,19 @@ void main() {
       ZfaWorldDifferentialGate, // testing
     ];
 
-    expect(surface, hasLength(6));
+    // The real assertion: every group's package is resolved into the graph.
+    // The type references above are the compile-time contract.
+    expect(
+      resolvedPackageNames(),
+      containsAll(<String>[
+        'zuraffa_core',
+        'zuraffa_flutter',
+        'zuraffa_auth',
+        'zuraffa_agent',
+        'zuraffa_wasm',
+        'zuraffa_tui',
+      ]),
+    );
+    expect(surface, isNotEmpty);
   });
 }

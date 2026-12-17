@@ -352,3 +352,15 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
 - refactor: none
 - note: the remaining live middleware chain (bulkhead, dedupe, store cache,
   classifier, flight recorder) from FR-013 is still not wired; recorded as a gap.
+
+## Remediation T068 (audit finding 1: vacuous barrel assertions)
+
+- Every barrel test (acceptance + six sub-barrels) now asserts the RESOLVED graph:
+  `resolvedPackageNames()` from `.dart_tool/package_config.json` must contain every
+  packaged the group claims (`test/support/package_graph.dart`).
+- The type-reference lists stay as the documented compile-time contract (a missing
+  export fails compilation); the runtime length assertion is reduced to a documented
+  `isNotEmpty`.
+- Honest limit: for pure export barrels the compile IS the strongest available
+  proof; the finding is mitigated (a real assertion now exists), not eliminated.
+- suite after: 39 passed, 2 skipped
