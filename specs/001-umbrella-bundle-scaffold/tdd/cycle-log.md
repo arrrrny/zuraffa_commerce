@@ -429,3 +429,20 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
 - remaining FR-013 gap, recorded: dedupe, store cache, chained failure classifier
   and flight recorder are not yet wired.
 - suite: 41 passed, 3 skipped; acceptance: 7 passed.
+
+## T076: accepted deviations for test-after behaviors
+
+Each entry is a behavior whose test was written after its implementation. A red
+was not honestly possible for the stated reason; the proof column says what does
+guard it instead.
+
+| Behavior | Reason no red was possible | Guard today |
+| --- | --- | --- |
+| U10, U11, U14 | Zorphy-generated value class; a mutant would mean hand-editing generated output (banned) | wire round-trip and market-preservation pins; regeneration drift caught by `zfa doctor` |
+| U22-U26 | bundle written as one seam before its tests; all passing first run | deliberate mutants: short-circuit removed, stop order reversed, transport selection inverted - all killed |
+| U31 | shell widget written before its widget tests | widget tests assert five destinations, initial surface and tab switching |
+| U33 | manifest pin, green by construction | it fails on any banned/private/override addition (observed with the local overrides present) |
+| U21 | pinning existing resolution; first run failed on a prose match and was tightened | `test/export_conflicts_test.dart` + package-config assertion |
+| U8 | pinning existing resolution | deliberate mutant (hide removed -> ambiguity error) |
+
+Not accepted, still open: the A12/A14/A15/A17/A19 criteria.
