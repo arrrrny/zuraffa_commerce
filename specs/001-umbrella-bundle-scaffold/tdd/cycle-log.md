@@ -205,3 +205,34 @@ Append-only evidence. One entry per red→green cycle, written by the loop
   and recorded as test-after, not as red-green cycles.
 - green: 6 passed in `test/config_test.dart`. Suite -> 18 passed
 - refactor: none
+
+## Cycles U16-U20: the five mock scenario states on CommerceBrowserAgentPort
+
+Each state was one cycle: test appended -> red observed -> one branch implemented -> green.
+
+- U16 happyPath: red `Method not found: 'MockCommerceBrowserAgentPort'` (the seam did not
+  exist); green with `checkCompetitorPrice` returning an `Ok` record carrying the injected
+  clock instant.
+- U17 failure: red `UnimplementedError: probeSupplierStock is not driven yet`; green with
+  `Err(AppFailure.network(code: 'mock.failure'))` on the stock probe.
+- U18 timeout: red `UnimplementedError: CommerceScenarioState.timeout is not driven yet`;
+  green awaiting the injected `timeoutDelay` then `Err(AppFailure.timeout(...))`.
+- U19 cancelled: red `UnimplementedError: ... cancelled ...`; green with
+  `Err(AppFailure.cancelled(...))`.
+- U20 empty: red `UnimplementedError: ... empty ...`; green with `Ok(null)` on both methods.
+- refactor while green: the two hand-built switches had drifted, so the policy moved into
+  one generic `_play<T>({required T Function() happyPath})`; the port test file re-run
+  green after the extraction. This also unified the remaining states across both methods.
+- note: the fleet's `MockScenarioPolicy` is an agent-scoped union, not the plan's five
+  commerce states; `CommerceScenarioState` is the commerce equivalent, documented in the
+  port file.
+
+## Cycle U21: no private-registry type in the port
+
+- test: `test/commerce_browser_agent_port_test.dart::no port signature references a private-registry type` (new)
+- red: first run failed on the source scan because the doc comment itself mentioned
+  `zuraffa_browser_*`; the assertion was tightened to `package:zuraffa_browser` imports
+  (a test correction with a stated reason - it was matching prose, not code) and to the
+  resolved `.dart_tool/package_config.json` (zero `zuraffa_browser` packages).
+- green: no implementation change needed; the pin is the deliverable.
+- refactor: none

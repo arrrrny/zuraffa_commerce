@@ -71,12 +71,12 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 
 | id  | behavior                                                                       | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
-| U16 | `checkCompetitorPrice` returns `Ok` with a price on `happyPath`                  | A9, FR-014 | example | PENDING | |
-| U17 | `probeSupplierStock` returns the specific `AppFailure` on `failure`             | A9, FR-014 | example | PENDING | |
-| U18 | `timeout` resolves to a timeout failure within the bounded budget               | A9, FR-014 | example | PENDING | |
-| U19 | `cancelled` resolves to a cancelled failure                                     | A9, FR-014 | example | PENDING | |
-| U20 | `empty` yields an empty result instead of throwing                              | A9, FR-014 | example | PENDING | |
-| U21 | No port signature references a private-registry type                            | A9, FR-014 | example | PENDING | |
+| U16 | `checkCompetitorPrice` returns `Ok` with a price on `happyPath`                  | A9, FR-014 | example | DONE | `test/commerce_browser_agent_port_test.dart::checkCompetitorPrice returns a price on happyPath` |
+| U17 | `probeSupplierStock` returns the specific `AppFailure` on `failure`             | A9, FR-014 | example | DONE | `test/commerce_browser_agent_port_test.dart::probeSupplierStock returns the specific AppFailure on failure` |
+| U18 | `timeout` resolves to a timeout failure within the bounded budget               | A9, FR-014 | example | DONE | `test/commerce_browser_agent_port_test.dart::timeout resolves to a timeout failure within the bounded budget` |
+| U19 | `cancelled` resolves to a cancelled failure                                     | A9, FR-014 | example | DONE | `test/commerce_browser_agent_port_test.dart::cancelled resolves to a cancelled failure` |
+| U20 | `empty` yields an empty result instead of throwing                              | A9, FR-014 | example | DONE | `test/commerce_browser_agent_port_test.dart::empty yields an empty result instead of throwing` |
+| U21 | No port signature references a private-registry type                            | A9, FR-014 | example | DONE | `test/commerce_browser_agent_port_test.dart::no port signature references a private-registry type` |
 
 ### `lib/src/bundle/zuraffa_commerce_bundle.dart`
 
