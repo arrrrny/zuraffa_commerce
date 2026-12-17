@@ -24393,7 +24393,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     startSyncWorker (method: Result@1<ZfaSyncWorker<T, K>, AppFailure> Function<T extends ZorphyEntityBase<K>, K>(ZfaSyncOutbox<T, K>, ClockService, {ZfaSyncDrainPolicy policy = ZfaSyncDrainPolicy.manual()}))
     supervise (method: Future<void> Function())
   ZuraffaCommerceBundle (class extends ZfaModule, final):
-    new (constructor: ZuraffaCommerceBundle Function({List<ZfaModule>? children, required ZuraffaCommerceConfig config, GraphqlTransport? graphqlTransport}))
+    new (constructor: ZuraffaCommerceBundle Function({List<ZfaModule>? children, ZfaClock? clock, required ZuraffaCommerceConfig config, GraphqlTransport? graphqlTransport}))
     config (getter: ZuraffaCommerceConfig)
     dependsOn (getter: Set<String>)
     graphqlTransport (getter: GraphqlTransport)
