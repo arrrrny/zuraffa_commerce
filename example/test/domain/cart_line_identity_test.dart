@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_commerce/src/domain/entities/cart_line/cart_line.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/cart_line/cart_line.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 void main() {

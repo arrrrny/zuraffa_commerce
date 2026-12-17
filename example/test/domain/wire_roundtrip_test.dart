@@ -1,19 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
-import 'package:zuraffa_commerce/src/domain/entities/cart/cart.dart';
-import 'package:zuraffa_commerce/src/domain/entities/cart_line/cart_line.dart';
-import 'package:zuraffa_commerce/src/domain/entities/checkout_session/checkout_session.dart';
-import 'package:zuraffa_commerce/src/domain/entities/collection/collection.dart';
-import 'package:zuraffa_commerce/src/domain/entities/customer_profile/customer_profile.dart';
-import 'package:zuraffa_commerce/src/domain/entities/inventory_item/inventory_item.dart';
-import 'package:zuraffa_commerce/src/domain/entities/order/order.dart';
-import 'package:zuraffa_commerce/src/domain/entities/product_review/product_review.dart';
-import 'package:zuraffa_commerce/src/domain/entities/product_variant/product_variant.dart';
-import 'package:zuraffa_commerce/src/domain/entities/promotion_rule/promotion_rule.dart';
-import 'package:zuraffa_commerce/src/domain/entities/return_claim/return_claim.dart';
-import 'package:zuraffa_commerce/src/domain/entities/store_product/store_product.dart';
-import 'package:zuraffa_commerce/src/domain/entities/storefront_page/storefront_page.dart';
-import 'package:zuraffa_commerce/src/domain/entities/support_message/support_message.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/cart/cart.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/cart_line/cart_line.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/checkout_session/checkout_session.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/collection/collection.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/customer_profile/customer_profile.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/inventory_item/inventory_item.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/order/order.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/product_review/product_review.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/product_variant/product_variant.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/promotion_rule/promotion_rule.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/return_claim/return_claim.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/store_product/store_product.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/storefront_page/storefront_page.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/support_message/support_message.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 void main() {

@@ -35,7 +35,7 @@ void main() {
     final root = File('lib/zuraffa_commerce.dart').readAsStringSync();
 
     for (final hidden in <String>[
-      'hide MockScenarioPolicy, SessionService, StoreProduct',
+      'hide MockScenarioPolicy, SessionService',
       'hide IsolateComputePool',
     ]) {
       expect(root, contains(hidden), reason: '$hidden must stay pinned');

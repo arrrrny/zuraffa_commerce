@@ -2,8 +2,10 @@
 
 import 'dart:async';
 
+import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
-import 'package:zuraffa_commerce/zuraffa_commerce.dart';
+import '../../domain/entities/store_product/store_product.dart';
 import '../../domain/repositories/store_product_repository.dart';
 
 /// The store-bound `StoreProduct` repository: every read and write

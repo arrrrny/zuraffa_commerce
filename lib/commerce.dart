@@ -16,4 +16,3 @@ export 'package:zuraffa_graphql/zuraffa_graphql.dart';
 export 'src/bundle/zuraffa_commerce_bundle.dart';
 export 'src/bundle/zuraffa_commerce_config/zuraffa_commerce_config.dart';
 export 'src/bundle/zuraffa_commerce_config/zuraffa_commerce_config_x.dart';
-export 'src/domain/domain.dart';

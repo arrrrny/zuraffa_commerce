@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_commerce/src/domain/entities/store_product/store_product.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/store_product/store_product.dart';
 
 void main() {
   test('StoreProduct equality keys on (sellerId, sku)', () {

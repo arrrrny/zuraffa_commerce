@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_commerce/src/domain/entities/customer_profile/customer_profile.dart';
+import 'package:zuraffa_commerce_example/src/domain/entities/customer_profile/customer_profile.dart';
 
 void main() {
   test('CustomerProfile equality keys on (tenantId, customerId)', () {
