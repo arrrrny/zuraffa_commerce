@@ -257,3 +257,18 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
 - U27 stays PENDING: the unreachable-endpoint request path needs the full
   circuit-breaker middleware chain over a live transport; deferred, not dropped.
 - suite after the slice: 29 passed, 0 failed
+
+## Cycle U38: commerce.dart re-exports the bundle and the config
+
+- test: `test/commerce_barrel_test.dart::commerce.dart re-exports the bundle and the config` (new)
+- red: `Error: Undefined name 'ZuraffaCommerceBundle'` / `'ZuraffaCommerceConfig'`
+- green: commerce.dart exports `src/bundle/zuraffa_commerce_bundle.dart`,
+  `..._config.dart` and `..._config_x.dart`. Suite -> 30 passed
+- refactor: none
+
+## Cycle U39: ai.dart exports CommerceBrowserAgentPort
+
+- test: `test/ai_barrel_test.dart` extended with `CommerceBrowserAgentPort`
+- red: `Error: Undefined name 'CommerceBrowserAgentPort'`
+- green: ai.dart exports `src/ports/commerce_browser_agent_port.dart`. Suite -> 30 passed
+- refactor: none

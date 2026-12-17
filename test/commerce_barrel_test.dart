@@ -9,4 +9,10 @@ void main() {
 
     expect(surface, hasLength(2));
   });
+
+  test('commerce.dart re-exports the bundle and the config', () {
+    final surface = <Type>[ZuraffaCommerceBundle, ZuraffaCommerceConfig];
+
+    expect(surface, hasLength(2));
+  });
 }
