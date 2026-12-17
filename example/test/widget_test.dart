@@ -115,4 +115,23 @@ void main() {
     expect(find.text('No products in this scenario'), findsOneWidget);
     expect(find.text('Trail Runner'), findsNothing);
   });
+
+  testWidgets('the market switch re-renders prices', (tester) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+    expect(find.textContaining('129.99 USD'), findsWidgets);
+
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('JPY · JP').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('1899 JPY'), findsWidgets);
+    expect(find.textContaining('USD'), findsNothing);
+  });
 }

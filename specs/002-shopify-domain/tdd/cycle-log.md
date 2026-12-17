@@ -223,3 +223,15 @@ suite after U1: 00:41 +42 ~3: All tests passed!
 - `example/test/widget_test.dart::the dashboard scenario state drives the home tab`
   switches to `empty` and asserts Home shows the empty message with no products.
 - test-after admission: the wiring landed before the test (established pattern).
+
+## Slice: market-aware money formatting
+
+- `example/lib/src/presentation/money_format.dart` formats `ZfaMoney` by the
+  currency's ISO-4217 minor-unit digits with pure integer math.
+- The Home catalog subtitle now shows the price in the selected market's currency.
+- `example/test/presentation/money_format_test.dart` pins USD/TRY (2 digits), JPY
+  (0), KWD (3) and a negative amount. The negative case FAILED first (`-4.01`):
+  Dart's `~/` truncates toward zero while `%` is non-negative, so the sign is now
+  split before formatting -> `-4.99`. A real red-green cycle.
+- `example/test/widget_test.dart::the market switch re-renders prices` switches to
+  JPY and asserts `1899 JPY` with no USD left.

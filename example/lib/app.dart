@@ -4,6 +4,7 @@ import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce/ui.dart';
 
 import 'src/domain/domain.dart';
+import 'src/presentation/money_format.dart';
 
 import 'src/infrastructure/vendure/fake_catalog.dart';
 import 'src/infrastructure/vendure/scenario_driver.dart';
@@ -127,6 +128,14 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     });
   }
 
+  String _marketPrice(StoreProduct product) {
+    final code = ZfaMarketScope.maybeOf(context)?.currencyCode ?? 'USD';
+    final minor = FakeCatalog.priceMinorByCurrency[code];
+    return minor == null
+        ? product.category
+        : formatMoney(ZfaMoney(amountMinor: minor, currencyCode: code));
+  }
+
   int get _totalMinor => _lines.fold(
     0,
     (sum, line) => sum + line.unitPrice.amountMinor * line.quantity,
@@ -153,7 +162,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                             key: ValueKey<String>('product-${product.sku}'),
                             title: Text(product.title),
                             subtitle: Text(
-                              '${product.brand} · ${product.category}',
+                              '${product.brand} · ${_marketPrice(product)}',
                             ),
                             trailing: const Icon(Icons.add_shopping_cart),
                             onTap: () => _addToCart(product),
