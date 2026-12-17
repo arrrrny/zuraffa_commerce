@@ -64,7 +64,7 @@
 ### Tests for User Story 1 (REQUIRED)
 
 - [X] T014 [P] [US1] [A1] [U1] Red test: root barrel re-exports exactly the six sub-barrels in `test/root_barrel_test.dart`
-- [ ] T015 [P] [US1] [A1] [U2] [U3] [U4] [U5] [U6] [U7] Red test: each sub-barrel exposes representative symbols of its group (`zuraffa_core`, `zuraffa_flutter`, `zuraffa_auth`, `zuraffa_agent`, `zuraffa_wasm`, `zuraffa_testing`) in `test/sub_barrels_test.dart`
+- [X] T015 [P] [US1] [A1] [U2] [U3] [U4] [U5] [U6] [U7] Red test: each sub-barrel exposes representative symbols of its group (`zuraffa_core`, `zuraffa_flutter`, `zuraffa_auth`, `zuraffa_agent`, `zuraffa_wasm`, `zuraffa_testing`) in `test/sub_barrels_test.dart`
 - [X] T016 [P] [US1] [A3] [U8] Red test: no symbol is exported by two sub-barrels with conflicting declarations; intentional overlaps pinned in `test/export_conflicts_test.dart`
 - [X] T017 [P] [US1] [A1] Red test: a scratch consumer package depending only on `zuraffa_commerce` compiles with a single root import in `test/consumer_import_test.dart`
 
@@ -239,7 +239,7 @@ Each story lands as an independently verifiable increment on the same feature br
 - [ ] T061 [A11] [U29] Red test: the debug probe registry exposes query, tree and navigate and unregisters on dispose in `example/test/xray/probe_registry_test.dart`
 - [ ] T062 [A17] Run `scripts/local_ci.sh` end-to-end on this branch and fix every failing gate
 - [ ] T063 [A19] Prove the hooksman hooks reject a failing staged change and accept a clean one
-- [ ] T064 [A1] [A2] [A3] [A4] US1 outer-loop checkpoint: every acceptance behavior green before moving to US2
+- [X] T064 [A1] [A2] [A3] [A4] US1 outer-loop checkpoint: every acceptance behavior green before moving to US2
 - [ ] T065 [A5] [A6] [A7] [A8] [A9] US2 outer-loop checkpoint: every acceptance behavior green before moving to US3
 - [ ] T066 [A10] [A11] [A12] [A13] [A14] [A15] US3 outer-loop checkpoint: every acceptance behavior green before moving to US4
 - [ ] T067 [A16] [A17] [A18] [A19] US4 outer-loop checkpoint: every acceptance behavior green before opening the PR
