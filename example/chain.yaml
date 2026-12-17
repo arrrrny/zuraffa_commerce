@@ -1,0 +1,4 @@
+# Replay the seeded feature: `zfa make --all --from chain.yaml`
+steps:
+  - entity:Workout
+  - repository:Workout
