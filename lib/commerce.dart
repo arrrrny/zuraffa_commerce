@@ -10,11 +10,10 @@
 // zuraffa_flutter (ui.dart).
 // where `GraphqlOperation` resolves to zuraffa_graphql's declaration (FR-008).
 library;
-
 export 'package:zorphy_annotation/zorphy_annotation.dart';
 export 'package:zuraffa_core/zuraffa_core.dart';
 export 'package:zuraffa_graphql/zuraffa_graphql.dart';
-
 export 'src/bundle/zuraffa_commerce_bundle.dart';
 export 'src/bundle/zuraffa_commerce_config/zuraffa_commerce_config.dart';
 export 'src/bundle/zuraffa_commerce_config/zuraffa_commerce_config_x.dart';
+export 'src/domain/domain.dart';

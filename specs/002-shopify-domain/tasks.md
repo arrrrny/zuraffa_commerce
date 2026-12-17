@@ -25,7 +25,7 @@
 - [X] T003 [U4] Generate customer/ops archetypes: `CustomerProfile(tenantId,customerId)`, `SupportMessage(threadId,messageId)` under `lib/src/domain/entities/`
 - [X] T004 [U8] Generate the ten `@ZorphyIntent(replaySafe: true)` commands with `zorphy create --archetype intent --replay-safe` under `lib/src/domain/intents/`
 - [X] T005 [U5] Run `zorphy build` and confirm every archetype has a colocated `.zorphy.dart` part and `zfa doctor` reports clean
-- [ ] T006 Export the generated domain through `lib/commerce.dart` and pin the additions with the existing barrel tests
+- [X] T006 Export the generated domain through `lib/commerce.dart` and pin the additions with the existing barrel tests
 
 **Checkpoint**: `zfa doctor` clean; no hand-written entity exists.
 

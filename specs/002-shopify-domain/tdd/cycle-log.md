@@ -76,3 +76,16 @@ suite after U1: 00:41 +42 ~3: All tests passed!
 - test-after admission: the intents were generated before the test; the annotation
   is compile-time metadata whose runtime mirror is the getter this test pins.
 - suite after: 00:41 +62 ~3: All tests passed!
+
+## T006: the generated domain is exported through the umbrella
+
+- `lib/src/domain/domain.dart` exports every generated entity and intent spec;
+  `lib/commerce.dart` re-exports it.
+- `dart analyze lib --fatal-infos`: clean inside the commerce barrel.
+- composing the ROOT barrel surfaced one cross-sub-barrel conflict: `StoreProduct`
+  (our domain vs `zuraffa_purchase`'s `store_api`). Resolved under the documented
+  rule (first sub-barrel owns the name): the root's plugins export hides it, and
+  both pinning tests were extended.
+- pins: `test/commerce_barrel_test.dart` references all 14 archetypes and two
+  intents through the barrel; the api golden was regenerated.
+- suite: 63 passed, 3 skipped; acceptance: 7 passed.

@@ -21,4 +21,29 @@ void main() {
 
     expect(surface, hasLength(2));
   });
+
+  test('commerce.dart re-exports the generated domain', () {
+    // Compile-time contract: every reference fails if the domain leaves the
+    // barrel. Behavior of each archetype is proven by test/domain/*.
+    final surface = <Type>[
+      StoreProduct,
+      ProductVariant,
+      Cart,
+      CartLine,
+      Order,
+      CheckoutSession,
+      ReturnClaim,
+      CustomerProfile,
+      SupportMessage,
+      Collection,
+      InventoryItem,
+      ProductReview,
+      PromotionRule,
+      StorefrontPage,
+      AddToCartIntent,
+      CompleteOrderIntent,
+    ];
+
+    expect(surface, hasLength(16));
+  });
 }
