@@ -32,3 +32,14 @@ Append-only evidence. One entry per red→green cycle, written by the loop
 - green: pending - this is the outer loop; it stays RED until US1-US3 close
 - refactor: pending
 - commit: pending
+
+## Cycle U1: root barrel exports exactly the six sub-barrels
+
+- test: `test/root_barrel_test.dart::the root barrel exports exactly the six sub-barrels` (new)
+- red: `flutter test test/root_barrel_test.dart --plain-name "the root barrel exports exactly the six sub-barrels"`
+  -> `Expected: true` / `Actual: <false>` / `root barrel must exist` (1 failed)
+- green: created `lib/zuraffa_commerce.dart` re-exporting the six sub-barrels plus
+  the six empty sub-barrel files. Suite `flutter test --exclude-tags acceptance`
+  -> 4 passed, 0 failed
+- refactor: none needed, exports-only files
+- commit: `ef79e9f`
