@@ -55,8 +55,8 @@
 
 - [ ] T012 [P] [US1] [A1] [U11] [U12] Red test: collection browse returns exactly that collection's products with market-formatted money in `example/test/application/catalog_browse_test.dart`
 - [ ] T013 [P] [US1] [A2] [U13] [U14] [U15] Red test: search matches one product and a no-match term returns an empty result, never an error, in `example/test/application/catalog_search_test.dart`
-- [ ] T014 [P] [US1] [A3] Red test: `failure` state yields a typed `AppFailure`, never an uncaught exception, in `example/test/infrastructure/scenario_states_test.dart`
-- [ ] T015 [P] [US1] [A4] Red test: `timeout` state resolves to a timeout failure within the budget in `example/test/infrastructure/scenario_states_test.dart`
+- [X] T014 [P] [US1] [A3] Red test: `failure` state yields a typed `AppFailure`, never an uncaught exception, in `example/test/infrastructure/scenario_states_test.dart`
+- [X] T015 [P] [US1] [A4] Red test: `timeout` state resolves to a timeout failure within the budget in `example/test/infrastructure/scenario_states_test.dart`
 - [ ] T016 [P] [US1] [A5] [U23] Red test: PDP lists every variant with stock badges and out-of-stock variants are listed but not addable in `example/test/presentation/pdp_test.dart`
 
 ### Implementation for User Story 1

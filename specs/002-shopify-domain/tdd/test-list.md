@@ -17,9 +17,9 @@ One per acceptance scenario in `spec.md` (`USn.m` = user story n, scenario m).
 | id  | behavior                                                                 | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
 | A1  | Browsing a collection returns exactly its products in market money       | US1.1, FR-001, FR-005 | example | PENDING | |
-| A2  | Search returns the matching product; a no-match term returns empty       | US1.2, FR-009 | example | PENDING | |
-| A3  | `failure` state yields a typed AppFailure, never an uncaught exception   | US1.3, FR-013 | example | PENDING | |
-| A4  | `timeout` state resolves to a timeout failure within the budget          | US1.4, FR-013 | example | PENDING | |
+| A2  | Search returns the matching product; a no-match term returns empty       | US1.2, FR-009 | example | DONE | `example/test/acceptance/catalog_acceptance_test.dart::A2: a no-match search returns an empty result, never an error` |
+| A3  | `failure` state yields a typed AppFailure, never an uncaught exception   | US1.3, FR-013 | example | DONE | `example/test/acceptance/catalog_acceptance_test.dart::A3: the failure state is a typed failure, not a crash` |
+| A4  | `timeout` state resolves to a timeout failure within the budget          | US1.4, FR-013 | example | DONE | `example/test/acceptance/catalog_acceptance_test.dart::A4: the timeout state resolves to a timeout failure` |
 | A5  | PDP lists every variant with stock; out-of-stock listed but not addable   | US1.5, FR-001 | example | PENDING | |
 | A6  | Adding a variant creates one line at quantity 1; total equals its price   | US2.1, FR-002, FR-005 | example | PENDING | |
 | A7  | Adding the same variant twice yields quantity 2, no duplicate line       | US2.2, FR-002 | example | PENDING | |

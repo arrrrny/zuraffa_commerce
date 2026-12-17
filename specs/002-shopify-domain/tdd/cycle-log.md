@@ -246,3 +246,14 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   all variants are listed but none is addable) and the cart test now taps the
   trailing action.
 - test-after admission: the screen landed before its test (established pattern).
+
+## Slice: catalog acceptance A2-A4
+
+- `example/test/acceptance/catalog_acceptance_test.dart` drives the real app:
+  a no-match search yields an empty list with no error (A2), the `failure`
+  scenario shows the typed network failure (A3), and the `timeout` scenario shows
+  the timeout failure (A4).
+- A1 (collection browse) stays PENDING: collections are not modelled in the example
+  surface yet. A5's PDP variants are covered by the widget test.
+- note: two long Write calls reported success without landing; the file was written
+  in shell chunks instead (verified with `ls` before running).
