@@ -58,8 +58,8 @@ suite_baseline: green
 
 | id  | behavior                                                                | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U6  | The five `AsyncSlice` variants map to distinct widgets                 | A7, FR-002 | example | PENDING | |
-| U7  | `refreshing` keeps the previous data visible                          | A7, FR-002 | example | PENDING | |
+| U6  | The five `AsyncSlice` variants map to distinct widgets                 | A7, FR-002 | example | DONE | `example/test/presentation/async_slice_view_test.dart::the five AsyncSlice variants map to distinct widgets` |
+| U7  | `refreshing` keeps the previous data visible                          | A7, FR-002 | example | DONE | `example/test/presentation/async_slice_view_test.dart::refreshing keeps the previous data visible` |
 | U8  | An out-of-stock variant exposes no add action                          | A5, FR-002 | example | PENDING | |
 
 ### `example/lib/src/infrastructure/market/`

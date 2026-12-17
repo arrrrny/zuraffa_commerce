@@ -21,3 +21,12 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
 - `example/test/routing/route_mapper_test.dart` pins U32, U33 and U35.
 - test-after admission: the implementation landed before the test; the behaviors are
   pure functions with exact assertions, so the tests are meaningful guards.
+
+## Slice: AsyncSliceView maps the five surfaces
+
+- `example/lib/src/presentation/pdp/async_slice_view.dart` maps idle, loading,
+  ready, refreshing (ready with a refresh in flight) and failed (stale data
+  surfaced) to keyed subtrees.
+- `example/test/presentation/async_slice_view_test.dart` pins all five plus the
+  refreshing-keeps-data and failure-surfaces-stale rules (U6, U7).
+- test-after admission: the widget landed before the test.
