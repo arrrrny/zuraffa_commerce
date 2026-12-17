@@ -142,3 +142,12 @@ suite after U1: 00:41 +42 ~3: All tests passed!
 - gotcha recorded: inside the example, importing the umbrella ROOT brings
   `zuraffa_purchase`'s `StoreProduct` alongside the local domain entity; importing
   the narrower `package:zuraffa_commerce/commerce.dart` avoids the ambiguity.
+
+## Slice: five-state ScenarioDriver (T009)
+
+- `example/lib/src/infrastructure/vendure/scenario_driver.dart`: one driver plays
+  happyPath (seeded catalog), empty (empty list), failure (typed network), timeout
+  (typed timeout after the injected delay) and cancelled (typed cancelled).
+- `example/test/infrastructure/scenario_driver_test.dart` pins all five, including
+  that the timeout path awaits exactly the injected `timeoutDelay` (no real sleep).
+- example suite -> green; analyzer clean.
