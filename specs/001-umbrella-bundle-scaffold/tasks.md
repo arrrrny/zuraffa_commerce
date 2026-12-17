@@ -264,3 +264,4 @@ Each story lands as an independently verifiable increment on the same feature br
 ## Notes
 
 - T026/T027: the tests landed as `test/bundle_test.dart` and `test/acceptance/bundle_swap_test.dart` (the task text named files that predate the final test layout).
+- [ ] T078 [MED] Wire the store cache, chained failure classifier and flight recorder into the live GraphQL chain (the rest of FR-013); prove with a suite run and the middleware-order test
