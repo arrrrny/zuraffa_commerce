@@ -94,6 +94,10 @@ final class ZuraffaCommerceBundle extends ZfaModule {
 
   @override
   Future<Result<void, AppFailure>> start(ZfaContext context) async {
+    final validation = config.validate();
+    if (validation case Err<void, AppFailure>(:final failure)) {
+      return Err<void, AppFailure>(failure);
+    }
     for (final child in _children) {
       final result = await child.start(context);
       if (result case Err<void, AppFailure>(:final failure)) {
@@ -106,9 +110,15 @@ final class ZuraffaCommerceBundle extends ZfaModule {
   @override
   Future<void> stop() async {
     if (_stopped) return;
-    _stopped = true;
     for (final child in _children.reversed) {
-      await child.stop();
+      try {
+        await child.stop();
+      } on Object {
+        // Teardown has no caller to report to, and one bad child must not
+        // strand the rest (the ZfaModule stop contract is idempotent,
+        // never-throwing).
+      }
     }
+    _stopped = true;
   }
 }

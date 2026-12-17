@@ -5,6 +5,22 @@ import 'package:zuraffa_commerce/src/bundle/zuraffa_commerce_config/zuraffa_comm
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_graphql/zuraffa_graphql.dart';
 
+final class _ThrowingModule extends ZfaModule {
+  _ThrowingModule(this.name, {this.events});
+
+  final String name;
+  final List<String>? events;
+
+  @override
+  String get id => name;
+
+  @override
+  Future<void> stop() async {
+    events?.add('stop:$name');
+    throw StateError('teardown exploded');
+  }
+}
+
 final class _RecordingModule extends ZfaModule {
   _RecordingModule(this.name, {this.startResult, this.events});
 
@@ -110,5 +126,32 @@ void main() {
       live.modules.map((module) => module.id),
       mock.modules.map((module) => module.id),
     );
+  });
+
+  test('stop tolerates a throwing child and still stops the rest', () async {
+    final events = <String>[];
+    final bundle = ZuraffaCommerceBundle(
+      config: ZuraffaCommerceConfig(),
+      children: <ZfaModule>[
+        _RecordingModule('a', events: events),
+        _ThrowingModule('boom', events: events),
+        _RecordingModule('c', events: events),
+      ],
+    );
+
+    await bundle.stop();
+
+    expect(events, <String>['stop:c', 'stop:boom', 'stop:a']);
+  });
+
+  test('start refuses an invalid live endpoint with a typed failure', () async {
+    final bundle = ZuraffaCommerceBundle(
+      config: ZuraffaCommerceConfig(vendureEndpoint: Uri.parse('shop-api')),
+      graphqlTransport: FakeGraphqlTransport(),
+    );
+
+    final result = await bundle.start(ZfaContext.root());
+
+    expect(result, isA<Err<void, AppFailure>>());
   });
 }

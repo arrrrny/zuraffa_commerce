@@ -260,3 +260,7 @@ Each story lands as an independently verifiable increment on the same feature br
 - [X] T075 [LOW] Replace the real 5 ms delay in the timeout test (finding 6) with a virtual clock in `test/commerce_browser_agent_port_test.dart`
 - [ ] T076 [LOW] Convert admitted test-after behaviors (U10/U11/U14/U22-U26/U31/U33) to red-first cycles where a red is honestly possible, or record the accepted deviation per behavior
 - [ ] T077 [BLOCKED] Re-add the vendure export (U37) in `lib/commerce.dart` when `arrrrny/zuraffa_vendure#35` lands; prove with `flutter test test/commerce_barrel_test.dart`
+
+## Notes
+
+- T026/T027: the tests landed as `test/bundle_test.dart` and `test/acceptance/bundle_swap_test.dart` (the task text named files that predate the final test layout).

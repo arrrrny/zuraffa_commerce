@@ -4,8 +4,8 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/package_graph.dart';
-// The ONLY import in this file: the acceptance behavior is that the root barrel
-// alone reaches every bundled group.
+// Only the root barrel is imported for the surface under test (the graph
+// helper is test support, not a surface import).
 import 'package:zuraffa_commerce/zuraffa_commerce.dart';
 
 void main() {

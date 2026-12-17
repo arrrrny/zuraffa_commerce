@@ -403,3 +403,18 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
 ## Corrections
 
 - A11 entry: the example suite count after the cycle is 13 passed (not 14).
+
+## Pool review fixes (PR #8 review at 24a331e)
+
+- stop tolerance: red test first (`stop tolerates a throwing child and still stops
+  the rest`), then `stop()` swallows child teardown errors and sets `_stopped` only
+  after the loop.
+- start validation: red test first (`start refuses an invalid live endpoint with a
+  typed failure`), then `start()` returns `config.validate()`'s `AppFailure`.
+- cleanups: root `zuraffa_tui` dependency removed (no barrel reaches it; the
+  example keeps its own), root `analysis_options.yaml` added, committed
+  `__pycache__` untracked and ignored, dangling commerce comment fixed, false
+  "ONLY import" comment corrected, T026/T027 naming note appended to tasks.md.
+- still open from the review: four unpublished fleet packages block a clean-checkout
+  resolve (upstream release blocker); FR-013 chain incomplete; TDD verdict FAIL.
+- suite after: 41 passed, 3 skipped
