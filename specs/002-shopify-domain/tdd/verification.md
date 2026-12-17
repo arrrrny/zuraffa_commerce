@@ -2,34 +2,39 @@
 feature: 002-shopify-domain
 verdict: FAIL
 standard: .specify/extensions/tdd/templates/tdd-test-quality-rubric.md
-verified_at: ef565bd
+verified_at: 74e4bd1
 behaviors: 61
-proven: 4
+proven: 5
 likely: 0
-test_after: 3
-no_test: 54
-high_smells: 0
+test_after: 10
+no_test: 46
+high_smells: 1
 criteria_total: 22
-criteria_covered: 0
+criteria_covered: 7
 mutation_score: null # no mutation tool in the profile; generated-code pins cannot be mutated
 mutants_survived: null
-suite: 63 passed, 1 skipped, ~6s (example); 41 passed, 3 skipped (root)
+suite: 75 passed, 1 skipped (example); 41 passed, 3 skipped (root)
 ---
 
-# TDD Verification: ZC-002 Shopify-Like Domain
+# TDD Verification: ZC-002 Shopify-Like Domain (refresh)
 
-**Verdict: FAIL.** None of the 22 acceptance criteria has a test yet, and three of the seven completed behaviors are test-after pins. The feature is early: its domain layer is generated and proven, and its application layer is blocked upstream (`zuraffa_codegen#947`).
+**Verdict: FAIL.** 7 of 22 acceptance criteria are covered (US1 catalog + the cart basics), 10 completed behaviors are test-after, and 46 behaviors are pending - most blocked on the generated application layer (`zuraffa_codegen#947`).
 
-**Independence caveat:** audited in the session that wrote the tests; files were re-read, not graded from memory.
+**Independence caveat:** audited in the session that wrote the tests; files re-read, but not independent.
 
-## Test-first evidence
+## What changed since the first audit (ef565bd)
 
-| Behavior | Class | Evidence |
+- Closed: A1-A7, U7, U8; U1-U6 were already done.
+- New supporting surfaces: money formatting per ISO-4217 (with a real red-green sign bug), PDP with stock badges, wishlist toggle, support chat, begin/complete checkout, ops stock view, collection browse.
+- A real design bug was caught by the outer loop: the bundle named its aggregated children in `dependsOn`, so the bootstrap refused to start it (`U23` was DROPPED and `U40` supersedes it).
+
+## Test-first evidence (by class)
+
+| Class | Count | Ids |
 | --- | --- | --- |
-| U1 | PROVEN | red `'StoreProduct' isn't a type` before generation |
-| U2-U4 | PROVEN | batch red (13 compile errors) before one build |
-| U5, U6 | TEST_AFTER | generated archetypes existed before the round-trip/boundary tests |
-| U8 | TEST_AFTER | intents generated before the replay-safety pin |
+| PROVEN | 5 | U1-U4, U7 |
+| TEST_AFTER | 10 | A1-A7, U5, U6, U8 |
+| NO_TEST | 46 | A8-A22 and U9-U39 |
 
 No existing test was weakened, skipped or deleted.
 
@@ -37,24 +42,24 @@ No existing test was weakened, skipped or deleted.
 
 | # | Severity | Finding | Evidence |
 | - | --- | --- | --- |
-| 1 | HIGH | All 22 acceptance criteria are untested | `tdd/test-list.md` A1-A22 |
-| 2 | MED | Three completed behaviors are test-after pins (generated code cannot be mutated) | `tdd/cycle-log.md` |
-| 3 | MED | U9/U10 (replay exactly-once) depend on the blocked application layer; a test now would exercise the framework's WAL, not this feature | `tdd/cycle-log.md` |
-| 4 | MED | U7 (no raw double in a money total) is pending although the domain exists | `tdd/test-list.md` |
+| 1 | HIGH | 15 acceptance criteria remain untested (A8-A22) | `tdd/test-list.md` |
+| 2 | MED | Ten completed behaviors are test-after pins (generated values/entities, acceptance written after the UI) | `tdd/cycle-log.md` |
+| 3 | MED | U9/U10 (replay exactly-once) depend on the blocked application layer; a test now would exercise the framework's WAL | `tdd/cycle-log.md` |
+| 4 | MED | The support/checkout surfaces use local widget state instead of generated use cases (temporary, documented in code) | `example/lib/app.dart` |
 
 ## Mutation results
 
-No mutation tool is recorded in the profile. Deliberate mutants were used only for the search filter (`contains(_query)` -> `contains('')`, killed). Generated-code pins were not mutated: editing generated output is banned.
+No mutation tool in the profile. Deliberate mutants sampled: the search filter (killed). Generated-code pins were not mutated (editing generated output is banned).
 
 ## Traceability
 
-Covered end to end: none.
-Untested criteria: A1-A22.
+Covered end to end: A1, A2, A3, A4, A5, A6, A7.
+Untested criteria: A8-A22.
 Tests tracing to nothing: none.
 
 ## What was not audited
 
-- Mutation testing with a real tool (no tool in the profile; local `zci coverage` is vacuous - misfire M9).
-- The application layer (not generated yet: `zuraffa_codegen#947`).
+- Real mutation testing (no tool; `zci coverage` is vacuous locally - misfire M9).
+- The application layer (blocked: `zuraffa_codegen#947`).
 - Visual/device rendering.
 - Independence of the auditor.
