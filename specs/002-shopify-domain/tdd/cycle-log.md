@@ -199,3 +199,17 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   equal hashes, and any differing key component separates the values.
 - test-after admission: pinning generated identity, with the generated code as the
   implementation (no mutant possible without editing generated output).
+
+## Slice: the Cart tab over the generated entities
+
+- `CommerceTabShell` keeps a `List<CartLine>`; tapping a Home product adds a line
+  (or increments the quantity via `copyWith`), the Cart tab lists lines with exact
+  integer line totals and a grand total, and tapping a line removes it.
+- All money math is exact minor-unit integer arithmetic on `ZfaMoney.amountMinor`.
+- `example/test/widget_test.dart` gains the add-twice case (`x2`,
+  `Total: 25998 USD`); the old placeholder assertion became the empty-cart one.
+- test-after admission: the cart landed before its test; the total assertion is
+  exact, so a wrong line or double count fails it.
+- gotcha: inside the example, `app.dart` must import the narrow sub-barrels
+  (`commerce.dart`, `ui.dart`) plus the local domain - importing the umbrella ROOT
+  reintroduces `zuraffa_purchase`'s `StoreProduct` and `sku` stops resolving.

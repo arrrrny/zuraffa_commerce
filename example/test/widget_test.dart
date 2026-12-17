@@ -23,7 +23,7 @@ void main() {
     await tester.tap(find.text('Cart'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cart tab'), findsOneWidget);
+    expect(find.text('Your cart is empty'), findsOneWidget);
   });
 
   testWidgets('the X-Ray probe reports the mounted route and unregisters', (
@@ -75,5 +75,22 @@ void main() {
     );
     expect(scope?.currencyCode, 'AED');
     expect(scope?.isRtl, isTrue);
+  });
+
+  testWidgets('adding a product twice yields quantity 2 and the doubled total', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey<String>('product-SKU-001')));
+    await tester.tap(find.byKey(const ValueKey<String>('product-SKU-001')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Cart'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('x2'), findsOneWidget);
+    expect(find.text('Total: 25998 USD'), findsOneWidget);
   });
 }

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:zuraffa_commerce/zuraffa_commerce.dart';
+import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce/ui.dart';
+
+import 'src/domain/domain.dart';
 
 import 'src/infrastructure/vendure/fake_catalog.dart';
 import 'src/xray/zfa_xray.dart';
@@ -64,6 +67,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
 
   int _index = 0;
   String _query = '';
+  final List<CartLine> _lines = <CartLine>[];
   late final ZfaXray _probe;
 
   @override
@@ -84,6 +88,35 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     super.dispose();
   }
 
+  void _addToCart(StoreProduct product) {
+    final variant = FakeCatalog.variants().firstWhere(
+      (candidate) => candidate.sku == product.sku,
+    );
+    setState(() {
+      final index = _lines.indexWhere(
+        (line) => line.variantKey == variant.variantId,
+      );
+      if (index < 0) {
+        _lines.add(
+          CartLine.fromTrusted(
+            cartId: 'cart-1',
+            variantKey: variant.variantId,
+            quantity: 1,
+            unitPrice: variant.price,
+          ),
+        );
+      } else {
+        final line = _lines[index];
+        _lines[index] = line.copyWith(quantity: line.quantity + 1);
+      }
+    });
+  }
+
+  int get _totalMinor => _lines.fold(
+    0,
+    (sum, line) => sum + line.unitPrice.amountMinor * line.quantity,
+  );
+
   Widget _body() {
     if (_index == 0) {
       // Direct seeded read for now; the catalog use cases are tracked in
@@ -92,8 +125,11 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
         children: <Widget>[
           for (final product in FakeCatalog.products())
             ListTile(
+              key: ValueKey<String>('product-${product.sku}'),
               title: Text(product.title),
               subtitle: Text('${product.brand} · ${product.category}'),
+              trailing: const Icon(Icons.add_shopping_cart),
+              onTap: () => _addToCart(product),
             ),
         ],
       );
@@ -121,6 +157,42 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                   ListTile(title: Text(product.title)),
               ],
             ),
+          ),
+        ],
+      );
+    }
+    if (_index == 2) {
+      final currency = _lines.isEmpty
+          ? 'USD'
+          : _lines.first.unitPrice.currencyCode;
+      return Column(
+        children: <Widget>[
+          Expanded(
+            child: _lines.isEmpty
+                ? const Center(child: Text('Your cart is empty'))
+                : ListView(
+                    children: <Widget>[
+                      for (final line in _lines)
+                        ListTile(
+                          title: Text(line.variantKey),
+                          subtitle: Text('x${line.quantity}'),
+                          trailing: Text(
+                            '${line.unitPrice.amountMinor * line.quantity} '
+                            '${line.unitPrice.currencyCode}',
+                          ),
+                          onTap: () => setState(
+                            () => _lines.removeWhere(
+                              (candidate) =>
+                                  candidate.variantKey == line.variantKey,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text('Total: $_totalMinor $currency'),
           ),
         ],
       );
