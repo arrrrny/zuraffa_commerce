@@ -71,7 +71,7 @@
 ### Implementation for User Story 1
 
 - [X] T018 [US1] [U2] Implement `lib/commerce.dart` exporting `zorphy_annotation`, `zuraffa_core`, `zuraffa`, `zuraffa_graphql`, `zuraffa_vendure`, `src/bundle/` and resolving conflicts with explicit `show`/`hide`
-- [ ] T019 [P] [US1] [U3] Implement `lib/ui.dart` exporting `zuraffa_flutter`, `zuraffa_ui`, `zuraffa_markdown`, `zuraffa_code_editor`
+- [X] T019 [P] [US1] [U3] Implement `lib/ui.dart` exporting `zuraffa_flutter`, `zuraffa_ui`, `zuraffa_markdown`, `zuraffa_code_editor`
 - [ ] T020 [P] [US1] [U4] Implement `lib/plugins.dart` exporting auth, session, purchase, subscriptions, storage, minio, permissions, notifications, messaging, file_picker, intents, webview, observability and dashboard
 - [ ] T021 [P] [US1] [U5] Implement `lib/ai.dart` exporting `zuraffa_agent` and `src/ports/commerce_browser_agent_port.dart`
 - [ ] T022 [P] [US1] [U6] Implement `lib/native.dart` exporting `zuraffa_ffi`, `zuraffa_html_to_markdown_ffi`, `zuraffa_wasm`, `zuraffa_ocr`, `zuraffa_tesseract`

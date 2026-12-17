@@ -45,7 +45,7 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 | --- | ---------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
 | U1  | The root barrel exports exactly the six sub-barrels and nothing else          | A1, FR-001 | example | DONE | `test/root_barrel_test.dart::the root barrel exports exactly the six sub-barrels` |
 | U2  | `commerce.dart` exports the core and GraphQL package group                    | A2, FR-002 | example | DONE | `test/commerce_barrel_test.dart::commerce.dart exports the core and commerce package group` |
-| U3  | `ui.dart` exports the four UI packages                                         | A1, FR-003 | example | PENDING | |
+| U3  | `ui.dart` exports the four UI packages                                         | A1, FR-003 | example | DONE | `test/ui_barrel_test.dart::ui.dart exports the UI package group` |
 | U4  | `plugins.dart` exports the fourteen plugin packages                           | A1, FR-004 | example | PENDING | |
 | U5  | `ai.dart` exports the agent package and the browser port                       | A1, FR-005 | example | PENDING | |
 | U6  | `native.dart` exports the five native packages                                | A1, FR-006 | example | PENDING | |
