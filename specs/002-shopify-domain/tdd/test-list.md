@@ -51,7 +51,7 @@ One per acceptance scenario in `spec.md` (`USn.m` = user story n, scenario m).
 | U4  | `CustomerProfile` identity is (tenantId, customerId)                        | FR-003 | example | DONE | `test/domain/customer_profile_identity_test.dart::CustomerProfile equality keys on (tenantId, customerId)` |
 | U5  | Every archetype round-trips its wire codec unchanged                       | FR-001..003 | property | DONE | `test/domain/wire_roundtrip_test.dart::every archetype round-trips its wire codec unchanged` |
 | U6  | Malformed wire payloads yield `BoundaryErr`, never a throw                 | FR-017 | example | DONE | `test/domain/wire_roundtrip_test.dart::malformed wire payloads yield BoundaryErr, never a throw` |
-| U7  | Money fields are `ZfaMoney`; a raw double never enters a total             | FR-005 | example | PENDING | |
+| U7  | Money fields are `ZfaMoney`; a raw double never enters a total             | FR-005 | example | DONE | `example/test/domain/money_field_test.dart::a raw double in a money field is a typed boundary error` |
 
 ### `lib/src/domain/intents/`
 
