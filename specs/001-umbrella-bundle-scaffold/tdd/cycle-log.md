@@ -14,3 +14,21 @@ Append-only evidence. One entry per red→green cycle, written by the loop
 ## Cycles
 
 (no cycles yet)
+
+## Suite command change (recorded before cycle A1)
+
+- The suite command is now `flutter test --exclude-tags acceptance`: the outer-loop
+  acceptance test is red by design and must not poison the inner-loop suite.
+- Acceptance command: `flutter test --tags acceptance {file}` (both verified).
+- The baseline entry above stays as recorded; `flutter test --exclude-tags acceptance`
+  was re-run at this commit and reports 3 passed, 0 failed.
+
+## Cycle A1: the root barrel reaches every bundled group (outer loop)
+
+- test: `test/acceptance/umbrella_import_test.dart::the root barrel reaches every bundled group with no other import` (new)
+- red: `flutter test --tags acceptance test/acceptance/umbrella_import_test.dart`
+  -> `Error when reading 'lib/zuraffa_commerce.dart': No such file or directory` and
+  `Undefined name 'ZfaWorldDifferentialGate'` (plus 4 more undefined symbols)
+- green: pending - this is the outer loop; it stays RED until US1-US3 close
+- refactor: pending
+- commit: pending

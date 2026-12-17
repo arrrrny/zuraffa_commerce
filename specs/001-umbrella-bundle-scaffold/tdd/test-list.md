@@ -17,7 +17,7 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 
 | id  | behavior                                                                                              | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| A1  | Importing the root barrel makes every bundled group reachable with no other import                     | US1.1, FR-001..007 | example | PENDING | |
+| A1  | Importing the root barrel makes every bundled group reachable with no other import                     | US1.1, FR-001..007 | example | RED | `test/acceptance/umbrella_import_test.dart::the root barrel reaches every bundled group with no other import` |
 | A2  | Importing only `commerce.dart` compiles a commerce-only file without UI/plugin/AI/native imports        | US1.2, FR-002 | example | PENDING | |
 | A3  | The six sub-barrels analyze with no conflicting re-exports and overlaps are pinned                     | US1.3, FR-008 | example | PENDING | |
 | A4  | The published manifest contains zero private-registry dependencies and zero overrides                   | US1.4, FR-026 | example | DONE | `test/manifest_hygiene_test.dart` |
@@ -43,7 +43,7 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 
 | id  | behavior                                                                     | traces | kind    | state   | test |
 | --- | ---------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U1  | The root barrel exports exactly the six sub-barrels and nothing else          | A1, FR-001 | example | PENDING | |
+| U1  | The root barrel exports exactly the six sub-barrels and nothing else          | A1, FR-001 | example | DONE | `test/root_barrel_test.dart::the root barrel exports exactly the six sub-barrels` |
 | U2  | `commerce.dart` exports core+commerce packages plus bundle and config types   | A2, FR-002 | example | PENDING | |
 | U3  | `ui.dart` exports the four UI packages                                         | A1, FR-003 | example | PENDING | |
 | U4  | `plugins.dart` exports the fourteen plugin packages                           | A1, FR-004 | example | PENDING | |

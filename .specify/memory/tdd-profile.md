@@ -8,11 +8,11 @@ stacks:
     runner: flutter_test
     single: 'flutter test {file} --plain-name "{name}"'
     file: flutter test {file}
-    suite: flutter test
+    suite: flutter test --exclude-tags acceptance
     watch: null
     coverage: flutter test --coverage
     mutation: null
-    acceptance: null
+    acceptance: flutter test --tags acceptance {file}
     property: null
     approval: null
     contract: null
@@ -20,7 +20,7 @@ stacks:
     exemplar:
       unit: test/manifest_hygiene_test.dart
     helpers: []
-verified: [single, file, suite, coverage]
+verified: [single, file, suite, coverage, acceptance]
 suite_baseline: green
 suite_seconds: 5
 ---
