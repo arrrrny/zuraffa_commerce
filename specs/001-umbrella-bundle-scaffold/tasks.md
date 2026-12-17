@@ -63,20 +63,20 @@
 
 ### Tests for User Story 1 (REQUIRED)
 
-- [ ] T014 [P] [US1] Red test: root barrel re-exports exactly the six sub-barrels in `test/root_barrel_test.dart`
-- [ ] T015 [P] [US1] Red test: each sub-barrel exposes representative symbols of its group (`zuraffa_core`, `zuraffa_flutter`, `zuraffa_auth`, `zuraffa_agent`, `zuraffa_wasm`, `zuraffa_testing`) in `test/sub_barrels_test.dart`
-- [ ] T016 [P] [US1] Red test: no symbol is exported by two sub-barrels with conflicting declarations; intentional overlaps pinned in `test/export_conflicts_test.dart`
-- [ ] T017 [P] [US1] Red test: a scratch consumer package depending only on `zuraffa_commerce` compiles with a single root import in `test/consumer_import_test.dart`
+- [ ] T014 [P] [US1] [A1] [U1] Red test: root barrel re-exports exactly the six sub-barrels in `test/root_barrel_test.dart`
+- [ ] T015 [P] [US1] [A1] [U2] [U3] [U4] [U5] [U6] [U7] Red test: each sub-barrel exposes representative symbols of its group (`zuraffa_core`, `zuraffa_flutter`, `zuraffa_auth`, `zuraffa_agent`, `zuraffa_wasm`, `zuraffa_testing`) in `test/sub_barrels_test.dart`
+- [ ] T016 [P] [US1] [A3] [U8] Red test: no symbol is exported by two sub-barrels with conflicting declarations; intentional overlaps pinned in `test/export_conflicts_test.dart`
+- [ ] T017 [P] [US1] [A1] Red test: a scratch consumer package depending only on `zuraffa_commerce` compiles with a single root import in `test/consumer_import_test.dart`
 
 ### Implementation for User Story 1
 
-- [ ] T018 [US1] Implement `lib/commerce.dart` exporting `zorphy_annotation`, `zuraffa_core`, `zuraffa`, `zuraffa_graphql`, `zuraffa_vendure`, `src/bundle/` and resolving conflicts with explicit `show`/`hide`
-- [ ] T019 [P] [US1] Implement `lib/ui.dart` exporting `zuraffa_flutter`, `zuraffa_ui`, `zuraffa_markdown`, `zuraffa_code_editor`
-- [ ] T020 [P] [US1] Implement `lib/plugins.dart` exporting auth, session, purchase, subscriptions, storage, minio, permissions, notifications, messaging, file_picker, intents, webview, observability and dashboard
-- [ ] T021 [P] [US1] Implement `lib/ai.dart` exporting `zuraffa_agent` and `src/ports/commerce_browser_agent_port.dart`
-- [ ] T022 [P] [US1] Implement `lib/native.dart` exporting `zuraffa_ffi`, `zuraffa_html_to_markdown_ffi`, `zuraffa_wasm`, `zuraffa_ocr`, `zuraffa_tesseract`
-- [ ] T023 [P] [US1] Implement `lib/testing.dart` exporting `zuraffa_testing` plus mock seeders and `MockScenarioPolicy` fixtures
-- [ ] T024 [US1] Implement `lib/zuraffa_commerce.dart` re-exporting exactly the six sub-barrels (depends on T018–T023)
+- [ ] T018 [US1] [U2] Implement `lib/commerce.dart` exporting `zorphy_annotation`, `zuraffa_core`, `zuraffa`, `zuraffa_graphql`, `zuraffa_vendure`, `src/bundle/` and resolving conflicts with explicit `show`/`hide`
+- [ ] T019 [P] [US1] [U3] Implement `lib/ui.dart` exporting `zuraffa_flutter`, `zuraffa_ui`, `zuraffa_markdown`, `zuraffa_code_editor`
+- [ ] T020 [P] [US1] [U4] Implement `lib/plugins.dart` exporting auth, session, purchase, subscriptions, storage, minio, permissions, notifications, messaging, file_picker, intents, webview, observability and dashboard
+- [ ] T021 [P] [US1] [U5] Implement `lib/ai.dart` exporting `zuraffa_agent` and `src/ports/commerce_browser_agent_port.dart`
+- [ ] T022 [P] [US1] [U6] Implement `lib/native.dart` exporting `zuraffa_ffi`, `zuraffa_html_to_markdown_ffi`, `zuraffa_wasm`, `zuraffa_ocr`, `zuraffa_tesseract`
+- [ ] T023 [P] [US1] [U7] Implement `lib/testing.dart` exporting `zuraffa_testing` plus mock seeders and `MockScenarioPolicy` fixtures
+- [ ] T024 [US1] [U1] Implement `lib/zuraffa_commerce.dart` re-exporting exactly the six sub-barrels (depends on T018–T023)
 
 **Checkpoint**: US1 green in isolation; no UI or bundle needed to verify the import surface.
 
@@ -90,19 +90,19 @@
 
 ### Tests for User Story 2 (REQUIRED)
 
-- [ ] T025 [P] [US2] Red test: `ZuraffaCommerceConfig.mockFirst()` defaults to USD, `liveVendure()` validates absolute http/https endpoints and rejects relative URIs with a typed failure in `test/config_test.dart`
-- [ ] T026 [P] [US2] Red test: default bundle registers every child descriptor/port and starts with zero network access in `test/bundle_mock_first_test.dart`
-- [ ] T027 [P] [US2] Red test: live config swaps only the GraphQL transport (HTTP + resilience chain) and keeps every other registration identical in `test/bundle_live_swap_test.dart`
-- [ ] T028 [P] [US2] Red test: an unreachable live endpoint surfaces a typed `AppFailure` through the circuit breaker in `test/bundle_unreachable_test.dart`
-- [ ] T029 [P] [US2] Red test: `CommerceBrowserAgentPort` contract across all five `MockScenarioPolicy` states in `test/commerce_browser_agent_port_test.dart`
+- [ ] T025 [P] [US2] [A5] [A6] [A7] [U9] [U10] [U11] [U12] [U13] [U15] Red test: `ZuraffaCommerceConfig.mockFirst()` defaults to USD, `liveVendure()` validates absolute http/https endpoints and rejects relative URIs with a typed failure in `test/config_test.dart`
+- [ ] T026 [P] [US2] [A5] [U22] [U23] [U25] Red test: default bundle registers every child descriptor/port and starts with zero network access in `test/bundle_mock_first_test.dart`
+- [ ] T027 [P] [US2] [A7] [U26] Red test: live config swaps only the GraphQL transport (HTTP + resilience chain) and keeps every other registration identical in `test/bundle_live_swap_test.dart`
+- [ ] T028 [P] [US2] [A8] [U24] [U27] Red test: an unreachable live endpoint surfaces a typed `AppFailure` through the circuit breaker in `test/bundle_unreachable_test.dart`
+- [ ] T029 [P] [US2] [A9] [U16] [U17] [U18] [U19] [U20] Red test: `CommerceBrowserAgentPort` contract across all five `MockScenarioPolicy` states in `test/commerce_browser_agent_port_test.dart`
 
 ### Implementation for User Story 2
 
-- [ ] T030 [US2] Generate `ZuraffaCommerceConfig` with `zorphy create` + `zorphy add-field` + `zorphy build` into `lib/src/bundle/zuraffa_commerce_config.dart` (+ `.zorphy.dart` part)
-- [ ] T031 [P] [US2] Write `lib/src/ports/commerce_browser_agent_port.dart` (`abstract interface class`, typed `Result` outcomes, pure Dart) plus the example mock adapter driven by `MockScenarioPolicy`
-- [ ] T032 [US2] Write `lib/src/bundle/zuraffa_commerce_bundle.dart` extending `ZfaModule` (id, dependsOn, descriptor/configure/start/stop forwarding, reverse-order stop) (depends on T030)
-- [ ] T033 [US2] Wire the GraphQL child selection in the bundle: fake transport for mock-first, HTTP transport wrapped by `CircuitBreaker`, `Bulkhead`, dedupe, store cache, failure classifier and flight recorder for live mode
-- [ ] T034 [US2] Register every fleet module descriptor in the bundle's child list and assert the list matches contracts/public-api.md
+- [ ] T030 [US2] [U9] [U10] [U11] [U12] [U13] [U14] [U15] Generate `ZuraffaCommerceConfig` with `zorphy create` + `zorphy add-field` + `zorphy build` into `lib/src/bundle/zuraffa_commerce_config.dart` (+ `.zorphy.dart` part)
+- [ ] T031 [P] [US2] [U21] Write `lib/src/ports/commerce_browser_agent_port.dart` (`abstract interface class`, typed `Result` outcomes, pure Dart) plus the example mock adapter driven by `MockScenarioPolicy`
+- [ ] T032 [US2] [U22] [U23] [U24] [U25] Write `lib/src/bundle/zuraffa_commerce_bundle.dart` extending `ZfaModule` (id, dependsOn, descriptor/configure/start/stop forwarding, reverse-order stop) (depends on T030)
+- [ ] T033 [US2] [U26] [U27] Wire the GraphQL child selection in the bundle: fake transport for mock-first, HTTP transport wrapped by `CircuitBreaker`, `Bulkhead`, dedupe, store cache, failure classifier and flight recorder for live mode
+- [ ] T034 [US2] [U22] Register every fleet module descriptor in the bundle's child list and assert the list matches contracts/public-api.md
 
 **Checkpoint**: US2 green in isolation; mock-first boot and live swap proven.
 
@@ -116,20 +116,20 @@
 
 ### Tests for User Story 3 (REQUIRED)
 
-- [ ] T035 [P] [US3] Red test: dependency graph contains none of the banned packages in `test/banned_dependencies_test.dart` (root and `example/`)
-- [ ] T036 [P] [US3] Red test: Day-1 bootstrap smoke E2E (boot + initial tab mount via `XrayTestClient`) in `example/test/xray/bootstrap_smoke_test.dart` (widget host) and `example/test/xray/bootstrap_smoke_vm_test.dart` (VM host)
-- [ ] T037 [P] [US3] Red test: release-mode audit asserts zero X-Ray extensions/inspector state (`ZFA020`) in `example/test/xray/release_audit_test.dart`
-- [ ] T038 [P] [US3] Red test: generated-layer audit (`zfa doctor`/`zfa audit`) finds zero hand-written domain/application classes in `example/`
+- [ ] T035 [P] [US3] [A13] [U35] Red test: dependency graph contains none of the banned packages in `test/banned_dependencies_test.dart` (root and `example/`)
+- [ ] T036 [P] [US3] [A10] [A15] [U31] Red test: Day-1 bootstrap smoke E2E (boot + initial tab mount via `XrayTestClient`) in `example/test/xray/bootstrap_smoke_test.dart` (widget host) and `example/test/xray/bootstrap_smoke_vm_test.dart` (VM host)
+- [ ] T037 [P] [US3] [A12] [U28] Red test: release-mode audit asserts zero X-Ray extensions/inspector state (`ZFA020`) in `example/test/xray/release_audit_test.dart`
+- [ ] T038 [P] [US3] [A14] Red test: generated-layer audit (`zfa doctor`/`zfa audit`) finds zero hand-written domain/application classes in `example/`
 
 ### Implementation for User Story 3
 
 - [ ] T039 [US3] Generate example domain archetypes with `zorphy create` + `zorphy build` (one bootstrap entity/intent sufficient for Day-1; full catalog arrives in ZC-002)
 - [ ] T040 [US3] Generate the example application layer with `zfa make` (repository, use case, controller for the Day-1 bootstrap flow)
-- [ ] T041 [US3] Generate `AppComposition` + `ZuraffaCommerceExampleModule` wiring `ZuraffaCommerceBundle` into the example DI in `example/lib/src/di/`
-- [ ] T042 [US3] Generate the Navigator 2.0 routing layer (`ZfaRouterDelegate`, `ZfaRouteInformationParser`, five-tab `ZfaTabShellNavigator`) in `example/lib/src/routing/`
-- [ ] T043 [US3] Write `example/lib/main.dart` bootstrapping `ZuraffaBootstrap` + `ZuraffaAppRunner` + `ZfaMarketScope`
-- [ ] T044 [US3] Write the debug/profile-only X-Ray probe `example/lib/src/xray/zfa_xray.dart` exposing `ext.zuraffa.*` behind `kDebugMode || kProfileMode`
-- [ ] T045 [US3] Write the initial tab-shell presentation widgets (Home, Search, Cart, Dashboard, Account placeholders) in `example/lib/src/presentation/`
+- [ ] T041 [US3] [U31] Generate `AppComposition` + `ZuraffaCommerceExampleModule` wiring `ZuraffaCommerceBundle` into the example DI in `example/lib/src/di/`
+- [ ] T042 [US3] [U31] [U32] Generate the Navigator 2.0 routing layer (`ZfaRouterDelegate`, `ZfaRouteInformationParser`, five-tab `ZfaTabShellNavigator`) in `example/lib/src/routing/`
+- [ ] T043 [US3] [A10] Write `example/lib/main.dart` bootstrapping `ZuraffaBootstrap` + `ZuraffaAppRunner` + `ZfaMarketScope`
+- [ ] T044 [US3] [A11] [U29] [U30] Write the debug/profile-only X-Ray probe `example/lib/src/xray/zfa_xray.dart` exposing `ext.zuraffa.*` behind `kDebugMode || kProfileMode`
+- [ ] T045 [US3] [A10] Write the initial tab-shell presentation widgets (Home, Search, Cart, Dashboard, Account placeholders) in `example/lib/src/presentation/`
 
 **Checkpoint**: US3 green in isolation; app boots and smoke E2E passes in both hosts.
 
@@ -143,15 +143,15 @@
 
 ### Tests for User Story 4 (REQUIRED)
 
-- [ ] T046 [P] [US4] Red gate test: adding a public symbol without regenerating `api.txt` fails the API check in `test/gates/api_golden_test.dart`
-- [ ] T047 [P] [US4] Red gate test: adding `dependency_overrides` to the published manifest fails `zci manifest-check` in `test/gates/manifest_hygiene_test.dart`
+- [ ] T046 [P] [US4] [A16] [U34] Red gate test: adding a public symbol without regenerating `api.txt` fails the API check in `test/gates/api_golden_test.dart`
+- [ ] T047 [P] [US4] [A4] [U33] Red gate test: adding `dependency_overrides` to the published manifest fails `zci manifest-check` in `test/gates/manifest_hygiene_test.dart`
 
 ### Implementation for User Story 4
 
-- [ ] T048 [US4] Record `api.txt` with `api_summary` and wire `--check` into `scripts/local_ci.sh`
-- [ ] T049 [US4] Write SHA-pinned `.github/workflows/ci.yml` (reusable-flutter + reusable-zuraffa-app) and `.github/workflows/mutation.yml` (`--auto-scope --auto-workspace`, 100% kill floor)
+- [ ] T048 [US4] [U34] Record `api.txt` with `api_summary` and wire `--check` into `scripts/local_ci.sh`
+- [ ] T049 [US4] [A18] Write SHA-pinned `.github/workflows/ci.yml` (reusable-flutter + reusable-zuraffa-app) and `.github/workflows/mutation.yml` (`--auto-scope --auto-workspace`, 100% kill floor)
 - [ ] T050 [US4] Run the TDD extension's `zfa tdd verify` gate and record the red-green-refactor evidence in `specs/001-umbrella-bundle-scaffold/tdd/cycle-log.md`
-- [ ] T051 [US4] Reach 100% line coverage (`zci coverage --min 100`) and 100% mutation kill rate (`zuraffa_mutation_gate`) on the hand-written surfaces, filling any test gaps
+- [ ] T051 [US4] [U34] Reach 100% line coverage (`zci coverage --min 100`) and 100% mutation kill rate (`zuraffa_mutation_gate`) on the hand-written surfaces, filling any test gaps
 
 **Checkpoint**: US4 green: local CI script and every individual gate pass.
 
@@ -228,3 +228,18 @@ Each story lands as an independently verifiable increment on the same feature br
 - Generated files are never hand-edited; regenerate via `zorphy build` / `zfa make`.
 - Commit after each task group; keep the TDD cycle log current.
 - Stop at any checkpoint to validate a story independently.
+
+---
+
+## Phase 8: TDD Behavior Traceability (appended by /skill:speckit-tdd-plan)
+
+- [ ] T058 [U14] Red test: a Zorphy-encoded config decodes back to an equal value with every field preserved in `test/config_roundtrip_test.dart`
+- [ ] T059 [U32] Red test: a deep-link path parses to a route state and round-trips through `ZfaRouteInformationParser` in `example/test/routing/route_parser_test.dart`
+- [ ] T060 [U36] Red test: `scripts/local_ci.sh` exists, is executable and wires format, analyze, manifest, coverage, audit and mutation gates in `test/gates/local_ci_wiring_test.dart`
+- [ ] T061 [A11] [U29] Red test: the debug probe registry exposes query, tree and navigate and unregisters on dispose in `example/test/xray/probe_registry_test.dart`
+- [ ] T062 [A17] Run `scripts/local_ci.sh` end-to-end on this branch and fix every failing gate
+- [ ] T063 [A19] Prove the hooksman hooks reject a failing staged change and accept a clean one
+- [ ] T064 [A1] [A2] [A3] [A4] US1 outer-loop checkpoint: every acceptance behavior green before moving to US2
+- [ ] T065 [A5] [A6] [A7] [A8] [A9] US2 outer-loop checkpoint: every acceptance behavior green before moving to US3
+- [ ] T066 [A10] [A11] [A12] [A13] [A14] [A15] US3 outer-loop checkpoint: every acceptance behavior green before moving to US4
+- [ ] T067 [A16] [A17] [A18] [A19] US4 outer-loop checkpoint: every acceptance behavior green before opening the PR

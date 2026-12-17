@@ -1,0 +1,142 @@
+---
+feature: 001-umbrella-bundle-scaffold
+loop: outside-in
+profile: .specify/memory/tdd-profile.md
+spec_criteria: 19
+planned_at: c33b7bb
+updated_at: c33b7bb
+suite_baseline: green
+---
+
+# Test List: ZC-001 Umbrella Bundle + Clean-Room `example/` Scaffold
+
+## Outer loop: acceptance behaviors
+
+One per acceptance scenario in `spec.md` (`USn.m` = user story n, scenario m).
+Criterion ids are referenced as `US1.1` … `US4.4`.
+
+| id  | behavior                                                                                              | traces | kind    | state   | test |
+| --- | ----------------------------------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
+| A1  | Importing the root barrel makes every bundled group reachable with no other import                     | US1.1, FR-001..007 | example | PENDING | |
+| A2  | Importing only `commerce.dart` compiles a commerce-only file without UI/plugin/AI/native imports        | US1.2, FR-002 | example | PENDING | |
+| A3  | The six sub-barrels analyze with no conflicting re-exports and overlaps are pinned                     | US1.3, FR-008 | example | PENDING | |
+| A4  | The published manifest contains zero private-registry dependencies and zero overrides                   | US1.4, FR-026 | example | DONE | `test/manifest_hygiene_test.dart` |
+| A5  | Default bundle registers every descriptor/port and starts with zero network access                     | US2.1, FR-011, FR-012 | example | PENDING | |
+| A6  | An explicit market is carried into the bundle unchanged                                               | US2.2, FR-009 | example | PENDING | |
+| A7  | A live endpoint swaps only the GraphQL transport; every other registration is identical                | US2.3, FR-013 | example | PENDING | |
+| A8  | An unreachable live endpoint yields a typed `AppFailure`, never an uncaught exception                  | US2.4, FR-013 | example | PENDING | |
+| A9  | The browser port resolves with no private package and honors all five scenario states                  | US2.5, FR-014 | example | PENDING | |
+| A10 | The example app boots through the bootstrap and mounts the initial tab                                  | US3.1, FR-015 | example | PENDING | |
+| A11 | In debug/profile the X-Ray probe reports route, UI tree and store snapshot                              | US3.2, FR-018 | example | PENDING | |
+| A12 | A release build retains zero X-Ray extensions or inspector state (`ZFA020`)                              | US3.3, FR-020 | example | PENDING | |
+| A13 | The example dependency graph contains none of the seven banned packages                                 | US3.4, FR-016 | example | PENDING | |
+| A14 | The example's domain/application layers are generated-only (`zfa doctor`/`audit` clean)                  | US3.5, FR-017 | example | PENDING | |
+| A15 | The Day-1 smoke suite passes on both the VM host and the widget host                                    | US3.6, FR-019 | example | PENDING | |
+| A16 | A public-surface change without a golden regeneration fails the API check                               | US4.1, FR-021 | example | PENDING | |
+| A17 | The local CI script passes every gate on a clean checkout                                              | US4.2, FR-030 | example | PENDING | |
+| A18 | CI executes the SHA-pinned reusable Flutter/app and mutation workflows                                  | US4.3, FR-023 | example | PENDING | |
+| A19 | Pre-commit/pre-push hooks enforce the same gates as CI                                                 | US4.4, FR-022 | example | PENDING | |
+
+## Inner loop: unit behaviors
+
+### `lib/zuraffa_commerce.dart` and sub-barrels
+
+| id  | behavior                                                                     | traces | kind    | state   | test |
+| --- | ---------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
+| U1  | The root barrel exports exactly the six sub-barrels and nothing else          | A1, FR-001 | example | PENDING | |
+| U2  | `commerce.dart` exports core+commerce packages plus bundle and config types   | A2, FR-002 | example | PENDING | |
+| U3  | `ui.dart` exports the four UI packages                                         | A1, FR-003 | example | PENDING | |
+| U4  | `plugins.dart` exports the fourteen plugin packages                           | A1, FR-004 | example | PENDING | |
+| U5  | `ai.dart` exports the agent package and the browser port                       | A1, FR-005 | example | PENDING | |
+| U6  | `native.dart` exports the five native packages                                | A1, FR-006 | example | PENDING | |
+| U7  | `testing.dart` exports the testing library plus fixtures                       | A1, FR-007 | example | PENDING | |
+| U8  | Every duplicated symbol has exactly one owning sub-barrel, pinned             | A3, FR-008 | example | PENDING | |
+
+### `lib/src/bundle/zuraffa_commerce_config.dart` (Zorphy-generated)
+
+| id  | behavior                                                                 | traces | kind    | state   | test |
+| --- | ------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
+| U9  | `mockFirst()` defaults the market to USD and leaves the endpoint null      | A5, FR-009 | example | PENDING | |
+| U10 | `mockFirst(initialMarket: x)` preserves `x` exactly                        | A6, FR-009 | example | PENDING | |
+| U11 | `liveVendure()` keeps an absolute https endpoint and marks itself live     | A7, FR-010 | example | PENDING | |
+| U12 | `liveVendure()` rejects a relative URI with a typed failure                | A7, FR-010 | example | PENDING | |
+| U13 | `liveVendure()` rejects a non-http(s) scheme with a typed failure          | A7, FR-010 | example | PENDING | |
+| U14 | Config survives a Zorphy wire encode/decode round trip unchanged          | A6, FR-009 | example | PENDING | |
+| U15 | `isMockFirst` is true exactly when the endpoint is null (both sides)       | A5, A7, FR-010 | example | PENDING | |
+
+### `lib/src/ports/commerce_browser_agent_port.dart`
+
+| id  | behavior                                                                       | traces | kind    | state   | test |
+| --- | ------------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
+| U16 | `checkCompetitorPrice` returns `Ok` with a price on `happyPath`                  | A9, FR-014 | example | PENDING | |
+| U17 | `probeSupplierStock` returns the specific `AppFailure` on `failure`             | A9, FR-014 | example | PENDING | |
+| U18 | `timeout` resolves to a timeout failure within the bounded budget               | A9, FR-014 | example | PENDING | |
+| U19 | `cancelled` resolves to a cancelled failure                                     | A9, FR-014 | example | PENDING | |
+| U20 | `empty` yields an empty result instead of throwing                              | A9, FR-014 | example | PENDING | |
+| U21 | No port signature references a private-registry type                            | A9, FR-014 | example | PENDING | |
+
+### `lib/src/bundle/zuraffa_commerce_bundle.dart`
+
+| id  | behavior                                                                       | traces | kind    | state   | test |
+| --- | ------------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
+| U22 | The registered descriptor set equals the contract list                          | A5, FR-011 | example | PENDING | |
+| U23 | `id` is `zuraffa_commerce` and `dependsOn` names every child module id           | A5, FR-011 | example | PENDING | |
+| U24 | `start` short-circuits on the first child failure with that `AppFailure`         | A8, FR-013 | example | PENDING | |
+| U25 | `stop` runs in reverse order and is idempotent                                  | A5, FR-011 | example | PENDING | |
+| U26 | Live config swaps only the GraphQL child; all other child ids are identical     | A7, FR-013 | example | PENDING | |
+| U27 | A request to an unreachable endpoint crosses the circuit breaker and returns `Err` | A8, FR-013 | example | PENDING | |
+
+### `example/lib/src/xray/zfa_xray.dart`
+
+| id  | behavior                                                                  | traces | kind    | state   | test |
+| --- | ------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
+| U28 | The probe is unregistered before boot and in release mode                 | A12, FR-020 | example | PENDING | |
+| U29 | After composition in debug the probe exposes query, tree and navigate     | A11, FR-018 | example | PENDING | |
+| U30 | Disposing the app unregisters every probe extension                       | A11, FR-018 | example | PENDING | |
+
+### `example/lib/src/routing/`
+
+| id  | behavior                                                              | traces | kind    | state   | test |
+| --- | --------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
+| U31 | The initial location is the home tab and the shell mounts five tabs   | A10, FR-015 | example | PENDING | |
+| U32 | A deep-link path parses to a route state and round-trips through the parser | A10, FR-015 | example | PENDING | |
+
+### Gates and tooling
+
+| id  | behavior                                                                 | traces | kind    | state   | test |
+| --- | ------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
+| U33 | The published manifest declares no overrides, no private host, no banned package | A4, FR-026 | example | DONE | `test/manifest_hygiene_test.dart` |
+| U34 | The API golden check fails when the public surface drifts                  | A16, FR-021 | example | PENDING | |
+| U35 | Root and example manifests contain none of the banned packages           | A13, FR-016 | example | PENDING | |
+| U36 | `scripts/local_ci.sh` exists, is executable and wires every gate          | A17, FR-030 | example | PENDING | |
+
+## Invariants and edge cases still to place
+
+- Barrel conflict resolution must remain stable across fleet version bumps (no silent flip when two packages converge on a name).
+- A bundled package that cannot resolve must fail the build loudly, never drop an export silently.
+- `MockScenarioPolicy.empty` must not crash the example's initial mount.
+- Headless hosts must not require a desktop window for any test to pass.
+
+## Out of scope
+
+- Real Vendure network integration (live endpoint contract tests belong to ZC-002/ZC-007).
+- Full storefront/PDP/checkout UX (ZC-002/ZC-003).
+- AI agent turns, OCR, WASM, TUI content (ZC-005).
+- Full X-Ray journey matrix and 6-plane proofs (ZC-006).
+- `pub.dev` publishing (ZC-007).
+
+## Verification commands (from the stack profile)
+
+```bash
+# single test
+flutter test {file} --plain-name "{name}"
+# one file
+flutter test {file}
+# whole suite
+flutter test
+# coverage
+flutter test --coverage
+```
+
+Mutation is not yet runnable (no `lib/` source); it is recorded in the profile as
+`null` until the first source file lands.
