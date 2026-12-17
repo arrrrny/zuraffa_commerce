@@ -61,3 +61,12 @@ Append-only evidence. One entry per red→green cycle, written by the loop
   `zuraffa_graphql`. Suite `flutter test --exclude-tags acceptance` -> 5 passed, 0 failed
 - refactor: none, export list only
 - commit: `65c0ae6`
+
+## Cycle U3: ui.dart exports the UI package group
+
+- test: `test/ui_barrel_test.dart::ui.dart exports the UI package group` (new)
+- red: `flutter test test/ui_barrel_test.dart`
+  -> `Error: Undefined name 'ZuraffaAppRunner'` / `'ZfaButton'` / `'MarkdownBuilder'` / `'DartPadAnalyzer'` (compilation failed)
+- green: `lib/ui.dart` exports `zuraffa_code_editor`, `zuraffa_flutter`, `zuraffa_markdown`, `zuraffa_ui`. Suite -> 6 passed, 0 failed
+- refactor: none, export list only
+- commit: `1831715`
