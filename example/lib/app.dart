@@ -72,6 +72,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   String _query = '';
   final List<CartLine> _lines = <CartLine>[];
   CommerceScenarioState _scenario = CommerceScenarioState.happyPath;
+  String? _collection;
   late Future<Result<List<StoreProduct>, AppFailure>> _catalogFuture =
       _loadCatalog();
   late final ZfaXray _probe;
@@ -141,6 +142,68 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     (sum, line) => sum + line.unitPrice.amountMinor * line.quantity,
   );
 
+  List<StoreProduct> _visible(List<StoreProduct> products) {
+    final selected = _collection;
+    if (selected == null) return products;
+    final keys = FakeCatalog.collections()
+        .firstWhere((collection) => collection.collectionId == selected)
+        .productKeys;
+    return products
+        .where((product) => keys.contains('${product.sellerId}/${product.sku}'))
+        .toList();
+  }
+
+  Widget _catalogView(List<StoreProduct> products) {
+    final visible = _visible(products);
+    return Column(
+      children: <Widget>[
+        Wrap(
+          spacing: 8,
+          children: <Widget>[
+            ChoiceChip(
+              label: const Text('All'),
+              selected: _collection == null,
+              onSelected: (_) => setState(() => _collection = null),
+            ),
+            for (final collection in FakeCatalog.collections())
+              ChoiceChip(
+                label: Text(collection.title),
+                selected: _collection == collection.collectionId,
+                onSelected: (_) =>
+                    setState(() => _collection = collection.collectionId),
+              ),
+          ],
+        ),
+        Expanded(
+          child: visible.isEmpty
+              ? const Center(child: Text('No products in this scenario'))
+              : ListView(
+                  children: <Widget>[
+                    for (final product in visible)
+                      ListTile(
+                        key: ValueKey<String>('product-${product.sku}'),
+                        title: Text(product.title),
+                        subtitle: Text(
+                          '${product.brand} · ${_marketPrice(product)}',
+                        ),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.add_shopping_cart),
+                          onPressed: () => _addToCart(product),
+                        ),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                ProductDetailScreen(product: product),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
   Widget _body() {
     if (_index == 0) {
       // The scenario driver feeds the catalog until the generated application
@@ -152,31 +215,9 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
             return const Center(child: CircularProgressIndicator());
           }
           return switch (snapshot.data!) {
-            Ok<List<StoreProduct>, AppFailure>(:final value) =>
-              value.isEmpty
-                  ? const Center(child: Text('No products in this scenario'))
-                  : ListView(
-                      children: <Widget>[
-                        for (final product in value)
-                          ListTile(
-                            key: ValueKey<String>('product-${product.sku}'),
-                            title: Text(product.title),
-                            subtitle: Text(
-                              '${product.brand} · ${_marketPrice(product)}',
-                            ),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.add_shopping_cart),
-                              onPressed: () => _addToCart(product),
-                            ),
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    ProductDetailScreen(product: product),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
+            Ok<List<StoreProduct>, AppFailure>(:final value) => _catalogView(
+              value,
+            ),
             Err<List<StoreProduct>, AppFailure>(:final failure) => Center(
               child: Text(failure.message),
             ),

@@ -11,13 +11,13 @@ abstract final class FakeCatalog {
   /// (code, languageTag, country, timeZone, rtl).
   static const List<(String, String, String, String, bool)> markets =
       <(String, String, String, String, bool)>[
-    ('USD', 'en-US', 'US', 'America/New_York', false),
-    ('EUR', 'de-DE', 'DE', 'Europe/Berlin', false),
-    ('GBP', 'en-GB', 'GB', 'Europe/London', false),
-    ('TRY', 'tr-TR', 'TR', 'Europe/Istanbul', false),
-    ('JPY', 'ja-JP', 'JP', 'Asia/Tokyo', false),
-    ('AED', 'ar-AE', 'AE', 'Asia/Dubai', true),
-  ];
+        ('USD', 'en-US', 'US', 'America/New_York', false),
+        ('EUR', 'de-DE', 'DE', 'Europe/Berlin', false),
+        ('GBP', 'en-GB', 'GB', 'Europe/London', false),
+        ('TRY', 'tr-TR', 'TR', 'Europe/Istanbul', false),
+        ('JPY', 'ja-JP', 'JP', 'Asia/Tokyo', false),
+        ('AED', 'ar-AE', 'AE', 'Asia/Dubai', true),
+      ];
 
   /// One market context per currency.
   static List<ZfaMarketContext> marketContexts() => <ZfaMarketContext>[
@@ -67,6 +67,23 @@ abstract final class FakeCatalog {
         brand: i.isEven ? 'Acme Outdoors' : 'Nordic Trail',
         category: i < 3 ? 'shoes' : 'apparel',
         isWishlisted: false,
+      ),
+  ];
+
+  /// Merchandising collections over the seeded products.
+  ///
+  /// A product key is 'sellerId/sku' - the composite identity of `StoreProduct`.
+  static List<Collection> collections() => <Collection>[
+    for (final category in <String>['shoes', 'apparel'])
+      Collection.fromTrusted(
+        collectionId: category,
+        title: category == 'shoes' ? 'Shoes' : 'Apparel',
+        slug: category,
+        productKeys: <String>[
+          for (final product in products())
+            if (product.category == category)
+              '${product.sellerId}/${product.sku}',
+        ],
       ),
   ];
 

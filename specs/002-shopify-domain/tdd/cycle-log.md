@@ -257,3 +257,11 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   surface yet. A5's PDP variants are covered by the widget test.
 - note: two long Write calls reported success without landing; the file was written
   in shell chunks instead (verified with `ls` before running).
+
+## Slice: collection browse (A1) and the catalog acceptance set
+
+- `FakeCatalog.collections()` seeds Shoes/Apparel over the products (key = 'sellerId/sku').
+- The Home tab filters by `ChoiceChip` collection selection; the A1 acceptance test
+  selects Shoes and asserts a shoe remains while an apparel item disappears.
+- A5 is marked DONE: the PDP widget test proves variant listing with stock badges.
+- All four catalog acceptance tests pass.

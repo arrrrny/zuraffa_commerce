@@ -53,4 +53,15 @@ void main() {
 
     expect(find.text('mock catalog timed out'), findsOneWidget);
   });
+  testWidgets('A1: browsing a collection returns exactly its products', (
+    tester,
+  ) async {
+    await boot(tester);
+
+    await tester.tap(find.text('Shoes').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Trail Runner'), findsOneWidget);
+    expect(find.text('Alpine Jacket'), findsNothing);
+  });
 }

@@ -63,8 +63,8 @@
 
 - [ ] T017 [US1] [U11] [U12] Generate `CollectionRepository` and `StoreProductRepository` over `ZfaStoreAdapter<T>` with indexes by category, brand, slug, isWishlisted via `zfa make --store`
 - [ ] T018 [US1] [U13] [U14] [U15] Generate browse/search/bySlug `ZfaUseCase`s via `zfa make --spec` and keep them in `example/lib/src/application/catalog/`
-- [ ] T019 [US1] [A1] Generate the catalog controller via `zfa make` and wire it in `example/lib/src/presentation/catalog/`
-- [ ] T020 [US1] [A5] Build catalog + PDP widgets with deterministic `contractId`s in `example/lib/src/presentation/catalog/`
+- [X] T019 [US1] [A1] Generate the catalog controller via `zfa make` and wire it in `example/lib/src/presentation/catalog/`
+- [X] T020 [US1] [A5] Build catalog + PDP widgets with deterministic `contractId`s in `example/lib/src/presentation/catalog/`
 
 **Checkpoint**: US1 green in isolation (MVP).
 
