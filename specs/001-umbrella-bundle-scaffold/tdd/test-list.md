@@ -50,7 +50,7 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 | U5  | `ai.dart` exports the agent package                                            | A1, FR-005 | example | DONE | `test/ai_barrel_test.dart::ai.dart exports the agent package` |
 | U6  | `native.dart` exports the five native packages                                | A1, FR-006 | example | DONE | `test/native_barrel_test.dart::native.dart exports the native package group` |
 | U7  | `testing.dart` exports the testing library                                     | A1, FR-007 | example | DONE | `test/testing_barrel_test.dart::testing.dart exports the testing library` |
-| U8  | Every duplicated symbol has exactly one owning sub-barrel, pinned             | A3, FR-008 | example | PENDING | |
+| U8  | Every duplicated symbol has exactly one owning sub-barrel, pinned             | A3, FR-008 | example | DONE | `test/export_conflicts_test.dart` |
 | U37 | `commerce.dart` exports vendure package symbols                               | A2, FR-002 | example | BLOCKED (zuraffa_vendure#35 compile drift) | |
 | U38 | `commerce.dart` re-exports `ZuraffaCommerceBundle` and `ZuraffaCommerceConfig` | A2, FR-002 | example | PENDING | |
 | U39 | `ai.dart` exports `CommerceBrowserAgentPort`                                   | A1, FR-005 | example | PENDING | |

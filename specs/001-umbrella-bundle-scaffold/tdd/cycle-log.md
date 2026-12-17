@@ -134,3 +134,19 @@ Append-only evidence. One entry per red→green cycle, written by the loop
 - note: the commerce mock seeders / scenario fixtures are test-side helpers
   (`test/support/fixtures.dart`) and are not part of the published barrel; the
   behavior text was narrowed to the publishable surface.
+
+## Cycle U8: conflicted symbols have exactly one owner, pinned
+
+- test: `test/export_conflicts_test.dart` (new; compile-level uniqueness of
+  `EntityQuery`, `Freshness`, `EntitlementPatch`, `PortableSession`,
+  `AuthCredentials` plus a source-text pin of the documented `hide` set)
+- red: this behavior pins existing code, so the first run passed by construction.
+  Deliberate-mutant check instead: removed `hide EntityQuery` from
+  `lib/plugins.dart` and ran the file ->
+  `Error: 'EntityQuery' is exported from both 'package:zuraffa_notifications/src/domain/query/entity_query.dart' and 'package:zuraffa_permissions/src/domain/query/entity_query.dart'`.
+  Restored the file exactly; re-run -> 2 passed.
+- green: no implementation change needed (U4 introduced the resolution); the pin
+  is the deliverable. Suite -> 11 passed, 0 failed
+- refactor: none
+- note: T016 also names A3 (analyzer-wide conflict sweep) and stays open until the
+  acceptance behavior closes.
