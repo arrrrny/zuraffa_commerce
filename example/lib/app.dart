@@ -3,7 +3,6 @@ import 'package:zuraffa_commerce/zuraffa_commerce.dart';
 
 import 'src/xray/zfa_xray.dart';
 
-import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
 /// The application composition root.
 class ZuraffaCommerceExampleApp extends StatelessWidget {
