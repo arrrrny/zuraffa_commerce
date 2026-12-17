@@ -137,6 +137,18 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
         : formatMoney(ZfaMoney(amountMinor: minor, currencyCode: code));
   }
 
+  void _decrement(String variantKey) {
+    setState(() {
+      final index = _lines.indexWhere((l) => l.variantKey == variantKey);
+      final line = _lines[index];
+      if (line.quantity <= 1) {
+        _lines.removeAt(index);
+      } else {
+        _lines[index] = line.copyWith(quantity: line.quantity - 1);
+      }
+    });
+  }
+
   int get _totalMinor => _lines.fold(
     0,
     (sum, line) => sum + line.unitPrice.amountMinor * line.quantity,
@@ -286,12 +298,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                             '${line.unitPrice.amountMinor * line.quantity} '
                             '${line.unitPrice.currencyCode}',
                           ),
-                          onTap: () => setState(
-                            () => _lines.removeWhere(
-                              (candidate) =>
-                                  candidate.variantKey == line.variantKey,
-                            ),
-                          ),
+                          onTap: () => _decrement(line.variantKey),
                         ),
                     ],
                   ),

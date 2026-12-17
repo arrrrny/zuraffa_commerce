@@ -265,3 +265,12 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   selects Shoes and asserts a shoe remains while an apparel item disappears.
 - A5 is marked DONE: the PDP widget test proves variant listing with stock badges.
 - All four catalog acceptance tests pass.
+
+## Slice: cart quantity decrement (A8, first half)
+
+- Tapping a cart line now decrements its quantity through `_decrement`, removing the
+  line when it reaches zero (previously it removed outright).
+- `example/test/widget_test.dart::decrementing a cart line removes it at zero` drives
+  add x2 -> x1 -> empty.
+- A8 stays PENDING for its second half (a negative quantity rejected typed), which
+  belongs to the blocked use-case layer.
