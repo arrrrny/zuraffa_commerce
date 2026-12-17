@@ -206,3 +206,16 @@
 - Every money field is `ZfaMoney`; every tenant query fails closed.
 - Commit after each green cycle; keep the TDD cycle log current.
 - [ ] T058 [U9] [U10] Red test: replaying an applied intent is a no-op and a failed intent leaves the store unchanged in `example/test/application/intent_replay_test.dart`
+
+---
+
+## Phase 9: TDD remediation
+
+**The feature is not done until the blocking findings are cleared.** (Verdict: FAIL - see `tdd/verification.md`.)
+
+- [ ] T059 [HIGH] Write the US1 acceptance tests A1-A5 through the public surfaces (collection browse in market money, search with a no-match empty result, typed failure and timeout states, PDP variant stock) in `example/test/acceptance/catalog_acceptance_test.dart`
+- [ ] T060 [HIGH] Write the US2/US3 acceptance tests A6-A16 (cart idempotence, promo once, invalid promo, WAL recovery, checkout lock, double-complete, crash resume, return claim, cancelled restore) in `example/test/acceptance/cart_checkout_acceptance_test.dart`
+- [ ] T061 [HIGH] Write the US4/US5 acceptance tests A17-A22 (market switch survival, RTL, tenant isolation, wishlist outbox, support stream, ops stock) in `example/test/acceptance/market_ops_acceptance_test.dart`
+- [ ] T062 [MED] Add U7: a money-bearing field rejects a raw double at the boundary in `example/test/domain/money_field_test.dart`
+- [ ] T063 [MED] Convert the U5/U6/U8 test-after pins to red-first cycles where a red is honestly possible, or record the accepted deviation per behavior in `specs/002-shopify-domain/tdd/cycle-log.md`
+- [ ] T064 [MED] Re-run `/skill:speckit-tdd-verify` after T059-T063 and require a non-FAIL verdict
