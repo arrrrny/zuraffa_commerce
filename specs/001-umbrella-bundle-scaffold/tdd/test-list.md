@@ -44,13 +44,15 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 | id  | behavior                                                                     | traces | kind    | state   | test |
 | --- | ---------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
 | U1  | The root barrel exports exactly the six sub-barrels and nothing else          | A1, FR-001 | example | DONE | `test/root_barrel_test.dart::the root barrel exports exactly the six sub-barrels` |
-| U2  | `commerce.dart` exports core+commerce packages plus bundle and config types   | A2, FR-002 | example | PENDING | |
+| U2  | `commerce.dart` exports the core and GraphQL package group                    | A2, FR-002 | example | DONE | `test/commerce_barrel_test.dart::commerce.dart exports the core and commerce package group` |
 | U3  | `ui.dart` exports the four UI packages                                         | A1, FR-003 | example | PENDING | |
 | U4  | `plugins.dart` exports the fourteen plugin packages                           | A1, FR-004 | example | PENDING | |
 | U5  | `ai.dart` exports the agent package and the browser port                       | A1, FR-005 | example | PENDING | |
 | U6  | `native.dart` exports the five native packages                                | A1, FR-006 | example | PENDING | |
 | U7  | `testing.dart` exports the testing library plus fixtures                       | A1, FR-007 | example | PENDING | |
 | U8  | Every duplicated symbol has exactly one owning sub-barrel, pinned             | A3, FR-008 | example | PENDING | |
+| U37 | `commerce.dart` exports vendure package symbols                               | A2, FR-002 | example | BLOCKED (zuraffa_vendure#35 compile drift) | |
+| U38 | `commerce.dart` re-exports `ZuraffaCommerceBundle` and `ZuraffaCommerceConfig` | A2, FR-002 | example | PENDING | |
 
 ### `lib/src/bundle/zuraffa_commerce_config.dart` (Zorphy-generated)
 
