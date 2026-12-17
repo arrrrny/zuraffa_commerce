@@ -213,3 +213,13 @@ suite after U1: 00:41 +42 ~3: All tests passed!
 - gotcha: inside the example, `app.dart` must import the narrow sub-barrels
   (`commerce.dart`, `ui.dart`) plus the local domain - importing the umbrella ROOT
   reintroduces `zuraffa_purchase`'s `StoreProduct` and `sku` stops resolving.
+
+## Slice: the Dashboard scenario selector drives the Home tab
+
+- `CommerceTabShell` holds a `CommerceScenarioState`; the Dashboard tab renders a
+  selector over its five values, and the Home tab is a `FutureBuilder` over
+  `ScenarioDriver(...).catalog()` re-keyed on selection - the five-state driver now
+  runs through the real UI async path.
+- `example/test/widget_test.dart::the dashboard scenario state drives the home tab`
+  switches to `empty` and asserts Home shows the empty message with no products.
+- test-after admission: the wiring landed before the test (established pattern).

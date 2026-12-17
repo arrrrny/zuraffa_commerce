@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_commerce/ai.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce/ui.dart';
 
 import 'src/domain/domain.dart';
 
 import 'src/infrastructure/vendure/fake_catalog.dart';
+import 'src/infrastructure/vendure/scenario_driver.dart';
 import 'src/xray/zfa_xray.dart';
 
 /// The application composition root.
@@ -68,6 +70,9 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   int _index = 0;
   String _query = '';
   final List<CartLine> _lines = <CartLine>[];
+  CommerceScenarioState _scenario = CommerceScenarioState.happyPath;
+  late Future<Result<List<StoreProduct>, AppFailure>> _catalogFuture =
+      _loadCatalog();
   late final ZfaXray _probe;
 
   @override
@@ -112,6 +117,16 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     });
   }
 
+  Future<Result<List<StoreProduct>, AppFailure>> _loadCatalog() =>
+      ScenarioDriver(state: _scenario, now: DateTime.now).catalog();
+
+  void _selectScenario(CommerceScenarioState state) {
+    setState(() {
+      _scenario = state;
+      _catalogFuture = _loadCatalog();
+    });
+  }
+
   int get _totalMinor => _lines.fold(
     0,
     (sum, line) => sum + line.unitPrice.amountMinor * line.quantity,
@@ -119,19 +134,52 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
 
   Widget _body() {
     if (_index == 0) {
-      // Direct seeded read for now; the catalog use cases are tracked in
-      // zuraffa_codegen#947 (the application layer cannot be generated yet).
-      return ListView(
-        children: <Widget>[
-          for (final product in FakeCatalog.products())
-            ListTile(
-              key: ValueKey<String>('product-${product.sku}'),
-              title: Text(product.title),
-              subtitle: Text('${product.brand} · ${product.category}'),
-              trailing: const Icon(Icons.add_shopping_cart),
-              onTap: () => _addToCart(product),
+      // The scenario driver feeds the catalog until the generated application
+      // layer lands (zuraffa_codegen#947).
+      return FutureBuilder<Result<List<StoreProduct>, AppFailure>>(
+        future: _catalogFuture,
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return switch (snapshot.data!) {
+            Ok<List<StoreProduct>, AppFailure>(:final value) =>
+              value.isEmpty
+                  ? const Center(child: Text('No products in this scenario'))
+                  : ListView(
+                      children: <Widget>[
+                        for (final product in value)
+                          ListTile(
+                            key: ValueKey<String>('product-${product.sku}'),
+                            title: Text(product.title),
+                            subtitle: Text(
+                              '${product.brand} · ${product.category}',
+                            ),
+                            trailing: const Icon(Icons.add_shopping_cart),
+                            onTap: () => _addToCart(product),
+                          ),
+                      ],
+                    ),
+            Err<List<StoreProduct>, AppFailure>(:final failure) => Center(
+              child: Text(failure.message),
             ),
-        ],
+          };
+        },
+      );
+    }
+    if (_index == 3) {
+      return Center(
+        child: DropdownButton<CommerceScenarioState>(
+          value: _scenario,
+          onChanged: (state) => state == null ? null : _selectScenario(state),
+          items: <DropdownMenuItem<CommerceScenarioState>>[
+            for (final state in CommerceScenarioState.values)
+              DropdownMenuItem<CommerceScenarioState>(
+                value: state,
+                child: Text(state.name),
+              ),
+          ],
+        ),
       );
     }
     if (_index == 1) {

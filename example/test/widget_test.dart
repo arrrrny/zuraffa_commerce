@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_commerce/ai.dart';
 import 'package:zuraffa_commerce/ui.dart';
 import 'package:zuraffa_commerce_example/app.dart';
 import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
@@ -92,5 +93,26 @@ void main() {
 
     expect(find.text('x2'), findsOneWidget);
     expect(find.text('Total: 25998 USD'), findsOneWidget);
+  });
+
+  testWidgets('the dashboard scenario state drives the home tab', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Trail Runner'), findsOneWidget);
+
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButton<CommerceScenarioState>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('empty').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No products in this scenario'), findsOneWidget);
+    expect(find.text('Trail Runner'), findsNothing);
   });
 }
