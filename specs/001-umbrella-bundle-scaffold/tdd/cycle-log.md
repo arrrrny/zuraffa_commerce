@@ -309,3 +309,15 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
   host is NOT viable in this Flutter package: `dart test` fails to load any test that
   imports `flutter_test` (`Dart library 'dart:ui' is not available on this platform`).
   Recorded as a host limitation, not silently claimed.
+
+## Remediation T071/T075 (audit findings 3 and 6)
+
+- T071: added `test/fake_graphql_transport_test.dart` covering send without a
+  scripted response (typed Err), send with one (same instance returned), subscribe
+  (one event, sends incremented) and idempotent close. Test-after admission: the
+  transport predates these tests; this is a coverage remediation, not a red-green
+  cycle.
+- T075: `MockCommerceBrowserAgentPort` now takes an injected
+  `Future<void> Function(Duration)` delay (default `Future.delayed`) and the timeout
+  test passes a no-op - the real 5 ms sleep is gone.
+- suite after: 35 passed, 2 skipped

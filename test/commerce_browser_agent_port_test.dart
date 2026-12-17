@@ -48,17 +48,15 @@ void main() {
       final port = MockCommerceBrowserAgentPort(
         state: CommerceScenarioState.timeout,
         now: () => at,
-        timeoutDelay: const Duration(milliseconds: 5),
+        // The delay is injected: no real sleep in the test (finding 6).
+        delay: (_) async {},
       );
 
-      final stopwatch = Stopwatch()..start();
       final result = await port.checkCompetitorPrice(productUrl);
-      stopwatch.stop();
 
       expect(result, isA<Err<CompetitorPrice?, AppFailure>>());
       final failure = (result as Err<CompetitorPrice?, AppFailure>).failure;
       expect(failure.message.toLowerCase(), contains('timed out'));
-      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));
     },
   );
 

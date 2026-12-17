@@ -11,11 +11,14 @@ final class MockCommerceBrowserAgentPort implements CommerceBrowserAgentPort {
     required this.state,
     required DateTime Function() now,
     this.timeoutDelay = const Duration(milliseconds: 10),
-  }) : _now = now;
+    Future<void> Function(Duration)? delay,
+  }) : _now = now,
+       _delay = delay ?? Future<void>.delayed;
 
   final CommerceScenarioState state;
   final Duration timeoutDelay;
   final DateTime Function() _now;
+  final Future<void> Function(Duration) _delay;
 
   @override
   Future<Result<CompetitorPrice?, AppFailure>> checkCompetitorPrice(
@@ -57,7 +60,7 @@ final class MockCommerceBrowserAgentPort implements CommerceBrowserAgentPort {
           ),
         );
       case CommerceScenarioState.timeout:
-        await Future<void>.delayed(timeoutDelay);
+        await _delay(timeoutDelay);
         return Err<T?, AppFailure>(
           AppFailure.timeout(message: 'mock probe timed out'),
         );
