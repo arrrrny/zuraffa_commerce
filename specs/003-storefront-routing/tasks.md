@@ -18,7 +18,7 @@
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Add the 003 market table (176 rows + documented fallback) in `example/lib/src/infrastructure/market/market_table.dart`
+- [ ] T001 [U10] Add the 003 market table (176 rows + documented fallback) in `example/lib/src/infrastructure/market/market_table.dart`
 - [ ] T002 Add the SDUI document loader and slot registry in `example/lib/src/infrastructure/sdui/slot_registry.dart`
 - [ ] T003 Register the new modules (webview, purchase, subscriptions, intents) in `ZuraffaCommerceBundle`'s child list in `lib/src/bundle/zuraffa_commerce_bundle.dart`
 - [ ] T004 Add shared fixtures: `UiScreenDocument` samples, market matrix samples and route samples in `example/test/support/zc003_fixtures.dart`
@@ -30,10 +30,10 @@
 
 **⚠️ CRITICAL**: No story work begins until this phase is complete.
 
-- [ ] T006 Generate the route table and guards skeleton with `zfa make route` in `example/lib/src/application/routing/`
-- [ ] T007 Wire the WAL journal + supervisor + idempotency store into the example store in `example/lib/src/infrastructure/store/wal.dart`
-- [ ] T008 Wire the sync outbox + worker into the example store in `example/lib/src/infrastructure/sync/outbox.dart`
-- [ ] T009 Create the `ZfaMarketScope` matrix harness (all 176 rows resolvable) in `example/test/support/market_harness.dart`
+- [ ] T006 [U26] Generate the route table and guards skeleton with `zfa make route` in `example/lib/src/application/routing/`
+- [ ] T007 [U19] Wire the WAL journal + supervisor + idempotency store into the example store in `example/lib/src/infrastructure/store/wal.dart`
+- [ ] T008 [U14] [U15] Wire the sync outbox + worker into the example store in `example/lib/src/infrastructure/sync/outbox.dart`
+- [ ] T009 [U9] [U10] [U13] Create the `ZfaMarketScope` matrix harness (all 176 rows resolvable) in `example/test/support/market_harness.dart`
 - [ ] T010 Create the X-Ray tree/diff helper for 003 screens in `example/test/support/sdui_harness.dart`
 
 **Checkpoint**: routing, WAL, outbox and harnesses exist; stories can begin.
@@ -48,11 +48,11 @@
 
 ### Tests for User Story 1 (REQUIRED)
 
-- [ ] T011 [P] [US1] Red test: one tree node per declared slot with stable `contractId` in `example/test/presentation/sdui_render_test.dart`
-- [ ] T012 [P] [US1] Red test: two renders of one document are identical in `example/test/presentation/sdui_render_test.dart`
-- [ ] T013 [P] [US1] Red test: an unknown slot type degrades to the fallback and the rest renders in `example/test/presentation/sdui_fallback_test.dart`
-- [ ] [ ] T014 [P] [US1] Red test: a 500-item grid builds only the visible window in `example/test/presentation/sdui_virtualization_test.dart`
-- [ ] T015 [P] [US1] Red test: editing one node diffs exactly that node in `example/test/presentation/sdui_diff_test.dart`
+- [ ] T011 [P] [US1] [A1] [U1] [U5] Red test: one tree node per declared slot with stable `contractId` in `example/test/presentation/sdui_render_test.dart`
+- [ ] T012 [P] [US1] [A2] Red test: two renders of one document are identical in `example/test/presentation/sdui_render_test.dart`
+- [ ] T013 [P] [US1] [A3] [U2] Red test: an unknown slot type degrades to the fallback and the rest renders in `example/test/presentation/sdui_fallback_test.dart`
+- [ ] T014 [P] [US1] [A4] [U3] Red test: a 500-item grid builds only the visible window in `example/test/presentation/sdui_virtualization_test.dart`
+- [ ] T015 [P] [US1] [A1] [U4] Red test: editing one node diffs exactly that node in `example/test/presentation/sdui_diff_test.dart`
 
 ### Implementation for User Story 1
 
@@ -72,10 +72,10 @@
 
 ### Tests for User Story 2 (REQUIRED)
 
-- [ ] T019 [P] [US2] Red test: every variant is a swatch with a stock badge; out-of-stock is not addable in `example/test/presentation/pdp_states_test.dart`
-- [ ] T020 [P] [US2] Red test: markdown size guide blocks appear in the tree in `example/test/presentation/pdp_markdown_test.dart`
-- [ ] T021 [P] [US2] Red test: idle/loading/ready/error/refreshing each have a distinct surface in `example/test/presentation/pdp_states_test.dart`
-- [ ] T022 [P] [US2] Red test: a market change re-renders the price without refetching in `example/test/presentation/pdp_market_test.dart`
+- [ ] T019 [P] [US2] [A5] [U8] Red test: every variant is a swatch with a stock badge; out-of-stock is not addable in `example/test/presentation/pdp_states_test.dart`
+- [ ] T020 [P] [US2] [A6] Red test: markdown size guide blocks appear in the tree in `example/test/presentation/pdp_markdown_test.dart`
+- [ ] T021 [P] [US2] [A7] [U6] [U7] Red test: idle/loading/ready/error/refreshing each have a distinct surface in `example/test/presentation/pdp_states_test.dart`
+- [ ] T022 [P] [US2] [A8] Red test: a market change re-renders the price without refetching in `example/test/presentation/pdp_market_test.dart`
 
 ### Implementation for User Story 2
 
@@ -92,10 +92,10 @@
 
 ### Tests for User Story 3 (REQUIRED)
 
-- [ ] T025 [P] [US3] Red test: an offline toggle updates the store and queues the write in `example/test/application/sync_outbox_test.dart`
-- [ ] T026 [P] [US3] Red test: reconnect drains once and empties the outbox in `example/test/application/sync_outbox_test.dart`
-- [ ] T027 [P] [US3] Red test: a conflict merges local-wins and stores the merged value in `example/test/application/sync_conflict_test.dart`
-- [ ] T028 [P] [US3] Red test: a crash mid-drain applies nothing twice in `example/test/application/sync_recovery_test.dart`
+- [ ] T025 [P] [US3] [A9] [U14] Red test: an offline toggle updates the store and queues the write in `example/test/application/sync_outbox_test.dart`
+- [ ] T026 [P] [US3] [A10] [U15] Red test: reconnect drains once and empties the outbox in `example/test/application/sync_outbox_test.dart`
+- [ ] T027 [P] [US3] [A11] [U16] Red test: a conflict merges local-wins and stores the merged value in `example/test/application/sync_conflict_test.dart`
+- [ ] T028 [P] [US3] [A12] [U18] Red test: a crash mid-drain applies nothing twice in `example/test/application/sync_recovery_test.dart`
 
 ### Implementation for User Story 3
 
@@ -112,11 +112,11 @@
 
 ### Tests for User Story 4 (REQUIRED)
 
-- [ ] T031 [P] [US4] Red test: every step is journaled and resumable in `example/test/application/checkout_wal_test.dart`
-- [ ] T032 [P] [US4] Red test: the 3DS webview verdict confirms the payment once in `example/test/application/checkout_3ds_test.dart`
-- [ ] T033 [P] [US4] Red test: a gift card redeems its entitlement exactly once in `example/test/application/gift_card_test.dart`
-- [ ] T034 [P] [US4] Red test: VIP promo is locked without a subscription, unlocked with one in `example/test/application/plus_gate_test.dart`
-- [ ] T035 [P] [US4] Red test: a cancelled checkout restores the cart in `example/test/application/checkout_cancel_test.dart`
+- [ ] T031 [P] [US4] [A13] [U19] [U20] [U21] Red test: every step is journaled and resumable in `example/test/application/checkout_wal_test.dart`
+- [ ] T032 [P] [US4] [A14] [U22] Red test: the 3DS webview verdict confirms the payment once in `example/test/application/checkout_3ds_test.dart`
+- [ ] T033 [P] [US4] [A15] [U24] Red test: a gift card redeems its entitlement exactly once in `example/test/application/gift_card_test.dart`
+- [ ] T034 [P] [US4] [A16] [U25] Red test: VIP promo is locked without a subscription, unlocked with one in `example/test/application/plus_gate_test.dart`
+- [ ] T035 [P] [US4] [A17] [U23] Red test: a cancelled checkout restores the cart in `example/test/application/checkout_cancel_test.dart`
 
 ### Implementation for User Story 4
 
@@ -135,12 +135,12 @@
 
 ### Tests for User Story 5 (REQUIRED)
 
-- [ ] T040 [P] [US5] Red test: each tab keeps its nested back stack in `example/test/routing/delegate_test.dart`
-- [ ] T041 [P] [US5] Red test: `/checkout` redirects unauthenticated users and returns afterwards in `example/test/routing/guards_test.dart`
-- [ ] T042 [P] [US5] Red test: `/admin/*` refuses non-admins with a typed verdict in `example/test/routing/guards_test.dart`
-- [ ] T043 [P] [US5] Red test: a cold-start product link opens the PDP in `example/test/routing/deep_link_test.dart`
-- [ ] T044 [P] [US5] Red test: share invokes the OS share sheet with the product URL in `example/test/routing/share_test.dart`
-- [ ] T045 [P] [US5] Red test: a redirect loop terminates in the fallback in `example/test/routing/guards_test.dart`
+- [ ] T040 [P] [US5] [A18] [U26] [U27] [U31] Red test: each tab keeps its nested back stack in `example/test/routing/delegate_test.dart`
+- [ ] T041 [P] [US5] [A19] [U28] [U29] Red test: `/checkout` redirects unauthenticated users and returns afterwards in `example/test/routing/guards_test.dart`
+- [ ] T042 [P] [US5] [A20] [U30] Red test: `/admin/*` refuses non-admins with a typed verdict in `example/test/routing/guards_test.dart`
+- [ ] T043 [P] [US5] [A21] [U32] [U33] Red test: a cold-start product link opens the PDP in `example/test/routing/deep_link_test.dart`
+- [ ] T044 [P] [US5] [A22] [U35] Red test: share invokes the OS share sheet with the product URL in `example/test/routing/share_test.dart`
+- [ ] T045 [P] [US5] [A23] [U34] Red test: a redirect loop terminates in the fallback in `example/test/routing/guards_test.dart`
 
 ### Implementation for User Story 5
 
@@ -158,10 +158,10 @@
 
 ### Tests for User Story 6 (REQUIRED)
 
-- [ ] T049 [P] [US6] Red test: each of the six locales updates strings and direction without restart in `example/test/presentation/market_matrix_test.dart`
-- [ ] T050 [P] [US6] Red test: `ar`/`he` render the whole surface RTL in `example/test/presentation/market_matrix_test.dart`
-- [ ] T051 [P] [US6] Red test: an unsupported country falls back to the documented market in `example/test/presentation/market_matrix_test.dart`
-- [ ] T052 [P] [US6] Red test: each shortcut dispatches the same intent as its on-screen action in `example/test/presentation/shortcuts_test.dart`
+- [ ] T049 [P] [US6] [A24] [U9] Red test: each of the six locales updates strings and direction without restart in `example/test/presentation/market_matrix_test.dart`
+- [ ] T050 [P] [US6] [A25] [U12] Red test: `ar`/`he` render the whole surface RTL in `example/test/presentation/market_matrix_test.dart`
+- [ ] T051 [P] [US6] [A26] [U11] Red test: an unsupported country falls back to the documented market in `example/test/presentation/market_matrix_test.dart`
+- [ ] T052 [P] [US6] [A27] [U36] Red test: each shortcut dispatches the same intent as its on-screen action in `example/test/presentation/shortcuts_test.dart`
 
 ### Implementation for User Story 6
 
@@ -210,3 +210,4 @@
 - Never hand-edit `*.zorphy.dart` or generated `.zfa.dart` output.
 - Every UI behavior is asserted by `UiNode` tree/diff on a deterministic `contractId`.
 - Commit after each green cycle; keep the TDD cycle log current.
+- [ ] T061 [U17] Red test: an outbox write for a deleted entity settles as a typed skip in `example/test/application/sync_deleted_test.dart`
