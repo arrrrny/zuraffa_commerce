@@ -59,7 +59,7 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 
 | id  | behavior                                                                 | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
-| U9  | `mockFirst()` defaults the market to USD and leaves the endpoint null      | A5, FR-009 | example | PENDING | |
+| U9  | The default constructor is mock-first: USD market, null endpoint           | A5, FR-009 | example | DONE | `test/config_test.dart::the default config is mock-first: USD market, null endpoint` |
 | U10 | `mockFirst(initialMarket: x)` preserves `x` exactly                        | A6, FR-009 | example | PENDING | |
 | U11 | `liveVendure()` keeps an absolute https endpoint and marks itself live     | A7, FR-010 | example | PENDING | |
 | U12 | `liveVendure()` rejects a relative URI with a typed failure                | A7, FR-010 | example | PENDING | |

@@ -150,3 +150,24 @@ Append-only evidence. One entry per red→green cycle, written by the loop
 - refactor: none
 - note: T016 also names A3 (analyzer-wide conflict sweep) and stays open until the
   acceptance behavior closes.
+
+## Cycle U9: the default config is mock-first (USD market, null endpoint)
+
+- test: `test/config_test.dart::the default config is mock-first: USD market, null endpoint` (new)
+- red: `flutter test test/config_test.dart`
+  -> `Error: Undefined name 'ZuraffaCommerceConfig'` (compilation failed)
+- generation: `zorphy create -n ZuraffaCommerceConfig --archetype value -o lib/src/bundle
+  -p zuraffa_commerce --field "initialMarket:ZfaMarketContext" --field "vendureEndpoint:Uri?"`
+  invented placeholder `$Uri` / `$ZfaMarketContext` entities; they were removed and the
+  spec file was pointed at `zuraffa_core`'s real types. `zorphy build` then emitted
+  `zuraffa_commerce_config.zorphy.dart` (equality, copyWith, lenses, wire codec).
+- API deviation (reported): named constructors declared in a Zorphy spec are NOT
+  mirrored onto the generated value class (only the primary constructor is), so
+  `ZuraffaCommerceConfig.mockFirst()` cannot exist without hand-editing generated
+  output. Reshape: the primary constructor carries the defaults
+  (`initialMarket = zfaDefaultMarket`, optional `vendureEndpoint`) - `ZuraffaCommerceConfig()`
+  is mock-first and `ZuraffoCommerceConfig(vendureEndpoint: uri)` is the one-line swap.
+  Filed upstream: `arrrrny/zorphy#1169` (propagate named constructors).
+- test import corrected to the unit's own file (the barrel re-export is U38, still pending).
+- green: generated value with constructor defaults. Suite -> 13 passed, 0 failed
+- refactor: none
