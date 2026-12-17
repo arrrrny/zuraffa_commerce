@@ -91,3 +91,16 @@ Append-only evidence. One entry per red→green cycle, written by the loop
   Suite -> 7 passed, 0 failed
 - refactor: none
 - commit: `bb56ae9`
+
+## Cycle U5: ai.dart exports the agent package
+
+- test: `test/ai_barrel_test.dart::ai.dart exports the agent package` (new)
+- red: `flutter test test/ai_barrel_test.dart`
+  -> `Error: Undefined name 'ZuraffaAgentPackageModule'` (compilation failed)
+- resolution: the browser-port clause of U5 moved to appended behavior `U39`
+  (PENDING): the port is US2 work and does not exist yet, so the barrel cannot
+  export it in this cycle without writing implementation ahead of its contract.
+- green: `lib/ai.dart` exports `zuraffa_agent`. Suite -> 8 passed, 0 failed (~36s;
+  the agent package is the heavy compile in the graph).
+- refactor: none
+- commit: <pending>
