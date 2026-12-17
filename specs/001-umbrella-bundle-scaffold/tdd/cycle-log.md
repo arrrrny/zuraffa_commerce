@@ -285,3 +285,17 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
 - A3: `dart analyze lib --fatal-infos` -> `No issues found!` (the acceptance
   observable for conflict-free sub-barrels). It becomes a CI gate in US4.
 - pins: `test/export_conflicts_test.dart` now also pins the root ownership set.
+
+## Cycles U28-U31: X-Ray probe and five-tab shell in the example
+
+- U28-U30 (one cycle, three tests written together over one shared fixture - an
+  admitted granularity deviation): red `Error when reading 'lib/src/xray/zfa_xray.dart'`
+  / `Method not found: 'ZfaXray'`; green with `ZfaXray` (enabled only in
+  debug/profile, attach no-ops when disabled, idempotent dispose) plus the
+  `ext.zuraffa.*` read extensions. Example suite -> 5 passed.
+- U31: the app shell became a five-tab `CommerceTabShell` (Home initial, Search,
+  Cart, Dashboard, Account); widget tests assert five destinations and the mounted
+  home surface, then a tab switch. Example suite -> 11 passed.
+- The real fleet `XrayTestClient` is agent-session scoped, so the commerce Day-1
+  probe is a compact registry; the agent X-Ray integration belongs to ZC-005.
+- U32 (deep-link parser) stays PENDING: the scaffold has no route parser yet.

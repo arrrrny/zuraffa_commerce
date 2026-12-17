@@ -1,12 +1,26 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce_example/app.dart';
 
 void main() {
-  testWidgets('mounts the scaffolded app', (tester) async {
+  testWidgets('boots and mounts the home tab of the five-tab shell', (
+    tester,
+  ) async {
     await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    // The runner boots asynchronously, so the first frame is its loading
-    // surface; settle until the booted tree is mounted.
     await tester.pumpAndSettle();
-    expect(find.text('hello from zuraffa_commerce_example'), findsOneWidget);
+
+    expect(find.byType(CommerceTabShell), findsOneWidget);
+    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    expect(find.text('Home tab'), findsOneWidget);
+  });
+
+  testWidgets('selecting a destination mounts that surface', (tester) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Cart'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cart tab'), findsOneWidget);
   });
 }

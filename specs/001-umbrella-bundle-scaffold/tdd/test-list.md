@@ -93,15 +93,15 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 
 | id  | behavior                                                                  | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U28 | The probe is unregistered before boot and in release mode                 | A12, FR-020 | example | PENDING | |
-| U29 | After composition in debug the probe exposes query, tree and navigate     | A11, FR-018 | example | PENDING | |
-| U30 | Disposing the app unregisters every probe extension                       | A11, FR-018 | example | PENDING | |
+| U28 | The probe is unregistered before boot and in release mode                 | A12, FR-020 | example | DONE | `example/test/xray/probe_registry_test.dart::release mode registers nothing (ZFA020)` |
+| U29 | After composition in debug the probe exposes query, tree and navigate     | A11, FR-018 | example | DONE | `example/test/xray/probe_registry_test.dart::debug mode exposes route, tree and store after composition` |
+| U30 | Disposing the app unregisters every probe extension                       | A11, FR-018 | example | DONE | `example/test/xray/probe_registry_test.dart::dispose unregisters every extension` |
 
 ### `example/lib/src/routing/`
 
 | id  | behavior                                                              | traces | kind    | state   | test |
 | --- | --------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U31 | The initial location is the home tab and the shell mounts five tabs   | A10, FR-015 | example | PENDING | |
+| U31 | The initial location is the home tab and the shell mounts five tabs   | A10, FR-015 | example | DONE | `example/test/widget_test.dart::boots and mounts the home tab of the five-tab shell` |
 | U32 | A deep-link path parses to a route state and round-trips through the parser | A10, FR-015 | example | PENDING | |
 
 ### Gates and tooling
