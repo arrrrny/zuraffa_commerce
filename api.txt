@@ -63139,6 +63139,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     new (constructor: ZfaSignal<T> Function(Object, T))
     value (getter: T)
     value= (setter: T)
+    dispose (method: void Function())
   ZfaSignalBuilder (class<T> extends StatefulWidget, final):
     new (constructor: ZfaSignalBuilder<T> Function({required Widget Function(BuildContext, T) builder, Key? key, required ZfaSignal<T> signal}))
     computed (constructor: ZfaSignalBuilder<T> Function({required Widget Function(BuildContext, T) builder, required ZfaComputed<T> computed, Key? key}))
