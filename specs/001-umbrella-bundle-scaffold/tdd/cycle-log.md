@@ -338,3 +338,17 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
   the deliberate-mutant proof is the stale-golden failure observed above (exit 1 with
   24216 added lines) before regeneration.
 - suite after: 38 passed, 2 skipped
+
+## Cycle U27: unreachable endpoint fails fast through the circuit breaker
+
+- test: `test/bundle_unreachable_test.dart::an unreachable endpoint returns a typed failure and the breaker opens` (new)
+- red: `Expected: <3>` / `Actual: <4>` - the fourth call still reached the transport,
+  because live mode had no breaker.
+- green: the bundle's live GraphQL child now installs
+  `CircuitBreakerMiddleware<GraphqlRequest, GraphqlWireResponse>` (channel
+  `zuraffa_commerce.graphql`, injected `ZfaClock` defaulting to `ZfaSystemClock`);
+  three retryable network failures trip it (default threshold 3) and the fourth
+  call fast-fails with the transport untouched. Suite -> 39 passed, 2 skipped
+- refactor: none
+- note: the remaining live middleware chain (bulkhead, dedupe, store cache,
+  classifier, flight recorder) from FR-013 is still not wired; recorded as a gap.

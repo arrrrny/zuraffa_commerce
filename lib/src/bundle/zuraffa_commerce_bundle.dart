@@ -16,12 +16,30 @@ final class ZuraffaCommerceBundle extends ZfaModule {
     required ZuraffaCommerceConfig config,
     GraphqlTransport? graphqlTransport,
     List<ZfaModule>? children,
+    ZfaClock? clock,
   }) {
     final transport = graphqlTransport ?? _defaultTransport(config);
     return ZuraffaCommerceBundle._(
       config: config,
       graphqlTransport: transport,
-      children: children ?? <ZfaModule>[GraphqlModule(transport: transport)],
+      children:
+          children ??
+          <ZfaModule>[
+            GraphqlModule(
+              transport: transport,
+              interceptors: config.isMockFirst
+                  ? const <ZfaMiddleware<GraphqlRequest, GraphqlWireResponse>>[]
+                  : <ZfaMiddleware<GraphqlRequest, GraphqlWireResponse>>[
+                      CircuitBreakerMiddleware<
+                        GraphqlRequest,
+                        GraphqlWireResponse
+                      >(
+                        clock: clock ?? const ZfaSystemClock(),
+                        channel: 'zuraffa_commerce.graphql',
+                      ),
+                    ],
+            ),
+          ],
     );
   }
 

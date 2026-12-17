@@ -87,7 +87,7 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 | U24 | `start` short-circuits on the first child failure with that `AppFailure`         | A8, FR-013 | example | DONE | `test/bundle_test.dart::start short-circuits on the first child failure` |
 | U25 | `stop` runs in reverse order and is idempotent                                  | A5, FR-011 | example | DONE | `test/bundle_test.dart::stop runs in reverse order and is idempotent` |
 | U26 | Live config swaps only the GraphQL child; all other child ids are identical     | A7, FR-013 | example | DONE | `test/bundle_test.dart::the live config swaps only the GraphQL transport` |
-| U27 | A request to an unreachable endpoint crosses the circuit breaker and returns `Err` | A8, FR-013 | example | PENDING | |
+| U27 | A request to an unreachable endpoint crosses the circuit breaker and returns `Err` | A8, FR-013 | example | DONE | `test/bundle_unreachable_test.dart::an unreachable endpoint returns a typed failure and the breaker opens` |
 
 ### `example/lib/src/xray/zfa_xray.dart`
 
