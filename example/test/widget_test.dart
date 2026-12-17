@@ -84,8 +84,12 @@ void main() {
     await tester.pumpWidget(const ZuraffaCommerceExampleApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey<String>('product-SKU-001')));
-    await tester.tap(find.byKey(const ValueKey<String>('product-SKU-001')));
+    final addButton = find.descendant(
+      of: find.byKey(const ValueKey<String>('product-SKU-001')),
+      matching: find.byIcon(Icons.add_shopping_cart),
+    );
+    await tester.tap(addButton);
+    await tester.tap(addButton);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Cart'));
@@ -133,5 +137,20 @@ void main() {
 
     expect(find.textContaining('1899 JPY'), findsWidgets);
     expect(find.textContaining('USD'), findsNothing);
+  });
+
+  testWidgets('the product detail lists variants with stock badges', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Trail Runner'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ProductDetailScreen), findsOneWidget);
+    // SKU-001 has zero stock: every variant is listed but not addable.
+    expect(find.text('Out of stock'), findsWidgets);
+    expect(find.byIcon(Icons.add_shopping_cart), findsNothing);
   });
 }

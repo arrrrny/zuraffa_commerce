@@ -235,3 +235,14 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   split before formatting -> `-4.99`. A real red-green cycle.
 - `example/test/widget_test.dart::the market switch re-renders prices` switches to
   JPY and asserts `1899 JPY` with no USD left.
+
+## Slice: product detail screen (US1.5)
+
+- Tapping a Home product now opens `ProductDetailScreen`: every variant is listed
+  with a market-formatted price and a stock badge; out-of-stock variants show an
+  `Out of stock` chip instead of an add button. Add-to-cart moved to the tile's
+  trailing action.
+- `example/test/widget_test.dart` gained the PDP test (SKU-001 has zero stock, so
+  all variants are listed but none is addable) and the cart test now taps the
+  trailing action.
+- test-after admission: the screen landed before its test (established pattern).

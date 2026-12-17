@@ -164,8 +164,16 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                             subtitle: Text(
                               '${product.brand} · ${_marketPrice(product)}',
                             ),
-                            trailing: const Icon(Icons.add_shopping_cart),
-                            onTap: () => _addToCart(product),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.add_shopping_cart),
+                              onPressed: () => _addToCart(product),
+                            ),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    ProductDetailScreen(product: product),
+                              ),
+                            ),
                           ),
                       ],
                     ),
@@ -297,4 +305,47 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       ],
     ),
   );
+}
+
+/// Product detail: every variant with its stock badge. Out-of-stock variants
+/// are listed but cannot be added (US1.5).
+class ProductDetailScreen extends StatelessWidget {
+  const ProductDetailScreen({super.key, required this.product});
+
+  final StoreProduct product;
+
+  @override
+  Widget build(BuildContext context) {
+    final code = ZfaMarketScope.maybeOf(context)?.currencyCode ?? 'USD';
+    final variants = FakeCatalog.variants()
+        .where((variant) => variant.sku == product.sku)
+        .toList();
+    return Scaffold(
+      appBar: AppBar(title: Text(product.title)),
+      body: ListView(
+        children: <Widget>[
+          for (final variant in variants)
+            ListTile(
+              title: Text(variant.name),
+              subtitle: Text(
+                formatMoney(
+                  ZfaMoney(
+                    amountMinor:
+                        FakeCatalog.priceMinorByCurrency[code] ??
+                        variant.price.amountMinor,
+                    currencyCode: code,
+                  ),
+                ),
+              ),
+              trailing: variant.stock > 0
+                  ? IconButton(
+                      icon: const Icon(Icons.add_shopping_cart),
+                      onPressed: () {},
+                    )
+                  : const Chip(label: Text('Out of stock')),
+            ),
+        ],
+      ),
+    );
+  }
 }
