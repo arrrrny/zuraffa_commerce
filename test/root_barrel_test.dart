@@ -9,7 +9,9 @@ void main() {
     final barrel = File('lib/zuraffa_commerce.dart');
     expect(barrel.existsSync(), isTrue, reason: 'root barrel must exist');
 
-    final exports = RegExp(r"export '([^']+)';")
+    // Accepts `export 'x.dart';` and `export 'x.dart' hide A, B;` - the
+    // conflict-resolution clauses are part of the contract (U8), not noise.
+    final exports = RegExp(r"export '([^']+)'(?: (?:hide|show) [^;]+)?;")
         .allMatches(barrel.readAsStringSync())
         .map((match) => match.group(1))
         .toList();

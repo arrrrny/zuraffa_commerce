@@ -17,9 +17,9 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 
 | id  | behavior                                                                                              | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| A1  | Importing the root barrel makes every bundled group reachable with no other import                     | US1.1, FR-001..007 | example | RED | `test/acceptance/umbrella_import_test.dart::the root barrel reaches every bundled group with no other import` |
+| A1  | Importing the root barrel makes every bundled group reachable with no other import                     | US1.1, FR-001..007 | example | DONE | `test/acceptance/umbrella_import_test.dart::the root barrel reaches every bundled group with no other import` |
 | A2  | Importing only `commerce.dart` compiles a commerce-only file without UI/plugin/AI/native imports        | US1.2, FR-002 | example | PENDING | |
-| A3  | The six sub-barrels analyze with no conflicting re-exports and overlaps are pinned                     | US1.3, FR-008 | example | PENDING | |
+| A3  | The six sub-barrels analyze with no conflicting re-exports and overlaps are pinned                     | US1.3, FR-008 | example | DONE | `dart analyze lib --fatal-infos` -> No issues found |
 | A4  | The published manifest contains zero private-registry dependencies and zero overrides                   | US1.4, FR-026 | example | DONE | `test/manifest_hygiene_test.dart` |
 | A5  | Default bundle registers every descriptor/port and starts with zero network access                     | US2.1, FR-011, FR-012 | example | PENDING | |
 | A6  | An explicit market is carried into the bundle unchanged                                               | US2.2, FR-009 | example | PENDING | |

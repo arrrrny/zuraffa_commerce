@@ -272,3 +272,16 @@ Each state was one cycle: test appended -> red observed -> one branch implemente
 - red: `Error: Undefined name 'CommerceBrowserAgentPort'`
 - green: ai.dart exports `src/ports/commerce_browser_agent_port.dart`. Suite -> 30 passed
 - refactor: none
+
+## Outer loop: A1 green, A3 validated
+
+- A1: after U38/U39 the acceptance file compiled for the first time and exposed
+  three composition-only conflicts (SessionService: zuraffa_core vs zuraffa_session;
+  IsolateComputePool: zuraffa vs zuraffa_wasm_platform_interface; MockScenarioPolicy:
+  zuraffa_core/testing vs zuraffa_session mock). Resolved at the composition point
+  (the root barrel): first sub-barrel owns the name, later ones hide it; sub-barrels
+  stay individually complete. The root-barrel test parser was corrected to accept
+  hide clauses (stated reason: they are contractual). Re-run -> 1 passed.
+- A3: `dart analyze lib --fatal-infos` -> `No issues found!` (the acceptance
+  observable for conflict-free sub-barrels). It becomes a CI gate in US4.
+- pins: `test/export_conflicts_test.dart` now also pins the root ownership set.

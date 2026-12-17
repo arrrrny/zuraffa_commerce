@@ -3,11 +3,16 @@
 /// Domain-scoped code can import a single sub-barrel instead
 /// (`commerce.dart`, `ui.dart`, `plugins.dart`, `ai.dart`, `native.dart`,
 /// `testing.dart`).
+///
+/// Conflict resolution (FR-008 / U8): the first sub-barrel exported here owns
+/// a name; later sub-barrels hide it. Each sub-barrel remains complete and
+/// importable on its own - only this composition resolves overlaps. The owned
+/// set is pinned by `test/export_conflicts_test.dart`.
 library;
 
 export 'commerce.dart';
 export 'ui.dart';
-export 'plugins.dart';
+export 'plugins.dart' hide MockScenarioPolicy, SessionService;
 export 'ai.dart';
-export 'native.dart';
+export 'native.dart' hide IsolateComputePool;
 export 'testing.dart';

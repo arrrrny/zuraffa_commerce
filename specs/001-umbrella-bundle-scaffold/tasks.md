@@ -63,10 +63,10 @@
 
 ### Tests for User Story 1 (REQUIRED)
 
-- [ ] T014 [P] [US1] [A1] [U1] Red test: root barrel re-exports exactly the six sub-barrels in `test/root_barrel_test.dart`
+- [X] T014 [P] [US1] [A1] [U1] Red test: root barrel re-exports exactly the six sub-barrels in `test/root_barrel_test.dart`
 - [ ] T015 [P] [US1] [A1] [U2] [U3] [U4] [U5] [U6] [U7] Red test: each sub-barrel exposes representative symbols of its group (`zuraffa_core`, `zuraffa_flutter`, `zuraffa_auth`, `zuraffa_agent`, `zuraffa_wasm`, `zuraffa_testing`) in `test/sub_barrels_test.dart`
-- [ ] T016 [P] [US1] [A3] [U8] Red test: no symbol is exported by two sub-barrels with conflicting declarations; intentional overlaps pinned in `test/export_conflicts_test.dart`
-- [ ] T017 [P] [US1] [A1] Red test: a scratch consumer package depending only on `zuraffa_commerce` compiles with a single root import in `test/consumer_import_test.dart`
+- [X] T016 [P] [US1] [A3] [U8] Red test: no symbol is exported by two sub-barrels with conflicting declarations; intentional overlaps pinned in `test/export_conflicts_test.dart`
+- [X] T017 [P] [US1] [A1] Red test: a scratch consumer package depending only on `zuraffa_commerce` compiles with a single root import in `test/consumer_import_test.dart`
 
 ### Implementation for User Story 1
 
