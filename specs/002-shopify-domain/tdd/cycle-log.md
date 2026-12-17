@@ -130,3 +130,15 @@ suite after U1: 00:41 +42 ~3: All tests passed!
 - Temporary state: `SearchCatalogUseCase` skeleton kept with its skipped test; the
   uncompilable generated files (`browse_collection`, `save_store_product`) were removed
   and are recorded here rather than left red. Example: analyze clean, 35 passed, 1 skipped.
+
+## Slice: seeded fake Vendure catalog (T008)
+
+- `example/lib/src/infrastructure/vendure/fake_catalog.dart`: two sellers, six
+  currencies (USD, EUR, GBP, TRY, JPY, AED) with minor-unit prices (JPY is
+  zero-decimal), one variant per product per currency, and market contexts where
+  only `ar-AE` is RTL.
+- `example/test/infrastructure/fake_catalog_test.dart` pins FR-012: seller set,
+  currency set, determinism (two calls equal), price/currency pairing, RTL matrix.
+- gotcha recorded: inside the example, importing the umbrella ROOT brings
+  `zuraffa_purchase`'s `StoreProduct` alongside the local domain entity; importing
+  the narrower `package:zuraffa_commerce/commerce.dart` avoids the ambiguity.
