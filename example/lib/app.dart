@@ -73,6 +73,10 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   final List<CartLine> _lines = <CartLine>[];
   final Set<String> _wishlist = <String>{};
   CheckoutSession? _checkout;
+  late final Map<String, int> _stock = <String, int>{
+    for (final variant in FakeCatalog.variants())
+      variant.variantId: variant.stock,
+  };
   final List<Order> _orders = <Order>[];
   CommerceScenarioState _scenario = CommerceScenarioState.happyPath;
   String? _collection;
@@ -294,18 +298,35 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       );
     }
     if (_index == 3) {
-      return Center(
-        child: DropdownButton<CommerceScenarioState>(
-          value: _scenario,
-          onChanged: (state) => state == null ? null : _selectScenario(state),
-          items: <DropdownMenuItem<CommerceScenarioState>>[
-            for (final state in CommerceScenarioState.values)
-              DropdownMenuItem<CommerceScenarioState>(
-                value: state,
-                child: Text(state.name),
-              ),
-          ],
-        ),
+      return Column(
+        children: <Widget>[
+          DropdownButton<CommerceScenarioState>(
+            value: _scenario,
+            onChanged: (state) => state == null ? null : _selectScenario(state),
+            items: <DropdownMenuItem<CommerceScenarioState>>[
+              for (final state in CommerceScenarioState.values)
+                DropdownMenuItem<CommerceScenarioState>(
+                  value: state,
+                  child: Text(state.name),
+                ),
+            ],
+          ),
+          Expanded(
+            child: ListView(
+              children: <Widget>[
+                for (final entry in _stock.entries.take(6))
+                  ListTile(
+                    title: Text('${entry.key}: ${entry.value}'),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.add_box),
+                      onPressed: () =>
+                          setState(() => _stock[entry.key] = entry.value + 1),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       );
     }
     if (_index == 1) {

@@ -301,3 +301,11 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   cart. Double-completion is impossible from the UI (the session is nulled).
 - The durable, resumable version (ZfaDurableUseCase) stays blocked on
   zuraffa_codegen#947.
+
+## Slice: ops stock view on the Dashboard
+
+- The Dashboard keeps an in-memory stock map seeded from the catalog variants;
+  each row shows `<variantId>: <stock>` with a restock action that mutates it.
+- `example/test/widget_test.dart::a stock mutation updates the ops view without
+  refresh` pins the live update (0 -> 1 on the same row).
+- The store-backed ops query stays blocked on the use-case layer (zuraffa_codegen#947).

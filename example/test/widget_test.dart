@@ -243,4 +243,25 @@ void main() {
     expect(find.text('Last order: ord-1 12999 USD'), findsOneWidget);
     expect(find.text('Complete order'), findsNothing);
   });
+
+  testWidgets('a stock mutation updates the ops view without refresh', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dashboard').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('SKU-001-USD: 0'), findsOneWidget);
+
+    final restock = find.descendant(
+      of: find.widgetWithText(ListTile, 'SKU-001-USD: 0'),
+      matching: find.byIcon(Icons.add_box),
+    );
+    await tester.tap(restock);
+    await tester.pumpAndSettle();
+
+    expect(find.text('SKU-001-USD: 1'), findsOneWidget);
+  });
 }
