@@ -13,3 +13,21 @@ Append-only evidence. One entry per red→green cycle, written by the loop.
 ## Cycles
 
 (no cycles yet)
+
+## Cycle U1: StoreProduct equality keys on (sellerId, sku)
+
+- test: `test/domain/store_product_identity_test.dart::StoreProduct equality keys on (sellerId, sku)` (new)
+- red: `Error when reading 'lib/src/domain/entities/store_product/store_product.dart'`
+  / `'StoreProduct' isn't a type` (compilation failed)
+- generation: `zorphy create -n StoreProduct --archetype entity --principal-key "sellerId,sku" ...`
+  then `zorphy build`.
+- misfires hit and their fixes:
+  - `zorphy create` wrote `part 'store_product.g.dart';` while the builder emits
+    `store_product.zorphy.dart` - the spec's part directive was corrected by hand
+    (filed: arrrrny/zorphy#1170).
+  - entities expose no primary constructor, only `StoreProduct.fromTrusted(...)`
+    (the fleet convention, e.g. AuthIdentity) - the test was corrected with that
+    stated reason before the implementation existed.
+- green: `StoreProduct` equality and hashCode are keyed on the principal key
+  `(sellerId, sku)`; same sku under two sellers stays distinct. Suite -> 44 passed, 3 skipped
+- refactor: none

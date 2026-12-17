@@ -45,7 +45,7 @@ One per acceptance scenario in `spec.md` (`USn.m` = user story n, scenario m).
 
 | id  | behavior                                                                 | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
-| U1  | `StoreProduct` equality keys on (sellerId, sku): same sku, different seller are distinct | FR-001 | example | PENDING | |
+| U1  | `StoreProduct` equality keys on (sellerId, sku): same sku, different seller are distinct | FR-001 | example | DONE | `test/domain/store_product_identity_test.dart::StoreProduct equality keys on (sellerId, sku)` |
 | U2  | `ProductVariant` identity is (sellerId, sku, variantId)                     | FR-001 | example | PENDING | |
 | U3  | `CartLine` identity is (cartId, variantKey)                                 | FR-002 | example | PENDING | |
 | U4  | `CustomerProfile` identity is (tenantId, customerId)                        | FR-003 | example | PENDING | |
