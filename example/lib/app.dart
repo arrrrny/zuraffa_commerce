@@ -71,6 +71,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   int _index = 0;
   String _query = '';
   final List<CartLine> _lines = <CartLine>[];
+  final Set<String> _wishlist = <String>{};
   CommerceScenarioState _scenario = CommerceScenarioState.happyPath;
   String? _collection;
   late Future<Result<List<StoreProduct>, AppFailure>> _catalogFuture =
@@ -198,9 +199,28 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                         subtitle: Text(
                           '${product.brand} · ${_marketPrice(product)}',
                         ),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.add_shopping_cart),
-                          onPressed: () => _addToCart(product),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            IconButton(
+                              icon: Icon(
+                                _wishlist.contains(
+                                      '${product.sellerId}/${product.sku}',
+                                    )
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                              ),
+                              onPressed: () => setState(() {
+                                final key =
+                                    '${product.sellerId}/${product.sku}';
+                                if (!_wishlist.remove(key)) _wishlist.add(key);
+                              }),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.add_shopping_cart),
+                              onPressed: () => _addToCart(product),
+                            ),
+                          ],
                         ),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(

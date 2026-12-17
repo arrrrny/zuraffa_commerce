@@ -274,3 +274,10 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   add x2 -> x1 -> empty.
 - A8 stays PENDING for its second half (a negative quantity rejected typed), which
   belongs to the blocked use-case layer.
+
+## Slice: wishlist heart on catalog tiles
+
+- Each Home tile carries a heart that toggles the product key in a local
+  `Set<String> _wishlist` (filled/outline icon).
+- `example/test/widget_test.dart::the wishlist heart toggles on a product` pins the
+  toggle. The offline outbox half of A20 stays blocked on the use-case layer.

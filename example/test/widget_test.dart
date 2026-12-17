@@ -178,4 +178,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your cart is empty'), findsOneWidget);
   });
+
+  testWidgets('the wishlist heart toggles on a product', (tester) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+
+    final tile = find.byKey(const ValueKey<String>('product-SKU-001'));
+    final outline = find.descendant(
+      of: tile,
+      matching: find.byIcon(Icons.favorite_border),
+    );
+    expect(outline, findsOneWidget);
+
+    await tester.tap(outline);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(of: tile, matching: find.byIcon(Icons.favorite)),
+      findsOneWidget,
+    );
+  });
 }
