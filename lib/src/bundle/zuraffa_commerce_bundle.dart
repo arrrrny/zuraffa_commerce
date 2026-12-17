@@ -11,6 +11,16 @@ import 'zuraffa_commerce_config/zuraffa_commerce_config_x.dart';
 /// an offline [FakeGraphqlTransport]. Setting the endpoint swaps ONLY that
 /// transport for an [HttpGraphqlTransport] - every other registration stays
 /// identical (US2.3).
+///
+/// In live mode the GraphQL child runs behind the layers `zuraffa_core`
+/// exposes over a wire pipeline: in-flight dedupe (idempotent requests only),
+/// circuit breaker, bulkhead and retry. FR-013 also names a store cache, a
+/// failure classifier and a flight recorder: the store cache is a
+/// `ZfaStore`-intent layer that decodes a typed intent and cannot wrap a
+/// GraphQL wire request, and the classifier/recorder are `zuraffa` runtime
+/// providers - `zuraffa` is not a direct dependency here
+/// (`docs/fleet-misfires.md` M8), so an app supplies them through its own
+/// bootstrap.
 final class ZuraffaCommerceBundle extends ZfaModule {
   factory ZuraffaCommerceBundle({
     required ZuraffaCommerceConfig config,
@@ -30,6 +40,16 @@ final class ZuraffaCommerceBundle extends ZfaModule {
               interceptors: config.isMockFirst
                   ? const <ZfaMiddleware<GraphqlRequest, GraphqlWireResponse>>[]
                   : <ZfaMiddleware<GraphqlRequest, GraphqlWireResponse>>[
+                      // Outermost: an in-flight duplicate is collapsed before
+                      // it consumes breaker or bulkhead capacity. Only
+                      // idempotent requests share a key - coalescing two
+                      // identical mutations would drop one side effect.
+                      DedupeMiddleware<GraphqlRequest, GraphqlWireResponse>(
+                        digest: (request) => request.idempotent
+                            ? '${request.document}@${request.operationName}'
+                                  '@${request.variables}'
+                            : 'non-idempotent-${identityHashCode(request)}',
+                      ),
                       CircuitBreakerMiddleware<
                         GraphqlRequest,
                         GraphqlWireResponse

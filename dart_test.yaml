@@ -1,5 +1,7 @@
 # Acceptance tests stay red until their outer-loop behavior closes, so the
-# default suite skips them. Run them explicitly with:
+# default suite skips them. This tag routing is read by `dart test` only:
+# `flutter test` ignores this file, which is why every acceptance test also
+# carries an explicit skip (test/support/acceptance.dart). Run them with:
 #   flutter test --tags acceptance --run-skipped [file]
 tags:
   acceptance:

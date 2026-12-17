@@ -8,7 +8,7 @@
 // `zuraffa` is not a direct dependency: the fleet manifest gate bans it in
 // production (use zuraffa_core). Its surface arrives transitively through
 // zuraffa_flutter (ui.dart).
-// where `GraphqlOperation` resolves to zuraffa_graphql's declaration (FR-008).
+// `GraphqlOperation` resolves to zuraffa_graphql's declaration (FR-008).
 library;
 
 export 'package:zorphy_annotation/zorphy_annotation.dart';

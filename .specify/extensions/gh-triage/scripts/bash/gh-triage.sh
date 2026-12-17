@@ -164,20 +164,23 @@ load_config() {
         else if (substr(val,1,1)=="\"" && substr(val,length(val),1)=="\"") { val=substr(val,2,length(val)-2) }
         gsub(/[^a-zA-Z0-9_]/,"_",key)
         if (val=="") { container=key; next }
-        if (ind==0) { print "CFG_" key "=\"" val "\"" }
-        else { cc=container; gsub(/[^a-zA-Z0-9_]/,"_",cc); print "CFG_" cc "_" key "=\"" val "\"" }
+        if (ind==0) { print "CFG_" key "=" val }
+        else { cc=container; gsub(/[^a-zA-Z0-9_]/,"_",cc); print "CFG_" cc "_" key "=" val }
         next
       }
     }
     END {
-      if (BK!="") print "CFG_BUG_KEYWORDS=\"" substr(BK,2) "\""
-      if (FK!="") print "CFG_FEATURE_KEYWORDS=\"" substr(FK,2) "\""
-      if (CK!="") print "CFG_CHORE_KEYWORDS=\"" substr(CK,2) "\""
+      if (BK!="") print "CFG_BUG_KEYWORDS=" substr(BK,2)
+      if (FK!="") print "CFG_FEATURE_KEYWORDS=" substr(FK,2)
+      if (CK!="") print "CFG_CHORE_KEYWORDS=" substr(CK,2)
     }
   ' "$cfg_path")"
 
-  # shellcheck disable=SC1090
-  [ -n "$parsed" ] && eval "$parsed"
+  # Assign without eval: the values come from YAML and may carry shell
+  # metacharacters ($(...), backticks, quotes) that eval would execute.
+  while IFS='=' read -r cfg_name cfg_value; do
+    if [ -n "$cfg_name" ]; then printf -v "$cfg_name" '%s' "$cfg_value"; fi
+  done <<< "$parsed"
 
   [ -n "${CFG_auto_label:-}" ] && AUTO_LABEL="$CFG_auto_label"
   [ -n "${CFG_repo:-}" ] && CFG_REPO="$CFG_repo"
