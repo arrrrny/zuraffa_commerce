@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/zuraffa_commerce.dart';
 
+import 'src/infrastructure/vendure/fake_catalog.dart';
 import 'src/xray/zfa_xray.dart';
-
 
 /// The application composition root.
 class ZuraffaCommerceExampleApp extends StatelessWidget {
@@ -57,7 +57,9 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
 
   List<String> get _routes => <String>['/${_tabs[_index].label.toLowerCase()}'];
   String get _tree => 'CommerceTabShell/${_tabs[_index].label}';
-  Map<String, Object?> get _store => const <String, Object?>{};
+  Map<String, Object?> get _store => <String, Object?>{
+    'StoreProduct': FakeCatalog.products().length,
+  };
 
   @override
   void dispose() {
@@ -65,10 +67,27 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     super.dispose();
   }
 
+  Widget _body() {
+    if (_index == 0) {
+      // Direct seeded read for now; the catalog use cases are tracked in
+      // zuraffa_codegen#947 (the application layer cannot be generated yet).
+      return ListView(
+        children: <Widget>[
+          for (final product in FakeCatalog.products())
+            ListTile(
+              title: Text(product.title),
+              subtitle: Text('${product.brand} · ${product.category}'),
+            ),
+        ],
+      );
+    }
+    return Center(child: Text('${_tabs[_index].label} tab'));
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(_tabs[_index].label)),
-    body: Center(child: Text('${_tabs[_index].label} tab')),
+    body: _body(),
     bottomNavigationBar: NavigationBar(
       selectedIndex: _index,
       onDestinationSelected: (index) => setState(() {

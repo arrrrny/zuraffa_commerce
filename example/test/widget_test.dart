@@ -12,7 +12,7 @@ void main() {
 
     expect(find.byType(CommerceTabShell), findsOneWidget);
     expect(find.byType(NavigationDestination), findsNWidgets(5));
-    expect(find.text('Home tab'), findsOneWidget);
+    expect(find.text('Trail Runner'), findsOneWidget);
   });
 
   testWidgets('selecting a destination mounts that surface', (tester) async {

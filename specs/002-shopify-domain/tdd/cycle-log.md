@@ -160,3 +160,13 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   a test now would only exercise zuraffa_core's WAL machinery (framework under
   test) rather than this feature. Both stay PENDING until the application layer
   can be generated.
+
+## Slice: the Home tab renders the seeded catalog
+
+- `CommerceTabShell`'s Home surface is now a `ListView` over `FakeCatalog.products()`
+  (title + brand/category), and the X-Ray probe's store snapshot reports the
+  product count.
+- The direct seeded read is deliberately temporary: the catalog use cases are
+  blocked on zuraffa_codegen#947, referenced in the code.
+- `example/test/widget_test.dart` now asserts a seeded product title on the home
+  tab (the previous placeholder assertion was corrected with that reason).
