@@ -104,3 +104,16 @@ Append-only evidence. One entry per red→green cycle, written by the loop
   the agent package is the heavy compile in the graph).
 - refactor: none
 - commit: <pending>
+
+## Cycle U6: native.dart exports the native package group
+
+- test: `test/native_barrel_test.dart::native.dart exports the native package group` (new)
+- red: `flutter test test/native_barrel_test.dart`
+  -> `Error: Undefined name 'TesseractModule'` (and 4 more undefined names, compilation failed)
+- green: `lib/native.dart` exports `zuraffa_ffi`, `zuraffa_html_to_markdown_ffi`,
+  `zuraffa_ocr`, `zuraffa_tesseract`, `zuraffa_wasm`. Suite -> 9 passed, 0 failed (~67s)
+- refactor: none
+- note: the suite grew from ~5s to ~67s as the heavy packages (agent, native, plugins)
+  entered the graph; per-cycle full runs stay viable but the profile's suite_seconds
+  is stale and a `/skill:speckit-tdd-setup refresh` is advisable before the audit.
+- commit: <pending>

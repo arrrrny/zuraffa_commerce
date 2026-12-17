@@ -48,7 +48,7 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 | U3  | `ui.dart` exports the four UI packages                                         | A1, FR-003 | example | DONE | `test/ui_barrel_test.dart::ui.dart exports the UI package group` |
 | U4  | `plugins.dart` exports the fourteen plugin packages                           | A1, FR-004 | example | DONE | `test/plugins_barrel_test.dart::plugins.dart exports the plugin package group` |
 | U5  | `ai.dart` exports the agent package                                            | A1, FR-005 | example | DONE | `test/ai_barrel_test.dart::ai.dart exports the agent package` |
-| U6  | `native.dart` exports the five native packages                                | A1, FR-006 | example | PENDING | |
+| U6  | `native.dart` exports the five native packages                                | A1, FR-006 | example | DONE | `test/native_barrel_test.dart::native.dart exports the native package group` |
 | U7  | `testing.dart` exports the testing library plus fixtures                       | A1, FR-007 | example | PENDING | |
 | U8  | Every duplicated symbol has exactly one owning sub-barrel, pinned             | A3, FR-008 | example | PENDING | |
 | U37 | `commerce.dart` exports vendure package symbols                               | A2, FR-002 | example | BLOCKED (zuraffa_vendure#35 compile drift) | |
