@@ -21,11 +21,11 @@ Criterion ids are referenced as `US1.1` … `US4.4`.
 | A2  | Importing only `commerce.dart` compiles a commerce-only file without UI/plugin/AI/native imports        | US1.2, FR-002 | example | DONE | `test/acceptance/commerce_only_import_test.dart::a commerce-only file compiles with the commerce sub-barrel alone` |
 | A3  | The six sub-barrels analyze with no conflicting re-exports and overlaps are pinned                     | US1.3, FR-008 | example | DONE | `dart analyze lib --fatal-infos` -> No issues found |
 | A4  | The published manifest contains zero private-registry dependencies and zero overrides                   | US1.4, FR-026 | example | DONE | `test/manifest_hygiene_test.dart` |
-| A5  | Default bundle registers every descriptor/port and starts with zero network access                     | US2.1, FR-011, FR-012 | example | PENDING | |
-| A6  | An explicit market is carried into the bundle unchanged                                               | US2.2, FR-009 | example | PENDING | |
-| A7  | A live endpoint swaps only the GraphQL transport; every other registration is identical                | US2.3, FR-013 | example | PENDING | |
-| A8  | An unreachable live endpoint yields a typed `AppFailure`, never an uncaught exception                  | US2.4, FR-013 | example | PENDING | |
-| A9  | The browser port resolves with no private package and honors all five scenario states                  | US2.5, FR-014 | example | PENDING | |
+| A5  | Default bundle registers every descriptor/port and starts with zero network access                     | US2.1, FR-011, FR-012 | example | DONE | `test/acceptance/bundle_swap_test.dart::A5: the default bundle starts mock-first with zero network` |
+| A6  | An explicit market is carried into the bundle unchanged                                               | US2.2, FR-009 | example | DONE | `test/acceptance/bundle_swap_test.dart::A6: an explicit market is carried into the bundle unchanged` |
+| A7  | A live endpoint swaps only the GraphQL transport; every other registration is identical                | US2.3, FR-013 | example | DONE | `test/acceptance/bundle_swap_test.dart::A7: a live endpoint swaps only the GraphQL transport` |
+| A8  | An unreachable live endpoint yields a typed `AppFailure`, never an uncaught exception                  | US2.4, FR-013 | example | DONE | `test/acceptance/bundle_swap_test.dart::A8: an unreachable endpoint answers a typed failure` |
+| A9  | The browser port resolves with no private package and honors all five scenario states                  | US2.5, FR-014 | example | DONE | `test/acceptance/bundle_swap_test.dart::A9: the browser port honors all five scenario states` |
 | A10 | The example app boots through the bootstrap and mounts the initial tab                                  | US3.1, FR-015 | example | DONE | `example/test/widget_test.dart::boots and mounts the home tab of the five-tab shell` |
 | A11 | In debug/profile the X-Ray probe reports route, UI tree and store snapshot                              | US3.2, FR-018 | example | PENDING | |
 | A12 | A release build retains zero X-Ray extensions or inspector state (`ZFA020`)                              | US3.3, FR-020 | example | PENDING | |

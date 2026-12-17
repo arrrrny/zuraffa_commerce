@@ -90,11 +90,11 @@
 
 ### Tests for User Story 2 (REQUIRED)
 
-- [ ] T025 [P] [US2] [A5] [A6] [A7] [U9] [U10] [U11] [U12] [U13] [U15] Red test: `ZuraffaCommerceConfig.mockFirst()` defaults to USD, `liveVendure()` validates absolute http/https endpoints and rejects relative URIs with a typed failure in `test/config_test.dart`
-- [ ] T026 [P] [US2] [A5] [U22] [U23] [U25] Red test: default bundle registers every child descriptor/port and starts with zero network access in `test/bundle_mock_first_test.dart`
-- [ ] T027 [P] [US2] [A7] [U26] Red test: live config swaps only the GraphQL transport (HTTP + resilience chain) and keeps every other registration identical in `test/bundle_live_swap_test.dart`
-- [ ] T028 [P] [US2] [A8] [U24] [U27] Red test: an unreachable live endpoint surfaces a typed `AppFailure` through the circuit breaker in `test/bundle_unreachable_test.dart`
-- [ ] T029 [P] [US2] [A9] [U16] [U17] [U18] [U19] [U20] Red test: `CommerceBrowserAgentPort` contract across all five `MockScenarioPolicy` states in `test/commerce_browser_agent_port_test.dart`
+- [X] T025 [P] [US2] [A5] [A6] [A7] [U9] [U10] [U11] [U12] [U13] [U15] Red test: `ZuraffaCommerceConfig.mockFirst()` defaults to USD, `liveVendure()` validates absolute http/https endpoints and rejects relative URIs with a typed failure in `test/config_test.dart`
+- [X] T026 [P] [US2] [A5] [U22] [U23] [U25] Red test: default bundle registers every child descriptor/port and starts with zero network access in `test/bundle_mock_first_test.dart`
+- [X] T027 [P] [US2] [A7] [U26] Red test: live config swaps only the GraphQL transport (HTTP + resilience chain) and keeps every other registration identical in `test/bundle_live_swap_test.dart`
+- [X] T028 [P] [US2] [A8] [U24] [U27] Red test: an unreachable live endpoint surfaces a typed `AppFailure` through the circuit breaker in `test/bundle_unreachable_test.dart`
+- [X] T029 [P] [US2] [A9] [U16] [U17] [U18] [U19] [U20] Red test: `CommerceBrowserAgentPort` contract across all five `MockScenarioPolicy` states in `test/commerce_browser_agent_port_test.dart`
 
 ### Implementation for User Story 2
 
@@ -240,7 +240,7 @@ Each story lands as an independently verifiable increment on the same feature br
 - [ ] T062 [A17] Run `scripts/local_ci.sh` end-to-end on this branch and fix every failing gate
 - [ ] T063 [A19] Prove the hooksman hooks reject a failing staged change and accept a clean one
 - [X] T064 [A1] [A2] [A3] [A4] US1 outer-loop checkpoint: every acceptance behavior green before moving to US2
-- [ ] T065 [A5] [A6] [A7] [A8] [A9] US2 outer-loop checkpoint: every acceptance behavior green before moving to US3
+- [X] T065 [A5] [A6] [A7] [A8] [A9] US2 outer-loop checkpoint: every acceptance behavior green before moving to US3
 - [ ] T066 [A10] [A11] [A12] [A13] [A14] [A15] US3 outer-loop checkpoint: every acceptance behavior green before moving to US4
 - [ ] T067 [A16] [A17] [A18] [A19] US4 outer-loop checkpoint: every acceptance behavior green before opening the PR
 
@@ -251,7 +251,7 @@ Each story lands as an independently verifiable increment on the same feature br
 **The feature is not done until the blocking findings below are cleared.** (Verdict: FAIL - see `tdd/verification.md`.)
 
 - [X] T068 [HIGH] Replace the vacuous barrel-surface assertions (finding 1) with distinguishing assertions or an explicit compile-time rationale in `test/acceptance/umbrella_import_test.dart` and `test/*_barrel_test.dart`; prove with `flutter test`
-- [ ] T069 [HIGH] Add the US2 acceptance tests A5-A9 through the public barrels (mock-first boot with zero network, market carry, live swap, unreachable endpoint typed failure, port five states) in `test/acceptance/bundle_swap_test.dart`; prove with `flutter test --tags acceptance --run-skipped`
+- [X] T069 [HIGH] Add the US2 acceptance tests A5-A9 through the public barrels (mock-first boot with zero network, market carry, live swap, unreachable endpoint typed failure, port five states) in `test/acceptance/bundle_swap_test.dart`; prove with `flutter test --tags acceptance --run-skipped`
 - [ ] T070 [HIGH] Add the US3/US4 acceptance tests A11-A19 (probe visibility, release audit, banned deps, generated layers, smoke hosts, API golden gate, local CI, CI wiring, hooks) in `test/acceptance/` and `example/test/acceptance/`; prove with `flutter test --tags acceptance --run-skipped`
 - [X] T071 [MED] Cover `FakeGraphqlTransport` (finding 3): send with/without a scripted response, subscribe, idempotent close in `test/fake_graphql_transport_test.dart`; prove with `flutter test --coverage` showing `lib/src/bundle/fake_graphql_transport.dart` fully hit
 - [X] T072 [MED] Add U27 (finding 5): a request to an unreachable live endpoint returns a typed `AppFailure` through the circuit breaker in `test/bundle_unreachable_test.dart`

@@ -11505,6 +11505,12 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<MixedContentMode> Function({int count = 10}))
     maybeSingle (static method: MixedContentMode? Function({int depth = 0, int seed = 0}))
     single (static method: MixedContentMode Function({int depth = 0, int seed = 0}))
+  MockCommerceBrowserAgentPort (class extends Object implements CommerceBrowserAgentPort, final):
+    new (constructor: MockCommerceBrowserAgentPort Function({Future<void> Function(Duration)? delay, required DateTime Function() now, required CommerceScenarioState state, Duration timeoutDelay = Duration(milliseconds: 10)}))
+    state (getter: CommerceScenarioState)
+    timeoutDelay (getter: Duration)
+    checkCompetitorPrice (method: Future<Result@1<({DateTime observedAt, ZfaMoney price, Uri productUrl})?, AppFailure>> Function(Uri))
+    probeSupplierStock (method: Future<Result@1<({int available, bool backordered, DateTime observedAt, String sku})?, AppFailure>> Function({required String sku}))
   MockCrashAfterScenario (class extends MockScenarioPolicy@1, final):
     new (const constructor: MockCrashAfterScenario Function(int))
     callsBeforeCrash (getter: int)
@@ -30335,6 +30341,7 @@ package:zuraffa_commerce/testing.dart:
   InMemoryAppVersionPolicySource (see above)
   InMemoryFeatureFlagCache (see above)
   InMemoryFeatureFlagSource (see above)
+  MockCommerceBrowserAgentPort (see above)
   MockScenarioPolicy@2 (see above)
   NoopTelemetrySink (see above)
   RecordingTelemetrySink (see above)
