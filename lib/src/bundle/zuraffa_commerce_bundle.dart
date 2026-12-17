@@ -19,6 +19,9 @@ final class ZuraffaCommerceBundle extends ZfaModule {
     ZfaClock? clock,
   }) {
     final transport = graphqlTransport ?? _defaultTransport(config);
+    // Non-idempotent requests get a unique dedupe key, so dedupe can never
+    // collapse two intentional mutations into one.
+    var uniqueKey = 0;
     return ZuraffaCommerceBundle._(
       config: config,
       graphqlTransport: transport,
@@ -39,6 +42,11 @@ final class ZuraffaCommerceBundle extends ZfaModule {
                       ),
                       BulkheadMiddleware<GraphqlRequest, GraphqlWireResponse>(
                         channel: 'zuraffa_commerce.graphql',
+                      ),
+                      DedupeMiddleware<GraphqlRequest, GraphqlWireResponse>(
+                        digest: (request) => request.idempotent
+                            ? '${request.document}|${request.operationName}|${request.variables}'
+                            : 'unique-${uniqueKey++}',
                       ),
                       RetryMiddleware<GraphqlRequest, GraphqlWireResponse>(
                         clock: clock ?? const ZfaSystemClock(),
