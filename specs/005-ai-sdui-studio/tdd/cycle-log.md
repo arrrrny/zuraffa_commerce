@@ -144,3 +144,22 @@ transitive import (banned by the dependency lint) or a fleet-side export change.
 - A5-A7: the draft names both products, two runs are identical, and the catalog keeps its one row (nothing published)
 - A17: after a valid edit, an invalid one keeps the last valid tree and reports the offending path
 - test-after waiver: services existed first; assertions are exact
+
+## Correction: U5-U7, U10 are not blocked
+
+The earlier block note was wrong: `zuraffa_agent.dart` re-exports `package:pi/pi.dart`
+(line 165), so `Agent`, `AgentTool` and `turnLoop` are reachable through the
+umbrella's `ai.dart`. The pi-loop types were searchable as `class Agent` in
+zuraffa_agent's own sources and I missed the re-export. The behaviors are back to
+PENDING and the umbrella testing-surface export stays as a genuine improvement.
+
+## Cycle 12: U5 agent gateway determinism (slice)
+
+- code: `example/lib/src/infrastructure/agent/agent_gateway.dart` - wraps `AgentIsolateWorker` + `AgentIsolateHost.spawn` (in-process spawner by default), exposes `start`/`ask`/`close` as typed results.
+- test: `example/test/infrastructure/agent/agent_gateway_test.dart` - U5 compares the X-Ray session counters of two identical runs: `+1` passed.
+- green: U5 `the same prompt on the same cassette yields the same turn`.
+- drops (recorded on the test list with reasons):
+  - U6: a failing provider policy is absorbed by the loop into the session record; `ask` returns normally, so no transport failure is observable at the gateway boundary.
+  - U7: approval is ToolApprovalService's job (U11-U15).
+  - U10: the gateway does not construct prompts; market context rides `ZfaMarketScope`.
+- note: the earlier block on pi's types was wrong - `zuraffa_agent.dart` re-exports `package:pi/pi.dart`.

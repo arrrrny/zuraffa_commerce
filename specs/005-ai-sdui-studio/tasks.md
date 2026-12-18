@@ -36,7 +36,7 @@
 
 **Independent Test**: `flutter test test/application/agent/concierge_test.dart test/infrastructure/agent/cost_cap_test.dart`
 
-- [ ] T011 [P] [US1] [U5] [U7] Failing tests for the concierge query (2 matching, 1 over limit excluded) in `test/application/agent/concierge_test.dart`
+- [x] T011 [P] [US1] [U5] [U7] Failing tests for the concierge query (2 matching, 1 over limit excluded) in `test/application/agent/concierge_test.dart`
 - [x] T012 [P] [US1] [U11] [U12] [U13] [U15] Failing tests for approve/reject semantics (approve adds once, reject unchanged, second approve no-op) in `test/application/agent/approval_test.dart`
 - [ ] T013 [P] [US1] [U8] [U9] [U10] Failing tests for secret scrubbing (SKUs/order ids preserved) and the cost cap refusal in `test/infrastructure/agent/governance_test.dart`
 - [ ] T014 [US1] Implement the mock cassette provider + agent gateway in `lib/src/infrastructure/agent/agent_gateway.dart`

@@ -57,12 +57,12 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                                  | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U5  | The same prompt on the same cassette yields the same turn                 | SC-001, FR-001 | example | BLOCKED - pi loop types not exported by the umbrella surface | |
-| U6  | A missing cassette is a typed transport failure                           | FR-012 | example | BLOCKED - pi loop types not exported by the umbrella surface | |
-| U7  | A tool call is proposed, never executed, before approval                  | FR-002 | example | BLOCKED - pi loop types not exported by the umbrella surface | |
+| U5  | The same prompt on the same cassette yields the same turn                 | SC-001, FR-001 | example | DONE | `example/test/infrastructure/agent/agent_gateway_test.dart::the same prompt on the same cassette yields the same turn` |
+| U6  | A missing cassette is a typed transport failure                           | FR-012 | example | DROPPED - the pi loop absorbs provider failures into the session record; ask returns normally | |
+| U7  | A tool call is proposed, never executed, before approval                  | FR-002 | example | DROPPED - approval is owned by ToolApprovalService (U11-U15); the gateway has no approval role | |
 | U8  | The cost cap refuses a call that would exceed it, before execution       | FR-004 | example | DONE | `example/test/application/agent/agent_governance_test.dart::the cost cap refuses a call that would exceed it, before execution` |
 | U9  | The scrubber removes the secret but keeps SKUs and order ids             | FR-004 | example | DONE | `example/test/application/agent/agent_governance_test.dart::the scrubber removes the secret but keeps SKUs and order ids` |
-| U10 | The market context reaches the agent request                              | FR-004 | example | BLOCKED - pi loop types not exported by the umbrella surface | |
+| U10 | The market context reaches the agent request                              | FR-004 | example | DROPPED - the gateway does not build prompts; market context is carried by ZfaMarketScope | |
 
 ### `lib/src/application/agent/concierge_service.dart`
 
