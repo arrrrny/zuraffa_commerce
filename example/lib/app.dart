@@ -39,6 +39,22 @@ class ZuraffaCommerceExampleApp extends StatefulWidget {
 class _ZuraffaCommerceExampleAppState extends State<ZuraffaCommerceExampleApp> {
   ZfaMarketContext _market = FakeCatalog.marketContexts().first;
 
+  // One delegate for the app's lifetime: recreating it would replace the
+  // Navigator's pages and reset the shell's state (cart, wishlist).
+  late final ZfaRouterDelegate _router = ZfaRouterDelegate(
+    context: ZfaContext.root(),
+    homePath: '/',
+    destinations: <ZfaDestination>[
+      ZfaDestination(
+        name: 'shell',
+        path: '/',
+        builder: (_) => CommerceTabShell(
+          onMarketChanged: (market) => setState(() => _market = market),
+        ),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) => ZuraffaAppRunner(
     bootstrap: ZuraffaCommerceExampleApp.boot,
@@ -46,8 +62,12 @@ class _ZuraffaCommerceExampleAppState extends State<ZuraffaCommerceExampleApp> {
       market: _market,
       child: MaterialApp(
         title: 'zuraffa_commerce_example',
-        home: CommerceTabShell(
-          onMarketChanged: (market) => setState(() => _market = market),
+        home: Router(
+          routerDelegate: _router,
+          routeInformationParser: const ZfaRouteInformationParser(),
+          routeInformationProvider: PlatformRouteInformationProvider(
+            initialRouteInformation: RouteInformation(uri: Uri.parse('/')),
+          ),
         ),
       ),
     ),
