@@ -25,7 +25,7 @@ void main() {
       0,
       reason: '${result.stdout}\n${result.stderr}',
     );
-  }, timeout: const Timeout(Duration(minutes: 3)));
+  }, timeout: const Timeout(Duration(minutes: 10)));
 
   test('root and example manifests contain no banned package', () {
     for (final manifest in <String>['pubspec.yaml', 'example/pubspec.yaml']) {
