@@ -103,10 +103,10 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                              | traces | kind    | state   | test |
 | --- | --------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U28 | Committed WAL entries replay exactly once on restart                  | FR-006 | example | PENDING | |
-| U29 | A crash mid-WAL leaves the entry pending and it completes once        | SC-002, FR-006 | example | PENDING | |
-| U30 | Completed entries are never re-executed                               | SC-002, FR-006 | example | PENDING | |
-| U31 | The outbox retains a failed media op and drains it on success         | FR-006 | example | PENDING | |
+| U28 | Committed WAL entries replay exactly once on restart                  | FR-006 | example | DONE | `example/test/infrastructure/storage/wal_replay_test.dart::committed WAL entries replay exactly once on restart` |
+| U29 | A crash mid-WAL leaves the entry pending and it completes once        | SC-002, FR-006 | example | DONE | `example/test/infrastructure/storage/wal_replay_test.dart::a crash mid-WAL leaves the entry pending and it completes once` |
+| U30 | Completed entries are never re-executed                               | SC-002, FR-006 | example | DONE | `example/test/infrastructure/storage/wal_replay_test.dart::completed entries are never re-executed` |
+| U31 | The outbox retains a failed media op and drains it on success         | FR-006 | example | DONE | `example/test/infrastructure/storage/wal_replay_test.dart::the outbox retains a failed media op and drains it on success` |
 
 ### `lib/src/infrastructure/media/media_bucket.dart`
 

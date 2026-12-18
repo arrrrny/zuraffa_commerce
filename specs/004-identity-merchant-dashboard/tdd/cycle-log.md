@@ -78,3 +78,13 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (five behaviors, one red run); U26 is the property behavior sampled over the outcome vocabulary because the stack profile has no property runner
 - note: the RBAC gate currently reads the profile role; the `zuraffa_permissions` use-case wiring remains (T023's UI/integration half)
+
+## Cycle 7: U28-U31 WAL replay and media outbox (slice)
+
+- test: `example/test/infrastructure/storage/wal_replay_test.dart` (new, 4 tests)
+- red: `+0 -3` for U28-U30 (stubs), then `-1` for U31 after it was added to the same file
+- green: `CheckoutJournal.replay` skips records whose completion is on record and commits them, so a crash between the side effect and the commit marker never double-executes (fleet `ZfaWalJournal` + `InMemoryJournalStorage`); `MediaOutbox.drain` keeps a failed send pending and commits the successful one; `+4: All tests passed!`
+- suite after: `flutter test` -> 118 passed
+- refactor: none
+- deviation: slice cycle (four behaviors, two red runs in one slice)
+- note: `completed` is passed in as the idempotency record shared with the executor, which records completion atomically with its effect
