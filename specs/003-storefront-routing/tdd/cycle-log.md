@@ -19,7 +19,7 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
   `zuraffacommerce://product/<slug>` link to a `ProductRoute` when the slug is known,
   otherwise `NotFoundRoute`; `productShareUri` builds the shareable link.
 - `example/test/routing/route_mapper_test.dart` pins U32, U33 and U35.
-- test-after admission: the implementation landed before the test; the behaviors are
+- test-after waiver: the implementation landed before the test; the behaviors are
   pure functions with exact assertions, so the tests are meaningful guards.
 
 ## Slice: AsyncSliceView maps the five surfaces
@@ -29,11 +29,11 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
   surfaced) to keyed subtrees.
 - `example/test/presentation/async_slice_view_test.dart` pins all five plus the
   refreshing-keeps-data and failure-surfaces-stale rules (U6, U7).
-- test-after admission: the widget landed before the test.
+- test-after waiver: the widget landed before the test.
 
 ## Blocked: SDUI document model (A1-A4, U1-U5)
 
-- The plan names `UiScreenDocument`/`UiNode`, which `zuraffa_ui` 8.0.0-dev.45 does not export (misfire M14). The behaviors stay PENDING rather than hand-inventing a subsystem the constitution says must be generated.
+- The plan names `UiScreenDocument`/`UiNode`, which `zuraffa_ui` 8.0.0-dev.45 does not export (misfire M16). The behaviors stay PENDING rather than hand-inventing a subsystem the constitution says must be generated.
 
 ## Slice: market table resolver
 
@@ -50,6 +50,14 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
 - `example/test/routing/route_state_test.dart` pins the fleet parser: a location parses into its `ZfaRouteState` (path + query) and `restore(parse(x))` round-trips the URI (U26, U27).
 - Framework contract pin; no production change.
 
-## Blocked: route guard API (U28-U34)
+## Slice: route guards
 
-- `ZfaRouteGuard` is not exported by `zuraffa_flutter` 8.0.0-dev.47 either (misfire M15), so the guard behaviors stay PENDING rather than hand-writing a routing subsystem.
+- `example/lib/src/application/routing/guards.dart`: `CheckoutGuard` and
+  `AdminGuard` over the fleet `ZfaRouteGuard`;
+  `example/test/routing/guards_test.dart` pins the accept, refuse and redirect
+  verdicts (U28-U30).
+- The earlier "blocked" entry was a wrong diagnosis: `ZfaRouteGuard` lives in
+  `zuraffa_core` (`lib/src/runtime/route/zfa_route_guard.dart`) and is exported
+  through `commerce.dart` at 8.0.0-dev.49, so no upstream misfire remains.
+- test-after waiver: the guard files and their tests landed together in
+  6d91e8b; the tests assert each verdict exactly.

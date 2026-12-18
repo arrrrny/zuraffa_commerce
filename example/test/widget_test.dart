@@ -140,6 +140,40 @@ void main() {
     expect(find.textContaining('USD'), findsNothing);
   });
 
+  testWidgets(
+    'the market switch preserves cart lines and re-prices them in TRY',
+    (tester) async {
+      await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+      await tester.pumpAndSettle();
+
+      final addButton = find.descendant(
+        of: find.byKey(const ValueKey<String>('product-SKU-002')),
+        matching: find.byIcon(Icons.add_shopping_cart),
+      );
+      await tester.tap(addButton);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Cart').last);
+      await tester.pumpAndSettle();
+      expect(find.text('x1'), findsOneWidget);
+      expect(find.text('12999 USD'), findsOneWidget);
+
+      await tester.tap(find.text('Account'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(DropdownButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('TRY · TR').last);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Cart').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('x1'), findsOneWidget);
+      expect(find.text('189999 TRY'), findsOneWidget);
+      expect(find.textContaining(' USD'), findsNothing);
+    },
+  );
+
   testWidgets('the product detail lists variants with stock badges', (
     tester,
   ) async {
@@ -266,9 +300,7 @@ void main() {
     expect(find.text('SKU-001-USD: 1'), findsOneWidget);
   });
 
-  testWidgets('a return claim is submitted for the last order', (
-    tester,
-  ) async {
+  testWidgets('a return claim is submitted for the last order', (tester) async {
     await tester.pumpWidget(const ZuraffaCommerceExampleApp());
     await tester.pumpAndSettle();
 

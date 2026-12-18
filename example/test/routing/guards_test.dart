@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce/ui.dart';
 import 'package:zuraffa_commerce_example/src/application/routing/guards.dart';
 
@@ -16,9 +15,8 @@ void main() {
 
   test('an authenticated shopper passes the checkout guard', () {
     expect(
-      const CheckoutGuard(
-        GuardSession(authenticated: true),
-      ).canActivate(state, context),
+      const CheckoutGuard(GuardSession(authenticated: true))
+          .canActivate(state, context),
       isTrue,
     );
   });
