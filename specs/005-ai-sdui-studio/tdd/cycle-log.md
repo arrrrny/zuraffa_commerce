@@ -17,3 +17,12 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (five behaviors, one red run)
 - note: this is the approval gate over the generated `ToolCall` entity - the pi-backed agent loop that produces proposals is a later cycle
+
+## Cycle 2: U21-U25 scan service (slice)
+
+- test: `example/test/application/scanning/scan_service_test.dart` (new, 5 tests)
+- red: first run failed to load (record field named `result` while the test read `scan`); after the fix, `+0 -5` with every test throwing `UnimplementedError`
+- green: `ScanService.scan` extracts through the `OcrEnginePort`, parses the receipt total to minor units, the gift-card code and the barcode SKU, resolves a known SKU through the injected catalog lookup, and wraps an engine failure as a typed failure naming the scan kind; `+5: All tests passed!`
+- refactor: none
+- deviation: slice cycle (five behaviors, one valid red after one invalid compile red)
+- note: the clock is injected (`clock`), the OCR engine is the port (native tesseract is the demo engine)

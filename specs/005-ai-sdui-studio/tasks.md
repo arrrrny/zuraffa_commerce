@@ -69,7 +69,7 @@
 - [ ] T023 [P] [US3] [U21] [U22] [U23] Failing tests for receipt total parsing, gift-code parsing and barcode SKU extraction in `test/application/scanning/scan_parsing_test.dart`
 - [ ] T024 [P] [US3] [U25] Failing test that an unreadable fixture yields a typed failure in `test/application/scanning/scan_failure_test.dart`
 - [ ] T025 [US3] Implement the fixture OCR engine over the real port in `lib/src/infrastructure/ocr/fixture_ocr_engine.dart`
-- [ ] T026 [US3] [U21] [U22] [U23] [U24] [U25] Implement the scan routing service in `lib/src/application/scanning/scan_service.dart`
+- [x] T026 [US3] [U21] [U22] [U23] [U24] [U25] Implement the scan routing service in `lib/src/application/scanning/scan_service.dart`
 - [ ] T027 [US3] [A8] [A9] [A10] Build the scanner surface in `lib/src/presentation/scanner/scanner_view.dart`
 
 ---

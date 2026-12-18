@@ -93,11 +93,11 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                             | traces | kind    | state   | test |
 | --- | -------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U21 | A receipt fixture parses its total                                    | FR-005 | example | PENDING | |
-| U22 | A gift-card fixture parses its code                                   | FR-005 | example | PENDING | |
-| U23 | A barcode fixture parses its SKU                                      | FR-005 | example | PENDING | |
-| U24 | A known SKU resolves to the catalog product                           | FR-005 | example | PENDING | |
-| U25 | An unreadable fixture is a typed failure naming the scan kind         | SC-003, FR-012 | example | PENDING | |
+| U21 | A receipt fixture parses its total                                    | FR-005 | example | DONE | `example/test/application/scanning/scan_service_test.dart::a receipt fixture parses its total` |
+| U22 | A gift-card fixture parses its code                                   | FR-005 | example | DONE | `example/test/application/scanning/scan_service_test.dart::a gift-card fixture parses its code` |
+| U23 | A barcode fixture parses its SKU                                      | FR-005 | example | DONE | `example/test/application/scanning/scan_service_test.dart::a barcode fixture parses its SKU` |
+| U24 | A known SKU resolves to the catalog product                           | FR-005 | example | DONE | `example/test/application/scanning/scan_service_test.dart::a known SKU resolves to the catalog product` |
+| U25 | An unreadable fixture is a typed failure naming the scan kind         | SC-003, FR-012 | example | DONE | `example/test/application/scanning/scan_service_test.dart::an unreadable fixture is a typed failure naming the scan kind` |
 
 ### `lib/src/infrastructure/ffi/supplier_html_converter.dart`
 

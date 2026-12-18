@@ -1,0 +1,71 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce_example/src/application/scanning/scan_service.dart';
+
+final class _FixtureOcr implements OcrEnginePort {
+  _FixtureOcr(this.text);
+
+  final String text;
+
+  @override
+  Future<Result<String, AppFailure>> extractText(List<int> image) async =>
+      Ok<String, AppFailure>(text);
+}
+
+final class _BrokenOcr implements OcrEnginePort {
+  @override
+  Future<Result<String, AppFailure>> extractText(List<int> image) async =>
+      Err<String, AppFailure>(
+        AppFailure.unexpected(message: 'engine crashed'),
+      );
+}
+
+void main() {
+  ScanService serviceWith(String text) => ScanService(
+    engine: _FixtureOcr(text),
+    catalogBySku: (sku) => sku == 'SKU-1' ? 'Trail Runner' : null,
+  );
+
+  group('scan service', () {
+    test('U21 a receipt fixture parses its total', () async {
+      final result = await serviceWith(
+        'ACME STORE\nTOTAL 129.99\nTHANK YOU',
+      ).scan('receipt', <int>[1]);
+
+      expect(result.valueOrNull?.scan.parsedTotalMinor, 12999);
+    });
+
+    test('U22 a gift-card fixture parses its code', () async {
+      final result = await serviceWith(
+        'GIFT CARD\nCODE: GIFT-ABC123',
+      ).scan('giftCard', <int>[1]);
+
+      expect(result.valueOrNull?.scan.parsedGiftCode, 'GIFT-ABC123');
+    });
+
+    test('U23 a barcode fixture parses its SKU', () async {
+      final result = await serviceWith('SKU-1').scan('barcode', <int>[1]);
+
+      expect(result.valueOrNull?.scan.parsedSku, 'SKU-1');
+    });
+
+    test('U24 a known SKU resolves to the catalog product', () async {
+      final result = await serviceWith('SKU-1').scan('barcode', <int>[1]);
+
+      expect(result.valueOrNull?.resolvedProductTitle, 'Trail Runner');
+    });
+
+    test('U25 an unreadable fixture is a typed failure naming the scan kind',
+        () async {
+      final broken = ScanService(
+        engine: _BrokenOcr(),
+        catalogBySku: (_) => null,
+      );
+
+      final result = await broken.scan('receipt', <int>[1]);
+
+      expect(result.errorOrNull, isA<AppFailure>());
+      expect(result.errorOrNull?.message, contains('receipt'));
+    });
+  });
+}
