@@ -195,4 +195,27 @@ void main() {
     final failure = result.errorOrNull;
     expect(failure, isA<AppFailure>());
   });
+
+  test('U15 persisted-query mode sends a stable hash extension', () async {
+    final persisted = HttpGraphqlTransport(
+      endpoint: server.endpoint,
+      persistedQueries: true,
+    );
+    server
+      ..enqueue(const VendureReply(body: '{"data":{}}'))
+      ..enqueue(const VendureReply(body: '{"data":{}}'));
+
+    await persisted.send(query(), context: ZfaContext.root());
+    await persisted.send(query(), context: ZfaContext.root());
+
+    final first =
+        (server.requests[0].json['extensions'] as Map?)?['persistedQuery']
+            as Map?;
+    final second =
+        (server.requests[1].json['extensions'] as Map?)?['persistedQuery']
+            as Map?;
+    expect(first, isNotNull);
+    expect(first?['sha256Hash'], second?['sha256Hash']);
+    await persisted.close();
+  });
 }
