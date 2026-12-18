@@ -85,7 +85,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final addButton = find.descendant(
-        of: find.byKey(const ValueKey<String>('product-SKU-001')),
+        of: find.byKey(const ValueKey<String>('product-SKU-002')),
         matching: find.byIcon(Icons.add_shopping_cart),
       );
       await tester.tap(addButton);
@@ -160,7 +160,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final addButton = find.descendant(
-      of: find.byKey(const ValueKey<String>('product-SKU-001')),
+      of: find.byKey(const ValueKey<String>('product-SKU-002')),
       matching: find.byIcon(Icons.add_shopping_cart),
     );
     await tester.tap(addButton);
@@ -224,7 +224,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final addButton = find.descendant(
-      of: find.byKey(const ValueKey<String>('product-SKU-001')),
+      of: find.byKey(const ValueKey<String>('product-SKU-002')),
       matching: find.byIcon(Icons.add_shopping_cart),
     );
     await tester.tap(addButton);
@@ -273,7 +273,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final addButton = find.descendant(
-      of: find.byKey(const ValueKey<String>('product-SKU-001')),
+      of: find.byKey(const ValueKey<String>('product-SKU-002')),
       matching: find.byIcon(Icons.add_shopping_cart),
     );
     await tester.tap(addButton);

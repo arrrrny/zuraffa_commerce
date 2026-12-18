@@ -130,7 +130,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   notificationTapRouter (static getter: NotificationTapRouter)
   notificationTapRouters (static getter: ZfaPlatformPortRegistry<NotificationTapRouter>)
   optionalTypeArgs (static const getter: Object)
-  packageVersion (static const getter: String = '8.0.0-dev.45')
+  packageVersion (static const getter: String = '8.0.0-dev.49')
   permissionPlatformPorts (static getter: ZfaPlatformPortRegistry<PermissionPort>)
   piSessionProjectionVersion (static const getter: int = 1)
   platformNotificationPorts (static getter: ZfaPlatformPortRegistry<NotificationPort>)
@@ -201,7 +201,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   verifyCustomerAccountApqHash (static const getter: String = '46ad952853baf299a6d33f419e5c43f9d618d12ee7928cba12003d6a14c50737')
   verifyCustomerAccountDocument (static const getter: String = 'mutation VerifyCustomerAccount(\$token: String!, \$password: String) {\n  verifyCustomerAccount(token: \$token, password: \$password) {\n    ... on CurrentUser {\n      id\n      identifier\n      channels {\n        id\n        token\n        code\n      }\n    }\n    ... on VerificationTokenInvalidError {\n      errorCode\n      message\n    }\n    ... on VerificationTokenExpiredError {\n      errorCode\n      message\n    }\n    ... on MissingPasswordError {\n      errorCode\n      message\n    }\n    ... on PasswordValidationError {\n      errorCode\n      message\n      validationErrorMessage\n    }\n    ... on PasswordAlreadySetError {\n      errorCode\n      message\n    }\n    ... on NativeAuthStrategyError {\n      errorCode\n      message\n    }\n    ... on ErrorResult {\n      errorCode\n      message\n    }\n  }\n}\n')
   verifyCustomerAccountOperation (static const getter: GraphqlOperation@1<VerifyCustomerAccountVariables, VerifyCustomerAccountData>)
-  version (static const getter: String = '8.0.0-dev.45')
+  version (static const getter: String = '8.0.0-dev.49')
   visibleForOverriding (static const getter: Object)
   visibleForTesting (static const getter: Object)
   wkWebViewPlatformViewType (static const getter: String = 'dev.zuraffa.webview/wkwebview')
@@ -13674,6 +13674,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   CookieCopyWith (class extends Object, abstract, interface):
     call (method: Cookie Function({String? domain, DateTime? expiresAt, bool? httpOnly, String? name, String? path, SameSitePolicy? sameSite, bool? secure, String? value}))
   CookieEntry (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    descriptor (static const getter: ZorphyValueDescriptor<CookieEntry>)
     domainPointer (static const getter: String = '/domain')
     expiresAtPointer (static const getter: String = '/expiresAt')
     httpOnlyPointer (static const getter: String = '/httpOnly')
@@ -42928,9 +42929,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<PlatformCapabilities> Function({int count = 10}))
     maybeSingle (static method: PlatformCapabilities? Function({int depth = 0, int seed = 0}))
     single (static method: PlatformCapabilities Function({int depth = 0, int seed = 0}))
-  PlatformMessagingBridge (class extends Object implements MessagingBridge):
-    new (const constructor: PlatformMessagingBridge Function())
-    invoke (method: Future<Object?> Function(String, Object?))
   PlatformOcrPort (class extends Object implements OcrPort):
     new (const constructor: PlatformOcrPort Function({bool ownsPlatform = false, required OcrPlatform platform}))
     ownsPlatform (getter: bool)
@@ -43583,6 +43581,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     maybeSingle (static method: PrintSettings? Function({int depth = 0, int seed = 0}))
     single (static method: PrintSettings Function({int depth = 0, int seed = 0}))
   ProcessIdempotencyOwnerProvider (class extends Object implements IdempotencyOwnerService, final):
+    resolveBootId (static method: String Function({required bool isLinux, required bool isMacOS, String? procBootId, String? Function(String, List<String>)? sysctl}))
     new (constructor: ProcessIdempotencyOwnerProvider Function({String? ownerId}))
     ownerId (getter: String)
   ProcessTerminated (class extends WebViewEvent implements ZorphyUnionBase, ZorphyBoundedWireEncodable, final):
@@ -55131,6 +55130,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     execute (method: Future<TracingSettings> Function(StopTracingIntent, ZfaContext))
   StorageEntry (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     areaPointer (static const getter: String = '/area')
+    descriptor (static const getter: ZorphyValueDescriptor<StorageEntry>)
     keyPointer (static const getter: String = '/key')
     lenses (static const getter: StorageEntryLenses = StorageEntryLenses())
     originPointer (static const getter: String = '/origin')
@@ -64405,13 +64405,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     values (static const getter: List<ZuraffaLogLevel>)
     warning (enum constant: ZuraffaLogLevel)
     toLevel (method: Level Function())
-  ZuraffaMessagingPlatform (class extends PlatformInterface implements ZfaPlatformPort, abstract):
-    instance (static getter: ZuraffaMessagingPlatform)
-    instance= (static setter: ZuraffaMessagingPlatform)
-    resetForTesting (static method: Future<void> Function())
-    new (constructor: ZuraffaMessagingPlatform Function())
-    dispose (method: Future<void> Function())
-    invoke (method: Future<Object?> Function(String, Object?))
   ZuraffaObservability (class extends Object):
     new (constructor: ZuraffaObservability Function({FlightRecorderUploader? crashBundleUploader, FailureReporterRegistry? failureRegistry, OtelLogExporter? logExporter, TraceObserver? traceObserver}))
     captureZone (getter: Zone@2?)
@@ -74779,7 +74772,6 @@ package:zuraffa_commerce/plugins.dart:
   PlatformCapabilitiesFields (see above)
   PlatformCapabilitiesLenses (see above)
   PlatformCapabilitiesMockData (see above)
-  PlatformMessagingBridge (see above)
   PlatformUnsupportedError (see above)
   PlatformUnsupportedErrorCopyWith (see above)
   PlatformUnsupportedErrorFields (see above)
@@ -75658,7 +75650,6 @@ package:zuraffa_commerce/plugins.dart:
   ZikzakSessionMigrator (see above)
   ZuraffaIntentsPlatform (see above)
   ZuraffaLogLevel (see above)
-  ZuraffaMessagingPlatform (see above)
   ZuraffaObservability (see above)
   AllowMorphing (see above)
   AlwaysAllowMorphing (see above)
@@ -84399,11 +84390,8 @@ package:zuraffa_messaging/src/platform/bridge_transport.dart (^8.0.0-dev.37):
 package:zuraffa_messaging/src/platform/messaging_bridge.dart (^8.0.0-dev.37):
   MessagingBridge (see above)
   MessagingBridgeException (see above)
-  PlatformMessagingBridge (see above)
-package:zuraffa_messaging_platform_interface/src/messaging_channel_contract.dart:
+package:zuraffa_messaging/src/platform/messaging_channel_contract.dart (^8.0.0-dev.37):
   MessagingChannelContract (see above)
-package:zuraffa_messaging_platform_interface/src/zuraffa_messaging_platform.dart:
-  ZuraffaMessagingPlatform (see above)
 package:zuraffa_minio/src/minio.dart (^8.0.0-dev.49):
   Minio (see above)
   MinioCredentials (see above)
