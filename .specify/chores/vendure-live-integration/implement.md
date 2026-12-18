@@ -3,24 +3,24 @@
 - **Slug**: vendure-live-integration
 - **Implemented**: 2026-12-18
 - **Assessment**: ./assessment.md
-- **Status**: partial
+- **Status**: complete
 
 ## Summary
 
-Built the offline half of the Vendure conformance suite: a local fake Shop API server driving the real `HttpGraphqlTransport`, the wire-contract behaviors, the API-key/channel header mapping, and the env-gated live test. The live leg cannot be proven while `commerce.zuraffa.com` answers Cloudflare 530/1033.
+Built the Vendure conformance suite: a local fake Shop API server driving the real `HttpGraphqlTransport`, the wire-contract behaviors, the API-key/channel header mapping, and the env-gated live tests. The live leg was later proven once `commerce.zuraffa.com` recovered (see Live results below).
 
 ## Changes
 
 | File | Change | Notes |
 |------|--------|-------|
 | `test/support/fake_vendure_server.dart` | added | records requests; plays scripted GraphQL replies, delays and statuses |
-| `test/vendure/vendure_wire_test.dart` | added | U1-U10: auth propagation, success decode, GraphQL error envelope contract, HTTP 500, malformed JSON, deadline, cancellation, variables, subscription-unsupported contract, POST/JSON shape |
-| `test/vendure/vendure_channel_auth_test.dart` | added | U11-U14: `vendure-api-key` header, absence when unset, channel token, custom header key |
+| `test/vendure/vendure_wire_test.dart` | added | W1-W15: auth propagation, success decode, GraphQL error envelope contract, HTTP 500/401/429/400 mapping, malformed JSON, deadline, cancellation, variables, subscription-unsupported contract, POST/JSON shape, admin path, persisted-query hash stability |
+| `test/vendure/vendure_channel_auth_test.dart` | added | C11-C14: `vendure-api-key` header, absence when unset, channel token, custom header key |
 | `test/vendure/live_vendure_test.dart` | added | env-gated (`VENDURE_ENDPOINT`/`VENDURE_API_KEY`); skips cleanly today |
 
 ## Verification
 
-- Commands run: `flutter test test/vendure/` → 14 passed, 2 skipped (live); each file green.
+- Commands run: `flutter test test/vendure/` → 37 passed, 9 skipped (live, without their env vars); each file green.
 - Manual checks: the fake server's recorded requests assert the real header/path/document.
 
 ## Deviations from Assessment
@@ -42,7 +42,7 @@ Built the offline half of the Vendure conformance suite: a local fake Shop API s
 ## Final live tally
 
 - `flutter test test/vendure/live_vendure_test.dart` with `VENDURE_ENDPOINT`/`VENDURE_API_KEY` -> **5 passed**: active channel, product pagination, variable-driven product lookup, a real cart mutation (`addItemToOrder`), and the invalid-field error envelope (Vendure answers it as a non-2xx the transport maps to a typed failure - the assertion now accepts either form).
-- Offline suite on this branch: 14 passed, 2 skipped (live tests skip without the env vars).
+- Offline suite on this branch: 37 passed, 9 skipped (live tests skip without the env vars).
 
 ## Additional misfire
 
@@ -54,6 +54,6 @@ Built the offline half of the Vendure conformance suite: a local fake Shop API s
 
 ## Final Vendure suite tally
 
-- `flutter test test/vendure/ --timeout 90s` -> **36 passed, 9 skipped** (the skips are the env-gated live tests).
+- `flutter test test/vendure/ --timeout 90s` -> **37 passed, 9 skipped** (the skips are the env-gated live tests).
 - Live with the key: **9 passed** against `https://commerce.zuraffa.com/shop-api`.
 - Open gaps tracked in GitHub: #20 (admin-api authorization) and #22 (facade cart mutations, with the session-continuity evidence).

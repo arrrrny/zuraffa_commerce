@@ -5,7 +5,7 @@ import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce/testing.dart';
 
 void main() {
-  test('U19 dedupe collapses concurrent identical calls', () async {
+  test('E19 dedupe collapses concurrent identical calls', () async {
     final dedupe = DedupeMiddleware<int, int>(
       digest: (input) => 'key-$input',
     );
@@ -27,7 +27,7 @@ void main() {
     expect(results.map((result) => result.valueOrNull), [1, 1]);
   });
 
-  test('U20 the breaker opens at the threshold and closes after the reset '
+  test('E20 the breaker opens at the threshold and closes after the reset '
       'timeout', () async {
     final clock = ZfaVirtualClock(0);
     final breaker = CircuitBreakerMiddleware<int, int>(

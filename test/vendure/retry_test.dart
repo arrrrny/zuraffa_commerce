@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 
 void main() {
-  test('U16 retry re-runs a failing call until it succeeds', () async {
+  test('R16 retry re-runs a failing call until it succeeds', () async {
     var calls = 0;
     final retry = RetryMiddleware<int, int>(maxAttempts: 3);
 
@@ -16,7 +16,7 @@ void main() {
     expect(result.valueOrNull, 42);
   });
 
-  test('U17 retry gives up after maxAttempts', () async {
+  test('R17 retry gives up after maxAttempts', () async {
     var calls = 0;
     final retry = RetryMiddleware<int, int>(maxAttempts: 2);
 
@@ -29,7 +29,7 @@ void main() {
     expect(result.errorOrNull, isA<AppFailure>());
   });
 
-  test('U18 retry does not re-run a non-retryable failure', () async {
+  test('R18 retry does not re-run a non-retryable failure', () async {
     var calls = 0;
     final retry = RetryMiddleware<int, int>(maxAttempts: 3);
 

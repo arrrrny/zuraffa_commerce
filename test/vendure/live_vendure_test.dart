@@ -103,6 +103,12 @@ void main() {
       expect(result.valueOrNull?.data?['product'], isA<Map<String, Object?>>());
     }, skip: skip);
 
+    // SIDE EFFECT: this mutates the live shop - addItemToOrder creates a real
+    // anonymous active order with one line, and it cannot be cleaned up here:
+    // the anonymous order lives on the session cookie, while the raw transport
+    // keeps no cookie jar (see the note before the error-envelope test, issue
+    // #22). It only runs when VENDURE_ENDPOINT/VENDURE_API_KEY are exported,
+    // never in CI.
     test('a cart mutation creates an active order with a line', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),

@@ -8,7 +8,7 @@ void main() {
     channelToken: channelToken,
   );
 
-  test('U11 the API key is sent in the vendure-api-key header', () async {
+  test('C11 the API key is sent in the vendure-api-key header', () async {
     final interceptor = VendureChannelInterceptor(
       config: config(apiKey: 'id:secret'),
     );
@@ -18,7 +18,7 @@ void main() {
     expect(headers['vendure-api-key'], 'id:secret');
   });
 
-  test('U12 no configured key means no API-key header', () async {
+  test('C12 no configured key means no API-key header', () async {
     final interceptor = VendureChannelInterceptor(config: config());
 
     final headers = await interceptor.headersFor(ZfaContext.root());
@@ -26,7 +26,7 @@ void main() {
     expect(headers.containsKey('vendure-api-key'), isFalse);
   });
 
-  test('U13 the channel token is sent when configured', () async {
+  test('C13 the channel token is sent when configured', () async {
     final interceptor = VendureChannelInterceptor(
       config: config(channelToken: 'channel-1'),
     );
@@ -36,7 +36,7 @@ void main() {
     expect(headers['vendure-token'], 'channel-1');
   });
 
-  test('U14 a custom key header name is honoured', () async {
+  test('C14 a custom key header name is honoured', () async {
     final interceptor = VendureChannelInterceptor(
       config: VendureConfig(
         endpoint: 'https://commerce.zuraffa.com/shop-api',

@@ -23,7 +23,7 @@ void main() {
   GraphqlRequest query() =>
       const GraphqlRequest(document: '{ activeChannel { code } }');
 
-  test('U1 the auth header is propagated to the server', () async {
+  test('W1 the auth header is propagated to the server', () async {
     await transport.send(query(), context: ZfaContext.root());
 
     expect(server.requests.single.headers['authorization'], 'Bearer test-key');
@@ -31,7 +31,7 @@ void main() {
     expect(server.requests.single.document, contains('activeChannel'));
   });
 
-  test('U2 a GraphQL success decodes the payload', () async {
+  test('W2 a GraphQL success decodes the payload', () async {
     server.enqueue(
       const VendureReply(
         body: '{"data":{"activeChannel":{"code":"default"}}}',
@@ -44,7 +44,7 @@ void main() {
     expect(result.valueOrNull?.data?['activeChannel'], isA<Map>());
   });
 
-  test('U3 a top-level GraphQL error envelope reaches the caller', () async {
+  test('W3 a top-level GraphQL error envelope reaches the caller', () async {
     server.enqueue(
       const VendureReply(
         body:
@@ -58,7 +58,7 @@ void main() {
     expect(errors.map((error) => error.message), contains('Cannot query field'));
   });
 
-  test('U4 an HTTP 500 is a typed failure', () async {
+  test('W4 an HTTP 500 is a typed failure', () async {
     server.enqueue(
       const VendureReply(status: 500, body: '{"message":"boom"}'),
     );
@@ -68,7 +68,7 @@ void main() {
     expect(result.errorOrNull, isA<AppFailure>());
   });
 
-  test('U5 malformed JSON is a typed failure', () async {
+  test('W5 malformed JSON is a typed failure', () async {
     server.enqueue(const VendureReply(body: 'not json at all'));
 
     final result = await transport.send(query(), context: ZfaContext.root());
@@ -76,7 +76,7 @@ void main() {
     expect(result.errorOrNull, isA<AppFailure>());
   });
 
-  test('U6 a slow answer honours the context deadline', () async {
+  test('W6 a slow answer honours the context deadline', () async {
     server.enqueue(
       VendureReply(
         body: '{"data":{}}',
@@ -94,7 +94,7 @@ void main() {
     expect(result.errorOrNull, isA<AppFailure>());
   });
 
-  test('U7 a cancelled context sends nothing and answers a typed failure',
+  test('W7 a cancelled context sends nothing and answers a typed failure',
       () async {
     final token = CancellationToken()..cancel();
 
@@ -107,7 +107,7 @@ void main() {
     expect(server.requests, isEmpty);
   });
 
-  test('U8 variables reach the server in the request body', () async {
+  test('W8 variables reach the server in the request body', () async {
     await transport.send(
       const GraphqlRequest(
         document: r'query($id: ID!) { product(id: $id) { name } }',
@@ -121,7 +121,7 @@ void main() {
     });
   });
 
-  test('U9 an HTTP subscription answers the documented unsupported failure',
+  test('W9 an HTTP subscription answers the documented unsupported failure',
       () async {
     final events = await transport
         .subscribe(query(), context: ZfaContext.root())
@@ -132,7 +132,7 @@ void main() {
     expect(events.single.errorOrNull!.message, contains('WsGraphqlTransport'));
   });
 
-  test('U10 the request is recorded as a POST with a JSON content type',
+  test('W10 the request is recorded as a POST with a JSON content type',
       () async {
     await transport.send(query(), context: ZfaContext.root());
 
@@ -140,7 +140,7 @@ void main() {
     expect(server.requests.single.headers['content-type'], contains('json'));
   });
 
-  test('U11 an admin-api request is recorded on /admin-api', () async {
+  test('W11 an admin-api request is recorded on /admin-api', () async {
     final adminTransport = HttpGraphqlTransport(
       endpoint: server.endpoint.replace(path: '/admin-api'),
       defaultHeaders: <String, String>{'authorization': 'Bearer test-key'},
@@ -159,7 +159,7 @@ void main() {
     await adminTransport.close();
   });
 
-  test('U12 a 401 maps to a typed unauthenticated failure', () async {
+  test('W12 a 401 maps to a typed unauthenticated failure', () async {
     server.enqueue(
       const VendureReply(
         status: 401,
@@ -172,7 +172,7 @@ void main() {
     expect(result.errorOrNull, isA<AppFailure>());
   });
 
-  test('U13 a 429 maps to a typed rate-limit failure', () async {
+  test('W13 a 429 maps to a typed rate-limit failure', () async {
     server.enqueue(
       const VendureReply(status: 429, body: '{"message":"slow down"}'),
     );
@@ -182,7 +182,7 @@ void main() {
     expect(result.errorOrNull, isA<AppFailure>());
   });
 
-  test('U14 a 400 with errors keeps the envelope errors', () async {
+  test('W14 a 400 with errors keeps the envelope errors', () async {
     server.enqueue(
       const VendureReply(
         status: 400,
@@ -196,7 +196,7 @@ void main() {
     expect(failure, isA<AppFailure>());
   });
 
-  test('U15 persisted-query mode sends a stable hash extension', () async {
+  test('W15 persisted-query mode sends a stable hash extension', () async {
     final persisted = HttpGraphqlTransport(
       endpoint: server.endpoint,
       persistedQueries: true,

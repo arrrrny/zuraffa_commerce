@@ -9,7 +9,7 @@ void main() {
     owner: Object(),
   );
 
-  test('U15 a captured rotated token is published in the session state',
+  test('S15 a captured rotated token is published in the session state',
       () async {
     final session = interceptor();
 
@@ -21,7 +21,7 @@ void main() {
     expect(session.authToken, 'tok-1');
   });
 
-  test('U16 restore loads the persisted token', () async {
+  test('S16 restore loads the persisted token', () async {
     final store = VendureMemoryCredentialStore(<String, String>{
       'vendure.authToken': 'tok-2',
     });
@@ -32,7 +32,7 @@ void main() {
     expect(session.authToken, 'tok-2');
   });
 
-  test('U17 clear removes the token from state and store', () async {
+  test('S17 clear removes the token from state and store', () async {
     final store = VendureMemoryCredentialStore(<String, String>{
       'vendure.authToken': 'tok-3',
     });
@@ -45,7 +45,7 @@ void main() {
     expect((await store.read('vendure.authToken')).valueOrNull, isNull);
   });
 
-  test('U18 a header without the token leaves the session unchanged',
+  test('S18 a header without the token leaves the session unchanged',
       () async {
     final session = interceptor();
 
