@@ -28,7 +28,8 @@ void main() {
     test('the Shop API answers the active channel', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
-        // Vendure's APIKeyStrategy reads the standard bearer header.
+        // The API key travels in the vendure-api-key header (the SDK's
+        // default VendureConfig.apiKeyHeaderKey).
         defaultHeaders: <String, String>{
           'vendure-api-key': apiKey!,
         },
