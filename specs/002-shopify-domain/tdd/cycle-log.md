@@ -324,3 +324,11 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   skeleton with a stub body remains). Example: analyzer clean, 75 passed, 1 skipped.
 - Follow-up: the mapping gap should be filed upstream if it is not covered by #947's
   remaining scope.
+
+## Slice: return claim on the last order
+
+- After checkout, the cart footer offers `Return claim`, which appends a
+  `ReturnClaim(orderId: lastOrder, claimId: claim-N, reason: size, status:
+  submitted)` and shows `Claim claim-N submitted`.
+- Pinned by `example/test/widget_test.dart::a return claim is submitted for the
+  last order`. Example suite: 76 passed, 1 skipped.

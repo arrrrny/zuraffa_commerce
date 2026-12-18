@@ -74,6 +74,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   final List<CartLine> _lines = <CartLine>[];
   final Set<String> _wishlist = <String>{};
   CheckoutSession? _checkout;
+  final List<ReturnClaim> _claims = <ReturnClaim>[];
   late final Map<String, int> _stock = <String, int>{
     for (final variant in FakeCatalog.variants())
       variant.variantId: variant.stock,
@@ -404,6 +405,22 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                     '${_orders.last.total.amountMinor} '
                     '${_orders.last.total.currencyCode}',
                   ),
+                if (_orders.isNotEmpty)
+                  TextButton(
+                    onPressed: () => setState(
+                      () => _claims.add(
+                        ReturnClaim.fromTrusted(
+                          orderId: _orders.last.orderId,
+                          claimId: 'claim-${_claims.length + 1}',
+                          reason: 'size',
+                          status: 'submitted',
+                        ),
+                      ),
+                    ),
+                    child: const Text('Return claim'),
+                  ),
+                if (_claims.isNotEmpty)
+                  Text('Claim ${_claims.last.claimId} submitted'),
               ],
             ),
           ),
