@@ -52,3 +52,12 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (two behaviors, one red run)
 - note: reuses the existing five-state commerce mock - no new browser surface
+
+## Cycle 6: U34-U36 studio validation and node diff (slice)
+
+- test: `example/test/application/studio/studio_service_test.dart` (new, 3 tests)
+- red: two invalid compile reds (port shape, then leftover constructor args); the valid red was `+0 -3` with `UnimplementedError`
+- green: `StudioService.edit` validates through `StudioPort`, stores the tree on success, keeps the last valid tree and the failure path on error; `diff` compares each node's own scalar fields by stable id so a child edit never implicates its parent; `+3: All tests passed!`
+- refactor: none
+- deviation: slice cycle (three behaviors, one valid red)
+- note: the fleet SDUI document model is absent (M14); the port is the seam, and the diff is a generic id-keyed JSON algorithm, not a private document model

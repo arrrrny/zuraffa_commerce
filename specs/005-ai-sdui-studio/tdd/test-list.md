@@ -121,9 +121,9 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                             | traces | kind    | state   | test |
 | --- | -------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U34 | A valid edit updates the preview tree                                 | FR-008 | example | PENDING | |
-| U35 | An invalid edit keeps the last valid tree and reports the path        | FR-009 | example | PENDING | |
-| U36 | A one-node edit diffs exactly that node by stable id                   | SC-006, FR-008 | example | PENDING | |
+| U34 | A valid edit updates the preview tree                                 | FR-008 | example | DONE | `example/test/application/studio/studio_service_test.dart::a valid edit updates the preview tree` |
+| U35 | An invalid edit keeps the last valid tree and reports the path        | FR-009 | example | DONE | `example/test/application/studio/studio_service_test.dart::an invalid edit keeps the last valid tree and reports the path` |
+| U36 | A one-node edit diffs exactly that node by stable id                   | SC-006, FR-008 | example | DONE | `example/test/application/studio/studio_service_test.dart::a one-node edit diffs exactly that node by stable id` |
 | U37 | A rule snippet edit recomputes the promo preview                      | FR-008 | example | PENDING | |
 | U38 | The draft survives a restart                                          | FR-008 | example | PENDING | |
 
