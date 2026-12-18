@@ -11,6 +11,16 @@ import 'zuraffa_commerce_config/zuraffa_commerce_config_x.dart';
 /// an offline [FakeGraphqlTransport]. Setting the endpoint swaps ONLY that
 /// transport for an [HttpGraphqlTransport] - every other registration stays
 /// identical (US2.3).
+///
+/// In live mode the GraphQL child runs behind the layers `zuraffa_core`
+/// exposes over a wire pipeline: in-flight dedupe (idempotent requests only),
+/// circuit breaker, bulkhead and retry. FR-013 also names a store cache, a
+/// failure classifier and a flight recorder: the store cache is a
+/// `ZfaStore`-intent layer that decodes a typed intent and cannot wrap a
+/// GraphQL wire request, and the classifier/recorder are `zuraffa` runtime
+/// providers - `zuraffa` is not a direct dependency here
+/// (`docs/fleet-misfires.md` M8), so an app supplies them through its own
+/// bootstrap.
 final class ZuraffaCommerceBundle extends ZfaModule {
   factory ZuraffaCommerceBundle({
     required ZuraffaCommerceConfig config,
@@ -19,6 +29,9 @@ final class ZuraffaCommerceBundle extends ZfaModule {
     ZfaClock? clock,
   }) {
     final transport = graphqlTransport ?? _defaultTransport(config);
+    // Non-idempotent requests get a unique dedupe key, so dedupe can never
+    // collapse two intentional mutations into one.
+    var uniqueKey = 0;
     return ZuraffaCommerceBundle._(
       config: config,
       graphqlTransport: transport,
@@ -39,6 +52,11 @@ final class ZuraffaCommerceBundle extends ZfaModule {
                       ),
                       BulkheadMiddleware<GraphqlRequest, GraphqlWireResponse>(
                         channel: 'zuraffa_commerce.graphql',
+                      ),
+                      DedupeMiddleware<GraphqlRequest, GraphqlWireResponse>(
+                        digest: (request) => request.idempotent
+                            ? '${request.document}|${request.operationName}|${request.variables}'
+                            : 'unique-${uniqueKey++}',
                       ),
                       RetryMiddleware<GraphqlRequest, GraphqlWireResponse>(
                         clock: clock ?? const ZfaSystemClock(),

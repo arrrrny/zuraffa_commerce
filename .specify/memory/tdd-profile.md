@@ -1,5 +1,5 @@
 ---
-detected_at: c33b7bb
+detected_at: 966d56c
 ecosystems: [dart]
 default: dart
 stacks:
@@ -22,7 +22,7 @@ stacks:
     helpers: []
 verified: [single, file, suite, coverage, acceptance]
 suite_baseline: green
-suite_seconds: 5
+suite_seconds: 66
 ---
 
 # TDD Stack Profile

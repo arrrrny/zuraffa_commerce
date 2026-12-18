@@ -91,8 +91,8 @@
 ### Tests for User Story 2 (REQUIRED)
 
 - [X] T025 [P] [US2] [A5] [A6] [A7] [U9] [U10] [U11] [U12] [U13] [U15] Red test: `ZuraffaCommerceConfig.mockFirst()` defaults to USD, `liveVendure()` validates absolute http/https endpoints and rejects relative URIs with a typed failure in `test/config_test.dart`
-- [X] T026 [P] [US2] [A5] [U22] [U23] [U25] Red test: default bundle registers every child descriptor/port and starts with zero network access in `test/bundle_mock_first_test.dart`
-- [X] T027 [P] [US2] [A7] [U26] Red test: live config swaps only the GraphQL transport (HTTP + resilience chain) and keeps every other registration identical in `test/bundle_live_swap_test.dart`
+- [X] T026 [P] [US2] [A5] [U22] [U23] [U25] Red test: default bundle registers every child descriptor/port and starts with zero network access in `test/bundle_test.dart`
+- [X] T027 [P] [US2] [A7] [U26] Red test: live config swaps only the GraphQL transport (HTTP + resilience chain) and keeps every other registration identical in `test/acceptance/bundle_swap_test.dart`
 - [X] T028 [P] [US2] [A8] [U24] [U27] Red test: an unreachable live endpoint surfaces a typed `AppFailure` through the circuit breaker in `test/bundle_unreachable_test.dart`
 - [X] T029 [P] [US2] [A9] [U16] [U17] [U18] [U19] [U20] Red test: `CommerceBrowserAgentPort` contract across all five `MockScenarioPolicy` states in `test/commerce_browser_agent_port_test.dart`
 
@@ -263,4 +263,4 @@ Each story lands as an independently verifiable increment on the same feature br
 
 ## Notes
 
-- T026/T027: the tests landed as `test/bundle_test.dart` and `test/acceptance/bundle_swap_test.dart` (the task text named files that predate the final test layout).
+- [ ] T078 [MED] Wire the store cache, chained failure classifier and flight recorder into the live GraphQL chain (the rest of FR-013); prove with a suite run and the middleware-order test

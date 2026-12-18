@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce/commerce.dart'
+    hide Collection, Order, ProductVariant;
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 
 void main() {
@@ -26,6 +27,30 @@ void main() {
     });
   }
 
+  /// The composite variant: each key component is varied ALONE while every
+  /// other stays fixed, so a part cannot pass on another part's variation.
+  void pinsCompositeKey<T>(
+    String name, {
+    required T Function(Map<String, String> parts) build,
+    required List<String> keyParts,
+  }) {
+    Map<String, String> base() => <String, String>{
+      for (final part in keyParts) part: 'base',
+    };
+    test('$name identity keys on (${keyParts.join(', ')})', () {
+      expect(build(base()), build(base()));
+      expect(build(base()).hashCode, build(base()).hashCode);
+      for (final part in keyParts) {
+        final varied = base()..[part] = 'other';
+        expect(
+          build(varied),
+          isNot(build(base())),
+          reason: '$part is part of the identity',
+        );
+      }
+    });
+  }
+
   group('remaining archetype identities', () {
     pinsKey<Collection>(
       'Collection',
@@ -37,23 +62,23 @@ void main() {
         productKeys: const <String>[],
       ),
     );
-    pinsKey<InventoryItem>(
+    pinsCompositeKey<InventoryItem>(
       'InventoryItem',
       keyParts: <String>['warehouseId', 'sku'],
-      build: (k) => InventoryItem.fromTrusted(
-        warehouseId: 'wh-$k',
-        sku: 'SKU-$k',
+      build: (parts) => InventoryItem.fromTrusted(
+        warehouseId: parts['warehouseId']!,
+        sku: parts['sku']!,
         onHand: 1,
         reserved: 0,
         backordered: false,
       ),
     );
-    pinsKey<ProductReview>(
+    pinsCompositeKey<ProductReview>(
       'ProductReview',
       keyParts: <String>['productKey', 'reviewId'],
-      build: (k) => ProductReview.fromTrusted(
-        productKey: 'p-$k',
-        reviewId: 'r-$k',
+      build: (parts) => ProductReview.fromTrusted(
+        productKey: parts['productKey']!,
+        reviewId: parts['reviewId']!,
         rating: 5,
         body: 'ok',
         author: 'Ada',
@@ -112,22 +137,22 @@ void main() {
         placedAt: at,
       ),
     );
-    pinsKey<ReturnClaim>(
+    pinsCompositeKey<ReturnClaim>(
       'ReturnClaim',
       keyParts: <String>['orderId', 'claimId'],
-      build: (k) => ReturnClaim.fromTrusted(
-        orderId: 'o-$k',
-        claimId: 'c-$k',
+      build: (parts) => ReturnClaim.fromTrusted(
+        orderId: parts['orderId']!,
+        claimId: parts['claimId']!,
         reason: 'size',
         status: 'submitted',
       ),
     );
-    pinsKey<SupportMessage>(
+    pinsCompositeKey<SupportMessage>(
       'SupportMessage',
       keyParts: <String>['threadId', 'messageId'],
-      build: (k) => SupportMessage.fromTrusted(
-        threadId: 't-$k',
-        messageId: 'm-$k',
+      build: (parts) => SupportMessage.fromTrusted(
+        threadId: parts['threadId']!,
+        messageId: parts['messageId']!,
         sender: 'buyer',
         body: 'hi',
         sentAt: at,

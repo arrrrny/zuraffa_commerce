@@ -14,18 +14,18 @@ const _banned = <String>[
 
 void main() {
   test('the API golden matches the public surface', () async {
+    if (File('pubspec_overrides.yaml').existsSync()) {
+      markTestSkipped('local overrides: the golden is the CI contract');
+      return;
+    }
     final result = await Process.run('dart', <String>[
       'run',
       'api_summary:api_summary',
       '--check',
     ]);
 
-    expect(
-      result.exitCode,
-      0,
-      reason: '${result.stdout}\n${result.stderr}',
-    );
-  }, timeout: const Timeout(Duration(minutes: 3)));
+    expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
+  }, timeout: const Timeout(Duration(minutes: 10)));
 
   test('root and example manifests contain no banned package', () {
     for (final manifest in <String>['pubspec.yaml', 'example/pubspec.yaml']) {

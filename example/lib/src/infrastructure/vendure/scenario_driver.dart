@@ -1,5 +1,6 @@
 import 'package:zuraffa_commerce/ai.dart';
-import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce/commerce.dart'
+    hide Collection, Order, ProductVariant;
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/vendure/fake_catalog.dart';
 

@@ -310,12 +310,25 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   refresh` pins the live update (0 -> 1 on the same row).
 - The store-backed ops query stays blocked on the use-case layer (zuraffa_codegen#947).
 
-## Slice: the cart re-prices on market switch (A17)
+## Re-probe after zuraffa_codegen#947 closed (2026-12-18)
 
-- Cart line subtotals and the grand total are now computed from the CURRENT
-  market's price table (`_lineSubtotal`), and the footer currency comes from
-  `ZfaMarketScope` instead of the line's original currency.
-- `example/test/widget_test.dart::the market switch re-prices the cart` adds a
-  product in USD, switches to TRY and asserts `Total: 189999 TRY`.
-- The first run failed honestly (`Total: 189999 TRY` not found) because the footer
-  still used the line currency; the fix was one line.
+- The fixed codegen (8.0.0-dev.49) NOW generates a wired use-case body:
+  `zfa make usecase:BrowseCollection --only --force --spec '{...phases:[...]}'` wrote
+  `browse_collection.dart` + its test (exit 0; it refused before).
+- But the emitted call passes the INTENT where the repository expects its own
+  argument: `The argument type 'BrowseCollectionIntent' can't be assigned to the
+  parameter type 'ZfaQuery<StoreProduct>'`. There is no argument-mapping key in
+  the codegen (`grep arguments plugin_from_step.dart` is empty), so an intent-driven
+  phase still cannot be wired to the fixed CRUD repository surface.
+- The non-compiling pair was removed and recorded (the earlier `SearchCatalogUseCase`
+  skeleton with a stub body remains). Example: analyzer clean, 75 passed, 1 skipped.
+- Follow-up: the mapping gap should be filed upstream if it is not covered by #947's
+  remaining scope.
+
+## Slice: return claim on the last order
+
+- After checkout, the cart footer offers `Return claim`, which appends a
+  `ReturnClaim(orderId: lastOrder, claimId: claim-N, reason: size, status:
+  submitted)` and shows `Claim claim-N submitted`.
+- Pinned by `example/test/widget_test.dart::a return claim is submitted for the
+  last order`. Example suite: 76 passed, 1 skipped.

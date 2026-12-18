@@ -35,9 +35,8 @@ void main() {
     final contexts = FakeCatalog.marketContexts();
 
     expect(contexts, hasLength(6));
-    expect(
-      contexts.where((c) => c.isRtl).map((c) => c.countryCode),
-      <String>['AE'],
-    );
+    expect(contexts.where((c) => c.isRtl).map((c) => c.countryCode), <String>[
+      'AE',
+    ]);
   });
 }

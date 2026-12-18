@@ -1,17 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/ai.dart';
-import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce/commerce.dart'
+    hide Collection, Order, ProductVariant;
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/vendure/scenario_driver.dart';
 
 void main() {
   final at = DateTime.utc(2026, 12, 17, 12);
 
-  ScenarioDriver driver(CommerceScenarioState state) => ScenarioDriver(
-    state: state,
-    now: () => at,
-    delay: (_) async {},
-  );
+  ScenarioDriver driver(CommerceScenarioState state) =>
+      ScenarioDriver(state: state, now: () => at, delay: (_) async {});
 
   test('happyPath serves the seeded catalog', () async {
     final result = await driver(CommerceScenarioState.happyPath).catalog();

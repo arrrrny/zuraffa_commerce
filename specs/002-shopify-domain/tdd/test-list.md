@@ -27,7 +27,7 @@ One per acceptance scenario in `spec.md` (`USn.m` = user story n, scenario m).
 | A9  | A valid promo discounts exactly once; re-apply is a no-op                | US2.4, FR-007, FR-008 | example | PENDING | |
 | A10 | An invalid promo leaves the cart unchanged with a typed failure          | US2.5, FR-007 | example | PENDING | |
 | A11 | A journaled cart mutation interrupted mid-flight recovers exactly once   | US2.6, FR-008 | example | PENDING | |
-| A12 | Beginning checkout snapshots the session and locks the cart              | US3.1, FR-002, FR-010 | example | PENDING | |
+| A12 | Beginning checkout snapshots the session and locks the cart              | US3.1, FR-002, FR-010 | example | DONE | `example/test/widget_test.dart::checkout creates exactly one order and clears the cart` |
 | A13 | Completing twice with one idempotency key yields exactly one order       | US3.2, FR-008, FR-010 | example | PENDING | |
 | A14 | A crash after payment resumes to exactly one completed order             | US3.3, FR-010 | example | PENDING | |
 | A15 | A return claim attaches to its order and appears in history              | US3.4, FR-002 | example | PENDING | |

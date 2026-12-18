@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/ai.dart';
-import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce/commerce.dart'
+    hide Collection, Order, ProductVariant;
 import 'package:zuraffa_commerce/ui.dart';
 
 import 'src/domain/domain.dart';
@@ -73,6 +74,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   final List<CartLine> _lines = <CartLine>[];
   final Set<String> _wishlist = <String>{};
   CheckoutSession? _checkout;
+  final List<ReturnClaim> _claims = <ReturnClaim>[];
   late final Map<String, int> _stock = <String, int>{
     for (final variant in FakeCatalog.variants())
       variant.variantId: variant.stock,
@@ -103,9 +105,15 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   }
 
   void _addToCart(StoreProduct product) {
-    final variant = FakeCatalog.variants().firstWhere(
-      (candidate) => candidate.sku == product.sku,
+    final code = ZfaMarketScope.maybeOf(context)?.currencyCode ?? 'USD';
+    final variants = FakeCatalog.variants()
+        .where((candidate) => candidate.sku == product.sku)
+        .toList();
+    final variant = variants.firstWhere(
+      (candidate) => candidate.price.currencyCode == code,
+      orElse: () => variants.first,
     );
+    if (variant.stock <= 0) return;
     setState(() {
       final index = _lines.indexWhere(
         (line) => line.variantKey == variant.variantId,
@@ -139,14 +147,19 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   String _marketPrice(StoreProduct product) {
     final code = ZfaMarketScope.maybeOf(context)?.currencyCode ?? 'USD';
     final minor = FakeCatalog.priceMinorByCurrency[code];
-    return minor == null
-        ? product.category
-        : formatMoney(ZfaMoney(amountMinor: minor, currencyCode: code));
+    if (minor == null) {
+      final variant = FakeCatalog.variants().firstWhere(
+        (candidate) => candidate.sku == product.sku,
+      );
+      return formatMoney(variant.price);
+    }
+    return formatMoney(ZfaMoney(amountMinor: minor, currencyCode: code));
   }
 
   void _decrement(String variantKey) {
     setState(() {
       final index = _lines.indexWhere((l) => l.variantKey == variantKey);
+      if (index < 0) return;
       final line = _lines[index];
       if (line.quantity <= 1) {
         _lines.removeAt(index);
@@ -267,8 +280,10 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                         ),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) =>
-                                ProductDetailScreen(product: product),
+                            builder: (_) => ProductDetailScreen(
+                              product: product,
+                              onAdd: _addToCart,
+                            ),
                           ),
                         ),
                       ),
@@ -401,6 +416,22 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                     '${_orders.last.total.amountMinor} '
                     '${_orders.last.total.currencyCode}',
                   ),
+                if (_orders.isNotEmpty)
+                  TextButton(
+                    onPressed: () => setState(
+                      () => _claims.add(
+                        ReturnClaim.fromTrusted(
+                          orderId: _orders.last.orderId,
+                          claimId: 'claim-${_claims.length + 1}',
+                          reason: 'size',
+                          status: 'submitted',
+                        ),
+                      ),
+                    ),
+                    child: const Text('Return claim'),
+                  ),
+                if (_claims.isNotEmpty)
+                  Text('Claim ${_claims.last.claimId} submitted'),
               ],
             ),
           ),
@@ -465,13 +496,17 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
 /// Product detail: every variant with its stock badge. Out-of-stock variants
 /// are listed but cannot be added (US1.5).
 class ProductDetailScreen extends StatelessWidget {
-  const ProductDetailScreen({super.key, required this.product});
+  const ProductDetailScreen({
+    super.key,
+    required this.product,
+    required this.onAdd,
+  });
 
   final StoreProduct product;
+  final void Function(StoreProduct) onAdd;
 
   @override
   Widget build(BuildContext context) {
-    final code = ZfaMarketScope.maybeOf(context)?.currencyCode ?? 'USD';
     final variants = FakeCatalog.variants()
         .where((variant) => variant.sku == product.sku)
         .toList();
@@ -482,20 +517,11 @@ class ProductDetailScreen extends StatelessWidget {
           for (final variant in variants)
             ListTile(
               title: Text(variant.name),
-              subtitle: Text(
-                formatMoney(
-                  ZfaMoney(
-                    amountMinor:
-                        FakeCatalog.priceMinorByCurrency[code] ??
-                        variant.price.amountMinor,
-                    currencyCode: code,
-                  ),
-                ),
-              ),
+              subtitle: Text(formatMoney(variant.price)),
               trailing: variant.stock > 0
                   ? IconButton(
                       icon: const Icon(Icons.add_shopping_cart),
-                      onPressed: () {},
+                      onPressed: () => onAdd(product),
                     )
                   : const Chip(label: Text('Out of stock')),
             ),
