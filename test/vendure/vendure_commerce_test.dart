@@ -1,0 +1,42 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_commerce/commerce.dart';
+
+import '../support/fake_vendure_server.dart';
+
+void main() {
+  test('the commerce facade lists products from the Shop API', () async {
+    final server = await FakeVendureServer.start(
+      replies: <VendureReply>[
+        const VendureReply(
+          body:
+              '{"data":{"products":{"totalItems":1,"items":[{'
+              '"id":"1","name":"Trail Runner","slug":"trail-runner",'
+              '"enabled":true,"assets":[],"collections":[],'
+              '"createdAt":"2026-12-18T00:00:00.000Z","description":"a shoe",'
+              '"facetValues":[],"languageCode":"en","optionGroups":[],'
+              '"translations":[],"updatedAt":"2026-12-18T00:00:00.000Z",'
+              '"variantList":{"totalItems":0,"items":[]},"variants":[]'
+              '}]}}}',
+        ),
+      ],
+    );
+    final transport = HttpGraphqlTransport(
+      endpoint: server.endpoint,
+      defaultHeaders: <String, String>{'authorization': 'Bearer test-key'},
+    );
+    final commerce = VendureCommerce.create(
+      port: GraphqlClient(transport: transport),
+    );
+
+    final listed = await commerce.catalog.products();
+
+    expect(server.requests.single.path, '/shop-api');
+    expect(
+      server.requests.single.document,
+      contains('products'),
+    );
+    expect(listed.valueOrNull, isNotNull, reason: '${listed.errorOrNull}');
+    await transport.close();
+    await server.close();
+  });
+}
