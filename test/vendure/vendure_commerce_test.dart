@@ -184,4 +184,38 @@ void main() {
     await transport.close();
     await server.close();
   });
+
+  test('activeChannel decodes the channel', () async {
+    final server = await FakeVendureServer.start(
+      replies: <VendureReply>[
+        const VendureReply(
+          body:
+              '{"data":{"activeChannel":{'
+              '"id":"ch1","code":"default","token":"tok",'
+              '"createdAt":"2026-12-18T00:00:00.000Z",'
+              '"updatedAt":"2026-12-18T00:00:00.000Z",'
+              '"availableCurrencyCodes":["USD"],"availableLanguageCodes":["en"],'
+              '"defaultCurrencyCode":"USD","defaultLanguageCode":"en",'
+              '"outOfStockThreshold":0,"pricesIncludeTax":true,'
+              '"trackInventory":true,"customFields":null,'
+              '"defaultShippingZone":null,"defaultTaxZone":null,"seller":null'
+              '}}}',
+        ),
+      ],
+    );
+    final transport = HttpGraphqlTransport(
+      endpoint: server.endpoint,
+      defaultHeaders: <String, String>{'authorization': 'Bearer test-key'},
+    );
+    final commerce = VendureCommerce.create(
+      port: GraphqlClient(transport: transport),
+    );
+
+    final channel = await commerce.system.activeChannel();
+
+    expect(channel.errorOrNull, isNull, reason: '${channel.errorOrNull}');
+    expect(channel.valueOrNull?.code, 'default');
+    await transport.close();
+    await server.close();
+  });
 }
