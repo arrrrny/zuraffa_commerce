@@ -163,3 +163,11 @@ PENDING and the umbrella testing-surface export stays as a genuine improvement.
   - U7: approval is ToolApprovalService's job (U11-U15).
   - U10: the gateway does not construct prompts; market context rides `ZfaMarketScope`.
 - note: the earlier block on pi's types was wrong - `zuraffa_agent.dart` re-exports `package:pi/pi.dart`.
+
+## Slice: concierge acceptance (A1-A3)
+
+- code: `example/lib/src/application/agent/concierge_service.dart` - `search` filters by query word, price ceiling (inclusive) and stock; `proposeAdd` goes through `ToolApprovalService`.
+- test: `example/test/acceptance/concierge_acceptance_test.dart` (new, 3 tests)
+- red: `+0 -3` (`UnimplementedError`)
+- green: `+3: All tests passed!`
+- A4 stays PENDING: the inspector's acceptance surface is not wired to the app yet (unit U16-U17 cover it).

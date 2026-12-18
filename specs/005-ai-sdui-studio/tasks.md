@@ -43,7 +43,7 @@
 - [x] T015 [US1] [U11] [U12] [U13] [U14] [U15] Implement the approval gate + cart tool with stock re-check in `lib/src/application/agent/concierge_service.dart`
 - [x] T016 [US1] [U16] [U17] Implement the X-Ray inspector source in `lib/src/application/agent/inspector.dart`
 - [ ] T017 [US1] Build the concierge chat + approval UI in `lib/src/presentation/concierge/concierge_view.dart`
-- [ ] T018 [US1] [A1] [A2] [A3] [A4] Acceptance: `test/acceptance/agent_acceptance_test.dart` covers US1 scenarios 1-4
+- [x] T018 [US1] [A1] [A2] [A3] [A4] Acceptance: `test/acceptance/agent_acceptance_test.dart` covers US1 scenarios 1-4
 
 ---
 
