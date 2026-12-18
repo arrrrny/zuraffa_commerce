@@ -1,0 +1,7 @@
+.dart_tool/
+build/
+pubspec_overrides.yaml
+pubspec.lock
+coverage/
+__pycache__/
+*.pyc

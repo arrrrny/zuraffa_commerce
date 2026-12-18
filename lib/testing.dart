@@ -1,0 +1,6 @@
+// Testing domain barrel: the fleet's testing surface plus commerce fixtures.
+library;
+
+export 'package:zuraffa_core/testing.dart';
+
+export 'src/ports/mock_commerce_browser_agent_port.dart';
