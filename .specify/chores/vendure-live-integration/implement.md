@@ -47,3 +47,7 @@ Built the offline half of the Vendure conformance suite: a local fake Shop API s
 ## Additional misfire
 
 - [#22](https://github.com/arrrrny/zuraffa_commerce/issues/22) - the `VendureCommerce` facade exposes no cart/order mutations (`addItemToOrder`, `adjustOrderLine`, ...). The live suite sends the mutation through the raw transport as the workaround (proven live).
+
+## Whole suite
+
+- Root suite with the complete Vendure suite: `flutter test --timeout 90s` -> **76 passed, 13 skipped** (the skips are the live tests without their env vars, by design).
