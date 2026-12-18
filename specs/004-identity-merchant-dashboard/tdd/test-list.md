@@ -63,13 +63,13 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                                 | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
-| U8  | An empty customer cart receives every guest line                         | FR-001 | example | PENDING | |
-| U9  | The same variant sums to one line across both carts                      | FR-002 | example | PENDING | |
-| U10 | A variant missing from the catalog is dropped and reported               | FR-002 | example | PENDING | |
-| U11 | A repeat merge for one guest session reports alreadyMerged and writes nothing | FR-001 | example | PENDING | |
-| U12 | An empty guest cart reports noGuestCart and writes no record             | FR-001 | example | PENDING | |
-| U13 | A merge cannot interleave with an add-to-cart mutation                   | FR-001 | example | PENDING | |
-| U14 | The merge record survives a restart                                      | FR-001 | example | PENDING | |
+| U8  | An empty customer cart receives every guest line                         | FR-001 | example | DONE | `example/test/application/identity/cart_merge_test.dart::an empty customer cart receives every guest line` |
+| U9  | The same variant sums to one line across both carts                      | FR-002 | example | DONE | `example/test/application/identity/cart_merge_test.dart::the same variant sums to one line across both carts` |
+| U10 | A variant missing from the catalog is dropped and reported               | FR-002 | example | DONE | `example/test/application/identity/cart_merge_test.dart::a variant missing from the catalog is dropped and reported` |
+| U11 | A repeat merge for one guest session reports alreadyMerged and writes nothing | FR-001 | example | DONE | `example/test/application/identity/cart_merge_test.dart::a repeat merge for one guest session reports alreadyMerged and writes nothing` |
+| U12 | An empty guest cart reports noGuestCart and writes no record             | FR-001 | example | DONE | `example/test/application/identity/cart_merge_test.dart::an empty guest cart reports noGuestCart and writes no record` |
+| U13 | A merge cannot interleave with an add-to-cart mutation                   | FR-001 | example | DONE | `example/test/application/identity/cart_merge_test.dart::a merge cannot interleave with an add-to-cart mutation` |
+| U14 | The merge record survives a restart                                      | FR-001 | example | DONE | `example/test/application/identity/cart_merge_test.dart::the merge record survives a restart` |
 
 ### `lib/src/application/identity/session_service.dart`
 

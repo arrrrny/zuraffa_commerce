@@ -35,3 +35,13 @@ existed and failed before the implementation.
 - refactor: none needed (one getter, one map call)
 - deviation: slice cycle (three behaviors, one red run)
 - note: isolation is the fleet's own partition API, not a hand-rolled filter
+
+## Cycle 3: U8-U14 cart merge (slice)
+
+- test: `example/test/application/identity/cart_merge_test.dart` (new, 7 tests)
+- red: `flutter test test/application/identity/cart_merge_test.dart` -> `+0 -7`, all threw `UnimplementedError` from the `CartMergeService` stub
+- green: journaled merge over `ZfaStoreAdapter<CartMergeRecord>` - quantities sum per variant, unknown variants dropped and reported, empty guest cart records nothing, repeats answer `alreadyMerged` via `copyWith` without a write, mutations share one FIFO tail; `+7: All tests passed!`
+- suite after: `flutter test` -> 101 passed
+- refactor: none (one helper `serialized`, one merge body)
+- deviation: slice cycle (seven behaviors, one red run)
+- note: first green attempt returned the stored record as-is on a repeat; the test pinned the required `alreadyMerged` report and the implementation was corrected (not the test)
