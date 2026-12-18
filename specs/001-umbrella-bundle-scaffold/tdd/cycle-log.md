@@ -446,3 +446,45 @@ guard it instead.
 | U8 | pinning existing resolution | deliberate mutant (hide removed -> ambiguity error) |
 
 Not accepted, still open: the A12/A14/A15/A17/A19 criteria.
+
+## Cycles U41/U42: dedupe in the live chain
+
+- tests: `test/bundle_dedupe_test.dart` - two concurrent identical queries share one
+  transport send (U41); two concurrent mutations are never deduped (U42), using a
+  held transport so the calls really overlap.
+- red: `Expected: <1>` / `Actual: <2>` (no dedupe in the chain).
+- green: `DedupeMiddleware` added between bulkhead and retry, keyed on the request
+  digest for idempotent requests and a unique key otherwise. Suite -> 43 passed, 3 skipped.
+- remaining FR-013 gap: store cache, chained failure classifier, flight recorder.
+
+## Review rebuttal (recorded, not fixed)
+
+- The pool review claimed `flutter test` does not read `dart_test.yaml`. On
+  Flutter 3.50.1 it does: `flutter test test/acceptance/umbrella_import_test.dart`
+  reports `Skip: outer-loop acceptance: run with --tags acceptance --run-skipped`
+  and `All tests skipped`. No change made.
+
+## Cycle U37: the vendure export is unblocked
+
+- zuraffa_vendure#35 closed upstream; the local checkout was fast-forwarded
+  (master -> 3d45732) and `dart analyze lib` reports 0 issues after `pub get`.
+- The local zorphy_annotation checkout (3.9.5) lacks `ZorphyValueDescriptor`, which
+  vendure's generated parts need (its constraint is ^3.9.6); the machine-local
+  override for zorphy_annotation was dropped in favor of the published 3.9.6.
+- `commerce.dart` now exports `package:vendure/vendure.dart` hiding
+  `GraphqlOperation`; the barrel test references `VendureClient` and the `vendure`
+  package again.
+- Composing the ROOT surfaced vendure-vs-plugins collisions (`Permission`, `Role*`,
+  `Product*`); resolved under the documented first-owner rule and pinned.
+- root suite: 43 passed, 3 skipped; acceptance: 7 passed.
+
+## Temporary disable: zuraffa_tesseract (2026-12-18)
+
+- Why: its 8.x release is throttled upstream and was the only package without
+  an 8.x hosted version, blocking every clean-checkout resolution.
+- What: removed from `pubspec.yaml`, from `lib/native.dart` and from
+  `test/native_barrel_test.dart`.
+- Result: a clean-checkout `flutter pub get` (no local overrides) now succeeds
+  for the first time.
+- Follow-up: re-add the export, dependency and test symbols when tesseract
+  publishes 8.x (tracked in arrrrny/zuraffa_commerce#10 / #9).

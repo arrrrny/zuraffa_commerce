@@ -12,50 +12,49 @@ dependencies:
     sdk: flutter
 
   # Core & UI
-  zorphy_annotation: ^3.9.5
-  zuraffa_core: ^8.0.0-dev.45
-  zuraffa_flutter: ^8.0.0-dev.45
-  zuraffa_ui: ^8.0.0-dev.45
+  zorphy_annotation: ^3.9.6
+  zuraffa_core: ^8.0.0-dev.49
+  zuraffa_flutter: ^8.0.0-dev.49
+  zuraffa_ui: ^8.0.0-dev.49
 
   # Commerce & GraphQL
-  zuraffa_graphql: ^8.0.0-dev.45
-  vendure: ^8.0.0-dev.45
+  zuraffa_graphql: ^8.0.0-dev.49
+  vendure: ^8.0.0-dev.49
 
   # Identity, Storage & Ops
-  zuraffa_auth: ^8.0.0-dev.45
-  zuraffa_session: ^8.0.0-dev.45
-  zuraffa_purchase: ^8.0.0-dev.45
-  zuraffa_subscriptions: ^8.0.0-dev.45
-  zuraffa_storage: ^8.0.0-dev.45
-  zuraffa_minio: ^8.0.0-dev.45
-  zuraffa_permissions: ^8.0.0-dev.45
-  zuraffa_notifications: ^8.0.0-dev.45
+  zuraffa_auth: ^8.0.0-dev.49
+  zuraffa_session: ^8.0.0-dev.49
+  zuraffa_purchase: ^8.0.0-dev.49
+  zuraffa_subscriptions: ^8.0.0-dev.47
+  zuraffa_storage: ^8.0.0-dev.49
+  zuraffa_minio: ^8.0.0-dev.49
+  zuraffa_permissions: ^8.0.0-dev.49
+  zuraffa_notifications: ^8.0.0-dev.49
   zuraffa_messaging: ^8.0.0-dev.37
-  zuraffa_file_picker: ^8.0.0-dev.45
-  zuraffa_intents: ^8.0.0-dev.45
-  zuraffa_webview: ^8.0.0-dev.45
-  zuraffa_observability: ^8.0.0-dev.45
-  zuraffa_dashboard: ^8.0.0-dev.45
+  zuraffa_file_picker: ^8.0.0-dev.47
+  zuraffa_intents: ^8.0.0-dev.49
+  zuraffa_webview: ^8.0.0-dev.49
+  zuraffa_observability: ^8.0.0-dev.49
+  zuraffa_dashboard: ^8.0.0-dev.49
 
   # AI, Native, WASM & Terminal
-  zuraffa_agent: ^8.0.0-dev.5
-  zuraffa_markdown: ^8.0.0-dev.1
-  zuraffa_code_editor: ^8.0.0-dev.45
-  zuraffa_ffi: ^8.0.0-dev.45
-  zuraffa_html_to_markdown_ffi: ^8.0.0-dev.33
+  zuraffa_agent: ^8.0.0-dev.47
+  zuraffa_markdown: ^8.0.0-dev.49
+  zuraffa_code_editor: ^8.0.0-dev.49
+  zuraffa_ffi: ^8.0.0-dev.47
+  zuraffa_html_to_markdown_ffi: ^8.0.0-dev.49
   zuraffa_wasm: ^8.0.0-dev.41
-  zuraffa_ocr: ^8.0.0-dev.45
-  zuraffa_tesseract: ^8.0.0-dev.41
+  zuraffa_ocr: ^8.0.0-dev.47
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  zorphy: ^3.9.5
-  zuraffa_codegen: ^8.0.0-dev.45
-  build_runner: ^2.17.1
+  zorphy: ^3.9.6
+  zuraffa_codegen: ^8.0.0-dev.49
+  build_runner: ^2.17.2
   api_summary: ^1.3.1
-  zuraffa_ci: ^1.0.0
-  zuraffa_mutation_gate: ^0.12.0
+  zuraffa_ci: ^1.2.0
+  zuraffa_mutation_gate: ^0.12.1
   lints: ^6.1.0
   test: ^1.32.0
 

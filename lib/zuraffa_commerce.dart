@@ -12,7 +12,27 @@ library;
 
 export 'commerce.dart';
 export 'ui.dart';
-export 'plugins.dart' hide MockScenarioPolicy, SessionService;
+export 'plugins.dart'
+    hide
+        MockScenarioPolicy,
+        SessionService,
+        Permission,
+        $Role,
+        Role,
+        RoleCopyWith,
+        RoleFields,
+        RoleLenses,
+        RoleMockData,
+        RolePatch,
+        RoleWireFixtures,
+        $Product,
+        Product,
+        ProductCopyWith,
+        ProductFields,
+        ProductLenses,
+        ProductMockData,
+        ProductPatch,
+        ProductWireFixtures;
 export 'ai.dart';
 export 'native.dart' hide IsolateComputePool;
 export 'testing.dart';

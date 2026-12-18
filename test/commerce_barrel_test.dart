@@ -7,12 +7,12 @@ void main() {
   test('commerce.dart exports the core and commerce package group', () {
     // Representative symbols: the runtime kernel, the GraphQL port and the
     // Vendure client. Each reference fails to compile if the export is lost.
-    final surface = <Type>[ZfaModule, GraphqlPort];
+    final surface = <Type>[ZfaModule, GraphqlPort, VendureClient];
 
     // The real assertion: every bundled package is resolved into the
     // graph. The type references above are a compile-time contract -
     // a missing export fails to compile rather than at runtime.
-    expect(resolvedPackageNames(), containsAll(<String>['zorphy_annotation', 'zuraffa_core', 'zuraffa_graphql']));
+    expect(resolvedPackageNames(), containsAll(<String>['zorphy_annotation', 'zuraffa_core', 'zuraffa_graphql', 'vendure']));
     expect(surface, isNotEmpty);
   });
 
