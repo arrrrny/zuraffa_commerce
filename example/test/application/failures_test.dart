@@ -36,4 +36,33 @@ void main() {
       expect(failure, isA<BoundaryViolationFailure>());
     });
   });
+
+  group('005 seam failures', () {
+    test('U1 an agent failure names the cassette or tool', () {
+      final failure = agentFailed('cassette:concierge-1');
+
+      expect(failure.message, contains('cassette:concierge-1'));
+      expect(failure, isA<AppFailure>());
+    });
+
+    test('U2 a sandbox timeout names the rule', () {
+      final failure = sandboxTimeout('promo-tier-10');
+
+      expect(failure.message, contains('promo-tier-10'));
+      expect(failure.message, contains('timeout'));
+    });
+
+    test('U3 a studio validation failure carries the offending path', () {
+      final failure = studioInvalid('/root/children/1/text');
+
+      expect(failure, isA<BoundaryViolationFailure>());
+      expect(failure.message, contains('/root/children/1/text'));
+    });
+
+    test('U4 a scan failure names the scan kind', () {
+      final failure = scanFailed('barcode');
+
+      expect(failure.message, contains('barcode'));
+    });
+  });
 }

@@ -96,3 +96,11 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (five behaviors, one red run)
 - note: the cassette-backed LLM is not involved in these pure services; the pi loop remains for the gateway cycle
+
+## Cycle 11: U1-U4 seam failure helpers (slice)
+
+- test: `example/test/application/failures_test.dart` (4 tests added to the existing file)
+- red: `+4 -4` - the four new tests failed on `UnimplementedError` while the four 004 tests stayed green
+- green: `agentFailed`, `sandboxTimeout`, `studioInvalid` and `scanFailed` map onto `unexpected`/`timeout`/`boundaryViolation` with the cassette/tool, rule, path and scan kind in the message; `+8: All tests passed!`
+- refactor: none
+- deviation: slice cycle (four behaviors, one red run)

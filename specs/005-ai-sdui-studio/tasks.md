@@ -23,7 +23,7 @@
 - [x] T006 [P] Generate `PromoRule`, `StudioDraft` and `ConsoleReport` archetypes
 - [ ] T007 Generate the replay-safe intents from data-model.md
 - [x] T008 Export everything from `lib/src/domain/domain.dart`
-- [ ] T009 [P] [U1] [U2] [U3] [U4] Implement the typed failure helpers for agent/scan/ffi/sandbox/studio in `lib/src/application/failures.dart` with tests in `test/application/failures_test.dart`
+- [x] T009 [P] [U1] [U2] [U3] [U4] Implement the typed failure helpers for agent/scan/ffi/sandbox/studio in `lib/src/application/failures.dart` with tests in `test/application/failures_test.dart`
 - [ ] T010 [P] Create the fakes (mock provider cassette, fixture OCR engine, fake picker, in-memory wasm host, node-tree fixtures) in `test/support/fakes.dart`
 
 **Checkpoint**: archetypes compile, fakes exist.

@@ -48,10 +48,10 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                       | traces | kind    | state   | test |
 | --- | -------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U1  | An agent failure names the cassette or tool                     | FR-012 | example | PENDING | |
-| U2  | A sandbox timeout names the rule                                | FR-012 | example | PENDING | |
-| U3  | A studio validation failure carries the offending path          | FR-009 | example | PENDING | |
-| U4  | A scan failure names the scan kind                              | FR-012 | example | PENDING | |
+| U1  | An agent failure names the cassette or tool                     | FR-012 | example | DONE | `example/test/application/failures_test.dart::an agent failure names the cassette or tool` |
+| U2  | A sandbox timeout names the rule                                | FR-012 | example | DONE | `example/test/application/failures_test.dart::a sandbox timeout names the rule` |
+| U3  | A studio validation failure carries the offending path          | FR-009 | example | DONE | `example/test/application/failures_test.dart::a studio validation failure carries the offending path` |
+| U4  | A scan failure names the scan kind                              | FR-012 | example | DONE | `example/test/application/failures_test.dart::a scan failure names the scan kind` |
 
 ### `lib/src/infrastructure/agent/agent_gateway.dart`
 
