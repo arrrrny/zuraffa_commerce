@@ -192,5 +192,46 @@ void main() {
         isA<List>(),
       );
     }, skip: skip);
+
+    test('search answers products through the shop API', () async {
+      final transport = HttpGraphqlTransport(
+        endpoint: Uri.parse(endpoint!),
+        defaultHeaders: <String, String>{
+          'authorization': 'Bearer $apiKey',
+        },
+      );
+
+      final result = await transport.send(
+        const GraphqlRequest(
+          document:
+              '{ search(input: { take: 2 }) { totalItems items { productName } } }',
+        ),
+        context: ZfaContext.root(),
+      );
+      await transport.close();
+
+      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+      expect(result.valueOrNull?.data?['search'], isA<Map>());
+    }, skip: skip);
+
+    test('facets list through the shop API', () async {
+      final transport = HttpGraphqlTransport(
+        endpoint: Uri.parse(endpoint!),
+        defaultHeaders: <String, String>{
+          'authorization': 'Bearer $apiKey',
+        },
+      );
+
+      final result = await transport.send(
+        const GraphqlRequest(
+          document: '{ facets(options: { take: 2 }) { totalItems items { name code } } }',
+        ),
+        context: ZfaContext.root(),
+      );
+      await transport.close();
+
+      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+      expect(result.valueOrNull?.data?['facets'], isA<Map>());
+    }, skip: skip);
   });
 }
