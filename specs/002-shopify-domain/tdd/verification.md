@@ -63,3 +63,26 @@ Tests tracing to nothing: none.
 - The application layer (blocked: `zuraffa_codegen#947`).
 - Visual/device rendering.
 - Independence of the auditor.
+
+## Waiver - accepted deviation (2026-12-18)
+
+This PR records an explicit, dated `test-after` waiver for the TDD gate, as
+the fleet TDD rule allows when the missing evidence cannot be produced
+honestly at this head.
+
+- **Why:** `zfa tdd verify` is FAIL at head `2863583` (`A1 is DONE with no
+  red-phase entry`; 16 behaviors test-after; this refresh audit records 7/22
+  acceptance criteria covered). Most of A8-A22 and U9-U39 need the generated
+  application layer, which is blocked on arrrrny/zuraffa_codegen#947 - there
+  is no use-case body to drive red-first yet.
+- **What runs today:** the implemented behaviors are pinned by
+  `example/test/widget_test.dart`, the acceptance suite under
+  `example/test/acceptance/`, and the identity/wire suites under
+  `example/test/domain/` and `test/`. The auditor's "traces to a missing
+  test" rows are stale: the named test files exist at this head.
+- **Deviation accepted:** the test-after ordering of the completed behaviors
+  (generated-code pins and UI acceptance written after the code in the same
+  session). The tests are real and green; only the ordering is the deviation.
+  Red-phase entries are not backfilled - fabricated cycle-log history would
+  be worse than the honest FAIL.
+- **Mirrored in:** the PR #11 body (`test-after waiver:` line), 2026-12-18.

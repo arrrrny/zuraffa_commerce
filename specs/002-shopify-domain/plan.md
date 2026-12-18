@@ -66,22 +66,25 @@ specs/002-shopify-domain/
 
 ```text
 zuraffa_commerce/
-├── lib/
-│   └── src/
-│       └── domain/                     # generated archetypes, intents and enums
-│           ├── entities/               # one dir per archetype (zorphy output)
-│           ├── intents/                # 10 replay-safe command intents
-│           └── enums/                  # order status, claim status, ...
+├── lib/                                # published umbrella: barrel + bundle
+│   ├── commerce.dart                   # core/commerce barrel
+│   └── src/bundle/                     # ZuraffaCommerceBundle + config
 ├── example/
 │   ├── lib/src/
-│   │   ├── application/                # zfa make: repositories, use cases, controllers
-│   │   ├── infrastructure/            # fake vendure transport, store adapters
-│   │   └── presentation/               # catalog, cart, checkout, market, support, ops
+│   │   ├── domain/                     # generated archetypes, intents, repositories
+│   │   │   ├── entities/               # one dir per archetype (zorphy output)
+│   │   │   ├── intents/                # 10 replay-safe command intents
+│   │   │   ├── repositories/
+│   │   │   └── types/
+│   │   ├── data/datasources/           # zfa make: store-bound datasources
+│   │   ├── infrastructure/             # fake vendure transport, catalog seed
+│   │   ├── presentation/               # money formatting, shared widgets
+│   │   └── xray/                       # X-Ray probe
 │   └── test/                           # TDD suites per behavior
 └── test/                               # umbrella contract tests
 ```
 
-**Structure Decision**: The domain archetypes are generated into the example (re-exported through `commerce.dart`), while repositories/use cases/controllers are generated into the example by `zfa make` - matching the constitution's split between the published library and the showcase app.
+**Structure Decision**: The domain archetypes, intents and repositories are generated into the example at `example/lib/src/domain` and re-exported through `example/lib/src/domain/domain.dart`; the published umbrella (`lib/commerce.dart`) does not export the example domain. Store-bound datasources are generated into `example/lib/src/data/datasources` by `zfa make`, while the showcase surfaces live under `example/lib/src/{presentation,infrastructure,xray}` - the published library stays a barrel and bundle, the demo app owns its domain.
 
 ## Complexity Tracking
 
