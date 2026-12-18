@@ -218,4 +218,25 @@ void main() {
     await transport.close();
     await server.close();
   });
+
+  test('logoutAndClear answers through the auth facade', () async {
+    final server = await FakeVendureServer.start(
+      replies: <VendureReply>[
+        const VendureReply(body: '{"data":{"logout":{"success":true}}}'),
+      ],
+    );
+    final transport = HttpGraphqlTransport(
+      endpoint: server.endpoint,
+      defaultHeaders: <String, String>{'authorization': 'Bearer test-key'},
+    );
+    final commerce = VendureCommerce.create(
+      port: GraphqlClient(transport: transport),
+    );
+
+    final cleared = await commerce.auth.logoutAndClear(ZfaContext.root());
+
+    expect(cleared.errorOrNull, isNull, reason: '${cleared.errorOrNull}');
+    await transport.close();
+    await server.close();
+  });
 }
