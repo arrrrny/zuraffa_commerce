@@ -58,3 +58,13 @@ existed and failed before the implementation.
   - renamed from `SessionService` to `ShopperSessionService`: `zuraffa_core` already exports a `SessionService`
   - `FaultInjectingStoreAdapter` is public but not exported from any zuraffa_core barrel (misfire); U18 uses a noSuchMethod test double instead of importing `src/`
   - first green attempt stored the session under its entity key but restored under `active`; the design now uses one active session per device keyed `active`
+
+## Cycle 5: U19-U22 profile switch (slice)
+
+- test: `example/test/application/identity/profile_switch_test.dart` (new, 4 tests)
+- red: `flutter test test/application/identity/profile_switch_test.dart` -> `+0 -4`, all threw `UnimplementedError`
+- green: `ProfileSwitchService.switchTo` validates the tenant (typed `boundaryViolation` with a `FieldViolation`), no-ops on the active tenant, and otherwise activates it and emits one broadcast event; `+4: All tests passed!`
+- suite after: `flutter test` -> 109 passed
+- refactor: none
+- deviation: slice cycle (four behaviors, one red run)
+- note: T024 (profile switcher UI) stays open even though its [U19] marker is DONE - the UI is not built; T021 stays open for U27

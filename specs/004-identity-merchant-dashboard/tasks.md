@@ -58,9 +58,9 @@
 
 **Independent Test**: `flutter test test/application/identity/profile_switch_test.dart`
 
-- [ ] T020 [P] [US2] [U5] [U21] Write failing tests for namespace isolation (records never cross tenants) in `test/application/identity/profile_switch_test.dart`
+- [x] T020 [P] [US2] [U5] [U21] Write failing tests for namespace isolation (records never cross tenants) in `test/application/identity/profile_switch_test.dart`
 - [ ] T021 [P] [US2] [U19] [U20] [U22] [U27] Write failing tests for exactly-one change event per switch and typed authorization failure for admin ops under shopper
-- [ ] T022 [US2] [U19] [U20] [U21] [U22] Implement `ProfileSwitchService` in `lib/src/application/identity/profile_switch_service.dart`
+- [x] T022 [US2] [U19] [U20] [U21] [U22] Implement `ProfileSwitchService` in `lib/src/application/identity/profile_switch_service.dart`
 - [ ] T023 [US2] [U23] [U24] [U25] [U26] [U27] Implement the RBAC gate over `zuraffa_permissions` in `lib/src/infrastructure/permissions/permission_gateway.dart`
 - [ ] T024 [US2] [U19] Add the profile switcher UI in `lib/src/presentation/account/profile_switch_view.dart`
 

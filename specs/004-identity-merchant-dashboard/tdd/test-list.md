@@ -84,10 +84,10 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                                 | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
-| U19 | A switch emits exactly one change event                                  | FR-005 | example | PENDING | |
-| U20 | Switching to the active tenant emits nothing                             | FR-005 | example | PENDING | |
-| U21 | A switch restores the target tenant's previous state                     | FR-004 | example | PENDING | |
-| U22 | An unknown tenant id fails with a typed validation failure               | FR-005 | example | PENDING | |
+| U19 | A switch emits exactly one change event                                  | FR-005 | example | DONE | `example/test/application/identity/profile_switch_test.dart::a switch emits exactly one change event` |
+| U20 | Switching to the active tenant emits nothing                             | FR-005 | example | DONE | `example/test/application/identity/profile_switch_test.dart::switching to the active tenant emits nothing` |
+| U21 | A switch restores the target tenant's previous state                     | FR-004 | example | DONE | `example/test/application/identity/profile_switch_test.dart::a switch restores the target tenant's previous state` |
+| U22 | An unknown tenant id fails with a typed validation failure               | FR-005 | example | DONE | `example/test/application/identity/profile_switch_test.dart::an unknown tenant id fails with a typed validation failure` |
 
 ### `lib/src/infrastructure/permissions/permission_gateway.dart`
 
