@@ -78,26 +78,27 @@ void main() {
     expect(scope?.isRtl, isTrue);
   });
 
-  testWidgets('adding a product twice yields quantity 2 and the doubled total', (
-    tester,
-  ) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'adding a product twice yields quantity 2 and the doubled total',
+    (tester) async {
+      await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+      await tester.pumpAndSettle();
 
-    final addButton = find.descendant(
-      of: find.byKey(const ValueKey<String>('product-SKU-001')),
-      matching: find.byIcon(Icons.add_shopping_cart),
-    );
-    await tester.tap(addButton);
-    await tester.tap(addButton);
-    await tester.pumpAndSettle();
+      final addButton = find.descendant(
+        of: find.byKey(const ValueKey<String>('product-SKU-001')),
+        matching: find.byIcon(Icons.add_shopping_cart),
+      );
+      await tester.tap(addButton);
+      await tester.tap(addButton);
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Cart'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Cart'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('x2'), findsOneWidget);
-    expect(find.text('Total: 25998 USD'), findsOneWidget);
-  });
+      expect(find.text('x2'), findsOneWidget);
+      expect(find.text('Total: 25998 USD'), findsOneWidget);
+    },
+  );
 
   testWidgets('the dashboard scenario state drives the home tab', (
     tester,

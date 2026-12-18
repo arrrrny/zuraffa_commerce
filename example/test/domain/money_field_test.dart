@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce/commerce.dart'
+    hide Collection, Order, ProductVariant;
 
 void main() {
   test('a raw double in a money field is a typed boundary error', () {

@@ -1,4 +1,5 @@
-import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce/commerce.dart'
+    hide Collection, Order, ProductVariant;
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 
 /// Deterministic, Shopify-style seeded catalog served by the fake transport.

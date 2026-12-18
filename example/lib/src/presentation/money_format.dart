@@ -1,4 +1,5 @@
-import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce/commerce.dart'
+    hide Collection, Order, ProductVariant;
 
 /// Formats [money] for display, honoring the currency's minor-unit digits.
 ///
