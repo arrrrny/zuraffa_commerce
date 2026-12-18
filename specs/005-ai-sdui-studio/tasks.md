@@ -18,11 +18,11 @@
 
 ## Phase 2: Foundational (blocking all stories)
 
-- [ ] T004 Generate `AgentSession` and `ToolCall` archetypes with `zorphy create` and build the parts
-- [ ] T005 [P] Generate `ScanResult` and `SupplierDocument` archetypes
-- [ ] T006 [P] Generate `PromoRule`, `StudioDraft` and `ConsoleReport` archetypes
+- [x] T004 Generate `AgentSession` and `ToolCall` archetypes with `zorphy create` and build the parts
+- [x] T005 [P] Generate `ScanResult` and `SupplierDocument` archetypes
+- [x] T006 [P] Generate `PromoRule`, `StudioDraft` and `ConsoleReport` archetypes
 - [ ] T007 Generate the replay-safe intents from data-model.md
-- [ ] T008 Export everything from `lib/src/domain/domain.dart`
+- [x] T008 Export everything from `lib/src/domain/domain.dart`
 - [ ] T009 [P] [U1] [U2] [U3] [U4] Implement the typed failure helpers for agent/scan/ffi/sandbox/studio in `lib/src/application/failures.dart` with tests in `test/application/failures_test.dart`
 - [ ] T010 [P] Create the fakes (mock provider cassette, fixture OCR engine, fake picker, in-memory wasm host, node-tree fixtures) in `test/support/fakes.dart`
 

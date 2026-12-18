@@ -1,11 +1,13 @@
 // Generated commerce domain surface.
 library;
 
+export 'entities/agent_session/agent_session.dart';
 export 'entities/cart/cart.dart';
 export 'entities/cart_line/cart_line.dart';
 export 'entities/cart_merge_record/cart_merge_record.dart';
 export 'entities/checkout_session/checkout_session.dart';
 export 'entities/collection/collection.dart';
+export 'entities/console_report/console_report.dart';
 export 'entities/customer_profile/customer_profile.dart';
 export 'entities/customer_session/customer_session.dart';
 export 'entities/dashboard_snapshot/dashboard_snapshot.dart';
@@ -17,11 +19,16 @@ export 'entities/order/order.dart';
 export 'entities/product_review/product_review.dart';
 export 'entities/product_variant/product_variant.dart';
 export 'entities/profile_tenant/profile_tenant.dart';
+export 'entities/promo_rule/promo_rule.dart';
 export 'entities/promotion_rule/promotion_rule.dart';
 export 'entities/return_claim/return_claim.dart';
+export 'entities/scan_result/scan_result.dart';
 export 'entities/store_product/store_product.dart';
 export 'entities/storefront_page/storefront_page.dart';
+export 'entities/studio_draft/studio_draft.dart';
+export 'entities/supplier_document/supplier_document.dart';
 export 'entities/support_message/support_message.dart';
+export 'entities/tool_call/tool_call.dart';
 export 'intents/add_to_cart_intent/add_to_cart_intent.dart';
 export 'intents/apply_promo_intent/apply_promo_intent.dart';
 export 'intents/begin_checkout_intent/begin_checkout_intent.dart';
