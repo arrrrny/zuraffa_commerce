@@ -68,11 +68,11 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                              | traces | kind    | state   | test |
 | --- | --------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U11 | Approving a proposal adds its product exactly once                    | FR-002 | example | PENDING | |
-| U12 | A second approval of the same call is a no-op                         | FR-002 | example | PENDING | |
-| U13 | Rejecting leaves the cart unchanged                                   | FR-002 | example | PENDING | |
-| U14 | A stock change before execution fails the add with a typed result     | FR-002 | example | PENDING | |
-| U15 | The transcript records the rejection                                   | FR-003 | example | PENDING | |
+| U11 | Approving a proposal adds its product exactly once                    | FR-002 | example | DONE | `example/test/application/agent/approval_test.dart::approving a proposal adds its product exactly once` |
+| U12 | A second approval of the same call is a no-op                         | FR-002 | example | DONE | `example/test/application/agent/approval_test.dart::a second approval of the same call is a no-op` |
+| U13 | Rejecting leaves the cart unchanged                                   | FR-002 | example | DONE | `example/test/application/agent/approval_test.dart::rejecting leaves the cart unchanged` |
+| U14 | A stock change before execution fails the add with a typed result     | FR-002 | example | DONE | `example/test/application/agent/approval_test.dart::a stock change before execution fails the add with a typed result` |
+| U15 | The transcript records the rejection                                   | FR-003 | example | DONE | `example/test/application/agent/approval_test.dart::the transcript records the rejection` |
 
 ### `lib/src/application/agent/inspector.dart`
 

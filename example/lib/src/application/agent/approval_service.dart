@@ -1,0 +1,136 @@
+import 'dart:convert';
+
+import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+
+/// The approval state machine for AI-proposed tool calls.
+///
+/// A call is `proposed` until the user approves or rejects it; approval
+/// executes it at most once, after a stock re-check. This is the safety gate
+/// between the agent's proposal and any real state change.
+final class ToolApprovalService {
+  ToolApprovalService({
+    required this.toolCalls,
+    required this.addToCart,
+    required this.stockOf,
+    required this.transcript,
+  });
+
+  final ZfaStoreAdapter<ToolCall> toolCalls;
+  final Future<Result<void, AppFailure>> Function(String sku) addToCart;
+  final int Function(String sku) stockOf;
+  final void Function(String entry) transcript;
+
+  int _next = 0;
+
+  /// Records a proposed call without executing it.
+  Future<Result<ToolCall, AppFailure>> propose({
+    required String agentSessionId,
+    required String toolName,
+    required String argumentsJson,
+  }) async {
+    final call = ToolCall.fromTrusted(
+      toolCallId: 'call-${_next++}',
+      agentSessionId: agentSessionId,
+      toolName: toolName,
+      argumentsJson: argumentsJson,
+      state: 'proposed',
+    );
+    final written = await toolCalls.upsert(call);
+    switch (written) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok():
+    }
+    transcript('proposed $toolName $argumentsJson');
+    return Ok(call);
+  }
+
+  /// Executes a proposed call once, re-checking stock.
+  Future<Result<ToolCall, AppFailure>> approve(String toolCallId) async {
+    final read = await toolCalls.read(toolCallId);
+    switch (read) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        if (value == null) {
+          return Err(
+            AppFailure.notFound(message: 'no tool call $toolCallId'),
+          );
+        }
+        if (value.state != 'proposed') return Ok(value);
+        final sku = _skuOf(value.argumentsJson);
+        if (sku == null) {
+          return _fail(
+            value,
+            AppFailure.boundaryViolation(
+              message: 'tool call $toolCallId has no sku argument',
+              violations: const [],
+            ),
+          );
+        }
+        if (stockOf(sku) <= 0) {
+          return _fail(
+            value,
+            AppFailure.notFound(
+              message: 'out of stock: $sku',
+              code: 'cart.out_of_stock',
+            ),
+          );
+        }
+        final added = await addToCart(sku);
+        switch (added) {
+          case Err(:final failure):
+            return _fail(value, failure);
+          case Ok():
+        }
+        final executed = value.copyWith(state: 'executed');
+        await toolCalls.upsert(executed);
+        transcript('executed ${value.toolName} $sku');
+        return Ok(executed);
+    }
+  }
+
+  /// Rejects a proposed call; the cart is untouched.
+  Future<Result<ToolCall, AppFailure>> reject(String toolCallId) async {
+    final read = await toolCalls.read(toolCallId);
+    switch (read) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        if (value == null) {
+          return Err(
+            AppFailure.notFound(message: 'no tool call $toolCallId'),
+          );
+        }
+        if (value.state != 'proposed') return Ok(value);
+        final rejected = value.copyWith(state: 'rejected');
+        await toolCalls.upsert(rejected);
+        transcript('rejected ${value.toolName} ${value.toolCallId}');
+        return Ok(rejected);
+    }
+  }
+
+  Future<Result<ToolCall, AppFailure>> _fail(
+    ToolCall call,
+    AppFailure failure,
+  ) async {
+    final failed = call.copyWith(
+      state: 'failed',
+      outcomeJson: jsonEncode(<String, Object?>{'error': failure.message}),
+    );
+    await toolCalls.upsert(failed);
+    transcript('failed ${call.toolCallId}: ${failure.message}');
+    return Err(failure);
+  }
+
+  String? _skuOf(String argumentsJson) {
+    try {
+      final decoded = jsonDecode(argumentsJson);
+      if (decoded is Map<String, Object?>) return decoded['sku'] as String?;
+    } on FormatException {
+      return null;
+    }
+    return null;
+  }
+}

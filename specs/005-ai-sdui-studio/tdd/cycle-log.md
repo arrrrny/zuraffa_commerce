@@ -8,3 +8,12 @@ existed and failed before the implementation.
 - suite: `flutter test` -> 42 passed, 4 skipped (root); latest full example run 174 passed
 - commit: `1389d66`
 - recorded: cycle 0, before any change
+
+## Cycle 1: U11-U15 tool approval state machine (slice)
+
+- test: `example/test/application/agent/approval_test.dart` (new, 5 tests)
+- red: `flutter test test/application/agent/approval_test.dart` -> `+0 -5`, every test threw `UnimplementedError` from the stubs
+- green: `ToolApprovalService` records proposals, executes an approved call at most once after a stock re-check, fails it typed when stock is gone, leaves the cart untouched on rejection, and records every transition in the transcript; `+5: All tests passed!`
+- refactor: none
+- deviation: slice cycle (five behaviors, one red run)
+- note: this is the approval gate over the generated `ToolCall` entity - the pi-backed agent loop that produces proposals is a later cycle
