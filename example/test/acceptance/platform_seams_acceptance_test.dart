@@ -8,6 +8,8 @@ import 'package:zuraffa_commerce_example/src/infrastructure/media/media_bucket.d
 import 'package:zuraffa_commerce_example/src/infrastructure/messaging/support_chat.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/notifications/notification_center.dart';
 
+import '../support/stores.dart';
+
 final class _FixedPicker implements FilePickPort {
   _FixedPicker(this.file);
 
@@ -25,7 +27,7 @@ final class _FixedPicker implements FilePickPort {
 
 void main() {
   ZfaStore rootStore(List<ZorphyEntityDescriptor> descriptors) =>
-      ZfaStore(registry: ZfaTypeRegistry(descriptors));
+      registryStore(descriptors);
 
   test('A13 notification taps route shipment to order and stock to product',
       () async {

@@ -164,7 +164,7 @@ Findings from `tdd/verification.md` (verdict FAIL). The feature is not done unti
 - [x] T058 [MED] Finding 3: split the loop-driven tests into named per-state tests in `example/test/application/operations/dashboard_service_test.dart:70` and `example/test/infrastructure/permissions/permission_gateway_test.dart:77`
 - [x] T059 [MED] Finding 4: name the PDF magic bytes constant in `example/test/application/media/invoice_service_test.dart:10`
 - [x] T060 [MED] Finding 5: deduplicate the A5-A7 acceptance coverage between `identity_acceptance_test.dart` and `merchant_ops_acceptance_test.dart` (keep one at each level with a stated reason)
-- [ ] T061 [LOW] Finding 6: extract the repeated store/adapter factories into `example/test/support/`
+- [x] T061 [LOW] Finding 6: extract the repeated store/adapter factories into `example/test/support/`
 
 ## Notes
 
