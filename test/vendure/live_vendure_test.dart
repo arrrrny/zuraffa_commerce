@@ -281,5 +281,44 @@ void main() {
       expect(countries, isNotEmpty);
       expect((countries!.first as Map)['code'], isA<String>());
     }, skip: skip);
+
+    test('search with a term variable answers live results', () async {
+      final transport = HttpGraphqlTransport(
+        endpoint: Uri.parse(endpoint!),
+        defaultHeaders: <String, String>{
+          'authorization': 'Bearer $apiKey',
+        },
+      );
+      final listing = await retryOnFlake(
+        () => transport.send(
+          const GraphqlRequest(
+            document:
+                '{ products(options: { take: 1 }) { items { name } } }',
+          ),
+          context: ZfaContext.root(),
+        ),
+      );
+      final name =
+          ((listing.valueOrNull?.data?['products'] as Map<String, Object?>?)?['items']
+                  as List<Object?>?)
+              ?.cast<Map<String, Object?>>()
+              .first['name']
+          as String?;
+      final result = await retryOnFlake(
+        () => transport.send(
+          GraphqlRequest(
+            document:
+                r'query($term: String!) { search(input: { term: $term, take: 2 }) { totalItems } }',
+            variables: <String, Object?>{'term': name},
+          ),
+          context: ZfaContext.root(),
+        ),
+      );
+      await transport.close();
+
+      expect(name, isNotNull);
+      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+      expect(result.valueOrNull?.data?['search'], isA<Map<String, Object?>>());
+    }, skip: skip);
   });
 }
