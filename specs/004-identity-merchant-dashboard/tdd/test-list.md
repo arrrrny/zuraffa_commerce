@@ -75,10 +75,10 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                        | traces | kind    | state   | test |
 | --- | --------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U15 | Sign-in persists and restore returns the session after a restart | FR-003 | example | PENDING | |
-| U16 | Sign-out clears the active session but keeps the customer cart   | FR-003 | example | PENDING | |
-| U17 | Restore with no stored session returns empty, not an error       | FR-003 | example | PENDING | |
-| U18 | A corrupted stored session yields a typed failure, not a crash   | FR-015 | example | PENDING | |
+| U15 | Sign-in persists and restore returns the session after a restart | FR-003 | example | DONE | `example/test/application/identity/session_service_test.dart::sign-in persists and restore returns the session after a restart` |
+| U16 | Sign-out clears the active session but keeps the customer cart   | FR-003 | example | DONE | `example/test/application/identity/session_service_test.dart::sign-out clears the active session but keeps the customer cart` |
+| U17 | Restore with no stored session returns empty, not an error       | FR-003 | example | DONE | `example/test/application/identity/session_service_test.dart::restore with no stored session returns empty, not an error` |
+| U18 | A corrupted stored session yields a typed failure, not a crash   | FR-015 | example | DONE | `example/test/application/identity/session_service_test.dart::a corrupted stored session yields a typed failure, not a crash` |
 
 ### `lib/src/application/identity/profile_switch_service.dart`
 

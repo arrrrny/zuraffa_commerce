@@ -45,3 +45,16 @@ existed and failed before the implementation.
 - refactor: none (one helper `serialized`, one merge body)
 - deviation: slice cycle (seven behaviors, one red run)
 - note: first green attempt returned the stored record as-is on a repeat; the test pinned the required `alreadyMerged` report and the implementation was corrected (not the test)
+
+## Cycle 4: U15-U18 session service (slice)
+
+- test: `example/test/application/identity/session_service_test.dart` (new, 4 tests)
+- red: `flutter test test/application/identity/session_service_test.dart` -> `+0 -4`, all threw `UnimplementedError`
+- green: `ShopperSessionService` persists/restores the session by a fixed `active` principal key, keeps the tenant in step, signs out without touching tenant data, and turns store failures into typed `Err`; `+4: All tests passed!`
+- suite after: `flutter test` -> 105 passed
+- refactor: none
+- deviation: slice cycle (four behaviors, one red run)
+- notes:
+  - renamed from `SessionService` to `ShopperSessionService`: `zuraffa_core` already exports a `SessionService`
+  - `FaultInjectingStoreAdapter` is public but not exported from any zuraffa_core barrel (misfire); U18 uses a noSuchMethod test double instead of importing `src/`
+  - first green attempt stored the session under its entity key but restored under `active`; the design now uses one active session per device keyed `active`

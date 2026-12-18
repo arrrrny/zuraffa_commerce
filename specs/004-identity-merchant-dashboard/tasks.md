@@ -41,10 +41,10 @@
 **Independent Test**: `flutter test test/application/identity/cart_merge_test.dart test/application/identity/session_restore_test.dart`
 
 - [x] T013 [P] [US1] [U8] [U9] [U10] [U11] [U12] [U13] Write failing tests for merge policy (empty target, overlapping variant sums, missing variant dropped, repeat sign-in idempotent) in `test/application/identity/cart_merge_test.dart`
-- [ ] T014 [P] [US1] [U15] [U17] [U18] Write failing tests for session restore across restart in `test/application/identity/session_restore_test.dart`
-- [ ] T015 [US1] [U15] [U16] Implement `AuthGateway` adapter + fake provider in `lib/src/infrastructure/auth/` (make T013/T014 pass)
+- [x] T014 [P] [US1] [U15] [U17] [U18] Write failing tests for session restore across restart in `test/application/identity/session_restore_test.dart`
+- [x] T015 [US1] [U15] [U16] Implement `AuthGateway` adapter + fake provider in `lib/src/infrastructure/auth/` (make T013/T014 pass)
 - [x] T016 [US1] [U8] [U9] [U10] [U11] [U12] [U13] [U14] Implement `CartMergeService` in `lib/src/application/identity/cart_merge_service.dart` with the durable merge journal
-- [ ] T017 [US1] [U15] [U16] [U17] [U18] Implement session persistence/restore in `lib/src/application/identity/session_service.dart` over the tenant store
+- [x] T017 [US1] [U15] [U16] [U17] [U18] Implement session persistence/restore in `lib/src/application/identity/session_service.dart` over the tenant store
 - [ ] T018 [US1] [U15] Wire the sign-in surface in `lib/src/presentation/account/sign_in_view.dart` and register it in the shell
 - [ ] T019 [US1] [A1] [A2] [A3] [A4] Add acceptance test `test/acceptance/identity_acceptance_test.dart` covering scenarios 1-4 of spec US1
 
