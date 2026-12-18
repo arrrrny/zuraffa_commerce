@@ -1,12 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce_example/app.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/permissions/permission_gateway.dart';
 
 Future<void> _openTab(WidgetTester tester, String label) async {
   await tester.pumpWidget(const ZuraffaCommerceExampleApp());
   await tester.pumpAndSettle();
   await tester.tap(find.text(label));
   await tester.pumpAndSettle();
+}
+
+final class _DeniedDialogs implements PermissionRequestPort {
+  const _DeniedDialogs();
+
+  @override
+  Future<String> request(String capability) async => 'denied';
 }
 
 void main() {
@@ -53,10 +61,7 @@ void main() {
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
 
-    expect(
-      tester.widget<Switch>(find.byType(Switch)).value,
-      isTrue,
-    );
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
   });
 
   testWidgets('A12 the camera permission gate answers a typed result', (
@@ -69,4 +74,24 @@ void main() {
 
     expect(find.text('granted'), findsOneWidget);
   });
+
+  testWidgets(
+    'A12 a denied camera permission is a typed failure naming the capability',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: CommerceTabShell(permissionDialogs: _DeniedDialogs()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Account'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.camera_alt));
+      await tester.pumpAndSettle();
+
+      expect(find.text('permission denied: camera'), findsOneWidget);
+    },
+  );
 }

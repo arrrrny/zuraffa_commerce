@@ -55,10 +55,18 @@ class _ZuraffaCommerceExampleAppState extends State<ZuraffaCommerceExampleApp> {
 
 /// The five-tab commerce shell: Home, Search, Cart, Dashboard, Account.
 class CommerceTabShell extends StatefulWidget {
-  const CommerceTabShell({super.key, this.onMarketChanged});
+  const CommerceTabShell({
+    super.key,
+    this.onMarketChanged,
+    this.permissionDialogs = const _AlwaysGrantedDialogs(),
+  });
 
   /// Called from the Account tab when the shopper picks another market.
   final ValueChanged<ZfaMarketContext>? onMarketChanged;
+
+  /// The OS permission dialog seam; granted by default until a platform
+  /// adapter (zuraffa_permissions) is wired.
+  final PermissionRequestPort permissionDialogs;
 
   @override
   State<CommerceTabShell> createState() => _CommerceTabShellState();
@@ -126,7 +134,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     ],
   );
   late final PermissionGateway _permissions = PermissionGateway(
-    dialogs: const _AlwaysGrantedDialogs(),
+    dialogs: widget.permissionDialogs,
     profiles: _profiles,
   );
   final Map<String, bool> _flags = <String, bool>{'checkout_v2': false};
@@ -163,6 +171,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   @override
   void dispose() {
     _probe.dispose();
+    _profiles.dispose();
     super.dispose();
   }
 
@@ -417,7 +426,8 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                 '${snapshot.circuitBreakerState} · ${snapshot.connectivity}',
               ),
               subtitle: Text(
-                'WAL ${snapshot.walPending} · outbox ${snapshot.outboxPending}',
+                'WAL ${snapshot.walPending} · outbox '
+                '${snapshot.outboxPending} (demo data)',
               ),
             ),
           for (final flag in _flags.entries)
@@ -571,9 +581,8 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                   if (!mounted) return;
                   final failure = signed.errorOrNull;
                   if (failure != null) {
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(failure.message)));
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(failure.message)));
                   }
                 } else {
                   await _session.signOut();
@@ -671,6 +680,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       selectedIndex: _index,
       onDestinationSelected: (index) => setState(() {
         _index = index;
+        if (_index == 3) _snapshot = _dashboard.snapshot();
         _probe.attach(routeStack: _routes, tree: _tree, store: _store);
       }),
       destinations: <Widget>[
