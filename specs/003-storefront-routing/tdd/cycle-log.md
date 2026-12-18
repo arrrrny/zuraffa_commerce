@@ -44,3 +44,8 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
   the fallback, and only AE/IL are RTL (U9, U11, U12).
 - U10 stays PENDING: the full 176-row data fill is data work; the resolver shape
   is ready for it. U13 (RTL money adjacency) stays PENDING with the bidi formatting.
+
+## Slice: route state parse/restore
+
+- `example/test/routing/route_state_test.dart` pins the fleet parser: a location parses into its `ZfaRouteState` (path + query) and `restore(parse(x))` round-trips the URI (U26, U27).
+- Framework contract pin; no production change.
