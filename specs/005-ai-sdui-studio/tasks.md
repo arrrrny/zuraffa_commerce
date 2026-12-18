@@ -1,0 +1,173 @@
+# Tasks: ZC-005 AI Assistant, OCR/Tesseract, FFI, WASM, Live SDUI Code Studio & TUI Console
+
+**Input**: Design documents from `specs/005-ai-sdui-studio/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/public-api.md
+
+**Tests**: MANDATORY for this repo (constitution: 100% TDD). Every behavior task is preceded by its failing-test task; `speckit-tdd-plan` mirrors these into `tdd/test-list.md`.
+
+**Organization**: grouped by user story; paths are relative to `example/` unless stated otherwise.
+
+## Phase 1: Setup
+
+- [ ] T001 Verify branch `005-ai-sdui-studio`, `flutter pub get` in `example/`, and that the ten Phase-5 packages resolve from the umbrella
+- [ ] T002 [P] Create the new domain directories under `lib/src/domain/` per data-model.md
+- [ ] T003 [P] `zfa doctor` clean before generating anything
+
+---
+
+## Phase 2: Foundational (blocking all stories)
+
+- [ ] T004 Generate `AgentSession` and `ToolCall` archetypes with `zorphy create` and build the parts
+- [ ] T005 [P] Generate `ScanResult` and `SupplierDocument` archetypes
+- [ ] T006 [P] Generate `PromoRule`, `StudioDraft` and `ConsoleReport` archetypes
+- [ ] T007 Generate the replay-safe intents from data-model.md
+- [ ] T008 Export everything from `lib/src/domain/domain.dart`
+- [ ] T009 [P] Implement the typed failure helpers for agent/scan/ffi/sandbox/studio in `lib/src/application/failures.dart` with tests in `test/application/failures_test.dart`
+- [ ] T010 [P] Create the fakes (mock provider cassette, fixture OCR engine, fake picker, in-memory wasm host, node-tree fixtures) in `test/support/fakes.dart`
+
+**Checkpoint**: archetypes compile, fakes exist.
+
+---
+
+## Phase 3: User Story 1 - AI Shopper Concierge with tool approval (Priority: P1) 🎯 MVP
+
+**Goal**: natural-language product search with approval-gated cart adds and an inspector.
+
+**Independent Test**: `flutter test test/application/agent/concierge_test.dart test/infrastructure/agent/cost_cap_test.dart`
+
+- [ ] T011 [P] [US1] Failing tests for the concierge query (2 matching, 1 over limit excluded) in `test/application/agent/concierge_test.dart`
+- [ ] T012 [P] [US1] Failing tests for approve/reject semantics (approve adds once, reject unchanged, second approve no-op) in `test/application/agent/approval_test.dart`
+- [ ] T013 [P] [US1] Failing tests for secret scrubbing (SKUs/order ids preserved) and the cost cap refusal in `test/infrastructure/agent/governance_test.dart`
+- [ ] T014 [US1] Implement the mock cassette provider + agent gateway in `lib/src/infrastructure/agent/agent_gateway.dart`
+- [ ] T015 [US1] Implement the approval gate + cart tool with stock re-check in `lib/src/application/agent/concierge_service.dart`
+- [ ] T016 [US1] Implement the X-Ray inspector source in `lib/src/application/agent/inspector.dart`
+- [ ] T017 [US1] Build the concierge chat + approval UI in `lib/src/presentation/concierge/concierge_view.dart`
+- [ ] T018 [US1] Acceptance: `test/acceptance/agent_acceptance_test.dart` covers US1 scenarios 1-4
+
+---
+
+## Phase 4: User Story 2 - Merchant Copywriter (Priority: P1)
+
+**Goal**: deterministic promo drafts that never auto-publish.
+
+**Independent Test**: `flutter test test/application/agent/copywriter_test.dart`
+
+- [ ] T019 [P] [US2] Failing tests for draft content and byte-identical repeats in `test/application/agent/copywriter_test.dart`
+- [ ] T020 [P] [US2] Failing test that an unpublished draft leaves the catalog unchanged
+- [ ] T021 [US2] Implement the copywriter persona in `lib/src/application/agent/copywriter_service.dart`
+- [ ] T022 [US2] Build the draft editing surface in `lib/src/presentation/concierge/copywriter_view.dart`
+
+---
+
+## Phase 5: User Story 3 - Receipt, gift-card and barcode scanning (Priority: P2)
+
+**Goal**: OCR text routed into claims and catalog lookup with typed failures.
+
+**Independent Test**: `flutter test test/application/scanning/scan_routing_test.dart`
+
+- [ ] T023 [P] [US3] Failing tests for receipt total parsing, gift-code parsing and barcode SKU extraction in `test/application/scanning/scan_parsing_test.dart`
+- [ ] T024 [P] [US3] Failing test that an unreadable fixture yields a typed failure in `test/application/scanning/scan_failure_test.dart`
+- [ ] T025 [US3] Implement the fixture OCR engine over the real port in `lib/src/infrastructure/ocr/fixture_ocr_engine.dart`
+- [ ] T026 [US3] Implement the scan routing service in `lib/src/application/scanning/scan_service.dart`
+- [ ] T027 [US3] Build the scanner surface in `lib/src/presentation/scanner/scanner_view.dart`
+
+---
+
+## Phase 6: User Story 4 - Supplier HTML import off the UI isolate (Priority: P2)
+
+**Goal**: sanitized Markdown through the compute pool.
+
+**Independent Test**: `flutter test test/application/importers/supplier_import_test.dart`
+
+- [ ] T028 [P] [US4] Failing tests for script stripping and table preservation in `test/application/importers/supplier_import_test.dart`
+- [ ] T029 [P] [US4] Failing test that conversion runs through the pool seam and a malformed doc is typed
+- [ ] T030 [US4] Implement the converter + sanitizer over the compute pool in `lib/src/infrastructure/ffi/supplier_html_converter.dart`
+- [ ] T031 [US4] Implement the import orchestration in `lib/src/application/importers/supplier_import_service.dart`
+
+---
+
+## Phase 7: User Story 5 - Sandboxed promo and VAT engine (Priority: P2)
+
+**Goal**: merchant-authored rules evaluated under a time bound.
+
+**Independent Test**: `flutter test test/application/pricing/promo_engine_test.dart`
+
+- [ ] T032 [P] [US5] Failing tests for tier discount and regional VAT totals in `test/application/pricing/promo_engine_test.dart`
+- [ ] T033 [P] [US5] Failing test that a non-terminating rule returns a typed timeout within the bound
+- [ ] T034 [US5] Implement the WASM sandbox runner with the time bound in `lib/src/infrastructure/wasm/wasm_sandbox.dart`
+- [ ] T035 [US5] Implement the promo/VAT evaluation service in `lib/src/application/pricing/promo_engine.dart`
+- [ ] T036 [US5] Build the rule editor surface in `lib/src/presentation/studio/promo_rule_view.dart`
+
+---
+
+## Phase 8: User Story 6 - Live SDUI and promo studio (Priority: P2)
+
+**Goal**: edit document JSON + rule snippet with instant validation and node-diffable preview.
+
+**Independent Test**: `flutter test test/application/studio/studio_test.dart`
+
+**Note**: gated on the fleet SDUI document model (misfire M14); the adapters are written against the contract.
+
+- [ ] T037 [P] [US6] Failing tests for validation (valid edit passes, invalid edit reports the path) in `test/application/studio/studio_validation_test.dart`
+- [ ] T038 [P] [US6] Failing tests for the node diff (exactly one node changed by stable id) in `test/application/studio/studio_diff_test.dart`
+- [ ] T039 [US6] Implement the schema validation + last-valid-tree adapter in `lib/src/infrastructure/studio/studio_adapter.dart`
+- [ ] T040 [US6] Implement the studio orchestration in `lib/src/application/studio/studio_service.dart`
+- [ ] T041 [US6] Build the live editor + preview in `lib/src/presentation/studio/studio_view.dart`
+
+---
+
+## Phase 9: User Story 7 - Terminal store-admin companion (Priority: P3)
+
+**Goal**: orders, flags and queue depths from the shared composition.
+
+**Independent Test**: `dart test test/console/`
+
+- [ ] T042 [P] [US7] Failing tests for list-orders, toggle-flag and queue-depth commands in `test/console/console_commands_test.dart`
+- [ ] T043 [US7] Implement the command handlers over the shared composition in `lib/src/application/console/console_commands.dart`
+- [ ] T044 [US7] Implement the CLI entry point in `bin/commerce_tui.dart`
+
+---
+
+## Phase 10: User Story 8 - Browser-agent seam (Priority: P3)
+
+**Goal**: deterministic competitor price / supplier stock through the existing port.
+
+**Independent Test**: `flutter test test/infrastructure/browser/price_match_test.dart`
+
+- [ ] T045 [P] [US8] Failing tests for a deterministic competitor price and a typed failure in `test/infrastructure/browser/price_match_test.dart`
+- [ ] T046 [US8] Implement the price-match adapter over `CommerceBrowserAgentPort` in `lib/src/infrastructure/browser/price_match.dart`
+
+---
+
+## Phase 11: Polish & Cross-Cutting
+
+- [ ] T047 Run the full example suite (`flutter test`) and the root suite - both green
+- [ ] T048 [P] Update `example/README.md` with the ZC-005 demo walkthrough
+- [ ] T049 [P] Re-check the umbrella manifest and `api.txt` are unchanged (`zci manifest-check`; api_summary --check)
+- [ ] T050 Run `zfa tdd verify --feature specs/005-ai-sdui-studio` and resolve findings
+- [ ] T051 Run `zuraffa_mutation_gate --auto-scope --auto-workspace` on changed files
+- [ ] T052 Final `dart analyze --fatal-infos` in `example/` and at the root - zero issues
+
+---
+
+## Dependencies & Execution Order
+
+- Setup → Foundational → stories.
+- US1 and US2 share the agent gateway (US1 first). US3 needs the OCR port. US4 needs the compute pool. US5 independent. US6 needs US5's rule view + the SDUI model. US7 needs US1/US5 services. US8 independent.
+- Polish last.
+
+### Parallel Opportunities
+
+- T002/T003; T005/T006; T009/T010.
+- All [P] test tasks of a story (different files).
+
+### MVP Scope
+
+US1 (T011-T018) on top of Setup + Foundational.
+
+## Notes
+
+- No task adds a dependency; no task hand-writes an entity or use case (constitution).
+- [P] = different files, no dependency on an incomplete task.
+- US6 is gated on the fleet SDUI document model (M14) - mark blocked rather than inventing a private model.
