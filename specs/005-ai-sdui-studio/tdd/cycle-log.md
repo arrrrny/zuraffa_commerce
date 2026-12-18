@@ -115,3 +115,16 @@ existed and failed before the implementation.
 - result: `+4: All tests passed!`
 - test-after waiver: the CLI is thin dispatch over the already-tested command
   layer; the assertions are exact (printed lines, exit codes, shared flag map).
+
+## Blocked: U5-U7, U10 (pi-backed agent gateway)
+
+The in-process agent rig needs `Agent`, `AgentTool` and `turnLoop` from `pi`, and the
+mock provider plus X-Ray client from `zuraffa_agent/testing.dart`. The umbrella now
+re-exports the agent testing surface (`lib/testing.dart`), but pi's loop types are
+still not part of any exported barrel, so the example cannot name them without a
+transitive import (banned by the dependency lint) or a fleet-side export change.
+
+- Follow-up: add the pi loop surface to `zuraffa_agent`'s public exports (or a
+  `zuraffa_agent/testing.dart` re-export), then resume U5-U7 and U10.
+- Meanwhile the approval semantics those behaviors feed are already covered by
+  U11-U15 over the generated `ToolCall` entity.

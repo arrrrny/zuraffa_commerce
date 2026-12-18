@@ -130,7 +130,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   notificationTapRouter (static getter: NotificationTapRouter)
   notificationTapRouters (static getter: ZfaPlatformPortRegistry<NotificationTapRouter>)
   optionalTypeArgs (static const getter: Object)
-  packageVersion (static const getter: String = '8.0.0-dev.49')
+  packageVersion (static const getter: String = '8.0.0-dev.45')
   permissionPlatformPorts (static getter: ZfaPlatformPortRegistry<PermissionPort>)
   piSessionProjectionVersion (static const getter: int = 1)
   platformNotificationPorts (static getter: ZfaPlatformPortRegistry<NotificationPort>)
@@ -201,7 +201,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   verifyCustomerAccountApqHash (static const getter: String = '46ad952853baf299a6d33f419e5c43f9d618d12ee7928cba12003d6a14c50737')
   verifyCustomerAccountDocument (static const getter: String = 'mutation VerifyCustomerAccount(\$token: String!, \$password: String) {\n  verifyCustomerAccount(token: \$token, password: \$password) {\n    ... on CurrentUser {\n      id\n      identifier\n      channels {\n        id\n        token\n        code\n      }\n    }\n    ... on VerificationTokenInvalidError {\n      errorCode\n      message\n    }\n    ... on VerificationTokenExpiredError {\n      errorCode\n      message\n    }\n    ... on MissingPasswordError {\n      errorCode\n      message\n    }\n    ... on PasswordValidationError {\n      errorCode\n      message\n      validationErrorMessage\n    }\n    ... on PasswordAlreadySetError {\n      errorCode\n      message\n    }\n    ... on NativeAuthStrategyError {\n      errorCode\n      message\n    }\n    ... on ErrorResult {\n      errorCode\n      message\n    }\n  }\n}\n')
   verifyCustomerAccountOperation (static const getter: GraphqlOperation@1<VerifyCustomerAccountVariables, VerifyCustomerAccountData>)
-  version (static const getter: String = '8.0.0-dev.49')
+  version (static const getter: String = '8.0.0-dev.45')
   visibleForOverriding (static const getter: Object)
   visibleForTesting (static const getter: Object)
   wkWebViewPlatformViewType (static const getter: String = 'dev.zuraffa.webview/wkwebview')
@@ -1082,6 +1082,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     new (constructor: $Coordinate Function())
     x (getter: double)
     y (getter: double)
+  $CorruptBoundaryScenario (class extends Object implements $MockScenarioPolicy, abstract):
+    new (constructor: $CorruptBoundaryScenario Function())
+    reason (getter: String)
   $Country (class extends Object, abstract):
     new (constructor: $Country Function())
     code (getter: String)
@@ -1116,6 +1119,10 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     errorCode (getter: ErrorCode)
     limit (getter: int)
     message (getter: String)
+  $CrashAfterScenario (class extends Object implements $MockScenarioPolicy, abstract):
+    new (constructor: $CrashAfterScenario Function())
+    afterCommit (getter: bool)
+    turns (getter: int)
   $CreateAddressInput (class extends Object, abstract):
     new (constructor: $CreateAddressInput Function())
     city (getter: String?)
@@ -1588,6 +1595,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     languageCode (getter: LanguageCode)
     name (getter: String)
     updatedAt (getter: DateTime)
+  $FailingScenario (class extends Object implements $MockScenarioPolicy, abstract):
+    new (constructor: $FailingScenario Function())
+    message (getter: String)
   $FileChooserRequest (class extends Object, abstract):
     new (constructor: $FileChooserRequest Function())
     acceptTypesJson (getter: String)
@@ -4572,6 +4582,8 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     message (getter: String)
   $MixedContentMode (class extends Object, abstract):
     new (constructor: $MixedContentMode Function())
+  $MockScenarioPolicy (class extends Object, abstract):
+    new (constructor: $MockScenarioPolicy Function())
   $MoveTileIntent (class extends Object, abstract):
     new (constructor: $MoveTileIntent Function())
     column (getter: int)
@@ -4651,6 +4663,8 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $Node (class extends Object, abstract):
     new (constructor: $Node Function())
     id (getter: String)
+  $NominalScenario (class extends Object implements $MockScenarioPolicy, abstract):
+    new (constructor: $NominalScenario Function())
   $NonePolicy (class extends Object implements $SameSitePolicy, abstract):
     new (constructor: $NonePolicy Function())
   $NotFoundFailure (class extends Object implements $AppFailure, immutable):
@@ -13836,6 +13850,32 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<Coordinate> Function({int count = 10}))
     maybeSingle (static method: Coordinate? Function({int depth = 0, int seed = 0}))
     single (static method: Coordinate Function({int depth = 0, int seed = 0}))
+  CorruptBoundaryScenario (class extends MockScenarioPolicy@1 implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    lenses (static const getter: CorruptBoundaryScenarioLenses = CorruptBoundaryScenarioLenses())
+    reasonPointer (static const getter: String = '/reason')
+    fromJson (static method: ZorphyBoundaryResult<CorruptBoundaryScenario> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<CorruptBoundaryScenario> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<CorruptBoundaryScenario, Object?>? Function(String))
+    fromTrusted (const constructor: CorruptBoundaryScenario Function({required String reason}))
+    copyWith (getter: CorruptBoundaryScenarioCopyWith)
+    hashCode (getter: int)
+    reason (getter: String)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  CorruptBoundaryScenarioCopyWith (class extends Object, abstract, interface):
+    call (method: CorruptBoundaryScenario Function({String? reason}))
+  CorruptBoundaryScenarioFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<CorruptBoundaryScenario, Object?>>)
+    reason (static const getter: ZorphyField<CorruptBoundaryScenario, String>)
+  CorruptBoundaryScenarioLenses (class extends Object, final):
+    new (const constructor: CorruptBoundaryScenarioLenses Function())
+    reason (getter: ZorphyLens<CorruptBoundaryScenario, String>)
+  CorruptBoundaryScenarioMockData (class extends Object):
+    list (static method: List<CorruptBoundaryScenario> Function({int count = 10}))
+    maybeSingle (static method: CorruptBoundaryScenario? Function({int depth = 0, int seed = 0}))
+    single (static method: CorruptBoundaryScenario Function({int depth = 0, int seed = 0}))
   CostBudget (class extends Object, immutable):
     exceeds (static method: bool Function(num, num))
     new (const constructor: CostBudget Function({required int maxRequests, required int maxTokens, required double maxUsd}))
@@ -14105,6 +14145,36 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<CouponCodeLimitError> Function({int count = 10}))
     maybeSingle (static method: CouponCodeLimitError? Function({int depth = 0, int seed = 0}))
     single (static method: CouponCodeLimitError Function({int depth = 0, int seed = 0}))
+  CrashAfterScenario (class extends MockScenarioPolicy@1 implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    afterCommitPointer (static const getter: String = '/afterCommit')
+    lenses (static const getter: CrashAfterScenarioLenses = CrashAfterScenarioLenses())
+    turnsPointer (static const getter: String = '/turns')
+    fromJson (static method: ZorphyBoundaryResult<CrashAfterScenario> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<CrashAfterScenario> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<CrashAfterScenario, Object?>? Function(String))
+    fromTrusted (const constructor: CrashAfterScenario Function({required bool afterCommit, required int turns}))
+    afterCommit (getter: bool)
+    copyWith (getter: CrashAfterScenarioCopyWith)
+    hashCode (getter: int)
+    turns (getter: int)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  CrashAfterScenarioCopyWith (class extends Object, abstract, interface):
+    call (method: CrashAfterScenario Function({bool? afterCommit, int? turns}))
+  CrashAfterScenarioFields (class extends Object, abstract, final):
+    afterCommit (static const getter: ZorphyField<CrashAfterScenario, bool>)
+    all (static getter: List<ZorphyField<CrashAfterScenario, Object?>>)
+    turns (static const getter: ZorphyField<CrashAfterScenario, int>)
+  CrashAfterScenarioLenses (class extends Object, final):
+    new (const constructor: CrashAfterScenarioLenses Function())
+    afterCommit (getter: ZorphyLens<CrashAfterScenario, bool>)
+    turns (getter: ZorphyLens<CrashAfterScenario, int>)
+  CrashAfterScenarioMockData (class extends Object):
+    list (static method: List<CrashAfterScenario> Function({int count = 10}))
+    maybeSingle (static method: CrashAfterScenario? Function({int depth = 0, int seed = 0}))
+    single (static method: CrashAfterScenario Function({int depth = 0, int seed = 0}))
   CreateAddressInput (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     cityPointer (static const getter: String = '/city')
     companyPointer (static const getter: String = '/company')
@@ -17966,6 +18036,32 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   FacetWireFixtures (class extends Object):
     corruptMaps (static method: List<Map<String, Object?>> Function())
     validMap (static method: Map<String, Object?> Function({int seed = 0}))
+  FailingScenario (class extends MockScenarioPolicy@1 implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    lenses (static const getter: FailingScenarioLenses = FailingScenarioLenses())
+    messagePointer (static const getter: String = '/message')
+    fromJson (static method: ZorphyBoundaryResult<FailingScenario> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<FailingScenario> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<FailingScenario, Object?>? Function(String))
+    fromTrusted (const constructor: FailingScenario Function({required String message}))
+    copyWith (getter: FailingScenarioCopyWith)
+    hashCode (getter: int)
+    message (getter: String)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  FailingScenarioCopyWith (class extends Object, abstract, interface):
+    call (method: FailingScenario Function({String? message}))
+  FailingScenarioFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<FailingScenario, Object?>>)
+    message (static const getter: ZorphyField<FailingScenario, String>)
+  FailingScenarioLenses (class extends Object, final):
+    new (const constructor: FailingScenarioLenses Function())
+    message (getter: ZorphyLens<FailingScenario, String>)
+  FailingScenarioMockData (class extends Object):
+    list (static method: List<FailingScenario> Function({int count = 10}))
+    maybeSingle (static method: FailingScenario? Function({int depth = 0, int seed = 0}))
+    single (static method: FailingScenario Function({int depth = 0, int seed = 0}))
   FailureReport (class extends Object):
     new (const constructor: FailureReport Function({Map<String, String>? attributes, required AppFailure failure, StackTrace? stackTrace, required DateTime timestamp}))
     attributes (getter: Map<String, String>?)
@@ -38475,16 +38571,23 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<MixedContentMode> Function({int count = 10}))
     maybeSingle (static method: MixedContentMode? Function({int depth = 0, int seed = 0}))
     single (static method: MixedContentMode Function({int depth = 0, int seed = 0}))
+  MockChunk (class extends Object, sealed (immediate subtypes: MockCorruptToolCall, MockText, MockThinking, MockToolCall))
   MockCommerceBrowserAgentPort (class extends Object implements CommerceBrowserAgentPort, final):
     new (constructor: MockCommerceBrowserAgentPort Function({Future<void> Function(Duration)? delay, required DateTime Function() now, required CommerceScenarioState state, Duration timeoutDelay = Duration(milliseconds: 10)}))
     state (getter: CommerceScenarioState)
     timeoutDelay (getter: Duration)
     checkCompetitorPrice (method: Future<Result@1<({DateTime observedAt, ZfaMoney price, Uri productUrl})?, AppFailure>> Function(Uri))
     probeSupplierStock (method: Future<Result@1<({int available, bool backordered, DateTime observedAt, String sku})?, AppFailure>> Function({required String sku}))
-  MockCrashAfterScenario (class extends MockScenarioPolicy@1, final):
+  MockCorruptToolCall (class extends MockChunk, final):
+    new (const constructor: MockCorruptToolCall Function({String? id, required String name, required String rawArguments, String reason = 'malformed tool-call arguments'}))
+    id (getter: String?)
+    name (getter: String)
+    rawArguments (getter: String)
+    reason (getter: String)
+  MockCrashAfterScenario (class extends MockScenarioPolicy@2, final):
     new (const constructor: MockCrashAfterScenario Function(int))
     callsBeforeCrash (getter: int)
-  MockFailingScenario (class extends MockScenarioPolicy@1, final):
+  MockFailingScenario (class extends MockScenarioPolicy@2, final):
     new (const constructor: MockFailingScenario Function())
   MockMarkdownConversionPort (class extends MarkdownConversionPort):
     new (constructor: MockMarkdownConversionPort Function({int callsBeforeCrash = 0, Duration chunkDelay = Duration(seconds: 0), int maxInputBytes = 10485760, MockMarkdownScenario scenario = MockMarkdownScenario.nominal}))
@@ -38500,8 +38603,23 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     failing (enum constant: MockMarkdownScenario)
     nominal (enum constant: MockMarkdownScenario)
     values (static const getter: List<MockMarkdownScenario>)
-  MockNominalScenario (class extends MockScenarioPolicy@1, final):
+  MockNominalScenario (class extends MockScenarioPolicy@2, final):
     new (const constructor: MockNominalScenario Function())
+  MockPiCrash (class extends Object implements Exception):
+    new (const constructor: MockPiCrash Function(String))
+    message (getter: String)
+    toString (method: String Function())
+  MockPiProvider (class extends Object):
+    new (constructor: MockPiProvider Function({MockScenarioPolicy@1 policy = NominalScenario(), required List<MockTurn> turns}))
+    callCount (getter: int)
+    loopStreamFn (getter: Stream<AgentEvent> Function({required Completer<void>? abortSignal, required String apiKey, required AgentLoopConfig config, required AgentContext context}))
+    policy (getter: MockScenarioPolicy@1)
+    remainingTurns (getter: int)
+    requests (getter: List<MockRequest>)
+    streamFn (getter: Stream<AgentEvent> Function(AgentContext, AgentLoopConfig))
+    totalUsage (getter: Usage)
+    call (method: Stream<AgentEvent> Function({required Completer<void>? abortSignal, required String apiKey, required AgentLoopConfig config, required AgentContext context}))
+    reset (method: void Function({bool clearRequests = true}))
   MockPurchaseScenario (enum):
     cancellation (enum constant: MockPurchaseScenario)
     expiration (enum constant: MockPurchaseScenario)
@@ -38530,21 +38648,54 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     queryProducts (method: Future<List<StoreProduct>> Function(Set<String>))
     restore (method: Future<List<StoreTransaction>> Function())
     script (method: void Function(List<MockPurchaseScenario>))
-  MockScenarioPolicy@2 (enum):
-    cancelled (enum constant: MockScenarioPolicy@2)
-    empty (enum constant: MockScenarioPolicy@2)
-    failure (enum constant: MockScenarioPolicy@2)
-    happyPath (enum constant: MockScenarioPolicy@2)
-    timeout (enum constant: MockScenarioPolicy@2)
-    values (static const getter: List<MockScenarioPolicy@2>)
+  MockRequest (class extends Object):
+    new (const constructor: MockRequest Function({required bool apiKeyProvided, required List<AgentMessage> messages, required String modelId, required String provider, required List<String> toolNames}))
+    apiKeyProvided (getter: bool)
+    messages (getter: List<AgentMessage>)
+    modelId (getter: String)
+    provider (getter: String)
+    toolNames (getter: List<String>)
+  MockScenarioPolicy@3 (enum):
+    cancelled (enum constant: MockScenarioPolicy@3)
+    empty (enum constant: MockScenarioPolicy@3)
+    failure (enum constant: MockScenarioPolicy@3)
+    happyPath (enum constant: MockScenarioPolicy@3)
+    timeout (enum constant: MockScenarioPolicy@3)
+    values (static const getter: List<MockScenarioPolicy@3>)
+  MockScenarioPolicyMockData (class extends Object):
+    list (static method: List<MockScenarioPolicy@1> Function({int count = 10}))
+    maybeSingle (static method: MockScenarioPolicy@1? Function({int depth = 0, int seed = 0}))
+    single (static method: MockScenarioPolicy@1 Function({int depth = 0, int seed = 0}))
   MockSessionBackend (class extends Object implements SessionStorePort):
-    new (constructor: MockSessionBackend Function({MockScenarioPolicy@1? scenario}))
+    new (constructor: MockSessionBackend Function({MockScenarioPolicy@2? scenario}))
     metadataDocuments (getter: List<PortableSession@1>)
     corrupt (method: void Function(String))
     delete (method: Future<Result@1<bool, AppFailure>> Function(String, ZfaContext))
     listAll (method: Future<Result@1<List<SessionSnapshot>, AppFailure>> Function(ZfaContext))
     load (method: Future<Result@1<SessionSnapshot?, AppFailure>> Function(String, ZfaContext))
     save (method: Future<Result@1<void, AppFailure>> Function(SessionSnapshot, ZfaContext))
+  MockText (class extends MockChunk, final):
+    new (const constructor: MockText Function(String))
+    text (getter: String)
+  MockThinking (class extends MockChunk, final):
+    new (const constructor: MockThinking Function(String))
+    text (getter: String)
+  MockToolCall (class extends MockChunk, final):
+    new (const constructor: MockToolCall Function({required Map<String, Object?> arguments, String? id, required String name}))
+    arguments (getter: Map<String, Object?>)
+    id (getter: String?)
+    name (getter: String)
+  MockTurn (class extends Object):
+    new (const constructor: MockTurn Function({List<MockChunk> chunks = [], Completer<void>? gate, String? id, StopReason? stopReason, Usage? usage}))
+    gated (constructor: MockTurn Function({Completer<void>? gate, String? id}))
+    text (constructor: MockTurn Function(String, {String? id, Usage? usage}))
+    thinkingThenText (constructor: MockTurn Function(String, String, {String? id, Usage? usage}))
+    toolCall (constructor: MockTurn Function({required Map<String, Object?> arguments, String? id, required String name, String? toolCallId, Usage? usage}))
+    chunks (getter: List<MockChunk>)
+    gate (getter: Completer<void>?)
+    id (getter: String?)
+    stopReason (getter: StopReason?)
+    usage (getter: Usage?)
   Model (class extends Object):
     new (const constructor: Model Function({String? baseUrl, required int contextWindow, Map<String, dynamic>? extra, required String modelId, required String provider, bool supportsThinking = false, bool supportsTools = true, bool supportsVision = false}))
     baseUrl (getter: String?)
@@ -39218,6 +39369,24 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   NodeWireFixtures (class extends Object):
     corruptMaps (static method: List<Map<String, Object?>> Function())
     validMap (static method: Map<String, Object?> Function({int seed = 0}))
+  NominalScenario (class extends MockScenarioPolicy@1 implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    fromJson (static method: ZorphyBoundaryResult<NominalScenario> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<NominalScenario> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<NominalScenario, Object?>? Function(String))
+    new (const constructor: NominalScenario Function())
+    fromTrusted (const constructor: NominalScenario Function())
+    copyWith (getter: NominalScenarioCopyWith)
+    hashCode (getter: int)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  NominalScenarioCopyWith (class extends Object, abstract, interface):
+    call (method: NominalScenario Function())
+  NominalScenarioMockData (class extends Object):
+    list (static method: List<NominalScenario> Function({int count = 10}))
+    maybeSingle (static method: NominalScenario? Function({int depth = 0, int seed = 0}))
+    single (static method: NominalScenario Function({int depth = 0, int seed = 0}))
   NonePolicy (class extends SameSitePolicy implements ZorphyUnionBase, ZorphyBoundedWireEncodable, final):
     fromJson (static method: ZorphyBoundaryResult<NonePolicy> Function(Map<String, dynamic>))
     fromWire (static method: ZorphyBoundaryResult<NonePolicy> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
@@ -42929,6 +43098,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<PlatformCapabilities> Function({int count = 10}))
     maybeSingle (static method: PlatformCapabilities? Function({int depth = 0, int seed = 0}))
     single (static method: PlatformCapabilities Function({int depth = 0, int seed = 0}))
+  PlatformMessagingBridge (class extends Object implements MessagingBridge):
+    new (const constructor: PlatformMessagingBridge Function())
+    invoke (method: Future<Object?> Function(String, Object?))
   PlatformOcrPort (class extends Object implements OcrPort):
     new (const constructor: PlatformOcrPort Function({bool ownsPlatform = false, required OcrPlatform platform}))
     ownsPlatform (getter: bool)
@@ -43581,7 +43753,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     maybeSingle (static method: PrintSettings? Function({int depth = 0, int seed = 0}))
     single (static method: PrintSettings Function({int depth = 0, int seed = 0}))
   ProcessIdempotencyOwnerProvider (class extends Object implements IdempotencyOwnerService, final):
-    resolveBootId (static method: String Function({required bool isLinux, required bool isMacOS, String? procBootId, String? Function(String, List<String>)? sysctl}))
     new (constructor: ProcessIdempotencyOwnerProvider Function({String? ownerId}))
     ownerId (getter: String)
   ProcessTerminated (class extends WebViewEvent implements ZorphyUnionBase, ZorphyBoundedWireEncodable, final):
@@ -61019,6 +61190,20 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     close (method: Future<void> Function())
     send (method: Future<Result@1<GraphqlWireResponse, AppFailure>> Function(GraphqlRequest, {required ZfaContext context}))
     subscribe (method: Stream<Result@1<GraphqlWireResponse, AppFailure>> Function(GraphqlRequest, {required ZfaContext context}))
+  XrayTestClient (class extends Object, final):
+    inProcess (constructor: XrayTestClient Function())
+    abort (method: Map<String, Object?>? Function())
+    all (method: List<Map<String, Object?>> Function({int? limit}))
+    approvalHistory (method: List<Map<String, Object?>> Function())
+    approvals (method: List<Map<String, Object?>> Function())
+    cancelStream (method: bool Function(String))
+    cost (method: Map<String, Object?>? Function())
+    describe (method: Map<String, Object?> Function())
+    events (method: List<Map<String, Object?>> Function({int? limit}))
+    openStream (method: String Function())
+    pollStream (method: List<Map<String, Object?>> Function(String))
+    sessions (method: List<Map<String, Object?>> Function({int? limit}))
+    tools (method: List<Map<String, Object?>> Function({int? limit}))
   ZfaAgentExitCodes (class extends Object, abstract, final):
     drift (static const getter: int = 3)
     failure (static const getter: int = 1)
@@ -64405,6 +64590,13 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     values (static const getter: List<ZuraffaLogLevel>)
     warning (enum constant: ZuraffaLogLevel)
     toLevel (method: Level Function())
+  ZuraffaMessagingPlatform (class extends PlatformInterface implements ZfaPlatformPort, abstract):
+    instance (static getter: ZuraffaMessagingPlatform)
+    instance= (static setter: ZuraffaMessagingPlatform)
+    resetForTesting (static method: Future<void> Function())
+    new (constructor: ZuraffaMessagingPlatform Function())
+    dispose (method: Future<void> Function())
+    invoke (method: Future<Object?> Function(String, Object?))
   ZuraffaObservability (class extends Object):
     new (constructor: ZuraffaObservability Function({FlightRecorderUploader? crashBundleUploader, FailureReporterRegistry? failureRegistry, OtelLogExporter? logExporter, TraceObserver? traceObserver}))
     captureZone (getter: Zone@2?)
@@ -64932,6 +65124,14 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     changeToSslErrorOccurred (method: SslErrorOccurred Function({required String certificateJson, required String challengeId, required String url}))
     changeToWebMessageReceived (method: WebMessageReceived Function({required WebMessage message}))
     changeToWindowRequested (method: WindowRequested Function({required String targetUrl, required String windowFeaturesJson}))
+  CorruptBoundaryScenarioMorphing (extension on CorruptBoundaryScenario):
+    changeToCrashAfterScenario (method: CrashAfterScenario Function({required bool afterCommit, required int turns}))
+    changeToFailingScenario (method: FailingScenario Function({required String message}))
+    changeToNominalScenario (method: NominalScenario Function())
+  CrashAfterScenarioMorphing (extension on CrashAfterScenario):
+    changeToCorruptBoundaryScenario (method: CorruptBoundaryScenario Function({required String reason}))
+    changeToFailingScenario (method: FailingScenario Function({required String message}))
+    changeToNominalScenario (method: NominalScenario Function())
   CreatedMorphing (extension on Created):
     changeToBridgeMessageReceived (method: BridgeMessageReceived Function({required String handler, required String messageId, required String origin, required String payloadJson}))
     changeToCaptureRecorded (method: CaptureRecorded Function({required String exchangeId}))
@@ -65190,6 +65390,10 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     leafValue (method: Object? Function(EntitlementLeaf))
   EntitlementSnapshotActive (extension on EntitlementSnapshot):
     activeProductIds (getter: Set<String>)
+  FailingScenarioMorphing (extension on FailingScenario):
+    changeToCorruptBoundaryScenario (method: CorruptBoundaryScenario Function({required String reason}))
+    changeToCrashAfterScenario (method: CrashAfterScenario Function({required bool afterCommit, required int turns}))
+    changeToNominalScenario (method: NominalScenario Function())
   FieldOps (extension on Field<TEntity, TValue>):
     eq (method: Eq<TEntity, TValue> Function(TValue))
     filter (method: Nested<TEntity, TValue> Function(Filter<dynamic>))
@@ -65661,6 +65865,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   MixedContentModeWhenE (extension on MixedContentMode):
     maybeWhen (method: T Function<T>({T Function(AlwaysAllow)? alwaysAllow, T Function(CompatibilityMode)? compatibilityMode, T Function(NeverAllow)? neverAllow, required T Function() orElse}))
     when (method: T Function<T>({required T Function(AlwaysAllow) alwaysAllow, required T Function(CompatibilityMode) compatibilityMode, required T Function(NeverAllow) neverAllow}))
+  MockScenarioPolicyWhenE (extension on MockScenarioPolicy@1):
+    maybeWhen (method: T Function<T>({T Function(CorruptBoundaryScenario)? corruptBoundaryScenario, T Function(CrashAfterScenario)? crashAfterScenario, T Function(FailingScenario)? failingScenario, T Function(NominalScenario)? nominalScenario, required T Function() orElse}))
+    when (method: T Function<T>({required T Function(CorruptBoundaryScenario) corruptBoundaryScenario, required T Function(CrashAfterScenario) crashAfterScenario, required T Function(FailingScenario) failingScenario, required T Function(NominalScenario) nominalScenario}))
   MyTextRange (extension on TextRange):
     normalized (getter: TextRange)
     isAfter (method: bool Function(TextRange))
@@ -65792,6 +65999,10 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     changeToCacheFirstPolicy (method: CacheFirstPolicy Function({Duration? ttl}))
     changeToNetworkFirstPolicy (method: NetworkFirstPolicy Function({Duration? ttl}))
     changeToStaleWhileRevalidatePolicy (method: StaleWhileRevalidatePolicy Function({required Duration maxAge}))
+  NominalScenarioMorphing (extension on NominalScenario):
+    changeToCorruptBoundaryScenario (method: CorruptBoundaryScenario Function({required String reason}))
+    changeToCrashAfterScenario (method: CrashAfterScenario Function({required bool afterCommit, required int turns}))
+    changeToFailingScenario (method: FailingScenario Function({required String message}))
   NonePolicyMorphing (extension on NonePolicy):
     changeToLaxPolicy (method: LaxPolicy Function())
     changeToStrictPolicy (method: StrictPolicy Function())
@@ -74524,7 +74735,7 @@ package:zuraffa_commerce/plugins.dart:
   MockNominalScenario (see above)
   MockPurchaseScenario (see above)
   MockPurchaseStore (see above)
-  MockScenarioPolicy@1 (class extends Object, sealed (immediate subtypes: MockCrashAfterScenario, MockFailingScenario, MockNominalScenario))
+  MockScenarioPolicy@2 (class extends Object, sealed (immediate subtypes: MockCrashAfterScenario, MockFailingScenario, MockNominalScenario))
   MockSessionBackend (see above)
   MoveTileIntent (see above)
   MoveTileIntentCopyWith (see above)
@@ -74772,6 +74983,7 @@ package:zuraffa_commerce/plugins.dart:
   PlatformCapabilitiesFields (see above)
   PlatformCapabilitiesLenses (see above)
   PlatformCapabilitiesMockData (see above)
+  PlatformMessagingBridge (see above)
   PlatformUnsupportedError (see above)
   PlatformUnsupportedErrorCopyWith (see above)
   PlatformUnsupportedErrorFields (see above)
@@ -75650,6 +75862,7 @@ package:zuraffa_commerce/plugins.dart:
   ZikzakSessionMigrator (see above)
   ZuraffaIntentsPlatform (see above)
   ZuraffaLogLevel (see above)
+  ZuraffaMessagingPlatform (see above)
   ZuraffaObservability (see above)
   AllowMorphing (see above)
   AlwaysAllowMorphing (see above)
@@ -75781,6 +75994,11 @@ package:zuraffa_commerce/testing.dart:
   runOutboxStorageConformanceSuite (see above)
   runStoreAdapterConformanceSuite (see above)
   runTaskStorageConformanceSuite (see above)
+  $CorruptBoundaryScenario (see above)
+  $CrashAfterScenario (see above)
+  $FailingScenario (see above)
+  $MockScenarioPolicy (see above)
+  $NominalScenario (see above)
   $ZfaDiffReport (see above)
   $ZfaDiffRow (see above)
   $ZfaFuzzCase (see above)
@@ -75790,14 +76008,43 @@ package:zuraffa_commerce/testing.dart:
   $ZfaMutantRow (see above)
   $ZfaProofReport (see above)
   $ZfaProofSuiteReport (see above)
+  CorruptBoundaryScenario (see above)
+  CorruptBoundaryScenarioCopyWith (see above)
+  CorruptBoundaryScenarioFields (see above)
+  CorruptBoundaryScenarioLenses (see above)
+  CorruptBoundaryScenarioMockData (see above)
+  CrashAfterScenario (see above)
+  CrashAfterScenarioCopyWith (see above)
+  CrashAfterScenarioFields (see above)
+  CrashAfterScenarioLenses (see above)
+  CrashAfterScenarioMockData (see above)
+  FailingScenario (see above)
+  FailingScenarioCopyWith (see above)
+  FailingScenarioFields (see above)
+  FailingScenarioLenses (see above)
+  FailingScenarioMockData (see above)
   FaultInjectingStoreAdapter (see above)
   InMemoryAppVersionPolicySource (see above)
   InMemoryFeatureFlagCache (see above)
   InMemoryFeatureFlagSource (see above)
+  MockChunk (see above)
   MockCommerceBrowserAgentPort (see above)
-  MockScenarioPolicy@2 (see above)
+  MockCorruptToolCall (see above)
+  MockPiCrash (see above)
+  MockPiProvider (see above)
+  MockRequest (see above)
+  MockScenarioPolicy@3 (see above)
+  MockScenarioPolicyMockData (see above)
+  MockText (see above)
+  MockThinking (see above)
+  MockToolCall (see above)
+  MockTurn (see above)
+  NominalScenario (see above)
+  NominalScenarioCopyWith (see above)
+  NominalScenarioMockData (see above)
   NoopTelemetrySink (see above)
   RecordingTelemetrySink (see above)
+  XrayTestClient (see above)
   ZfaBoundaryFuzzRunner (see above)
   ZfaConformanceHarness (see above)
   ZfaDiffClass (see above)
@@ -75861,6 +76108,11 @@ package:zuraffa_commerce/testing.dart:
   ZfaVirtualClock (see above)
   ZfaWireBoundaryProof (see above)
   ZfaWorldDifferentialGate (see above)
+  CorruptBoundaryScenarioMorphing (see above)
+  CrashAfterScenarioMorphing (see above)
+  FailingScenarioMorphing (see above)
+  MockScenarioPolicyWhenE (see above)
+  NominalScenarioMorphing (see above)
   ZfaDiffReportDerived (see above)
   ZfaFuzzReportDerived (see above)
   ZfaProofReportDerived (see above)
@@ -82967,6 +83219,49 @@ package:zuraffa_agent/src/runtime/market_context.dart (^8.0.0-dev.47):
   ZfaContextMarket (see above)
 package:zuraffa_agent/src/runtime/zuraffa_agent.dart (^8.0.0-dev.47):
   ZuraffaAgent (see above)
+package:zuraffa_agent/src/testing/mock_pi_provider.dart (^8.0.0-dev.47):
+  MockChunk (see above)
+  MockCorruptToolCall (see above)
+  MockPiCrash (see above)
+  MockPiProvider (see above)
+  MockRequest (see above)
+  MockText (see above)
+  MockThinking (see above)
+  MockToolCall (see above)
+  MockTurn (see above)
+package:zuraffa_agent/src/testing/mock_scenario_policy.dart (^8.0.0-dev.47):
+  $CorruptBoundaryScenario (see above)
+  $CrashAfterScenario (see above)
+  $FailingScenario (see above)
+  $MockScenarioPolicy (see above)
+  $NominalScenario (see above)
+  CorruptBoundaryScenario (see above)
+  CorruptBoundaryScenarioCopyWith (see above)
+  CorruptBoundaryScenarioFields (see above)
+  CorruptBoundaryScenarioLenses (see above)
+  CorruptBoundaryScenarioMockData (see above)
+  CrashAfterScenario (see above)
+  CrashAfterScenarioCopyWith (see above)
+  CrashAfterScenarioFields (see above)
+  CrashAfterScenarioLenses (see above)
+  CrashAfterScenarioMockData (see above)
+  FailingScenario (see above)
+  FailingScenarioCopyWith (see above)
+  FailingScenarioFields (see above)
+  FailingScenarioLenses (see above)
+  FailingScenarioMockData (see above)
+  MockScenarioPolicy@1 (referenced)
+  MockScenarioPolicyMockData (see above)
+  NominalScenario (see above)
+  NominalScenarioCopyWith (see above)
+  NominalScenarioMockData (see above)
+  CorruptBoundaryScenarioMorphing (see above)
+  CrashAfterScenarioMorphing (see above)
+  FailingScenarioMorphing (see above)
+  MockScenarioPolicyWhenE (see above)
+  NominalScenarioMorphing (see above)
+package:zuraffa_agent/src/testing/xray_test_client.dart (^8.0.0-dev.47):
+  XrayTestClient (see above)
 package:zuraffa_ast/src/ast/ui_node.dart:
   SlotUiNode (referenced)
 package:zuraffa_auth/src/auth_module.dart (^8.0.0-dev.49):
@@ -83878,7 +84173,7 @@ package:zuraffa_core/src/testing/conformance/store_adapter_suite.dart (^8.0.0-de
 package:zuraffa_core/src/testing/conformance/task_suite.dart (^8.0.0-dev.49):
   runTaskStorageConformanceSuite (see above)
 package:zuraffa_core/src/testing/mock_scenario_policy.dart (^8.0.0-dev.49):
-  MockScenarioPolicy@2 (see above)
+  MockScenarioPolicy@3 (see above)
 package:zuraffa_core/src/testing/platform_conformance_suite.dart (^8.0.0-dev.49):
   ZfaPlatformConformanceSubject (see above)
   ZfaPlatformConformanceSuite (see above)
@@ -84390,8 +84685,11 @@ package:zuraffa_messaging/src/platform/bridge_transport.dart (^8.0.0-dev.37):
 package:zuraffa_messaging/src/platform/messaging_bridge.dart (^8.0.0-dev.37):
   MessagingBridge (see above)
   MessagingBridgeException (see above)
-package:zuraffa_messaging/src/platform/messaging_channel_contract.dart (^8.0.0-dev.37):
+  PlatformMessagingBridge (see above)
+package:zuraffa_messaging_platform_interface/src/messaging_channel_contract.dart:
   MessagingChannelContract (see above)
+package:zuraffa_messaging_platform_interface/src/zuraffa_messaging_platform.dart:
+  ZuraffaMessagingPlatform (see above)
 package:zuraffa_minio/src/minio.dart (^8.0.0-dev.49):
   Minio (see above)
   MinioCredentials (see above)
@@ -84950,7 +85248,7 @@ package:zuraffa_session/src/v8/mock_session_backend.dart (^8.0.0-dev.49):
   MockCrashAfterScenario (see above)
   MockFailingScenario (see above)
   MockNominalScenario (see above)
-  MockScenarioPolicy@1 (see above)
+  MockScenarioPolicy@2 (see above)
   MockSessionBackend (see above)
 package:zuraffa_session/src/v8/secure_session_file_store.dart (^8.0.0-dev.49):
   SecureSessionFileStore (see above)
