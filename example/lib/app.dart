@@ -9,6 +9,7 @@ import 'src/presentation/money_format.dart';
 
 import 'src/application/agent/inspector.dart';
 import 'src/application/identity/profile_switch_service.dart';
+import 'src/application/routing/guards.dart';
 import 'src/application/identity/session_service.dart';
 import 'src/application/operations/dashboard_service.dart';
 import 'src/infrastructure/permissions/permission_gateway.dart';
@@ -51,6 +52,24 @@ class _ZuraffaCommerceExampleAppState extends State<ZuraffaCommerceExampleApp> {
         builder: (_) => CommerceTabShell(
           onMarketChanged: (market) => setState(() => _market = market),
         ),
+      ),
+      ZfaDestination(
+        name: 'checkout',
+        path: '/checkout',
+        redirect: (state, context) {
+          const guard = CheckoutGuard(GuardSession());
+          return Future<String?>.value(
+            guard.canActivate(state, context)
+                ? null
+                : guard.onRejected(state, context),
+          );
+        },
+        builder: (_) => const Center(child: Text('Checkout')),
+      ),
+      ZfaDestination(
+        name: 'login',
+        path: '/login',
+        builder: (_) => const Center(child: Text('Sign in')),
       ),
     ],
   );
