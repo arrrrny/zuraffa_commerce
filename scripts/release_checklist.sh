@@ -28,7 +28,7 @@ if [ -z "$steps" ]; then
     *)
       steps=$(cat <<'LIST'
 dry-run|dart pub publish --dry-run
-publish-check|zci publish-check
+publish-check|zci publish-check --package zuraffa_commerce
 manifest-check|zci manifest-check
 LIST
 )
