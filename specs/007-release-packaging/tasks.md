@@ -39,7 +39,7 @@
 
 - [ ] T007 [P] [US2] [A4] README: one section per barrel with a usage snippet in `README.md`
 - [ ] T008 [P] [US2] [A5] [A6] [A7] README: the X-Ray E2E, TUI, Vendure-swap and demo walkthroughs in `README.md`
-- [ ] T009 [P] [US2] [A12] ARCHITECTURE.md: bundle, ports, sub-barrels, first-owner rule in `ARCHITECTURE.md`
+- [x] T009 [P] [US2] [A12] ARCHITECTURE.md: bundle, ports, sub-barrels, first-owner rule in `ARCHITECTURE.md`
 - [ ] T010 [P] [US2] example README: the demo scenarios in `example/README.md`
 - [ ] T011 [US2] [U3] [U11] `--docs-only` mode: run every command shown in the docs and fail on a mismatch
 

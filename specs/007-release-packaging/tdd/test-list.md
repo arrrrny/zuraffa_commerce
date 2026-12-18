@@ -27,7 +27,7 @@ One per acceptance scenario in `spec.md` (US1: 3, US2: 4, US3: 3, US4: 2 = 12).
 | A9  | An unreachable endpoint is a typed failure naming it (US3 s2)             | FR-008, SC-004 | example | PENDING | |
 | A10 | The mock config stays deterministic and offline (US3 s3)                  | FR-008 | example | PENDING | |
 | A11 | The published version is served and the tag equals it (US4 s1-s2)         | FR-007, SC-005 | example | PENDING | |
-| A12 | The architecture guide explains bundle, ports, barrels and ownership (US2 s1) | FR-005 | example | PENDING | |
+| A12 | The architecture guide explains bundle, ports, barrels and ownership (US2 s1) | FR-005 | example | DONE | `ARCHITECTURE.md` (reviewed by the docs checklist run) |
 
 ## Inner loop: unit behaviors
 
