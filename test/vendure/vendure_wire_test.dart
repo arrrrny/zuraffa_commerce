@@ -218,4 +218,17 @@ void main() {
     expect(first?['sha256Hash'], second?['sha256Hash']);
     await persisted.close();
   });
+
+  test('U16 response extensions reach the caller', () async {
+    server.enqueue(
+      const VendureReply(
+        body: '{"data":{"activeChannel":null},"extensions":{"cost":7}}',
+      ),
+    );
+
+    final result = await transport.send(query(), context: ZfaContext.root());
+
+    expect(result.errorOrNull, isNull);
+    expect(result.valueOrNull?.extensions['cost'], 7);
+  });
 }
