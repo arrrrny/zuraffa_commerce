@@ -47,8 +47,8 @@
 
 **Independent Test**: `flutter test test/xray/release_safety_test.dart`
 
-- [ ] T013 [P] [US2] [A5] [U8] Debug-side test: `ext.zuraffa.*` registrations are present in debug in `test/xray/release_safety_test.dart`
-- [ ] T014 [US2] [A6] [U9] Release-side test: zero registrations and no inspector state survive in release mode in `test/xray/release_safety_test.dart`
+- [x] T013 [P] [US2] [A5] [U8] Debug-side test: `ext.zuraffa.*` registrations are present in debug in `test/xray/release_safety_test.dart`
+- [x] T014 [US2] [A6] [U9] Release-side test: zero registrations and no inspector state survive in release mode in `test/xray/release_safety_test.dart`
 
 ---
 
@@ -74,9 +74,9 @@
 
 **Independent Test**: `flutter test test/matrix/ && bash ../scripts/gates.sh`
 
-- [ ] T022 [P] [US4] [U16] Matrix cell generation: languages x currencies x viewports in `test/matrix/market_viewport_matrix_test.dart`
-- [ ] T023 [US4] [U17] RTL cell assertions (`ar`, `he`) in `test/matrix/market_viewport_matrix_test.dart`
-- [ ] T024 [US4] [A16] [U18] [U19] Currency and viewport assertions in `test/matrix/market_viewport_matrix_test.dart`
+- [x] T022 [P] [US4] [U16] Matrix cell generation: languages x currencies x viewports in `test/matrix/market_viewport_matrix_test.dart`
+- [x] T023 [US4] [U17] RTL cell assertions (`ar`, `he`) in `test/matrix/market_viewport_matrix_test.dart`
+- [x] T024 [US4] [A16] [U18] [U19] Currency and viewport assertions in `test/matrix/market_viewport_matrix_test.dart`
 - [ ] T025 [US4] [U20] [U21] [U22] `scripts/gates.sh` records `gates.jsonl` and stops on the first red
 - [ ] T026 [US4] [A13] [A14] [A15] [A17] Record every gate's real result (app-gate, doctor, audit, tdd verify, coverage, mutation, matrix, visual) with `not-run` reasons where the environment is absent
 

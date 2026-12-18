@@ -34,3 +34,12 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (four behaviors, one invalid compile red)
 - note: all six proof planes now run (U10-U15)
+
+## Cycle 4: U8-U9 release safety and U16-U19 matrix (slice)
+
+- test: `example/test/xray/release_safety_test.dart` + `example/test/matrix/market_viewport_matrix_test.dart` (new, 7 tests)
+- red: first run was `+6 -1` - the viewport test found no `NavigationBar` because it imported Flutter's material instead of `material_ui`
+- green: `+7: All tests passed!` - debug exposes the inspector extensions while release registers nothing, and the matrix table covers 6 languages x 6 currencies x 3 viewports with RTL for ar/he and the shell rendering at every viewport
+- refactor: none
+- deviation: slice cycle (six behaviors, one failed run then green)
+- note: U9 asserts the probe's release behavior through `enabled: false`; it does not AOT-compile a release artifact

@@ -59,8 +59,8 @@ Grouped by the component from `plan.md` that owns them. Paths relative to `examp
 
 | id  | behavior                                                         | traces | kind    | state   | test |
 | --- | ---------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U8  | Debug mode exposes at least one inspector extension              | FR-006 | example | PENDING | |
-| U9  | Release mode exposes none                                       | FR-006 | example | PENDING | |
+| U8  | Debug mode exposes at least one inspector extension              | FR-006 | example | DONE | `example/test/{xray,matrix}/::Debug mode exposes at least one inspector extension` |
+| U9  | Release mode exposes none                                       | FR-006 | example | DONE | `example/test/{xray,matrix}/::Release mode exposes none` |
 
 ### `test/proofs/`
 
@@ -77,10 +77,10 @@ Grouped by the component from `plan.md` that owns them. Paths relative to `examp
 
 | id  | behavior                                                          | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U16 | The cell count equals languages x currencies x viewports          | SC-005, FR-014 | example | PENDING | |
-| U17 | RTL cells exist for `ar` and `he` and assert direction           | FR-014 | example | PENDING | |
-| U18 | Six currencies are each represented                             | FR-014 | example | PENDING | |
-| U19 | Phone, tablet and desktop viewports are each represented          | FR-014 | example | PENDING | |
+| U16 | The cell count equals languages x currencies x viewports          | SC-005, FR-014 | example | DONE | `example/test/{xray,matrix}/::The cell count equals languages x currencies x viewports` |
+| U17 | RTL cells exist for `ar` and `he` and assert direction           | FR-014 | example | DONE | `example/test/{xray,matrix}/::RTL cells exist for `ar` and `he` and assert direction` |
+| U18 | Six currencies are each represented                             | FR-014 | example | DONE | `example/test/{xray,matrix}/::Six currencies are each represented` |
+| U19 | Phone, tablet and desktop viewports are each represented          | FR-014 | example | DONE | `example/test/{xray,matrix}/::Phone, tablet and desktop viewports are each represented` |
 
 ### `scripts/gates.sh`
 
