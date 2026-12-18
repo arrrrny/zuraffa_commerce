@@ -97,7 +97,7 @@
 - [x] T036 [US4] [U39] [U40] [U41] [U42] Implement `NotificationCenterPort` + tap router in `lib/src/infrastructure/notifications/notification_center.dart`
 - [x] T037 [US4] [U43] [U44] [U45] [U46] Implement `SupportChatPort` with `ZfaReactionBus` in `lib/src/infrastructure/messaging/support_chat.dart`
 - [x] T038 [US4] [U47] [U48] [U49] [U50] Implement the CSV importer in `lib/src/infrastructure/files/catalog_csv_importer.dart`
-- [ ] T039 [US4] [U51] [U52] [U53] Implement return-photo attach via `FilePickPort` in `lib/src/application/media/return_photo_service.dart`
+- [x] T039 [US4] [U51] [U52] [U53] Implement return-photo attach via `FilePickPort` in `lib/src/application/media/return_photo_service.dart`
 - [ ] T040 [US4] [U39] [U43] Add the notification center and support chat surfaces in `lib/src/presentation/notifications/` and `lib/src/presentation/support/`
 
 ---

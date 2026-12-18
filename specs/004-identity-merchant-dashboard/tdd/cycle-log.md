@@ -136,3 +136,13 @@ existed and failed before the implementation.
 - suite after: `flutter test` -> 137 passed
 - refactor: none
 - deviation: slice cycle (four behaviors, one red run)
+
+## Cycle 13: U51-U53 return photo attach (slice)
+
+- test: `example/test/application/media/return_photo_service_test.dart` (new, 3 tests)
+- red: `+0 -3` (stub threw `UnimplementedError`; one earlier red was a missing `PickedFile` import - `plugins.dart`, not `commerce.dart`, exports the file-picker surface)
+- green: `ReturnPhotoService.attach` stores the picked bytes as a `MediaAsset` under `claims/<orderId>/<claimId>/<name>` for the tenant, answers `(photo: null)` on cancel, and propagates a bucket failure with nothing written; `+3: All tests passed!`
+- suite after: `flutter test` -> 140 passed
+- refactor: none
+- deviation: slice cycle (three behaviors, one red run)
+- note: the link to the claim is the asset's claim-scoped object key, so the 002 ReturnClaim entity stays untouched

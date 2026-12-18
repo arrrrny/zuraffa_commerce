@@ -156,9 +156,9 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                              | traces | kind    | state   | test |
 | --- | --------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U51 | A picked photo is stored and linked to the claim                      | FR-012 | example | PENDING | |
-| U52 | A canceled pick is a no-op on the claim                               | FR-012 | example | PENDING | |
-| U53 | A storage failure keeps the claim unchanged and surfaces typed failure | FR-012, FR-015 | example | PENDING | |
+| U51 | A picked photo is stored and linked to the claim                      | FR-012 | example | DONE | `example/test/application/media/return_photo_service_test.dart::a picked photo is stored and linked to the claim` |
+| U52 | A canceled pick is a no-op on the claim                               | FR-012 | example | DONE | `example/test/application/media/return_photo_service_test.dart::a canceled pick is a no-op on the claim` |
+| U53 | A storage failure keeps the claim unchanged and surfaces typed failure | FR-012, FR-015 | example | DONE | `example/test/application/media/return_photo_service_test.dart::a storage failure keeps the claim unchanged and surfaces typed failure` |
 
 ### `lib/src/application/operations/dashboard_service.dart`
 
