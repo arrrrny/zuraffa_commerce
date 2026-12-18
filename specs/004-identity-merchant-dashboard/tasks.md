@@ -78,7 +78,7 @@
 - [x] T026 [P] [US3] [U32] [U33] [U34] [U35] [U36] Write failing tests for upload/download/list round-trip and typed storage failure in `test/infrastructure/media/media_bucket_test.dart`
 - [x] T027 [US3] [U28] [U29] [U30] [U31] Wire `DurableStoreAdapter` + in-memory/fault-injecting adapters in `lib/src/infrastructure/storage/persistence.dart`
 - [x] T028 [US3] [U32] [U33] [U34] [U35] [U36] Implement `MediaBucketPort` over `MinioClient` (mock-first) in `lib/src/infrastructure/media/media_bucket.dart`
-- [ ] T029 [US3] [U37] [U38] Implement the invoice download flow in `lib/src/application/media/invoice_service.dart`
+- [x] T029 [US3] [U37] [U38] Implement the invoice download flow in `lib/src/application/media/invoice_service.dart`
 - [ ] T030 [US3] [U32] Add the merchant gallery upload surface in `lib/src/presentation/dashboard/gallery_upload_view.dart`
 
 ---

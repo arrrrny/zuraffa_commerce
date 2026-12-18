@@ -98,3 +98,12 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (five behaviors, one red run)
 - note: `MinioClient` wraps the real MinIO SDK; the port keeps the fleet client as the live wiring while the example runs mock-first (same pattern as the browser-agent port in ZC-001)
+
+## Cycle 9: U37-U38 invoice service (slice)
+
+- test: `example/test/application/media/invoice_service_test.dart` (new, 2 tests)
+- red: `+0 -2` (stub threw `UnimplementedError`)
+- green: `InvoiceService.invoiceFor` builds the invoice `MediaAsset` (`invoices/<orderId>.pdf`, tenant-scoped) and downloads it through the bucket port, so a missing invoice is the port's typed failure; `+2: All tests passed!`
+- suite after: `flutter test` -> 125 passed
+- refactor: none
+- deviation: slice cycle (two behaviors, one red run)

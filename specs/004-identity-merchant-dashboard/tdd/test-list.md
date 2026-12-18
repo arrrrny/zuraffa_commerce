@@ -122,8 +122,8 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                    | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U37 | An existing order's invoice downloads as PDF bytes          | FR-007 | example | PENDING | |
-| U38 | A missing invoice is a typed failure                        | FR-015 | example | PENDING | |
+| U37 | An existing order's invoice downloads as PDF bytes          | FR-007 | example | DONE | `example/test/application/media/invoice_service_test.dart::an existing order's invoice downloads as PDF bytes` |
+| U38 | A missing invoice is a typed failure                        | FR-015 | example | DONE | `example/test/application/media/invoice_service_test.dart::a missing invoice is a typed failure` |
 
 ### `lib/src/infrastructure/notifications/notification_center.dart`
 
