@@ -107,3 +107,13 @@ existed and failed before the implementation.
 - suite after: `flutter test` -> 125 passed
 - refactor: none
 - deviation: slice cycle (two behaviors, one red run)
+
+## Cycle 10: U39-U42 notification center (slice)
+
+- test: `example/test/infrastructure/notifications/notification_center_test.dart` (new, 4 tests)
+- red: `+0 -4` (all threw `UnimplementedError`)
+- green: `NotificationCenter` queues `NotificationItem`s, resolves `/orders/<id>` vs `/product/<slug>`, navigates only on the first tap (consumedAt guard), and dismisses via `readAt` without navigating; `+4: All tests passed!`
+- suite after: `flutter test` -> 129 passed
+- refactor: none
+- deviation: slice cycle (four behaviors, one red run)
+- note: notification ids are an in-session counter until a durable id source is wired

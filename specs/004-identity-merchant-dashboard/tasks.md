@@ -90,11 +90,11 @@
 **Independent Test**: `flutter test test/infrastructure/permissions/ test/infrastructure/notifications/ test/application/support/ test/infrastructure/files/`
 
 - [x] T031 [P] [US4] [U23] [U24] [U25] [U26] Failing tests for granted/denied/blocked → typed results in `test/infrastructure/permissions/permission_gateway_test.dart`
-- [ ] T032 [P] [US4] [U39] [U40] [U41] [U42] Failing tests for notification tap routing (shipment→order, stock→product, second tap no-op) in `test/infrastructure/notifications/notification_center_test.dart`
+- [x] T032 [P] [US4] [U39] [U40] [U41] [U42] Failing tests for notification tap routing (shipment→order, stock→product, second tap no-op) in `test/infrastructure/notifications/notification_center_test.dart`
 - [ ] T033 [P] [US4] [U43] [U44] [U45] [U46] Failing tests for chat send/echo/react in `test/application/support/support_chat_test.dart`
 - [ ] T034 [P] [US4] [U47] [U48] [U49] [U50] Failing tests for CSV per-row errors + last-row-wins in `test/infrastructure/files/csv_import_test.dart`
 - [x] T035 [US4] [U23] [U24] [U25] [U26] Implement the OS permission fake + mapping in `lib/src/infrastructure/permissions/permission_request.dart`
-- [ ] T036 [US4] [U39] [U40] [U41] [U42] Implement `NotificationCenterPort` + tap router in `lib/src/infrastructure/notifications/notification_center.dart`
+- [x] T036 [US4] [U39] [U40] [U41] [U42] Implement `NotificationCenterPort` + tap router in `lib/src/infrastructure/notifications/notification_center.dart`
 - [ ] T037 [US4] [U43] [U44] [U45] [U46] Implement `SupportChatPort` with `ZfaReactionBus` in `lib/src/infrastructure/messaging/support_chat.dart`
 - [ ] T038 [US4] [U47] [U48] [U49] [U50] Implement the CSV importer in `lib/src/infrastructure/files/catalog_csv_importer.dart`
 - [ ] T039 [US4] [U51] [U52] [U53] Implement return-photo attach via `FilePickPort` in `lib/src/application/media/return_photo_service.dart`

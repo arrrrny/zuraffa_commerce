@@ -129,10 +129,10 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                          | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U39 | A shipment tap routes to order detail                             | FR-009 | example | PENDING | |
-| U40 | A back-in-stock tap routes to the product page                     | FR-009 | example | PENDING | |
-| U41 | A second tap on a consumed notification does not navigate         | FR-009 | example | PENDING | |
-| U42 | Dismissing marks read without navigating                          | FR-009 | example | PENDING | |
+| U39 | A shipment tap routes to order detail                             | FR-009 | example | DONE | `example/test/infrastructure/notifications/notification_center_test.dart::a shipment tap routes to order detail` |
+| U40 | A back-in-stock tap routes to the product page                     | FR-009 | example | DONE | `example/test/infrastructure/notifications/notification_center_test.dart::a back-in-stock tap routes to the product page` |
+| U41 | A second tap on a consumed notification does not navigate         | FR-009 | example | DONE | `example/test/infrastructure/notifications/notification_center_test.dart::a second tap on a consumed notification does not navigate` |
+| U42 | Dismissing marks read without navigating                          | FR-009 | example | DONE | `example/test/infrastructure/notifications/notification_center_test.dart::dismissing marks read without navigating` |
 
 ### `lib/src/infrastructure/messaging/support_chat.dart`
 
