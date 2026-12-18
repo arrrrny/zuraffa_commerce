@@ -49,3 +49,7 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
 
 - `example/test/routing/route_state_test.dart` pins the fleet parser: a location parses into its `ZfaRouteState` (path + query) and `restore(parse(x))` round-trips the URI (U26, U27).
 - Framework contract pin; no production change.
+
+## Blocked: route guard API (U28-U34)
+
+- `ZfaRouteGuard` is not exported by `zuraffa_flutter` 8.0.0-dev.47 either (misfire M15), so the guard behaviors stay PENDING rather than hand-writing a routing subsystem.
