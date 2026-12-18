@@ -170,7 +170,27 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   }
 
   String get _currency =>
-      _lines.isEmpty ? 'USD' : _lines.first.unitPrice.currencyCode;
+      ZfaMarketScope.maybeOf(context)?.currencyCode ?? 'USD';
+
+  /// [line]'s subtotal in the market currency, or in the line's own currency
+  /// when the market has no seeded price (e.g. ILS from the 176-row matrix).
+  ZfaMoney _lineSubtotal(CartLine line) {
+    final marketMinor = FakeCatalog.priceMinorByCurrency[_currency];
+    return marketMinor == null
+        ? ZfaMoney(
+            amountMinor: line.unitPrice.amountMinor * line.quantity,
+            currencyCode: line.unitPrice.currencyCode,
+          )
+        : ZfaMoney(
+            amountMinor: marketMinor * line.quantity,
+            currencyCode: _currency,
+          );
+  }
+
+  String _lineLabel(CartLine line) {
+    final subtotal = _lineSubtotal(line);
+    return '${subtotal.amountMinor} ${subtotal.currencyCode}';
+  }
 
   void _beginCheckout() {
     if (_lines.isEmpty || _checkout != null) return;
@@ -193,7 +213,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
         Order.fromTrusted(
           orderId: 'ord-${_orders.length + 1}',
           checkoutId: session.checkoutId,
-          total: ZfaMoney(amountMinor: _totalMinor, currencyCode: _currency),
+          total: _total,
           status: 'placed',
           placedAt: DateTime.utc(2026, 12, 17, 12),
         ),
@@ -203,10 +223,21 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     });
   }
 
-  int get _totalMinor => _lines.fold(
-    0,
-    (sum, line) => sum + line.unitPrice.amountMinor * line.quantity,
-  );
+  ZfaMoney get _total {
+    final subtotals = <ZfaMoney>[
+      for (final line in _lines) _lineSubtotal(line),
+    ];
+    final currencies = <String>{
+      for (final subtotal in subtotals) subtotal.currencyCode,
+    };
+    return ZfaMoney(
+      amountMinor: subtotals.fold(
+        0,
+        (sum, subtotal) => sum + subtotal.amountMinor,
+      ),
+      currencyCode: currencies.length == 1 ? currencies.single : _currency,
+    );
+  }
 
   List<StoreProduct> _visible(List<StoreProduct> products) {
     final selected = _collection;
@@ -372,9 +403,6 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       );
     }
     if (_index == 2) {
-      final currency = _lines.isEmpty
-          ? 'USD'
-          : _lines.first.unitPrice.currencyCode;
       return Column(
         children: <Widget>[
           Expanded(
@@ -386,10 +414,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                         ListTile(
                           title: Text(line.variantKey),
                           subtitle: Text('x${line.quantity}'),
-                          trailing: Text(
-                            '${line.unitPrice.amountMinor * line.quantity} '
-                            '${line.unitPrice.currencyCode}',
-                          ),
+                          trailing: Text(_lineLabel(line)),
                           onTap: () => _decrement(line.variantKey),
                         ),
                     ],
@@ -399,7 +424,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
             padding: const EdgeInsets.all(12),
             child: Column(
               children: <Widget>[
-                Text('Total: $_totalMinor $currency'),
+                Text('Total: ${_total.amountMinor} ${_total.currencyCode}'),
                 if (_checkout != null)
                   Text('Checkout: ${_checkout!.step}')
                 else
