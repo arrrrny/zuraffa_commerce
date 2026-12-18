@@ -61,3 +61,12 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (three behaviors, one valid red)
 - note: the fleet SDUI document model is absent (M14); the port is the seam, and the diff is a generic id-keyed JSON algorithm, not a private document model
+
+## Cycle 7: U26-U29 supplier HTML import (slice)
+
+- test: `example/test/application/importers/supplier_import_service_test.dart` (new, 4 tests)
+- red: `+0 -4` with `UnimplementedError`
+- green: `SupplierImportService.import` converts through `MarkdownConversionPort` (the package's own pure-Dart mock in tests), strips script blocks, runs that sanitizer through `ZfaComputePool.run`, and stores a `SupplierDocument`; a corrupt-boundary scenario keeps its typed failure; `+4: All tests passed!`
+- refactor: none
+- deviation: slice cycle (four behaviors, one valid red)
+- note: the native FFI backend is the live port; the tested core is the orchestration, sanitizer and typed failure path

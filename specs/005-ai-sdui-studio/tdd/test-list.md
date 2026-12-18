@@ -103,10 +103,10 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                          | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U26 | The spec table survives as Markdown                                | FR-006 | example | PENDING | |
-| U27 | Script content is stripped                                       | FR-006 | example | PENDING | |
-| U28 | The conversion runs through the compute pool seam                  | SC-004, FR-006 | example | PENDING | |
-| U29 | Malformed HTML is a typed validation failure                       | FR-012 | example | PENDING | |
+| U26 | The spec table survives as Markdown                                | FR-006 | example | DONE | `example/test/application/importers/supplier_import_service_test.dart::the spec table survives as Markdown` |
+| U27 | Script content is stripped                                       | FR-006 | example | DONE | `example/test/application/importers/supplier_import_service_test.dart::script content is stripped` |
+| U28 | The conversion runs through the compute pool seam                  | SC-004, FR-006 | example | DONE | `example/test/application/importers/supplier_import_service_test.dart::the conversion runs through the compute pool seam` |
+| U29 | Malformed HTML is a typed validation failure                       | FR-012 | example | DONE | `example/test/application/importers/supplier_import_service_test.dart::malformed HTML is a typed validation failure` |
 
 ### `lib/src/infrastructure/wasm/wasm_sandbox.dart`
 

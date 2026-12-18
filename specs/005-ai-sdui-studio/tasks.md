@@ -80,9 +80,9 @@
 
 **Independent Test**: `flutter test test/application/importers/supplier_import_test.dart`
 
-- [ ] T028 [P] [US4] [U26] [U27] Failing tests for script stripping and table preservation in `test/application/importers/supplier_import_test.dart`
-- [ ] T029 [P] [US4] [U28] [U29] Failing test that conversion runs through the pool seam and a malformed doc is typed
-- [ ] T030 [US4] [U26] [U27] [U28] [U29] Implement the converter + sanitizer over the compute pool in `lib/src/infrastructure/ffi/supplier_html_converter.dart`
+- [x] T028 [P] [US4] [U26] [U27] Failing tests for script stripping and table preservation in `test/application/importers/supplier_import_test.dart`
+- [x] T029 [P] [US4] [U28] [U29] Failing test that conversion runs through the pool seam and a malformed doc is typed
+- [x] T030 [US4] [U26] [U27] [U28] [U29] Implement the converter + sanitizer over the compute pool in `lib/src/infrastructure/ffi/supplier_html_converter.dart`
 - [ ] T031 [US4] [A11] [A12] Implement the import orchestration in `lib/src/application/importers/supplier_import_service.dart`
 
 ---

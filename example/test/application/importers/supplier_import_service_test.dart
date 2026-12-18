@@ -1,0 +1,86 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce_example/src/application/importers/supplier_import_service.dart';
+import 'package:zuraffa_html_to_markdown_ffi/zuraffa_html_to_markdown_ffi.dart';
+
+final class _RecordingPool implements ZfaComputePool {
+  int runs = 0;
+
+  @override
+  Future<Result<O, AppFailure>> run<I, O>(
+    I input,
+    O Function(I) work, {
+    ZfaContext? context,
+  }) async {
+    runs++;
+    return Ok(work(input));
+  }
+}
+
+void main() {
+  const supplierHtml = '''
+<html><body>
+<script>alert("steal")</script>
+<table><tr><td>Size</td><td>42</td></tr></table>
+</body></html>
+''';
+
+  group('supplier HTML import', () {
+    test('U26 the spec table survives as Markdown', () async {
+      final service = SupplierImportService(
+        converter: MockMarkdownConversionPort(),
+        pool: _RecordingPool(),
+      );
+
+      final imported = await service.import(
+        documentId: 'doc-1',
+        html: supplierHtml,
+      );
+
+      expect(imported.valueOrNull?.markdown, contains('Size'));
+      expect(imported.valueOrNull?.markdown, contains('42'));
+    });
+
+    test('U27 script content is stripped', () async {
+      final service = SupplierImportService(
+        converter: MockMarkdownConversionPort(),
+        pool: _RecordingPool(),
+      );
+
+      final imported = await service.import(
+        documentId: 'doc-1',
+        html: supplierHtml,
+      );
+
+      expect(imported.valueOrNull?.markdown, isNot(contains('steal')));
+    });
+
+    test('U28 the conversion runs through the compute pool seam', () async {
+      final pool = _RecordingPool();
+      final service = SupplierImportService(
+        converter: MockMarkdownConversionPort(),
+        pool: pool,
+      );
+
+      await service.import(documentId: 'doc-1', html: supplierHtml);
+
+      expect(pool.runs, greaterThan(0));
+    });
+
+    test('U29 malformed HTML is a typed validation failure', () async {
+      final service = SupplierImportService(
+        converter: MockMarkdownConversionPort(
+          scenario: MockMarkdownScenario.corruptBoundary,
+        ),
+        pool: _RecordingPool(),
+      );
+
+      final imported = await service.import(
+        documentId: 'doc-1',
+        html: supplierHtml,
+      );
+
+      expect(imported.errorOrNull, isA<AppFailure>());
+    });
+  });
+}
