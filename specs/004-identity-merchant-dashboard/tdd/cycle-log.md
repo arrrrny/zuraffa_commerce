@@ -68,3 +68,13 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (four behaviors, one red run)
 - note: T024 (profile switcher UI) stays open even though its [U19] marker is DONE - the UI is not built; T021 stays open for U27
+
+## Cycle 6: U23-U27 permission gateway (slice)
+
+- test: `example/test/infrastructure/permissions/permission_gateway_test.dart` (new, 5 tests)
+- red: `flutter test test/infrastructure/permissions/permission_gateway_test.dart` -> `+0 -5`, all threw `UnimplementedError`
+- green: `PermissionGateway.ensure` maps granted/denied/blocked/unknown outcomes to typed results (a throwing platform channel is caught as `on Object` and answers `AppFailure.unexpected`), and `authorizeAdmin` answers `unauthorized('storeAdmin')` under the shopper profile; `+5: All tests passed!`
+- suite after: `flutter test` -> 114 passed
+- refactor: none
+- deviation: slice cycle (five behaviors, one red run); U26 is the property behavior sampled over the outcome vocabulary because the stack profile has no property runner
+- note: the RBAC gate currently reads the profile role; the `zuraffa_permissions` use-case wiring remains (T023's UI/integration half)

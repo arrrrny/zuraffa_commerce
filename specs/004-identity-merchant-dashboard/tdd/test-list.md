@@ -93,11 +93,11 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                         | traces | kind    | state   | test |
 | --- | ---------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U23 | A granted outcome returns granted                                | FR-008 | example | PENDING | |
-| U24 | A denied outcome returns permissionDenied naming camera          | FR-008 | example | PENDING | |
-| U25 | A blocked outcome returns permissionDenied with the blocked reason | FR-008 | example | PENDING | |
-| U26 | No untyped exception escapes for any platform outcome             | SC-004, FR-015 | property | PENDING | |
-| U27 | authorizeAdmin under shopper returns unauthorized                | FR-005 | example | PENDING | |
+| U23 | A granted outcome returns granted                                | FR-008 | example | DONE | `example/test/infrastructure/permissions/permission_gateway_test.dart::a granted outcome returns granted` |
+| U24 | A denied outcome returns permissionDenied naming camera          | FR-008 | example | DONE | `example/test/infrastructure/permissions/permission_gateway_test.dart::a denied outcome returns permissionDenied naming camera` |
+| U25 | A blocked outcome returns permissionDenied with the blocked reason | FR-008 | example | DONE | `example/test/infrastructure/permissions/permission_gateway_test.dart::a blocked outcome returns permissionDenied with the blocked reason` |
+| U26 | No untyped exception escapes for any platform outcome             | SC-004, FR-015 | property | DONE | `example/test/infrastructure/permissions/permission_gateway_test.dart::no untyped exception escapes for any platform outcome` |
+| U27 | authorizeAdmin under shopper returns unauthorized                | FR-005 | example | DONE | `example/test/infrastructure/permissions/permission_gateway_test.dart::authorizeAdmin under shopper returns unauthorized` |
 
 ### `lib/src/infrastructure/storage/persistence.dart`
 
