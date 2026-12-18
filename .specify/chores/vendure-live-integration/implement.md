@@ -51,3 +51,9 @@ Built the offline half of the Vendure conformance suite: a local fake Shop API s
 ## Whole suite
 
 - Root suite with the complete Vendure suite: `flutter test --timeout 90s` -> **76 passed, 13 skipped** (the skips are the live tests without their env vars, by design).
+
+## Final Vendure suite tally
+
+- `flutter test test/vendure/ --timeout 90s` -> **36 passed, 9 skipped** (the skips are the env-gated live tests).
+- Live with the key: **9 passed** against `https://commerce.zuraffa.com/shop-api`.
+- Open gaps tracked in GitHub: #20 (admin-api authorization) and #22 (facade cart mutations, with the session-continuity evidence).
