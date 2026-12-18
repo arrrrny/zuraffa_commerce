@@ -33,3 +33,9 @@ existed and failed before the implementation.
 - fixes landed: `doc/` rename, `CHANGELOG.md`, the checklist script's per-step logs and correct arguments, the generated outputs ignored.
 - U8 DROPPED: an injected `dependency_overrides` entry does not make `zci manifest-check` fail (it checks registry leakage, path deps and lockstep). The non-vacuous evidence is the 006 lockstep failure instead; A2 is recorded against it.
 - U9 DONE.
+
+## Cycle 4: A5-A7, U3, U11 docs commands (slice)
+
+- `bash scripts/release_checklist.sh --docs-only` -> all four steps green: `orders`, `queues`, `flags toggle checkout_v2` (the console) and `flutter test test/xray/shopper_journey_test.dart`.
+- the only documented command not run is `flutter run -d macos` (interactive, no display in this host) - recorded, not silently skipped.
+- generated artifacts removed after reading; the jsonl paths are git-ignored.

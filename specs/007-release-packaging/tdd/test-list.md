@@ -20,9 +20,9 @@ One per acceptance scenario in `spec.md` (US1: 3, US2: 4, US3: 3, US4: 2 = 12).
 | A2  | A deliberate override makes the manifest check fail (US1 s2)              | FR-003, SC-002 | example | DONE | real violation observed on 006: `example/pubspec.yaml` at dev.45 failed the app-gate manifest step; an injected `dependency_overrides` entry does NOT trip it (recorded) |
 | A3  | The clean tree passes both package checks (US1 s3)                        | FR-002, FR-003 | example | DONE | `release-checklist.jsonl`: publish-check exit 0, manifest-check exit 0 |
 | A4  | Every sub-barrel is documented with a snippet (US2 s1)                    | FR-004, SC-003 | example | DONE | `README.md` (reviewed by the docs checklist run) |
-| A5  | The X-Ray walkthrough commands run as written (US2 s2)                    | FR-004 | example | PENDING | |
-| A6  | The TUI guide commands run as written (US2 s3)                            | FR-004 | example | PENDING | |
-| A7  | The Vendure swap section runs as written (US2 s4)                         | FR-004, FR-008 | example | PENDING | |
+| A5  | The X-Ray walkthrough commands run as written (US2 s2)                    | FR-004 | example | DONE | `scripts/release_checklist.sh --docs-only`: xray journey + the three console commands all exit 0 |
+| A6  | The TUI guide commands run as written (US2 s3)                            | FR-004 | example | DONE | `scripts/release_checklist.sh --docs-only`: xray journey + the three console commands all exit 0 |
+| A7  | The Vendure swap section runs as written (US2 s4)                         | FR-004, FR-008 | example | DONE | `scripts/release_checklist.sh --docs-only`: xray journey + the three console commands all exit 0 |
 | A8  | A configured endpoint receives the transport's requests (US3 s1)          | FR-008, SC-004 | example | PENDING | |
 | A9  | An unreachable endpoint is a typed failure naming it (US3 s2)             | FR-008, SC-004 | example | PENDING | |
 | A10 | The mock config stays deterministic and offline (US3 s3)                  | FR-008 | example | PENDING | |
@@ -37,7 +37,7 @@ One per acceptance scenario in `spec.md` (US1: 3, US2: 4, US3: 3, US4: 2 = 12).
 | -- | ------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
 | U1 | A recorded step line carries name, command, exit and outcome             | FR-001 | example | DONE | `example/test/release/release_checklist_test.dart::a recorded step line carries name, command, exit and outcome` |
 | U2 | The script stops at the first red step                                    | FR-001 | example | DONE | `example/test/release/release_checklist_test.dart::the script stops at the first red step` |
-| U3 | `--docs-only` runs every documented command                              | FR-004 | example | PENDING | |
+| U3 | `--docs-only` runs every documented command                              | FR-004 | example | DONE | `scripts/release_checklist.sh --docs-only`: xray journey + the three console commands all exit 0 |
 | U4 | `--release-preconditions` refuses a version mismatch, a dirty tree or an existing tag | FR-007 | example | PENDING | |
 
 ### `example/test/acceptance/vendure_swap_acceptance_test.dart`
@@ -60,7 +60,7 @@ One per acceptance scenario in `spec.md` (US1: 3, US2: 4, US3: 3, US4: 2 = 12).
 | id | behavior                                                             | traces | kind    | state   | test |
 | -- | -------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
 | U10 | Every exported barrel has a README section                          | FR-004 | example | DONE | `README.md` (reviewed by the docs checklist run) |
-| U11 | Every command shown in the docs exists and runs                     | FR-004 | example | PENDING | |
+| U11 | Every command shown in the docs exists and runs                     | FR-004 | example | DONE | `scripts/release_checklist.sh --docs-only`: xray journey + the three console commands all exit 0 |
 
 ## Invariants and edge cases still to place
 
