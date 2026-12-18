@@ -58,3 +58,10 @@ existed and failed before the implementation.
 - app-gate reached step 4 red on `zfa audit` (removed from the v8 CLI - M17); a diagnostic run with `--skip audit` reached step 5 red on bare `zfa tdd verify` (needs a feature dir or `--branch` - M18). Earlier steps passed after fixing real issues: 6 analyzer warnings/info (unused imports, initializing formal) and the example package version out of lockstep (dev.45 -> dev.50).
 - `flutter test test/xray -j 2` (gate step 8): 14 passed.
 - Acceptance states set from this evidence: A5-A12 and A16 DONE by their own tests; A13-A15 and A17 BLOCKED with reasons (gate drift, not-run, device hosts); A2 pending a dedicated guard acceptance; A3 blocked on M14.
+
+## A2 resolution
+
+A2 stays BLOCKED, not test-after: the running example navigates by bottom-nav tabs, so
+there is no URL navigation to `/checkout` to assert a redirect on. The guard contract is
+already pinned at unit level by `example/test/routing/guards_test.dart` (003). An
+end-to-end redirect test needs the generated router mounted in the example.

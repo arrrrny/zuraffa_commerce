@@ -17,7 +17,7 @@ One per acceptance scenario in `spec.md` (US1: 4, US2: 2, US3: 6, US4: 5 = 17).
 | id  | behavior                                                                     | traces | kind    | state   | test |
 | --- | ---------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
 | A1  | A shopper journey asserts store, route, tree and agent state per step (US1 s1) | SC-001, FR-001 | example | DONE | `example/test/xray/shopper_journey_test.dart` |
-| A2  | An unauthenticated `/checkout` navigation is asserted as a redirect (US1 s2)   | FR-002 | example | BLOCKED - no 006 acceptance test yet; guard mechanism exists from 003 ||
+| A2  | An unauthenticated `/checkout` navigation is asserted as a redirect (US1 s2)   | FR-002 | example | BLOCKED - the example shell is tab-based; /checkout is only reachable through the generated router, which the example does not mount ||
 | A3  | A one-node edit diff names exactly that node by stable id (US1 s3)             | FR-003 | example | BLOCKED - SDUI document model absent (M14) ||
 | A4  | The same journeys are green under `dart test` and `flutter test` (US1 s4)      | FR-005 | example | DONE | `example/test/xray/shopper_journey_test.dart` |
 | A5  | A debug build registers at least one `ext.zuraffa.*` extension (US2 s2)        | SC-002, FR-006 | example | DONE | `example/test/xray/release_safety_test.dart::debug` |
