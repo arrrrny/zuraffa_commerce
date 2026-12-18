@@ -25,3 +25,13 @@ existed and failed before the implementation.
 - refactor: none needed (four one-expression functions)
 - deviation: slice cycle - four behaviors driven in one red run (repo precedent: ZC-003 slices); each behavior has its own test
 - note: `FieldViolation` is zorphy_annotation's boundary type with `path/expected/actual`, not a free-form field/message pair
+
+## Cycle 2: U5-U7 tenant store namespaces (slice)
+
+- test: `example/test/infrastructure/storage/tenant_store_test.dart` (new, 3 tests)
+- red: `flutter test test/infrastructure/storage/tenant_store_test.dart` -> `+0 -3`, each test threw `UnimplementedError` from the `TenantStore` stub
+- green: `TenantStore` wraps `ZfaStore.forProfile(ZfaProfileScope.named(tenantId))` (zuraffa_core issue #345 partitioning); `+3: All tests passed!`
+- suite after: `flutter test` -> 94 passed
+- refactor: none needed (one getter, one map call)
+- deviation: slice cycle (three behaviors, one red run)
+- note: isolation is the fleet's own partition API, not a hand-rolled filter

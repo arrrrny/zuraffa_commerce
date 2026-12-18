@@ -27,7 +27,7 @@
 - [ ] T008 Generate the replay-safe intents from data-model.md (`SignInIntent` … `ExportDiagnosticsIntent`)
 - [ ] T009 Export every archetype and intent from `lib/src/domain/domain.dart`
 - [x] T010 [P] [U1] [U2] [U3] [U4] Implement the typed failure map (`AppFailure` variants: permissionDenied, unauthorized, storage, transport, validation) in `lib/src/application/failures.dart` with unit tests in `test/application/failures_test.dart`
-- [ ] T011 [P] [U5] [U6] [U7] Wire one `ZfaStore` namespace per tenant in `lib/src/infrastructure/storage/tenant_store.dart` with unit tests in `test/infrastructure/storage/tenant_store_test.dart`
+- [x] T011 [P] [U5] [U6] [U7] Wire one `ZfaStore` namespace per tenant in `lib/src/infrastructure/storage/tenant_store.dart` with unit tests in `test/infrastructure/storage/tenant_store_test.dart`
 - [ ] T012 [P] Create fake adapters (auth, permission dialog, file picker, messaging socket, MinIO in-memory bucket) in `test/support/fakes.dart`
 
 **Checkpoint**: archetypes compile, fakes exist - stories can start.

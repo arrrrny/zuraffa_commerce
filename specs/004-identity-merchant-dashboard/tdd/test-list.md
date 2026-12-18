@@ -55,9 +55,9 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                        | traces | kind    | state   | test |
 | --- | --------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U5  | A record written under one tenant is unreadable under the other | FR-004 | example | PENDING | |
-| U6  | Reopening a store restores the same namespace contents          | FR-003 | example | PENDING | |
-| U7  | A guest session's active tenant defaults to shopper             | FR-004 | example | PENDING | |
+| U5  | A record written under one tenant is unreadable under the other | FR-004 | example | DONE | `example/test/infrastructure/storage/tenant_store_test.dart::a record written under one tenant is unreadable under the other` |
+| U6  | Reopening a store restores the same namespace contents          | FR-003 | example | DONE | `example/test/infrastructure/storage/tenant_store_test.dart::reopening a store restores the same namespace contents` |
+| U7  | A guest session's active tenant defaults to shopper             | FR-004 | example | DONE | `example/test/infrastructure/storage/tenant_store_test.dart::a guest session defaults to shopper` |
 
 ### `lib/src/application/identity/cart_merge_service.dart`
 
