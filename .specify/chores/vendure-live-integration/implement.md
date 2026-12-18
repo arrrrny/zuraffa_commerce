@@ -38,3 +38,8 @@ Built the offline half of the Vendure conformance suite: a local fake Shop API s
 - `VENDURE_ENDPOINT=https://commerce.zuraffa.com/shop-api VENDURE_API_KEY=<key> flutter test test/vendure/live_vendure_test.dart` -> **2 passed**: the active-channel query and product pagination both answer real data.
 - Both the standard `Authorization: Bearer` header and the interceptor's `vendure-api-key` header are accepted by the Shop API (the earlier 502 was the origin flap).
 - **admin-api**: `{ channels { totalItems } }` with the key answers `FORBIDDEN` - the key does not carry admin-API authorization despite the stated superadmin role. Filed as a GitHub issue.
+
+## Final live tally
+
+- `flutter test test/vendure/live_vendure_test.dart` with `VENDURE_ENDPOINT`/`VENDURE_API_KEY` -> **5 passed**: active channel, product pagination, variable-driven product lookup, a real cart mutation (`addItemToOrder`), and the invalid-field error envelope (Vendure answers it as a non-2xx the transport maps to a typed failure - the assertion now accepts either form).
+- Offline suite on this branch: 14 passed, 2 skipped (live tests skip without the env vars).

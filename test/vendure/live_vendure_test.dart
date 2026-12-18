@@ -53,5 +53,98 @@ void main() {
       final products = result.valueOrNull?.data?['products'];
       expect(products, isA<Map>());
     }, skip: skip);
+
+    test('a variable-driven product lookup answers a product', () async {
+      final transport = HttpGraphqlTransport(
+        endpoint: Uri.parse(endpoint!),
+        defaultHeaders: <String, String>{
+          'authorization': 'Bearer $apiKey',
+        },
+      );
+      final listing = await transport.send(
+        const GraphqlRequest(
+          document: '{ products(options: { take: 1 }) { items { slug } } }',
+        ),
+        context: ZfaContext.root(),
+      );
+      final slug =
+          ((listing.valueOrNull?.data?['products'] as Map?)?['items']
+                  as List?)
+              ?.cast<Map>()
+              .first['slug']
+              as String?;
+      final result = await transport.send(
+        GraphqlRequest(
+          document: r'query($slug: String!) { product(slug: $slug) { name } }',
+          variables: <String, Object?>{'slug': slug},
+        ),
+        context: ZfaContext.root(),
+      );
+      await transport.close();
+
+      expect(slug, isNotNull);
+      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+      expect(result.valueOrNull?.data?['product'], isA<Map>());
+    }, skip: skip);
+
+    test('a cart mutation creates an active order with a line', () async {
+      final transport = HttpGraphqlTransport(
+        endpoint: Uri.parse(endpoint!),
+        defaultHeaders: <String, String>{
+          'authorization': 'Bearer $apiKey',
+        },
+      );
+      final listing = await transport.send(
+        const GraphqlRequest(
+          document:
+              '{ products(options: { take: 1 }) { items { variants { id } } } }',
+        ),
+        context: ZfaContext.root(),
+      );
+      final variantId =
+          (((listing.valueOrNull?.data?['products'] as Map?)?['items']
+                          as List?)
+                      ?.cast<Map>()
+                      .first['variants'] as List?)
+              ?.cast<Map>()
+              .first['id']
+          as String?;
+      final result = await transport.send(
+        GraphqlRequest(
+          document: r'mutation($id: ID!) { addItemToOrder(productVariantId: $id, quantity: 1) { __typename ... on Order { id lines { quantity } } ... on ErrorResult { errorCode } } }',
+          variables: <String, Object?>{'id': variantId},
+        ),
+        context: ZfaContext.root(),
+      );
+      await transport.close();
+
+      expect(variantId, isNotNull);
+      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+      expect(result.valueOrNull?.data?['addItemToOrder'], isA<Map>());
+    }, skip: skip);
+
+    test('an invalid field answers an errors envelope, not a crash', () async {
+      final transport = HttpGraphqlTransport(
+        endpoint: Uri.parse(endpoint!),
+        defaultHeaders: <String, String>{
+          'authorization': 'Bearer $apiKey',
+        },
+      );
+
+      final result = await transport.send(
+        const GraphqlRequest(document: '{ noSuchFieldOnChannel }'),
+        context: ZfaContext.root(),
+      );
+      await transport.close();
+
+      // Vendure answers an invalid document either as an errors envelope
+      // (200) or as a non-2xx status the transport maps to a typed failure.
+      expect(
+        result.errorOrNull != null ||
+            (result.valueOrNull?.errors.isNotEmpty ?? false),
+        isTrue,
+        reason: 'expected a typed failure or an errors envelope',
+      );
+    }, skip: skip);
   });
 }
