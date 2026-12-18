@@ -146,3 +146,16 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (three behaviors, one red run)
 - note: the link to the claim is the asset's claim-scoped object key, so the 002 ReturnClaim entity stays untouched
+
+## Cycle 14: U54-U58 dashboard service (slice)
+
+- test: `example/test/application/operations/dashboard_service_test.dart` (new, 5 tests)
+- red: `+0 -5` (both methods threw `UnimplementedError`)
+- green: `DashboardService.snapshot` composes a `DashboardSnapshot` from the injected seams and `toggleFlag` delegates the flipped value; `+5: All tests passed!`
+- suite after: `flutter test` -> 145 passed
+- refactor: none
+- deviation: slice cycle (five behaviors, one red run)
+- notes:
+  - the fleet has `FeatureFlagService` and `AppVersionGateService` but no connectivity service and only a breaker middleware, so the dashboard takes function seams the composition wires to the real services
+  - `DashboardSnapshot.featureFlags` is a `List<String>` of `name=enabled` entries (the zorphy CLI cannot express a `Map` field - misfire M16)
+  - T045 (dashboard view) stays open: its markers are DONE but the widget is not built

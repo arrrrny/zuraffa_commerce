@@ -164,11 +164,11 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                        | traces | kind    | state   | test |
 | --- | --------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U54 | Counters match stores when empty                                | SC-005, FR-013 | example | PENDING | |
-| U55 | Counters match stores with a backlog                            | SC-005, FR-013 | example | PENDING | |
-| U56 | Toggling a flag is reflected in the next snapshot               | FR-013 | example | PENDING | |
-| U57 | Version-gate states come from the service                       | FR-013 | example | PENDING | |
-| U58 | The breaker/connectivity banner reflects the services' state    | FR-013 | example | PENDING | |
+| U54 | Counters match stores when empty                                | SC-005, FR-013 | example | DONE | `example/test/application/operations/dashboard_service_test.dart::counters match stores when empty` |
+| U55 | Counters match stores with a backlog                            | SC-005, FR-013 | example | DONE | `example/test/application/operations/dashboard_service_test.dart::counters match stores with a backlog` |
+| U56 | Toggling a flag is reflected in the next snapshot               | FR-013 | example | DONE | `example/test/application/operations/dashboard_service_test.dart::toggling a flag is reflected in the next snapshot` |
+| U57 | Version-gate states come from the service                       | FR-013 | example | DONE | `example/test/application/operations/dashboard_service_test.dart::version-gate states come from the service` |
+| U58 | The breaker/connectivity banner reflects the services' state    | FR-013 | example | DONE | `example/test/application/operations/dashboard_service_test.dart::the breaker/connectivity banner reflects the services' state` |
 
 ### `lib/src/infrastructure/telemetry/telemetry.dart`
 

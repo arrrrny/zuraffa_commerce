@@ -108,9 +108,9 @@
 
 **Independent Test**: `flutter test test/application/operations/ test/infrastructure/telemetry/`
 
-- [ ] T041 [P] [US5] [U54] [U55] [U56] [U57] [U58] Failing tests for snapshot counters matching stores and flag toggles in `test/application/operations/dashboard_snapshot_test.dart`
+- [x] T041 [P] [US5] [U54] [U55] [U56] [U57] [U58] Failing tests for snapshot counters matching stores and flag toggles in `test/application/operations/dashboard_snapshot_test.dart`
 - [ ] T042 [P] [US5] [U59] [U60] [U61] [U62] [U63] Failing tests for span emission and PII-redacted export (email/name gone, orderId/SKU kept) in `test/infrastructure/telemetry/diagnostic_export_test.dart`
-- [ ] T043 [US5] [U54] [U55] [U56] [U57] [U58] Implement `DashboardServices.snapshot/toggleFlag` in `lib/src/application/operations/dashboard_service.dart`
+- [x] T043 [US5] [U54] [U55] [U56] [U57] [U58] Implement `DashboardServices.snapshot/toggleFlag` in `lib/src/application/operations/dashboard_service.dart`
 - [ ] T044 [US5] [U59] [U60] [U61] [U62] [U63] Implement telemetry spans + redaction in `lib/src/infrastructure/telemetry/telemetry.dart`
 - [ ] T045 [US5] [U56] [U58] Build the dashboard tab in `lib/src/presentation/dashboard/dashboard_view.dart` (tiles via `zuraffa_dashboard`)
 
