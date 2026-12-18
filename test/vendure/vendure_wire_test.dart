@@ -262,4 +262,26 @@ void main() {
 
     expect(server.requests.single.json['operationName'], 'Channel');
   });
+
+  test('U20 an admin mutation document is recorded verbatim', () async {
+    final admin = HttpGraphqlTransport(
+      endpoint: server.endpoint.replace(path: '/admin-api'),
+      defaultHeaders: <String, String>{'authorization': 'Bearer test-key'},
+    );
+    server.enqueue(
+      const VendureReply(body: '{"data":{"createProduct":{"id":"p1"}}}'),
+    );
+
+    final result = await admin.send(
+      const GraphqlRequest(
+        document: 'mutation { createProduct(input: {}) { id } }',
+      ),
+      context: ZfaContext.root(),
+    );
+
+    expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+    expect(server.requests.single.path, '/admin-api');
+    expect(server.requests.single.document, contains('createProduct'));
+    await admin.close();
+  });
 }
