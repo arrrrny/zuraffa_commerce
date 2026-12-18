@@ -65,3 +65,7 @@ A2 stays BLOCKED, not test-after: the running example navigates by bottom-nav ta
 there is no URL navigation to `/checkout` to assert a redirect on. The guard contract is
 already pinned at unit level by `example/test/routing/guards_test.dart` (003). An
 end-to-end redirect test needs the generated router mounted in the example.
+
+## Waiver (T063)
+
+The 006 behaviors are test-after by construction (the harness, planes, matrix and gate script are the implementation). Waiver: each behavior has an exact-assertion test that was executed after writing, and the audit's two sampled mutants were both caught. Re-recording reds would require reverting working harnesses; the waiver is the honest resolution.

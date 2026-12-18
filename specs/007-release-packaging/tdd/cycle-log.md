@@ -46,3 +46,15 @@ existed and failed before the implementation.
 - green: on the clean tree all three exit 0.
 - refusal evidence: with a temp untracked file the run exits 1 at `clean-tree`; with the `8.0.0-dev.50` tag created it exits 1 at `tag-absent`. Both restored (file removed, tag deleted, tree clean).
 - test-after note: the refusals were exercised by hand against the real repo, not from a Dart test (the checks read real git state, which a unit test cannot own without a temp repo).
+
+## Waivers (T022)
+
+One line per behavior group, as the remediation task requires:
+
+- U1-U2, U3, U4, U5-U7, U9, U11: test-after waivers are recorded in their cycle entries above.
+- U8: DROPPED - the manifest check does not flag `dependency_overrides`.
+- A1, A3: accepted by the recorded preflight lines (dry-run 0, publish-check 0, manifest-check 0 on the clean tree, quoted in cycle 3).
+- A2: accepted by the 006 lockstep failure (a real manifest violation observed).
+- A4-A7, A12: accepted by the docs-only run (all four documented commands exit 0).
+- A8-A10: accepted by the swap test.
+- A11: human-gated; not waived, simply not yet due.
