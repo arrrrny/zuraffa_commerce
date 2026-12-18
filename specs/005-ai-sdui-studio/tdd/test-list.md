@@ -78,16 +78,16 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                        | traces | kind    | state   | test |
 | --- | --------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U16 | Every executed tool call appears with its input and outcome     | FR-003 | example | PENDING | |
-| U17 | A refused call appears with the refusal reason                  | FR-003 | example | PENDING | |
+| U16 | Every executed tool call appears with its input and outcome     | FR-003 | example | DONE | `example/test/application/agent/copywriter_inspector_test.dart::every executed tool call appears with its input and outcome` |
+| U17 | A refused call appears with the refusal reason                  | FR-003 | example | DONE | `example/test/application/agent/copywriter_inspector_test.dart::a refused call appears with the refusal reason` |
 
 ### `lib/src/application/agent/copywriter_service.dart`
 
 | id  | behavior                                                         | traces | kind    | state   | test |
 | --- | ---------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U18 | The draft names both selected products                           | FR-001 | example | PENDING | |
-| U19 | Two runs on the same cassette are byte-identical                 | SC-001 | example | PENDING | |
-| U20 | Drafting alone never writes to the catalog                       | FR-002 | example | PENDING | |
+| U18 | The draft names both selected products                           | FR-001 | example | DONE | `example/test/application/agent/copywriter_inspector_test.dart::the draft names both selected products` |
+| U19 | Two runs on the same cassette are byte-identical                 | SC-001 | example | DONE | `example/test/application/agent/copywriter_inspector_test.dart::two runs on the same input are byte-identical` |
+| U20 | Drafting alone never writes to the catalog                       | FR-002 | example | DONE | `example/test/application/agent/copywriter_inspector_test.dart::drafting alone never writes to the catalog` |
 
 ### `lib/src/application/scanning/scan_service.dart`
 

@@ -87,3 +87,12 @@ existed and failed before the implementation.
 - green: `edit` recomputes the preview total through the injected `PromoEngine` when a rule snippet changes and persists the draft through the optional `ZfaStoreAdapter<StudioDraft>`; `load` reads it back after a restart; `+5: All tests passed!`
 - refactor: none
 - deviation: slice cycle (two behaviors, one valid red)
+
+## Cycle 10: U16-U20 copywriter and inspector (slice)
+
+- test: `example/test/application/agent/copywriter_inspector_test.dart` (new, 5 tests)
+- red: `+0 -5` (`UnimplementedError`)
+- green: `CopywriterService.draft` renders a deterministic promo naming every selected product and writes nothing; `AgentInspector.entries` lists each tool call as `toolName state arguments -> outcome`; `+5: All tests passed!`
+- refactor: none
+- deviation: slice cycle (five behaviors, one red run)
+- note: the cassette-backed LLM is not involved in these pure services; the pi loop remains for the gateway cycle

@@ -41,7 +41,7 @@
 - [ ] T013 [P] [US1] [U8] [U9] [U10] Failing tests for secret scrubbing (SKUs/order ids preserved) and the cost cap refusal in `test/infrastructure/agent/governance_test.dart`
 - [ ] T014 [US1] Implement the mock cassette provider + agent gateway in `lib/src/infrastructure/agent/agent_gateway.dart`
 - [x] T015 [US1] [U11] [U12] [U13] [U14] [U15] Implement the approval gate + cart tool with stock re-check in `lib/src/application/agent/concierge_service.dart`
-- [ ] T016 [US1] [U16] [U17] Implement the X-Ray inspector source in `lib/src/application/agent/inspector.dart`
+- [x] T016 [US1] [U16] [U17] Implement the X-Ray inspector source in `lib/src/application/agent/inspector.dart`
 - [ ] T017 [US1] Build the concierge chat + approval UI in `lib/src/presentation/concierge/concierge_view.dart`
 - [ ] T018 [US1] [A1] [A2] [A3] [A4] Acceptance: `test/acceptance/agent_acceptance_test.dart` covers US1 scenarios 1-4
 
@@ -53,9 +53,9 @@
 
 **Independent Test**: `flutter test test/application/agent/copywriter_test.dart`
 
-- [ ] T019 [P] [US2] [U18] [U19] Failing tests for draft content and byte-identical repeats in `test/application/agent/copywriter_test.dart`
-- [ ] T020 [P] [US2] [U20] Failing test that an unpublished draft leaves the catalog unchanged
-- [ ] T021 [US2] [U18] [U19] [U20] Implement the copywriter persona in `lib/src/application/agent/copywriter_service.dart`
+- [x] T019 [P] [US2] [U18] [U19] Failing tests for draft content and byte-identical repeats in `test/application/agent/copywriter_test.dart`
+- [x] T020 [P] [US2] [U20] Failing test that an unpublished draft leaves the catalog unchanged
+- [x] T021 [US2] [U18] [U19] [U20] Implement the copywriter persona in `lib/src/application/agent/copywriter_service.dart`
 - [ ] T022 [US2] [A5] [A6] [A7] Build the draft editing surface in `lib/src/presentation/concierge/copywriter_view.dart`
 
 ---
