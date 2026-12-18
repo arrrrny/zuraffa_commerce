@@ -32,3 +32,9 @@ Built the offline half of the Vendure conformance suite: a local fake Shop API s
 - When the origin returns: export `VENDURE_ENDPOINT=https://commerce.zuraffa.com/shop-api` and `VENDURE_API_KEY=<key>` and run the live test; then file any misfire as a GitHub issue with acceptance-criteria checkmarks.
 - The `VendureChannelInterceptor` sends the key in `vendure-api-key`; Vendure's standard APIKeyStrategy reads `Authorization: Bearer`. The live run must decide which the server accepts - a candidate misfire.
 - Deeper domain mapping (products/orders/cart through the fake port) is the next slice.
+
+## Live results (2026-12-18, after the origin recovered)
+
+- `VENDURE_ENDPOINT=https://commerce.zuraffa.com/shop-api VENDURE_API_KEY=<key> flutter test test/vendure/live_vendure_test.dart` -> **2 passed**: the active-channel query and product pagination both answer real data.
+- Both the standard `Authorization: Bearer` header and the interceptor's `vendure-api-key` header are accepted by the Shop API (the earlier 502 was the origin flap).
+- **admin-api**: `{ channels { totalItems } }` with the key answers `FORBIDDEN` - the key does not carry admin-API authorization despite the stated superadmin role. Filed as a GitHub issue.
