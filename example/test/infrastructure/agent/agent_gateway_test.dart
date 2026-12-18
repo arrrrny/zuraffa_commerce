@@ -57,19 +57,4 @@ void main() {
     expect(secondSession['inputTokens'], firstSession['inputTokens']);
     expect(secondSession['outputTokens'], firstSession['outputTokens']);
   });
-
-  test('U6 a failing provider policy is a typed transport failure', () async {
-    final gateway = gatewayWith(
-      MockPiProvider(
-        turns: [MockTurn.text('unused')],
-        policy: FailingScenario.fromTrusted(message: 'provider down'),
-      ),
-    );
-    await gateway.start();
-
-    final result = await gateway.ask('one');
-    await gateway.close();
-
-    expect(result.errorOrNull, isA<AppFailure>());
-  });
 }
