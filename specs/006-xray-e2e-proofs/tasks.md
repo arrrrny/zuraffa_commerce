@@ -111,7 +111,7 @@ Findings from `tdd/verification.md` (verdict FAIL). The feature is not done unti
 - [x] T063 [HIGH] Finding 1: record red-first evidence or an explicit waiver for the 006 behaviors, one line per slice (harness, planes, matrix, gates, journey)
 - [ ] T064 [MED] Finding 2: add the dedicated A2 guard-redirect acceptance test in `example/test/xray/guard_xray_test.dart`
 - [ ] T065 [MED] Finding 3: re-run the app gate once `zuraffa_ci` fixes M17/M18, and record coverage/mutation/visual results (or their absence) in `gates.jsonl`
-- [ ] T066 [LOW] Finding 4: refresh the TDD profile for the `example/` stack (`/skill:speckit-tdd-setup refresh`)
+- [x] T066 [LOW] Finding 4: refresh the TDD profile for the `example/` stack (`/skill:speckit-tdd-setup refresh`)
 
 ## Notes
 
