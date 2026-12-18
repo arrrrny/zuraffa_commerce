@@ -28,9 +28,10 @@ void main() {
     test('the Shop API answers the active channel', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
-        // Vendure's APIKeyStrategy reads the standard bearer header.
+        // The API key travels in the vendure-api-key header (the SDK's
+        // default VendureConfig.apiKeyHeaderKey).
         defaultHeaders: <String, String>{
-          'authorization': 'Bearer $apiKey',
+          'vendure-api-key': apiKey!,
         },
       );
 
@@ -50,7 +51,7 @@ void main() {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
         defaultHeaders: <String, String>{
-          'authorization': 'Bearer $apiKey',
+          'vendure-api-key': apiKey!,
         },
       );
 
@@ -72,7 +73,7 @@ void main() {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
         defaultHeaders: <String, String>{
-          'authorization': 'Bearer $apiKey',
+          'vendure-api-key': apiKey!,
         },
       );
       final listing = await transport.send(
@@ -113,7 +114,7 @@ void main() {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
         defaultHeaders: <String, String>{
-          'authorization': 'Bearer $apiKey',
+          'vendure-api-key': apiKey!,
         },
       );
       final listing = await transport.send(
@@ -153,7 +154,7 @@ void main() {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
         defaultHeaders: <String, String>{
-          'authorization': 'Bearer $apiKey',
+          'vendure-api-key': apiKey!,
         },
       );
 
@@ -177,7 +178,7 @@ void main() {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
         defaultHeaders: <String, String>{
-          'authorization': 'Bearer $apiKey',
+          'vendure-api-key': apiKey!,
         },
       );
 
@@ -198,7 +199,7 @@ void main() {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
         defaultHeaders: <String, String>{
-          'authorization': 'Bearer $apiKey',
+          'vendure-api-key': apiKey!,
         },
       );
 
@@ -223,7 +224,7 @@ void main() {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
         defaultHeaders: <String, String>{
-          'authorization': 'Bearer $apiKey',
+          'vendure-api-key': apiKey!,
         },
       );
 
@@ -244,7 +245,7 @@ void main() {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
         defaultHeaders: <String, String>{
-          'authorization': 'Bearer $apiKey',
+          'vendure-api-key': apiKey!,
         },
       );
 
@@ -264,7 +265,7 @@ void main() {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
         defaultHeaders: <String, String>{
-          'authorization': 'Bearer $apiKey',
+          'vendure-api-key': apiKey!,
         },
       );
 
@@ -286,7 +287,7 @@ void main() {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
         defaultHeaders: <String, String>{
-          'authorization': 'Bearer $apiKey',
+          'vendure-api-key': apiKey!,
         },
       );
       final listing = await retryOnFlake(
