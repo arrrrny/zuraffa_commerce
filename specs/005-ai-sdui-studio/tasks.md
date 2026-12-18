@@ -112,7 +112,7 @@
 - [x] T037 [P] [US6] [U34] [U35] Failing tests for validation (valid edit passes, invalid edit reports the path) in `test/application/studio/studio_validation_test.dart`
 - [x] T038 [P] [US6] [U36] Failing tests for the node diff (exactly one node changed by stable id) in `test/application/studio/studio_diff_test.dart`
 - [x] T039 [US6] [U34] [U35] Implement the schema validation + last-valid-tree adapter in `lib/src/infrastructure/studio/studio_adapter.dart`
-- [ ] T040 [US6] [U34] [U35] [U36] [U37] [U38] Implement the studio orchestration in `lib/src/application/studio/studio_service.dart`
+- [x] T040 [US6] [U34] [U35] [U36] [U37] [U38] Implement the studio orchestration in `lib/src/application/studio/studio_service.dart`
 - [ ] T041 [US6] [U37] [A16] [A17] [A18] Build the live editor + preview in `lib/src/presentation/studio/studio_view.dart`
 
 ---

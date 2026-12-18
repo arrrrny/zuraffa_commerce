@@ -79,3 +79,11 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (two behaviors, one red run)
 - note: U10 (market context reaches the request) stays open until the pi-backed gateway lands
+
+## Cycle 9: U37-U38 studio recompute and persistence (slice)
+
+- test: `example/test/application/studio/studio_service_test.dart` (2 new tests in the existing file)
+- red: one compile red (missing `PromoEngine` import), then `+3 -2` with U37/U38 failing
+- green: `edit` recomputes the preview total through the injected `PromoEngine` when a rule snippet changes and persists the draft through the optional `ZfaStoreAdapter<StudioDraft>`; `load` reads it back after a restart; `+5: All tests passed!`
+- refactor: none
+- deviation: slice cycle (two behaviors, one valid red)

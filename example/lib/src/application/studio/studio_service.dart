@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce_example/src/application/pricing/promo_engine.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 
 /// The SDUI document validation seam (the fleet document model is the live
@@ -14,11 +15,43 @@ abstract interface class StudioPort {
 /// Edits a studio draft: validates the document, keeps the last valid tree,
 /// and diffs previews by stable node id.
 final class StudioService {
-  StudioService({required this.port});
+  StudioService({
+    required this.port,
+    this.engine,
+    this.drafts,
+    this.previewSubtotalMinor = 10000,
+  });
 
   final StudioPort port;
+  final PromoEngine? engine;
+  final ZfaStoreAdapter<StudioDraft>? drafts;
+  final int previewSubtotalMinor;
 
   StudioDraft? _draft;
+  int? _previewTotalMinor;
+
+  /// The total the promo engine last computed for the preview, if any.
+  int? get lastPreviewTotalMinor => _previewTotalMinor;
+
+  /// Reads a persisted draft back.
+  Future<Result<StudioDraft, AppFailure>> load(String draftId) async {
+    final store = drafts;
+    if (store == null) {
+      return Err(
+        AppFailure.unexpected(message: 'no draft store wired'),
+      );
+    }
+    final read = await store.read(draftId);
+    switch (read) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        if (value == null) {
+          return Err(AppFailure.notFound(message: 'no draft $draftId'));
+        }
+        return Ok(value);
+    }
+  }
 
   /// Validates and stores [documentJson] as the draft's tree when it is valid;
   /// an invalid edit keeps the previous valid tree and records the path.
@@ -49,6 +82,17 @@ final class StudioService {
           lastValidTreeJson: value,
         );
         _draft = draft;
+        if (engine case final promo?) {
+          final total = await promo.evaluate(
+            source: ruleSnippet,
+            regionCode: 'US',
+            subtotalMinor: previewSubtotalMinor,
+          );
+          _previewTotalMinor = total.valueOrNull?.totalMinor;
+        }
+        if (drafts case final store?) {
+          await store.upsert(draft);
+        }
         return Ok(draft);
     }
   }

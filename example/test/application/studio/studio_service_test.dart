@@ -1,6 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce_example/src/application/pricing/promo_engine.dart';
 import 'package:zuraffa_commerce_example/src/application/studio/studio_service.dart';
+import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+
+final class _EchoSandbox implements RuleSandboxPort {
+  @override
+  Future<Result<int, AppFailure>> evaluate(
+    String source,
+    Map<String, int> inputs,
+  ) async => Ok(inputs['subtotalMinor'] ?? -1);
+}
 
 final class _ScriptedStudio implements StudioPort {
   bool valid = true;
@@ -65,6 +75,53 @@ void main() {
       final changed = service.diff(treeA, treeB);
 
       expect(changed, ['node-2']);
+    });
+
+    test('U37 a rule snippet edit recomputes the promo preview', () async {
+      final service = StudioService(
+        port: _ScriptedStudio(),
+        engine: PromoEngine(sandbox: _EchoSandbox()),
+      );
+
+      await service.edit(
+        draftId: 'd1',
+        documentJson: treeA,
+        ruleSnippet: 'tier:10',
+      );
+      final first = service.lastPreviewTotalMinor;
+      await service.edit(
+        draftId: 'd1',
+        documentJson: treeA,
+        ruleSnippet: 'tier:20',
+      );
+
+      expect(first, 9000);
+      expect(service.lastPreviewTotalMinor, 8000);
+    });
+
+    test('U38 the draft survives a restart', () async {
+      final store = ZfaStore(registry: ZfaTypeRegistry([StudioDraft.descriptor]));
+      final drafts = InMemoryZfaStore<StudioDraft>(
+        store: store,
+        descriptor: StudioDraft.descriptor,
+      );
+      final first = StudioService(port: _ScriptedStudio(), drafts: drafts);
+      await first.edit(
+        draftId: 'd1',
+        documentJson: treeA,
+        ruleSnippet: 'tier:10',
+      );
+
+      final restarted = StudioService(
+        port: _ScriptedStudio(),
+        drafts: InMemoryZfaStore<StudioDraft>(
+          store: store,
+          descriptor: StudioDraft.descriptor,
+        ),
+      );
+      final loaded = await restarted.load('d1');
+
+      expect(loaded.valueOrNull?.lastValidTreeJson, treeA);
     });
   });
 }
