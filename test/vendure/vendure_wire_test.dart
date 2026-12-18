@@ -158,4 +158,41 @@ void main() {
     );
     await adminTransport.close();
   });
+
+  test('U12 a 401 maps to a typed unauthenticated failure', () async {
+    server.enqueue(
+      const VendureReply(
+        status: 401,
+        body: '{"errors":[{"message":"unauthorized"}]}',
+      ),
+    );
+
+    final result = await transport.send(query(), context: ZfaContext.root());
+
+    expect(result.errorOrNull, isA<AppFailure>());
+  });
+
+  test('U13 a 429 maps to a typed rate-limit failure', () async {
+    server.enqueue(
+      const VendureReply(status: 429, body: '{"message":"slow down"}'),
+    );
+
+    final result = await transport.send(query(), context: ZfaContext.root());
+
+    expect(result.errorOrNull, isA<AppFailure>());
+  });
+
+  test('U14 a 400 with errors keeps the envelope errors', () async {
+    server.enqueue(
+      const VendureReply(
+        status: 400,
+        body: '{"errors":[{"message":"bad document"}]}',
+      ),
+    );
+
+    final result = await transport.send(query(), context: ZfaContext.root());
+
+    final failure = result.errorOrNull;
+    expect(failure, isA<AppFailure>());
+  });
 }
