@@ -45,7 +45,10 @@ void main() {
       await s.approve(call.toolCallId);
 
       expect(cart, ['SKU-1']);
-      expect((await calls.read(call.toolCallId)).valueOrNull?.state, 'executed');
+      expect(
+        (await calls.read(call.toolCallId)).valueOrNull?.state,
+        'executed',
+      );
     });
 
     test('U12 a second approval of the same call is a no-op', () async {
@@ -65,7 +68,10 @@ void main() {
       await s.reject(call.toolCallId);
 
       expect(cart, isEmpty);
-      expect((await calls.read(call.toolCallId)).valueOrNull?.state, 'rejected');
+      expect(
+        (await calls.read(call.toolCallId)).valueOrNull?.state,
+        'rejected',
+      );
     });
 
     test('U14 a stock change before execution fails the add with a typed '

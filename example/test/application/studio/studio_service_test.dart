@@ -30,8 +30,10 @@ final class _ScriptedStudio implements StudioPort {
 }
 
 void main() {
-  const treeA = '{"id":"root","children":[{"id":"node-1","text":"A"},{"id":"node-2","text":"B"}]}';
-  const treeB = '{"id":"root","children":[{"id":"node-1","text":"A"},{"id":"node-2","text":"B!"}]}';
+  const treeA =
+      '{"id":"root","children":[{"id":"node-1","text":"A"},{"id":"node-2","text":"B"}]}';
+  const treeB =
+      '{"id":"root","children":[{"id":"node-1","text":"A"},{"id":"node-2","text":"B!"}]}';
 
   group('studio service', () {
     test('U34 a valid edit updates the preview tree', () async {
@@ -47,27 +49,32 @@ void main() {
       expect(edited.valueOrNull?.valid, isTrue);
     });
 
-    test('U35 an invalid edit keeps the last valid tree and reports the path',
-        () async {
-      final port = _ScriptedStudio();
-      final service = StudioService(port: port);
-      await service.edit(
-        draftId: 'd1',
-        documentJson: treeA,
-        ruleSnippet: 'tier:10',
-      );
-      port.valid = false;
+    test(
+      'U35 an invalid edit keeps the last valid tree and reports the path',
+      () async {
+        final port = _ScriptedStudio();
+        final service = StudioService(port: port);
+        await service.edit(
+          draftId: 'd1',
+          documentJson: treeA,
+          ruleSnippet: 'tier:10',
+        );
+        port.valid = false;
 
-      final edited = await service.edit(
-        draftId: 'd1',
-        documentJson: '{"id":"root","children":[',
-        ruleSnippet: 'tier:10',
-      );
+        final edited = await service.edit(
+          draftId: 'd1',
+          documentJson: '{"id":"root","children":[',
+          ruleSnippet: 'tier:10',
+        );
 
-      expect(edited.valueOrNull?.valid, isFalse);
-      expect(edited.valueOrNull?.validationPath, contains('/root/children/1'));
-      expect(edited.valueOrNull?.lastValidTreeJson, treeA);
-    });
+        expect(edited.valueOrNull?.valid, isFalse);
+        expect(
+          edited.valueOrNull?.validationPath,
+          contains('/root/children/1'),
+        );
+        expect(edited.valueOrNull?.lastValidTreeJson, treeA);
+      },
+    );
 
     test('U36 a one-node edit diffs exactly that node by stable id', () {
       final service = StudioService(port: _ScriptedStudio());
@@ -100,7 +107,9 @@ void main() {
     });
 
     test('U38 the draft survives a restart', () async {
-      final store = ZfaStore(registry: ZfaTypeRegistry([StudioDraft.descriptor]));
+      final store = ZfaStore(
+        registry: ZfaTypeRegistry([StudioDraft.descriptor]),
+      );
       final drafts = InMemoryZfaStore<StudioDraft>(
         store: store,
         descriptor: StudioDraft.descriptor,

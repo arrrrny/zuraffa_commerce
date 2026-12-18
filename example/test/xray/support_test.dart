@@ -27,7 +27,10 @@ void main() {
 
   group('xray assertions', () {
     test('U1 the store assertion names the entity type and count', () {
-      expect(() => expectStoreCount(state(), 'StoreProduct', 2), returnsNormally);
+      expect(
+        () => expectStoreCount(state(), 'StoreProduct', 2),
+        returnsNormally,
+      );
       expect(
         () => expectStoreCount(state(), 'StoreProduct', 3),
         throwsA(isA<TestFailure>()),
@@ -36,10 +39,7 @@ void main() {
 
     test('U2 the route assertion names the expected location', () {
       expect(() => expectRoute(state(), '/home'), returnsNormally);
-      expect(
-        () => expectRoute(state(), '/cart'),
-        throwsA(isA<TestFailure>()),
-      );
+      expect(() => expectRoute(state(), '/cart'), throwsA(isA<TestFailure>()));
     });
 
     test('U3 the tree assertion names the expected node', () {
@@ -74,15 +74,19 @@ void main() {
   });
 
   group('journey hosts', () {
-    test('U6 the VM host runs the same journey code as the Flutter host',
-        () async {
-      final vm = VmJourneyHost(initialStore: <String, Object?>{'StoreProduct': 2});
+    test(
+      'U6 the VM host runs the same journey code as the Flutter host',
+      () async {
+        final vm = VmJourneyHost(
+          initialStore: <String, Object?>{'StoreProduct': 2},
+        );
 
-      await runJourney(vm);
+        await runJourney(vm);
 
-      expectRoute(vm.read(), '/cart');
-      await vm.dispose();
-    });
+        expectRoute(vm.read(), '/cart');
+        await vm.dispose();
+      },
+    );
 
     testWidgets('U7 a host difference fails the shared journey', (
       tester,

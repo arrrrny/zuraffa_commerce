@@ -5,11 +5,10 @@ import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/failures.dart';
 
 /// The host's isolate entry signature (see `AgentIsolateHost.spawn`).
-typedef AgentSpawner =
-    Future<Isolate?> Function(
-      void Function(AgentIsolateBootstrap) entryPoint,
-      AgentIsolateBootstrap bootstrap,
-    );
+typedef AgentSpawner = Future<Isolate?> Function(
+  void Function(AgentIsolateBootstrap) entryPoint,
+  AgentIsolateBootstrap bootstrap,
+);
 
 /// Runs a pi [Agent] over the isolate host and exposes it as typed results.
 final class AgentGateway {

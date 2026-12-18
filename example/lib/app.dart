@@ -454,8 +454,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
           FutureBuilder<Result<List<String>, AppFailure>>(
             future: _inspector.entries(),
             builder: (context, snapshot) {
-              final entries =
-                  snapshot.data?.valueOrNull ?? const <String>[];
+              final entries = snapshot.data?.valueOrNull ?? const <String>[];
               return Column(
                 children: <Widget>[
                   for (final entry in entries)
@@ -609,9 +608,8 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                   if (!mounted) return;
                   final failure = signed.errorOrNull;
                   if (failure != null) {
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(failure.message)));
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(failure.message)));
                   }
                 } else {
                   await _session.signOut();

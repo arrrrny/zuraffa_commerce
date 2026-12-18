@@ -37,9 +37,7 @@ final class StudioService {
   Future<Result<StudioDraft, AppFailure>> load(String draftId) async {
     final store = drafts;
     if (store == null) {
-      return Err(
-        AppFailure.unexpected(message: 'no draft store wired'),
-      );
+      return Err(AppFailure.unexpected(message: 'no draft store wired'));
     }
     final read = await store.read(draftId);
     switch (read) {

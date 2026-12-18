@@ -25,20 +25,18 @@ void main() {
       final tenants = TenantStore(rootStore());
       await adapterOn(tenants.scopeFor('shopper')).upsert(session('s1'));
 
-      final shopperRead =
-          await adapterOn(tenants.scopeFor('shopper')).read('s1');
+      final shopperRead = await adapterOn(tenants.scopeFor('shopper'))
+          .read('s1');
       final adminRead = await adapterOn(tenants.scopeFor('admin')).read('s1');
 
       expect(shopperRead.valueOrNull?.customerSessionId, 's1');
       expect(adminRead.valueOrNull, isNull);
     });
 
-    test('U6 reopening a store restores the same namespace contents',
-        () async {
+    test('U6 reopening a store restores the same namespace contents', () async {
       final root = rootStore();
-      await adapterOn(TenantStore(root).scopeFor('shopper')).upsert(
-        session('s1'),
-      );
+      await adapterOn(TenantStore(root).scopeFor('shopper'))
+          .upsert(session('s1'));
 
       final reopened = TenantStore(root).scopeFor('shopper');
 

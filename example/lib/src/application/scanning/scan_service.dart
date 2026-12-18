@@ -21,15 +21,7 @@ final class ScanService {
   int _next = 0;
 
   /// Scans [image] as [kind] (`receipt` | `giftCard` | `barcode`).
-  Future<
-    Result<
-      ({
-        ScanResult scan,
-        String? resolvedProductTitle,
-      }),
-      AppFailure
-    >
-  >
+  Future<Result<({ScanResult scan, String? resolvedProductTitle}), AppFailure>>
   scan(String kind, List<int> image) async {
     final extracted = await engine.extractText(image);
     switch (extracted) {
@@ -41,9 +33,7 @@ final class ScanService {
         );
       case Ok(:final value):
         final int? total = kind == 'receipt' ? _parseTotalMinor(value) : null;
-        final String? gift = kind == 'giftCard'
-            ? _parseGiftCode(value)
-            : null;
+        final String? gift = kind == 'giftCard' ? _parseGiftCode(value) : null;
         final String? sku = kind == 'barcode' ? value.trim() : null;
         final scan = ScanResult.fromTrusted(
           scanResultId: 'scan-${_next++}',

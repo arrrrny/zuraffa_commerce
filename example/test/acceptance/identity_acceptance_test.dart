@@ -53,10 +53,7 @@ void main() {
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
 
-    expect(
-      tester.widget<Switch>(find.byType(Switch)).value,
-      isTrue,
-    );
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
   });
 
   testWidgets('A12 the camera permission gate answers a typed result', (

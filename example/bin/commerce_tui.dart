@@ -58,10 +58,7 @@ Future<void> main(List<String> args) async {
   final store = ZfaStore(registry: ZfaTypeRegistry([Order.descriptor]));
   final flags = <String, bool>{'checkout_v2': false};
   final commands = ConsoleCommands(
-    orders: InMemoryZfaStore<Order>(
-      store: store,
-      descriptor: Order.descriptor,
-    ),
+    orders: InMemoryZfaStore<Order>(store: store, descriptor: Order.descriptor),
     flagEnabled: (flag) => flags[flag] ?? false,
     setFlag: (flag, enabled) async {
       flags[flag] = enabled;

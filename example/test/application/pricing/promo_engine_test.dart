@@ -22,9 +22,8 @@ final class _RefusingSandbox implements RuleSandboxPort {
   Future<Result<int, AppFailure>> evaluate(
     String source,
     Map<String, int> inputs,
-  ) async => Err(
-    AppFailure.policyDenied(message: 'host function not allowed: fetch'),
-  );
+  ) async =>
+      Err(AppFailure.policyDenied(message: 'host function not allowed: fetch'));
 }
 
 final class _EchoSandbox implements RuleSandboxPort {

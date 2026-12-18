@@ -22,10 +22,9 @@ abstract interface class MediaBucketPort {
 
 /// Mock-first [MediaBucketPort]: byte storage in memory, per tenant.
 final class InMemoryMediaBucket implements MediaBucketPort {
-  InMemoryMediaBucket({AppFailure Function()? failWith})
-    : _failWith = failWith;
+  InMemoryMediaBucket({this.failWith});
 
-  final AppFailure Function()? _failWith;
+  final AppFailure Function()? failWith;
   final Map<String, List<int>> _objects = <String, List<int>>{};
 
   String _key(MediaAsset asset) =>
@@ -44,7 +43,7 @@ final class InMemoryMediaBucket implements MediaBucketPort {
     MediaAsset asset,
     List<int> bytes,
   ) async {
-    final failure = _failWith?.call();
+    final failure = failWith?.call();
     if (failure != null) return Err(failure);
     _objects[_key(asset)] = List<int>.of(bytes);
     return Ok(asset.copyWith(checksum: _checksum(bytes)));
@@ -54,9 +53,7 @@ final class InMemoryMediaBucket implements MediaBucketPort {
   Future<Result<List<int>, AppFailure>> download(MediaAsset asset) async {
     final bytes = _objects[_key(asset)];
     if (bytes == null) {
-      return Err(
-        AppFailure.notFound(message: 'no object at ${_key(asset)}'),
-      );
+      return Err(AppFailure.notFound(message: 'no object at ${_key(asset)}'));
     }
     return Ok(List<int>.of(bytes));
   }
@@ -68,12 +65,13 @@ final class InMemoryMediaBucket implements MediaBucketPort {
     String? prefix,
   }) async {
     final base = '$bucket/$ownerTenantId/';
-    final keys = _objects.keys
-        .where((key) => key.startsWith(base))
-        .map((key) => key.substring(base.length))
-        .where((key) => prefix == null || key.startsWith(prefix))
-        .toList()
-      ..sort();
+    final keys =
+        _objects.keys
+            .where((key) => key.startsWith(base))
+            .map((key) => key.substring(base.length))
+            .where((key) => prefix == null || key.startsWith(prefix))
+            .toList()
+          ..sort();
     return Ok(keys);
   }
 }

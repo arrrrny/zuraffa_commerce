@@ -20,22 +20,15 @@ void main() {
         'execution', () {
       final governance = AgentGovernance();
 
-      final refused = governance.chargeCost(
-        session(spent: 990, cap: 1000),
-        20,
-      );
-      final allowed = governance.chargeCost(
-        session(spent: 980, cap: 1000),
-        20,
-      );
+      final refused = governance.chargeCost(session(spent: 990, cap: 1000), 20);
+      final allowed = governance.chargeCost(session(spent: 980, cap: 1000), 20);
 
       expect(refused.errorOrNull, isA<AppFailure>());
       expect(refused.errorOrNull?.message, contains('cost cap'));
       expect(allowed.errorOrNull, isNull);
     });
 
-    test('U9 the scrubber removes the secret but keeps SKUs and order ids',
-        () {
+    test('U9 the scrubber removes the secret but keeps SKUs and order ids', () {
       final governance = AgentGovernance();
       const text =
           'customer ada@example.com paid with Bearer sk-live-123 for '

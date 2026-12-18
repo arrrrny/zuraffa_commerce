@@ -48,36 +48,41 @@ void main() {
       await copywriter.draft(products: [product('s1', 'Trail Runner')]);
 
       expect((await catalog.readAll()).valueOrNull, hasLength(1));
-      expect((await catalog.readAll()).valueOrNull!.single.title, 'Trail Runner');
+      expect(
+        (await catalog.readAll()).valueOrNull!.single.title,
+        'Trail Runner',
+      );
     });
   });
 
   group('agent inspector', () {
-    test('U16 every executed tool call appears with its input and outcome',
-        () async {
-      final store = InMemoryZfaStore<ToolCall>(
-        store: ZfaStore(registry: ZfaTypeRegistry([ToolCall.descriptor])),
-        descriptor: ToolCall.descriptor,
-      );
-      await store.upsert(
-        ToolCall.fromTrusted(
-          toolCallId: 'c1',
-          agentSessionId: 'a1',
-          toolName: 'cart.add',
-          argumentsJson: '{"sku":"SKU-1"}',
-          state: 'executed',
-          outcomeJson: '{"added":true}',
-        ),
-      );
-      final inspector = AgentInspector(toolCalls: store);
+    test(
+      'U16 every executed tool call appears with its input and outcome',
+      () async {
+        final store = InMemoryZfaStore<ToolCall>(
+          store: ZfaStore(registry: ZfaTypeRegistry([ToolCall.descriptor])),
+          descriptor: ToolCall.descriptor,
+        );
+        await store.upsert(
+          ToolCall.fromTrusted(
+            toolCallId: 'c1',
+            agentSessionId: 'a1',
+            toolName: 'cart.add',
+            argumentsJson: '{"sku":"SKU-1"}',
+            state: 'executed',
+            outcomeJson: '{"added":true}',
+          ),
+        );
+        final inspector = AgentInspector(toolCalls: store);
 
-      final entries = await inspector.entries();
+        final entries = await inspector.entries();
 
-      final entry = entries.valueOrNull!.single;
-      expect(entry, contains('cart.add'));
-      expect(entry, contains('SKU-1'));
-      expect(entry, contains('added'));
-    });
+        final entry = entries.valueOrNull!.single;
+        expect(entry, contains('cart.add'));
+        expect(entry, contains('SKU-1'));
+        expect(entry, contains('added'));
+      },
+    );
 
     test('U17 a refused call appears with the refusal reason', () async {
       final store = InMemoryZfaStore<ToolCall>(

@@ -44,26 +44,30 @@ void main() {
     return (exit: result.exitCode, lines: lines);
   }
 
-  test('U20 a recorded gate line carries name, command, exit and outcome',
-      () async {
-    final run = await runGates('ok-gate|true');
+  test(
+    'U20 a recorded gate line carries name, command, exit and outcome',
+    () async {
+      final run = await runGates('ok-gate|true');
 
-    final line = run.lines.single;
-    expect(line['gate'], 'ok-gate');
-    expect(line['command'], 'true');
-    expect(line['exitCode'], 0);
-    expect(line['outcome'], 'green');
-  });
+      final line = run.lines.single;
+      expect(line['gate'], 'ok-gate');
+      expect(line['command'], 'true');
+      expect(line['exitCode'], 0);
+      expect(line['outcome'], 'green');
+    },
+  );
 
-  test('U21 a not-run gate carries a reason and never counts as green',
-      () async {
-    final run = await runGates('missing|definitely-not-a-command-xyz');
+  test(
+    'U21 a not-run gate carries a reason and never counts as green',
+    () async {
+      final run = await runGates('missing|definitely-not-a-command-xyz');
 
-    final line = run.lines.single;
-    expect(line['outcome'], 'not-run');
-    expect(line['reason'], isNotEmpty);
-    expect(run.exit, 0);
-  });
+      final line = run.lines.single;
+      expect(line['outcome'], 'not-run');
+      expect(line['reason'], isNotEmpty);
+      expect(run.exit, 0);
+    },
+  );
 
   test('U22 the script stops at the first red gate', () async {
     final run = await runGates('bad|false\nafter|true');

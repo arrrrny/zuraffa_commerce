@@ -1,18 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
-import 'package:zuraffa_commerce/testing.dart';
 
 void main() {
-  test('U14 the leak detector catches a deliberately leaked subscription', () async {
-    final detector = ZfaSignalLeakDetector();
-    final leaked = Object(); // still strongly held below: a leaked subscription
-    detector.watch(leaked);
+  test(
+    'U14 the leak detector catches a deliberately leaked subscription',
+    () async {
+      final detector = ZfaSignalLeakDetector();
+      final leaked =
+          Object(); // still strongly held below: a leaked subscription
+      detector.watch(leaked);
 
-    final report = await detector.verify(() async {});
+      final report = await detector.verify(() async {});
 
-    expect(report.watchedCount, 1);
-    expect(report.retained, contains(0));
-  });
+      expect(report.watchedCount, 1);
+      expect(report.retained, contains(0));
+    },
+  );
 
   test('U14 an unwatched node is not reported', () async {
     final detector = ZfaSignalLeakDetector();

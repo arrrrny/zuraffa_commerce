@@ -78,8 +78,7 @@ void main() {
       );
     });
 
-    test('U22 an unknown tenant id fails with a typed validation failure',
-        () {
+    test('U22 an unknown tenant id fails with a typed validation failure', () {
       final service = serviceOn(rootStore());
 
       final result = service.switchTo('ghost');

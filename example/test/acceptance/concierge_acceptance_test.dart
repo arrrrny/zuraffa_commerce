@@ -43,8 +43,7 @@ void main() {
   );
 
   group('concierge acceptance', () {
-    test('A1 the concierge proposes only in-stock matches under the limit',
-        () {
+    test('A1 the concierge proposes only in-stock matches under the limit', () {
       final matches = concierge().search(
         catalog: [
           product('s1', 'Trail Shoe'),
@@ -68,15 +67,17 @@ void main() {
       expect(cart, ['s1']);
     });
 
-    test('A3 a rejected proposal leaves the cart unchanged and is recorded',
-        () async {
-      final service = concierge();
-      final proposed = await service.proposeAdd(product('s1', 'Trail Shoe'));
+    test(
+      'A3 a rejected proposal leaves the cart unchanged and is recorded',
+      () async {
+        final service = concierge();
+        final proposed = await service.proposeAdd(product('s1', 'Trail Shoe'));
 
-      await service.approvals.reject(proposed.valueOrNull!.toolCallId);
+        await service.approvals.reject(proposed.valueOrNull!.toolCallId);
 
-      expect(cart, isEmpty);
-      expect(transcript.last, contains('rejected'));
-    });
+        expect(cart, isEmpty);
+        expect(transcript.last, contains('rejected'));
+      },
+    );
   });
 }

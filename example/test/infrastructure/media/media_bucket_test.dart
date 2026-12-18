@@ -64,7 +64,10 @@ void main() {
       final downloaded = await bucket.download(ref);
 
       expect(downloaded.errorOrNull, isNotNull);
-      expect((await bucket.list('gallery', ownerTenantId: 'shopper')).valueOrNull, isEmpty);
+      expect(
+        (await bucket.list('gallery', ownerTenantId: 'shopper')).valueOrNull,
+        isEmpty,
+      );
     });
 
     test('U36 objects are scoped to the owning tenant', () async {

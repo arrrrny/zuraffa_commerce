@@ -50,7 +50,10 @@ void main() {
       store: TenantStore(root).scopeFor('shopper'),
       descriptor: CartLine.descriptor,
     );
-    final guestCart = <CartLine>[line('guest', 'v1', 2), line('guest', 'v2', 1)];
+    final guestCart = <CartLine>[
+      line('guest', 'v1', 2),
+      line('guest', 'v2', 1),
+    ];
 
     await app.session.signIn(customerId: 'cust-1', restoreToken: 'tok-1');
     final first = await app.merge.merge(
@@ -67,10 +70,10 @@ void main() {
     guestCart.clear();
 
     expect(guestCart, isEmpty);
-    expect(
-      (await cartStore.readAll()).valueOrNull!.map((l) => l.variantKey),
-      ['v1', 'v2'],
-    );
+    expect((await cartStore.readAll()).valueOrNull!.map((l) => l.variantKey), [
+      'v1',
+      'v2',
+    ]);
 
     // A repeat sign-in retries the same merge: nothing changes.
     final repeat = await app.merge.merge(

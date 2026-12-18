@@ -54,9 +54,7 @@ final class SupportChat {
         );
         if (matches.isEmpty) {
           return Err(
-            AppFailure.notFound(
-              message: 'no message $messageId in $threadId',
-            ),
+            AppFailure.notFound(message: 'no message $messageId in $threadId'),
           );
         }
         final message = matches.first;

@@ -91,10 +91,7 @@ void main() {
 
     final uploaded = await bucket.upload(asset('k1'), [1, 2]);
     final drained = await outbox.drain((record) async {
-      final result = await bucket.upload(
-        asset(record.recordId),
-        <int>[1, 2],
-      );
+      final result = await bucket.upload(asset(record.recordId), <int>[1, 2]);
       if (result.errorOrNull case final failure?) throw failure;
     });
 

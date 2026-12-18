@@ -54,9 +54,7 @@ final class ToolApprovalService {
         return Err(failure);
       case Ok(:final value):
         if (value == null) {
-          return Err(
-            AppFailure.notFound(message: 'no tool call $toolCallId'),
-          );
+          return Err(AppFailure.notFound(message: 'no tool call $toolCallId'));
         }
         if (value.state != 'proposed') return Ok(value);
         final sku = _skuOf(value.argumentsJson);
@@ -99,9 +97,7 @@ final class ToolApprovalService {
         return Err(failure);
       case Ok(:final value):
         if (value == null) {
-          return Err(
-            AppFailure.notFound(message: 'no tool call $toolCallId'),
-          );
+          return Err(AppFailure.notFound(message: 'no tool call $toolCallId'));
         }
         if (value.state != 'proposed') return Ok(value);
         final rejected = value.copyWith(state: 'rejected');
