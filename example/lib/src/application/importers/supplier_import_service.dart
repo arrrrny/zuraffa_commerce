@@ -1,6 +1,6 @@
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
-import 'package:zuraffa_html_to_markdown_ffi/zuraffa_html_to_markdown_ffi.dart';
+import 'package:zuraffa_commerce/native.dart';
 
 /// Converts supplier HTML to sanitized Markdown, the sanitizer running on the
 /// compute pool rather than the UI isolate.

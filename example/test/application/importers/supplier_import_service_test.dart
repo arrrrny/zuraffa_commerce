@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/importers/supplier_import_service.dart';
-import 'package:zuraffa_html_to_markdown_ffi/zuraffa_html_to_markdown_ffi.dart';
+import 'package:zuraffa_commerce/native.dart';
 
 final class _RecordingPool implements ZfaComputePool {
   int runs = 0;

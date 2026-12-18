@@ -1,16 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/pricing/promo_engine.dart';
 
 final class _HangingSandbox implements RuleSandboxPort {
+  final Completer<Result<int, AppFailure>> _pending =
+      Completer<Result<int, AppFailure>>();
+
+  Completer<Result<int, AppFailure>> get pending => _pending;
+
   @override
   Future<Result<int, AppFailure>> evaluate(
     String source,
     Map<String, int> inputs,
-  ) => Future<Result<int, AppFailure>>.delayed(
-    const Duration(days: 1),
-    () => const Ok(0),
-  );
+  ) => _pending.future;
 }
 
 final class _RefusingSandbox implements RuleSandboxPort {
@@ -63,8 +67,9 @@ void main() {
 
     test('U32 a non-terminating rule is torn down at the bound with a typed '
         'timeout', () async {
+      final hanging = _HangingSandbox();
       final engine = PromoEngine(
-        sandbox: _HangingSandbox(),
+        sandbox: hanging,
         timeout: const Duration(milliseconds: 20),
       );
 
@@ -73,6 +78,7 @@ void main() {
         regionCode: 'US',
         subtotalMinor: 10000,
       );
+      hanging.pending.complete(const Ok(0));
 
       expect(outcome.errorOrNull, isA<AppFailure>());
       expect(outcome.errorOrNull?.message, contains('timeout'));

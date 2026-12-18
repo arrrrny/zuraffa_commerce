@@ -6,10 +6,8 @@ import 'package:zuraffa_commerce_example/src/application/importers/supplier_impo
 import 'package:zuraffa_commerce_example/src/application/pricing/promo_engine.dart';
 import 'package:zuraffa_commerce_example/src/application/scanning/scan_service.dart';
 import 'package:zuraffa_commerce_example/src/application/studio/studio_service.dart';
-import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/browser/price_match.dart';
-import 'package:zuraffa_commerce_example/src/infrastructure/media/media_bucket.dart';
-import 'package:zuraffa_html_to_markdown_ffi/zuraffa_html_to_markdown_ffi.dart';
+import 'package:zuraffa_commerce/native.dart';
 
 final class _TextOcr implements OcrEnginePort {
   _TextOcr(this.text);
@@ -25,20 +23,6 @@ final class _BrokenOcr implements OcrEnginePort {
   @override
   Future<Result<String, AppFailure>> extractText(List<int> image) async =>
       Err(AppFailure.unexpected(message: 'engine crashed'));
-}
-
-final class _InlinePool implements ZfaComputePool {
-  int runs = 0;
-
-  @override
-  Future<Result<O, AppFailure>> run<I, O>(
-    I input,
-    O Function(I) work, {
-    ZfaContext? context,
-  }) async {
-    runs++;
-    return Ok(work(input));
-  }
 }
 
 final class _EchoSandbox implements RuleSandboxPort {
@@ -94,7 +78,7 @@ void main() {
       () async {
     final service = SupplierImportService(
       converter: MockMarkdownConversionPort(),
-      pool: _InlinePool(),
+      pool: const InlineComputePool(),
     );
     const html = '<script>alert("x")</script><table><tr><td>Size 42</td></tr></table>';
 
@@ -103,7 +87,7 @@ void main() {
       converter: MockMarkdownConversionPort(
         scenario: MockMarkdownScenario.corruptBoundary,
       ),
-      pool: _InlinePool(),
+      pool: const InlineComputePool(),
     ).import(documentId: 'd1', html: html);
 
     expect(imported.valueOrNull?.markdown, contains('Size 42'));
