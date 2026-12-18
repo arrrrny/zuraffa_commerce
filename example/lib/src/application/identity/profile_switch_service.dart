@@ -18,7 +18,12 @@ final class ProfileSwitchService {
 
   Stream<ProfileTenant> get changes => _changes.stream;
 
-  ProfileTenant get active => _profiles[tenants.activeTenantId]!;
+  /// The profile of the active tenant, or null when the active tenant id has
+  /// no profile (it can come from persisted data or [TenantStore.activate]).
+  ProfileTenant? get active => _profiles[tenants.activeTenantId];
+
+  /// Closes the change stream; call from the owner's lifecycle.
+  void dispose() => _changes.close();
 
   Result<ProfileTenant, AppFailure> switchTo(String tenantId) {
     final target = _profiles[tenantId];

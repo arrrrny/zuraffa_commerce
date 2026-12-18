@@ -101,10 +101,35 @@ final class CartMergeService {
       droppedVariantKeys: dropped,
       outcome: 'merged',
     );
-    final written = await _journal.upsert(record);
+    // The journal write is a compare-and-set, so the check above and this
+    // write are atomic even across service instances sharing the journal.
+    final written = await _journal.compareAndSet(
+      guestSessionId,
+      (current) => current == null,
+      (_) => record,
+    );
     switch (written) {
       case Err(:final failure):
         return Err(failure);
+      case Ok(value: null):
+        // Another writer committed the merge between our read and write.
+        final existing = await _journal.read(guestSessionId);
+        switch (existing) {
+          case Err(:final failure):
+            return Err(failure);
+          case Ok(:final value):
+            if (value == null) {
+              return Err(
+                AppFailure.storage(
+                  message: 'cart merge journal lost $guestSessionId',
+                ),
+              );
+            }
+            return Ok((
+              merged: customerLines,
+              record: value.copyWith(outcome: 'alreadyMerged'),
+            ));
+        }
       case Ok():
     }
     return Ok((merged: byVariant.values.toList(), record: record));

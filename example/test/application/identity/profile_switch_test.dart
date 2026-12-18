@@ -33,6 +33,14 @@ void main() {
       await sub.cancel();
     });
 
+    test('U19b dispose closes the change stream', () async {
+      final service = serviceOn(rootStore());
+
+      service.dispose();
+
+      await expectLater(service.changes, emitsDone);
+    });
+
     test('U20 switching to the active tenant emits nothing', () async {
       final service = serviceOn(rootStore());
       final changes = <ProfileTenant>[];

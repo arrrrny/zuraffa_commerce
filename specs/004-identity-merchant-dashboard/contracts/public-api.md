@@ -9,65 +9,104 @@ The `zuraffa_commerce` public surface must not change for this feature: the barr
 Every method returns `Future<Result<T, AppFailure>>` or a typed value; no port throws.
 
 ```text
-AuthGateway
-  signIn({required String email}) -> Result<CustomerSession, AppFailure>
-  signOut() -> Result<void, AppFailure>
-  restore() -> Result<CustomerSession?, AppFailure>
+ShopperSessionService
+  signIn({required String customerId, required String restoreToken,
+          String tenantId = 'shopper', DateTime? at})
+    -> Future<Result<CustomerSession, AppFailure>>
+  signOut() -> Future<Result<void, AppFailure>>   // deletes the persisted session
+  restore() -> Future<Result<CustomerSession?, AppFailure>>
+  current -> CustomerSession?
 
 ProfileSwitchService
-  switchTo(String tenantId) -> Result<void, AppFailure>       // authorization checked
-  activeTenant() -> ProfileTenant
-  changes: Stream<ProfileTenant>
+  switchTo(String tenantId) -> Result<ProfileTenant, AppFailure>  // unknown tenant = typed Err
+  active -> ProfileTenant?                    // null when the active tenant has no profile
+  changes -> Stream<ProfileTenant>
+  dispose() -> void
 
 CartMergeService
-  mergeGuestCart(String guestSessionId) -> Result<CartMergeRecord, AppFailure>
+  merge({required String guestSessionId, required String customerId,
+         required DateTime now, required List<CartLine> guestLines,
+         required List<CartLine> customerLines,
+         required bool Function(String variantKey) variantExists})
+    -> Future<Result<({List<CartLine> merged, CartMergeRecord record}), AppFailure>>
+  serialized<T>(Future<T> Function() action) -> Future<T>
 
 MediaBucketPort
-  upload(MediaAsset asset, List<int> bytes) -> Result<MediaAsset, AppFailure>
-  download(String bucket, String objectKey) -> Result<List<int>, AppFailure>
-  list(String bucket, {String? prefix}) -> Result<List<String>, AppFailure>
+  upload(MediaAsset asset, List<int> bytes) -> Future<Result<MediaAsset, AppFailure>>
+  download(MediaAsset asset) -> Future<Result<List<int>, AppFailure>>
+  list(String bucket, {required String ownerTenantId, String? prefix})
+    -> Future<Result<List<String>, AppFailure>>
 
 PermissionGateway
-  ensure(PermissionCapability capability) -> Result<PermissionOutcome, AppFailure>
-  authorizeAdmin() -> Result<void, AppFailure>              // RBAC via zuraffa_permissions
+  ensure(String capability) -> Future<Result<String, AppFailure>>
+  authorizeAdmin() -> Result<void, AppFailure>   // RBAC via the active profile
 
-NotificationCenterPort
-  queue(NotificationKind kind, String targetRef, String title) -> Result<NotificationItem, AppFailure>
-  tap(String notificationId) -> Result<NotificationItem, AppFailure>   // idempotent
+NotificationCenter
+  queue({required String kind, required String targetRef, required String title,
+         DateTime? at}) -> Future<Result<NotificationItem, AppFailure>>
+  tap(String notificationId) -> Future<Result<NotificationItem, AppFailure>>
+  dismiss(String notificationId) -> Future<Result<NotificationItem, AppFailure>>
+  static locationFor(String kind, String targetRef) -> String
 
-SupportChatPort
-  send(String threadId, String body) -> Result<SupportMessage, AppFailure>
-  react(String threadId, String messageId, String emoji) -> Result<SupportMessage, AppFailure>
-  messages(String threadId) -> Stream<SupportMessage>
+SupportChat
+  send(String threadId, String body, {String authorRole = 'buyer'})
+    -> Future<Result<SupportMessage, AppFailure>>
+  react(String threadId, String messageId, String emoji)
+    -> Future<Result<SupportMessage, AppFailure>>
+  messagesFor(String threadId) -> Stream<SupportMessage>
 
 FilePickPort
-  pick(FilePickOptions options) -> Result<PickedFile?, AppFailure>
+  pick() -> Future<Result<({PickedFile file, List<int> bytes})?, AppFailure>>
 
 CatalogCsvImporter
-  import(String csv) -> Result<CsvImportReport, AppFailure>  // per-row errors, valid rows imported
+  import(String csv)
+    -> Future<Result<({int imported, List<({int row, String reason})> errors,
+                       List<String> conflicts}), AppFailure>>
 
-TelemetryPort
-  span(String name) -> SpanHandle                            // zuraffa_observability seam
-  exportDiagnostics() -> Result<DiagnosticExport, AppFailure>
+Telemetry
+  span(String name) -> SpanHandle
+  exportDiagnostics() -> DiagnosticExport     // redacted; never a Result
+  spans -> List<SpanRecord>
 
-DashboardServices
+DashboardService
   snapshot() -> DashboardSnapshot
-  toggleFlag(String flag) -> Result<bool, AppFailure>
+  toggleFlag(String flag) -> Future<Result<bool, AppFailure>>
+
+InvoiceService
+  invoiceFor(String orderId, {String tenantId = 'shopper'})
+    -> Future<Result<List<int>, AppFailure>>
+
+ReturnPhotoService
+  attach({required String orderId, required String claimId})
+    -> Future<Result<({MediaAsset? photo}), AppFailure>>
+
+MediaOutbox
+  enqueue(String operation, Map<String, Object?> payload) -> Future<ZfaWalRecord>
+  drain(Future<void> Function(ZfaWalRecord record) send)
+    -> Future<({int sent, AppFailure? lastFailure})>
+
+CheckoutJournal
+  enqueue(String intentName, Map<String, Object?> payload) -> Future<ZfaWalRecord>
+  replay(Future<void> Function(ZfaWalRecord record) run) -> Future<int>
 ```
 
 ## Typed failure map
 
 | Failure | AppFailure variant | Source |
 |---|---|---|
-| OS permission denied/blocked | `permissionDenied(capability)` | PermissionGateway |
-| Non-admin under shopper tenant | `unauthorized(requiredRole)` | ProfileSwitchService / authorizeAdmin |
-| Bucket unreachable, quota exceeded | `storage(operation, cause)` | MediaBucketPort |
-| GraphQL/network fake error | `transport(cause)` | vendure fake |
-| Malformed CSV row | `validation(rowNumber, reason)` | CatalogCsvImporter |
+| OS permission denied/blocked | `policyDenied` code `permission_denied` (`permissionDenied(capability)`) | PermissionGateway.ensure |
+| Non-admin under shopper tenant | `policyDenied` code `unauthorized` (`unauthorized(requiredRole)`) | PermissionGateway.authorizeAdmin |
+| Active tenant has no registered profile | `notFound` code `profile_missing` | PermissionGateway.authorizeAdmin |
+| Unknown tenant on switch | `boundaryViolation` naming the tenant | ProfileSwitchService.switchTo |
+| Session store failure | the store's typed `AppFailure` | ShopperSessionService |
+| Bucket unreachable | `storage` | MediaBucketPort |
+| Object missing from the bucket | `notFound` | MediaBucketPort.download |
+| Malformed CSV row | recorded in the import report's `errors`, not a failure | CatalogCsvImporter |
 | Missing variant during merge | recorded, not a failure (dropped) | CartMergeService |
 
 ## Store contracts
 
 - One `ZfaStore` namespace per `ProfileTenant.storeNamespace`.
 - WAL entries carry an idempotency key; replay must skip completed keys.
-- The outbox retains failed media operations and drains on success.
+- The outbox retains failed media operations, drains on success, and its drain
+  report carries the last failure that kept a record pending.

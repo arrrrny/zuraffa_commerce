@@ -69,15 +69,18 @@ void main() {
     });
 
     test('U30 completed entries are never re-executed', () async {
-      await enqueue('a');
-      final completed = <String>{};
+      // The U29 crash shape: the side effect landed and was recorded, but the
+      // WAL commit marker never did.
+      final pending = await enqueue('a');
+      final completed = <String>{pending.recordId};
       final service = CheckoutJournal(journal: journal, completed: completed);
-      await service.replay((record) async => completed.add(record.recordId));
 
-      var reruns = 0;
-      await service.replay((_) async => reruns++);
+      var runs = 0;
+      final executed = await service.replay((_) async => runs++);
 
-      expect(reruns, 0);
+      expect(runs, 0);
+      expect(executed, 0);
+      expect(await journal.readUncommitted(), isEmpty);
     });
   });
 
@@ -90,11 +93,14 @@ void main() {
       final failed = await outbox.drain(
         (_) async => throw StateError('bucket down'),
       );
-      expect(failed, 0);
+      expect(failed.sent, 0);
+      expect(failed.lastFailure, isA<AppFailure>());
+      expect(failed.lastFailure?.message, contains('bucket down'));
       expect(await journal.readUncommitted(), hasLength(1));
 
       final drained = await outbox.drain((_) async {});
-      expect(drained, 1);
+      expect(drained.sent, 1);
+      expect(drained.lastFailure, isNull);
       expect(await journal.readUncommitted(), isEmpty);
     });
   });

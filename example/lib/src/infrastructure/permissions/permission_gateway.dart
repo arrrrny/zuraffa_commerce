@@ -42,8 +42,23 @@ final class PermissionGateway {
   }
 
   /// Succeeds only under the store-admin profile.
-  Result<void, AppFailure> authorizeAdmin() =>
-      profiles.active.role == 'storeAdmin'
-      ? const Ok<void, AppFailure>(null)
-      : Err(unauthorized('storeAdmin'));
+  ///
+  /// An active tenant with no registered profile is a typed failure, never a
+  /// bare `StateError` from a force-unwrap.
+  Result<void, AppFailure> authorizeAdmin() {
+    final active = profiles.active;
+    if (active == null) {
+      return Err(
+        AppFailure.notFound(
+          message:
+              'no profile for active tenant: '
+              '${profiles.tenants.activeTenantId}',
+          code: 'profile_missing',
+        ),
+      );
+    }
+    return active.role == 'storeAdmin'
+        ? const Ok<void, AppFailure>(null)
+        : Err(unauthorized('storeAdmin'));
+  }
 }

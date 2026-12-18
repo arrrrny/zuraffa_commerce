@@ -82,6 +82,11 @@ void main() {
       final kept = await cart.readAll();
       expect(kept.valueOrNull, hasLength(1));
       expect(service.current, isNull);
+      final restarted = ShopperSessionService(
+        sessions: sessionsOn(root),
+        tenants: TenantStore(root),
+      );
+      expect((await restarted.restore()).valueOrNull, isNull);
     });
 
     test('U17 restore with no stored session returns empty, not an error',

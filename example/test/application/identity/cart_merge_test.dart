@@ -95,6 +95,23 @@ void main() {
       expect((await journal.read('guest-1')).valueOrNull, isNotNull);
     });
 
+    test('U11b two services sharing the journal merge a guest session once',
+        () async {
+      final journal = journalOn(journalStore());
+      final first = CartMergeService(journal);
+      final second = CartMergeService(journal);
+
+      final outcomes = await Future.wait([
+        merge(first, guest: [line('g', 'v1', 1)]),
+        merge(second, guest: [line('g', 'v1', 1)]),
+      ]);
+
+      expect(
+        outcomes.map((out) => out.record.outcome),
+        unorderedEquals(['merged', 'alreadyMerged']),
+      );
+    });
+
     test('U12 an empty guest cart reports noGuestCart and writes no record',
         () async {
       final journal = journalOn(journalStore());

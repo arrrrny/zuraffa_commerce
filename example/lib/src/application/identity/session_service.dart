@@ -69,7 +69,17 @@ final class ShopperSessionService {
   }
 
   /// Clears the active session; tenant data is untouched.
+  ///
+  /// The persisted session (including its restore token) is deleted first, so
+  /// a later [restore] cannot sign the customer back in. A store failure is
+  /// returned typed and leaves the session in place.
   Future<Result<void, AppFailure>> signOut() async {
+    final removed = await sessions.delete(sessionKey);
+    switch (removed) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok():
+    }
     _current = null;
     tenants.activate(tenants.guestTenantId);
     return const Ok<void, AppFailure>(null);

@@ -16,7 +16,7 @@ Archetypes are Zorphy-generated under `example/lib/src/domain/<entity>/` (identi
 - `tenantId: String` (`shopper` | `admin`)
 - `displayName: String`
 - `storeNamespace: String` (isolated `ZfaStore` namespace)
-- `role: ProfileRole` (enum: shopper, storeAdmin)
+- `role: String` (vocabulary: shopper, storeAdmin, support)
 - Invariants: namespaces are unique per tenant; no record is readable under two tenants.
 
 ### CartMergeRecord [guestSessionId]
@@ -25,7 +25,7 @@ Archetypes are Zorphy-generated under `example/lib/src/domain/<entity>/` (identi
 - `mergedAt: DateTime`
 - `mergedLineCount: int`
 - `droppedVariantKeys: List<String>`
-- `outcome: MergeOutcome` (enum: merged, noGuestCart, alreadyMerged)
+- `outcome: String` (vocabulary: merged, noGuestCart, alreadyMerged)
 - Invariants: at most one record per guest session (idempotency key for the merge).
 
 ### MediaAsset [bucket, objectKey]
@@ -34,12 +34,12 @@ Archetypes are Zorphy-generated under `example/lib/src/domain/<entity>/` (identi
 - `contentType: String`
 - `checksum: String`
 - `ownerTenantId: String`
-- `kind: MediaKind` (enum: galleryImage, returnClaimPhoto, invoicePdf)
+- `kind: String` (vocabulary: galleryImage, returnClaimPhoto, invoicePdf)
 - Invariants: checksum matches the stored bytes; objects never cross tenants.
 
 ### NotificationItem [notificationId]
 - `notificationId: String`
-- `kind: NotificationKind` (enum: shipment, backInStock)
+- `kind: String` (vocabulary: shipment, backInStock)
 - `targetRef: String` (orderId or product slug)
 - `title: String`
 - `createdAt: DateTime`
@@ -50,7 +50,7 @@ Archetypes are Zorphy-generated under `example/lib/src/domain/<entity>/` (identi
 ### SupportMessage [threadId, messageId]
 - `threadId: String`
 - `messageId: String`
-- `authorRole: ProfileRole` (buyer | support)
+- `sender: String` (buyer | support)
 - `body: String`
 - `sentAt: DateTime`
 - `reactions: List<String>`
@@ -59,7 +59,7 @@ Archetypes are Zorphy-generated under `example/lib/src/domain/<entity>/` (identi
 ### DashboardSnapshot [snapshotId]
 - `snapshotId: String`
 - `capturedAt: DateTime`
-- `featureFlags: Map<String, bool>`
+- `featureFlags: List<String>` (enabled flag names)
 - `appVersionGate: String` (allowed | updateRequired | blocked)
 - `circuitBreakerState: String`
 - `connectivity: String` (online | offline)
@@ -94,14 +94,17 @@ Archetypes are Zorphy-generated under `example/lib/src/domain/<entity>/` (identi
 - `ToggleFeatureFlagIntent` (flag)
 - `ExportDiagnosticsIntent`
 
-## Enums
+## String vocabularies
 
-- `ProfileRole`: shopper, storeAdmin, support
-- `MergeOutcome`: merged, noGuestCart, alreadyMerged
-- `MediaKind`: galleryImage, returnClaimPhoto, invoicePdf
-- `NotificationKind`: shipment, backInStock
-- `PermissionCapability`: camera, photos, notifications
-- `PermissionOutcome`: granted, denied, blocked
+The shipped entities carry these as `String` fields - no Dart enum exists in
+this slice - and the values below are the documented vocabulary.
+
+- `ProfileTenant.role`: shopper, storeAdmin, support
+- `CartMergeRecord.outcome`: merged, noGuestCart, alreadyMerged
+- `MediaAsset.kind`: galleryImage, returnClaimPhoto, invoicePdf
+- `NotificationItem.kind`: shipment, backInStock
+- `PermissionGateway.ensure` capability: camera, photos, notifications
+- `PermissionGateway.ensure` outcome: granted, denied, blocked
 
 ## Relationships
 

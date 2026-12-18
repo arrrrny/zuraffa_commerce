@@ -86,6 +86,20 @@ void main() {
       }
     });
 
+    test('U27b authorizeAdmin with an unknown active tenant is a typed '
+        'failure', () {
+      final profiles = profilesOn();
+      profiles.tenants.activate('ghost');
+      final gateway = PermissionGateway(
+        dialogs: _ScriptedDialogs(['granted']),
+        profiles: profiles,
+      );
+
+      final result = gateway.authorizeAdmin();
+
+      expect(result.errorOrNull?.code, 'profile_missing');
+    });
+
     test('U27 authorizeAdmin under shopper returns unauthorized', () {
       final gateway = PermissionGateway(
         dialogs: _ScriptedDialogs(['granted']),
