@@ -35,3 +35,11 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (four behaviors, one red run)
 - note: the native WASM runtime stays behind the port (platform packages); the engine's arithmetic and timeout wrapper are the tested behavior
+
+## Cycle 4: U39-U41 console commands (slice)
+
+- test: `example/test/application/console/console_commands_test.dart` (new, 3 tests)
+- red: first run failed to load (`Order` collided with vendure's `Order`; hidden from the commerce import); then `+0 -3` with `UnimplementedError`
+- green: `ConsoleCommands` lists `"<orderId> <amountMinor> <currency>"` per stored order, toggles a flag through the shared service, and reports queue depths from the stores with a typed failure on error; `+3: All tests passed!`
+- refactor: none
+- deviation: slice cycle (three behaviors, one valid red after one invalid compile red)

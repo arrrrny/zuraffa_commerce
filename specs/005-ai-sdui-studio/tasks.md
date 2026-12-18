@@ -123,8 +123,8 @@
 
 **Independent Test**: `dart test test/console/`
 
-- [ ] T042 [P] [US7] [U39] [U40] [U41] Failing tests for list-orders, toggle-flag and queue-depth commands in `test/console/console_commands_test.dart`
-- [ ] T043 [US7] [U39] [U40] [U41] Implement the command handlers over the shared composition in `lib/src/application/console/console_commands.dart`
+- [x] T042 [P] [US7] [U39] [U40] [U41] Failing tests for list-orders, toggle-flag and queue-depth commands in `test/console/console_commands_test.dart`
+- [x] T043 [US7] [U39] [U40] [U41] Implement the command handlers over the shared composition in `lib/src/application/console/console_commands.dart`
 - [ ] T044 [US7] [A19] [A20] [A21] Implement the CLI entry point in `bin/commerce_tui.dart`
 
 ---

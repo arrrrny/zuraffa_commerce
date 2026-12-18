@@ -131,9 +131,9 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                        | traces | kind    | state   | test |
 | --- | --------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U39 | Listing orders prints id and total per order                    | FR-010 | example | PENDING | |
-| U40 | Flipping a flag is visible to the shared service instance        | FR-010 | example | PENDING | |
-| U41 | Queue depths printed equal the stores' depths                   | SC-007, FR-010 | example | PENDING | |
+| U39 | Listing orders prints id and total per order                    | FR-010 | example | DONE | `example/test/application/console/console_commands_test.dart::listing orders prints id and total per order` |
+| U40 | Flipping a flag is visible to the shared service instance        | FR-010 | example | DONE | `example/test/application/console/console_commands_test.dart::flipping a flag is visible to the shared service instance` |
+| U41 | Queue depths printed equal the stores' depths                   | SC-007, FR-010 | example | DONE | `example/test/application/console/console_commands_test.dart::queue depths printed equal the stores' depths` |
 
 ### `lib/src/infrastructure/browser/price_match.dart`
 
