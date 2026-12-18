@@ -127,3 +127,12 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (four behaviors, one red run)
 - note: composite-key lookup matches on threadId/messageId via `readAll` until the descriptor's encoded key is used directly
+
+## Cycle 12: U47-U50 CSV catalog import (slice)
+
+- test: `example/test/infrastructure/files/catalog_csv_importer_test.dart` (new, 4 tests)
+- red: `+0 -4` (stub threw `UnimplementedError`)
+- green: `CatalogCsvImporter.import` parses `sku,title,brand,category,handle`, reports bad rows with their 1-based row number, upserts valid rows (composite principal key `[sellerId, sku]` makes a duplicate row replace the earlier one), tracks conflicts, and treats an empty document as a no-op; `+4: All tests passed!`
+- suite after: `flutter test` -> 137 passed
+- refactor: none
+- deviation: slice cycle (four behaviors, one red run)

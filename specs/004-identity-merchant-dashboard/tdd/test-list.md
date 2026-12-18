@@ -147,10 +147,10 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                                  | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U47 | Valid rows are imported                                                   | FR-011 | example | PENDING | |
-| U48 | A malformed row is reported with its row number and the rest still import | FR-011 | example | PENDING | |
-| U49 | A duplicated SKU resolves last-row-wins and reports the conflict          | FR-011 | example | PENDING | |
-| U50 | An empty CSV imports nothing and reports no errors                         | FR-011 | example | PENDING | |
+| U47 | Valid rows are imported                                                   | FR-011 | example | DONE | `example/test/infrastructure/files/catalog_csv_importer_test.dart::valid rows are imported` |
+| U48 | A malformed row is reported with its row number and the rest still import | FR-011 | example | DONE | `example/test/infrastructure/files/catalog_csv_importer_test.dart::a malformed row is reported with its row number and the rest still import` |
+| U49 | A duplicated SKU resolves last-row-wins and reports the conflict          | FR-011 | example | DONE | `example/test/infrastructure/files/catalog_csv_importer_test.dart::a duplicated SKU resolves last-row-wins and reports the conflict` |
+| U50 | An empty CSV imports nothing and reports no errors                         | FR-011 | example | DONE | `example/test/infrastructure/files/catalog_csv_importer_test.dart::an empty CSV imports nothing and reports no errors` |
 
 ### `lib/src/application/media/return_photo_service.dart`
 
