@@ -139,8 +139,8 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                       | traces | kind    | state   | test |
 | --- | -------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U42 | The competitor price is deterministic                          | FR-011 | example | PENDING | |
-| U43 | An agent failure is a typed transport failure                   | FR-012 | example | PENDING | |
+| U42 | The competitor price is deterministic                          | FR-011 | example | DONE | `example/test/infrastructure/browser/price_match_test.dart::the competitor price is deterministic` |
+| U43 | An agent failure is a typed transport failure                   | FR-012 | example | DONE | `example/test/infrastructure/browser/price_match_test.dart::an agent failure is a typed transport failure` |
 
 ### `lib/src/infrastructure/telemetry/telemetry.dart`
 

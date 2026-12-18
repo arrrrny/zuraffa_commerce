@@ -135,8 +135,8 @@
 
 **Independent Test**: `flutter test test/infrastructure/browser/price_match_test.dart`
 
-- [ ] T045 [P] [US8] [U42] [U43] Failing tests for a deterministic competitor price and a typed failure in `test/infrastructure/browser/price_match_test.dart`
-- [ ] T046 [US8] [U42] [U43] [A22] [A23] Implement the price-match adapter over `CommerceBrowserAgentPort` in `lib/src/infrastructure/browser/price_match.dart`
+- [x] T045 [P] [US8] [U42] [U43] Failing tests for a deterministic competitor price and a typed failure in `test/infrastructure/browser/price_match_test.dart`
+- [x] T046 [US8] [U42] [U43] [A22] [A23] Implement the price-match adapter over `CommerceBrowserAgentPort` in `lib/src/infrastructure/browser/price_match.dart`
 
 ---
 

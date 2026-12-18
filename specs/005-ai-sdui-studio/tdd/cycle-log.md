@@ -43,3 +43,12 @@ existed and failed before the implementation.
 - green: `ConsoleCommands` lists `"<orderId> <amountMinor> <currency>"` per stored order, toggles a flag through the shared service, and reports queue depths from the stores with a typed failure on error; `+3: All tests passed!`
 - refactor: none
 - deviation: slice cycle (three behaviors, one valid red after one invalid compile red)
+
+## Cycle 5: U42-U43 browser price match (slice)
+
+- test: `example/test/infrastructure/browser/price_match_test.dart` (new, 2 tests)
+- red: `+0 -2` (stub threw `UnimplementedError`)
+- green: `PriceMatchService.competitorPrice` reads through the ZC-001 `CommerceBrowserAgentPort`, returns the observed price, maps a missing observation to a typed `notFound`, and forwards agent failures; `+2: All tests passed!`
+- refactor: none
+- deviation: slice cycle (two behaviors, one red run)
+- note: reuses the existing five-state commerce mock - no new browser surface
