@@ -10,6 +10,20 @@ void main() {
       ? 'set VENDURE_ENDPOINT and VENDURE_API_KEY to run the live Vendure checks'
       : null;
 
+  /// Retries the origin's transient 502s (the site's proxy flaps). Anything
+  /// else is returned as-is, so a real failure still fails the test.
+  Future<Result<T, AppFailure>> retryOnFlake<T>(
+    Future<Result<T, AppFailure>> Function() send,
+  ) async {
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final result = await send();
+      final failure = result.errorOrNull;
+      if (failure is NetworkFailure && failure.statusCode == 502) continue;
+      return result;
+    }
+    return send();
+  }
+
   group('live Vendure', () {
     test('the Shop API answers the active channel', () async {
       final transport = HttpGraphqlTransport(
@@ -29,7 +43,7 @@ void main() {
       await transport.close();
 
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-      expect(result.valueOrNull?.data?['activeChannel'], isA<Map>());
+      expect(result.valueOrNull?.data?['activeChannel'], isA<Map<String, Object?>>());
     }, skip: skip);
 
     test('products paginate through the shop API', () async {
@@ -51,7 +65,7 @@ void main() {
 
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
       final products = result.valueOrNull?.data?['products'];
-      expect(products, isA<Map>());
+      expect(products, isA<Map<String, Object?>>());
     }, skip: skip);
 
     test('a variable-driven product lookup answers a product', () async {
@@ -68,23 +82,25 @@ void main() {
         context: ZfaContext.root(),
       );
       final slug =
-          ((listing.valueOrNull?.data?['products'] as Map?)?['items']
+          ((listing.valueOrNull?.data?['products'] as Map<String, Object?>?)?['items']
                   as List?)
-              ?.cast<Map>()
+              ?.cast<Map<String, Object?>>()
               .first['slug']
               as String?;
-      final result = await transport.send(
-        GraphqlRequest(
-          document: r'query($slug: String!) { product(slug: $slug) { name } }',
-          variables: <String, Object?>{'slug': slug},
+      final result = await retryOnFlake(
+        () => transport.send(
+          GraphqlRequest(
+            document: r'query($slug: String!) { product(slug: $slug) { name } }',
+            variables: <String, Object?>{'slug': slug},
+          ),
+          context: ZfaContext.root(),
         ),
-        context: ZfaContext.root(),
       );
       await transport.close();
 
       expect(slug, isNotNull);
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-      expect(result.valueOrNull?.data?['product'], isA<Map>());
+      expect(result.valueOrNull?.data?['product'], isA<Map<String, Object?>>());
     }, skip: skip);
 
     test('a cart mutation creates an active order with a line', () async {
@@ -102,11 +118,11 @@ void main() {
         context: ZfaContext.root(),
       );
       final variantId =
-          (((listing.valueOrNull?.data?['products'] as Map?)?['items']
+          (((listing.valueOrNull?.data?['products'] as Map<String, Object?>?)?['items']
                           as List?)
-                      ?.cast<Map>()
+                      ?.cast<Map<String, Object?>>()
                       .first['variants'] as List?)
-              ?.cast<Map>()
+              ?.cast<Map<String, Object?>>()
               .first['id']
           as String?;
       final result = await transport.send(
@@ -120,9 +136,13 @@ void main() {
 
       expect(variantId, isNotNull);
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-      expect(result.valueOrNull?.data?['addItemToOrder'], isA<Map>());
+      expect(result.valueOrNull?.data?['addItemToOrder'], isA<Map<String, Object?>>());
     }, skip: skip);
 
+    // adjustOrderLine/removeOrderLine act on the session's active order. The
+    // raw transport keeps no session (dart:io has no cookie jar), and replaying
+    // the response token and Set-Cookie did not restore it - the session-aware
+    // client (VendureSessionInterceptor) is required. Tracked in issue #22.
     test('an invalid field answers an errors envelope, not a crash', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
@@ -165,7 +185,7 @@ void main() {
       await transport.close();
 
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-      expect(result.valueOrNull?.data?['collections'], isA<Map>());
+      expect(result.valueOrNull?.data?['collections'], isA<Map<String, Object?>>());
     }, skip: skip);
 
     test('the active channel exposes its currency codes', () async {
@@ -186,10 +206,10 @@ void main() {
 
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
       expect(
-        (result.valueOrNull?.data?['activeChannel'] as Map?)?[
+        (result.valueOrNull?.data?['activeChannel'] as Map<String, Object?>?)?[
           'availableCurrencyCodes'
         ],
-        isA<List>(),
+        isA<List<Object?>>(),
       );
     }, skip: skip);
 
@@ -211,7 +231,7 @@ void main() {
       await transport.close();
 
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-      expect(result.valueOrNull?.data?['search'], isA<Map>());
+      expect(result.valueOrNull?.data?['search'], isA<Map<String, Object?>>());
     }, skip: skip);
 
     test('facets list through the shop API', () async {
@@ -231,7 +251,7 @@ void main() {
       await transport.close();
 
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-      expect(result.valueOrNull?.data?['facets'], isA<Map>());
+      expect(result.valueOrNull?.data?['facets'], isA<Map<String, Object?>>());
     }, skip: skip);
   });
 }
