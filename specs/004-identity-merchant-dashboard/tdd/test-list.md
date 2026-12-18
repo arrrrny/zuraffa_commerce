@@ -35,8 +35,8 @@ One per acceptance scenario in `spec.md` (US1: 4, US2: 3, US3: 4, US4: 5, US5: 5
 | A17 | Toggling a flag changes the affected surface in-session (US5 s1)                                    | SC-005, FR-013 | example | DONE | `example/test/acceptance/identity_acceptance_test.dart::toggling a flag changes the affected surface in-session` |
 | A18 | The dashboard banner reflects offline connectivity and breaker state (US5 s2)                       | SC-005, FR-013 | example | PENDING | |
 | A19 | Dashboard counters match the WAL and outbox stores (US5 s3)                                         | SC-005, FR-013 | example | PENDING | |
-| A20 | A diagnostic export redacts the email but keeps order ids and SKUs (US5 s4)                         | SC-006, FR-014 | example | PENDING | |
-| A21 | A catalog fetch and a checkout each emit a span with a status (US5 s5)                              | FR-014 | example | PENDING | |
+| A20 | A diagnostic export redacts the email but keeps order ids and SKUs (US5 s4)                         | SC-006, FR-014 | example | DONE | `example/test/acceptance/operations_acceptance_test.dart::a diagnostic export redacts the email but keeps order ids and SKUs` |
+| A21 | A catalog fetch and a checkout each emit a span with a status (US5 s5)                              | FR-014 | example | DONE | `example/test/acceptance/operations_acceptance_test.dart::a catalog fetch and a checkout each emit a span with a status` |
 
 ## Inner loop: unit behaviors
 
