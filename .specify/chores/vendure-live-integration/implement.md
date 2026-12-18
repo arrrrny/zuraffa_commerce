@@ -20,7 +20,7 @@ Built the Vendure conformance suite: a local fake Shop API server driving the re
 
 ## Verification
 
-- Commands run: `flutter test test/vendure/` → 37 passed, 9 skipped (live, without their env vars); each file green.
+- Commands run: `flutter test test/vendure/` → 38 passed, 9 skipped (live, without their env vars); each file green.
 - Manual checks: the fake server's recorded requests assert the real header/path/document.
 
 ## Deviations from Assessment
@@ -42,7 +42,7 @@ Built the Vendure conformance suite: a local fake Shop API server driving the re
 ## Final live tally
 
 - `flutter test test/vendure/live_vendure_test.dart` with `VENDURE_ENDPOINT`/`VENDURE_API_KEY` -> **5 passed**: active channel, product pagination, variable-driven product lookup, a real cart mutation (`addItemToOrder`), and the invalid-field error envelope (Vendure answers it as a non-2xx the transport maps to a typed failure - the assertion now accepts either form).
-- Offline suite on this branch: 37 passed, 9 skipped (live tests skip without the env vars).
+- Offline suite on this branch: 38 passed, 9 skipped (live tests skip without the env vars).
 
 ## Additional misfire
 
@@ -54,6 +54,6 @@ Built the Vendure conformance suite: a local fake Shop API server driving the re
 
 ## Final Vendure suite tally
 
-- `flutter test test/vendure/ --timeout 90s` -> **37 passed, 9 skipped** (the skips are the env-gated live tests).
+- `flutter test test/vendure/ --timeout 90s` -> **38 passed, 9 skipped** (the skips are the env-gated live tests).
 - Live with the key: **9 passed** against `https://commerce.zuraffa.com/shop-api`.
 - Open gaps tracked in GitHub: #20 (admin-api authorization) and #22 (facade cart mutations, with the session-continuity evidence).
