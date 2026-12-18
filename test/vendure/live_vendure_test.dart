@@ -259,5 +259,27 @@ void main() {
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
       expect(result.valueOrNull?.data?['facets'], isA<Map<String, Object?>>());
     }, skip: skip);
+
+    test('countries list through the shop API', () async {
+      final transport = HttpGraphqlTransport(
+        endpoint: Uri.parse(endpoint!),
+        defaultHeaders: <String, String>{
+          'authorization': 'Bearer $apiKey',
+        },
+      );
+
+      final result = await transport.send(
+        const GraphqlRequest(
+          document: '{ availableCountries { code name } }',
+        ),
+        context: ZfaContext.root(),
+      );
+      await transport.close();
+
+      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+      final countries = result.valueOrNull?.data?['availableCountries'] as List?;
+      expect(countries, isNotEmpty);
+      expect((countries!.first as Map)['code'], isA<String>());
+    }, skip: skip);
   });
 }
