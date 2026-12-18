@@ -29,7 +29,13 @@ LIST
 )
       ;;
     --release-preconditions)
-      steps='version-match|echo "pubspec version check"'
+      version=$(sed -n 's/^version: //p' pubspec.yaml)
+      steps=$(cat <<LIST
+version-match|test "$version" = "$(sed -n 's/^version: //p' example/pubspec.yaml)"
+clean-tree|test -z "$(git status --porcelain)"
+tag-absent|! git rev-parse -q --verify "refs/tags/$version"
+LIST
+)
       ;;
     *)
       steps=$(cat <<'LIST'
