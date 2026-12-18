@@ -22,6 +22,7 @@ that should remove it. Upstream issues are linked where one exists.
 | M14 | `zfa make repository:<Entity>` emits a relative import for an entity hosted by a dependency package (compile error), and `--check` cannot resolve path overrides in its sandbox | `zuraffa_codegen` ([#944](https://github.com/arrrrny/zuraffa_codegen/issues/944)) | The two generated imports were repointed at `package:zuraffa_commerce` and redundant imports removed; `dart analyze` is clean | When #944 lands, regenerate the files and drop the manual import fix |
 | M15 | `zorphy create` writes `part '<name>.g.dart'` while the builder emits `<name>.zorphy.dart` | `zorphy` ([#1171](https://github.com/arrrrny/zorphy/issues/1171)) | The part directive is corrected in each spec before `zorphy build` | When #1171 lands |
 | M16 | The plan names `UiScreenDocument` and a `UiNode` tree/diff, which do not exist in the current fleet API (`zuraffa_ui` 8.0.0-dev.45 exports `ZfaSlotNode` only) | `zuraffa_ui` / plan vocabulary | 003 SDUI behaviors (A1-A4, U1-U5) recorded blocked; no hand-written SDUI subsystem invented | When the SDUI document model ships |
+| M17 | `zci app-gate` runs `zfa audit`, but the installed `zfa` no longer has that command (the v8 CLI exposes `proof` and `verify` instead) | `zuraffa_ci` / `zuraffa` | The gate is recorded red at step 4 with this reason; later steps are inspected with `--skip audit`, never reported as a green gate | When `zuraffa_ci` updates its step list |
 
 ## Notes
 
