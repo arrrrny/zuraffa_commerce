@@ -187,3 +187,13 @@ existed and failed before the implementation.
   until a dedicated acceptance test asserts the full scenario.
 - test-after waiver: the UI had to exist before its widget test could be written;
   the assertions are exact (text and switch state), so they are meaningful guards.
+
+## Acceptance slices: A1-A21
+
+- `identity_merge_acceptance_test.dart`: A1-A4 (guest-cart merge journey, repeat merge, restart) - pass.
+- `persistence_media_acceptance_test.dart`: A8-A11 (exactly-once WAL replay, gallery round-trip, invoice PDF, unreachable bucket keeps the outbox op) - pass. A11 was re-pinned against the pool's improved `MediaDrainReport` type.
+- `platform_seams_acceptance_test.dart`: A13-A16 (notification routing, chat echo + reaction, CSV import, return photo) - pass. Needed `hide StoreProduct` because `zuraffa_purchase` re-exports a same-named type through `plugins.dart` (the known umbrella collision trap).
+- `operations_acceptance_test.dart`: A20-A21 (redacted export, span statuses) - pass.
+- `merchant_ops_acceptance_test.dart`: A5-A7 (namespace isolation, single switch event with state restore, typed admin authorization) and A18-A19 (banner state, counters equal the WAL store) - pass.
+- widget journey (`identity_acceptance_test.dart`): A12 and A17 - pass.
+- result: every acceptance behavior A1-A21 is DONE with a named passing test.
