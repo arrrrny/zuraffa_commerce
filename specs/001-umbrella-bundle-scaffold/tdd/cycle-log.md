@@ -477,3 +477,14 @@ Not accepted, still open: the A12/A14/A15/A17/A19 criteria.
 - Composing the ROOT surfaced vendure-vs-plugins collisions (`Permission`, `Role*`,
   `Product*`); resolved under the documented first-owner rule and pinned.
 - root suite: 43 passed, 3 skipped; acceptance: 7 passed.
+
+## Temporary disable: zuraffa_tesseract (2026-12-18)
+
+- Why: its 8.x release is throttled upstream and was the only package without
+  an 8.x hosted version, blocking every clean-checkout resolution.
+- What: removed from `pubspec.yaml`, from `lib/native.dart` and from
+  `test/native_barrel_test.dart`.
+- Result: a clean-checkout `flutter pub get` (no local overrides) now succeeds
+  for the first time.
+- Follow-up: re-add the export, dependency and test symbols when tesseract
+  publishes 8.x (tracked in arrrrny/zuraffa_commerce#10 / #9).

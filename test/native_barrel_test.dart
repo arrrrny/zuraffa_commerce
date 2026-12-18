@@ -11,13 +11,12 @@ void main() {
       HtmlToMarkdownModule,
       WasmModule,
       OcrModule,
-      TesseractModule,
     ];
 
     // The real assertion: every bundled package is resolved into the
     // graph. The type references above are a compile-time contract -
     // a missing export fails to compile rather than at runtime.
-    expect(resolvedPackageNames(), containsAll(<String>['zuraffa_ffi', 'zuraffa_html_to_markdown_ffi', 'zuraffa_ocr', 'zuraffa_tesseract', 'zuraffa_wasm']));
+    expect(resolvedPackageNames(), containsAll(<String>['zuraffa_ffi', 'zuraffa_html_to_markdown_ffi', 'zuraffa_ocr', 'zuraffa_wasm']));
     expect(surface, isNotEmpty);
   });
 }

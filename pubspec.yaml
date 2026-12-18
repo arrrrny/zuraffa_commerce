@@ -45,7 +45,6 @@ dependencies:
   zuraffa_html_to_markdown_ffi: ^8.0.0-dev.49
   zuraffa_wasm: ^8.0.0-dev.41
   zuraffa_ocr: ^8.0.0-dev.47
-  zuraffa_tesseract: ^8.0.0-dev.41
 
 dev_dependencies:
   flutter_test:

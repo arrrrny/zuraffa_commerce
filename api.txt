@@ -130,7 +130,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   notificationTapRouter (static getter: NotificationTapRouter)
   notificationTapRouters (static getter: ZfaPlatformPortRegistry<NotificationTapRouter>)
   optionalTypeArgs (static const getter: Object)
-  packageVersion (static const getter: String = '8.0.0-dev.45')
+  packageVersion (static const getter: String = '8.0.0-dev.49')
   permissionPlatformPorts (static getter: ZfaPlatformPortRegistry<PermissionPort>)
   piSessionProjectionVersion (static const getter: int = 1)
   platformNotificationPorts (static getter: ZfaPlatformPortRegistry<NotificationPort>)
@@ -201,7 +201,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   verifyCustomerAccountApqHash (static const getter: String = '46ad952853baf299a6d33f419e5c43f9d618d12ee7928cba12003d6a14c50737')
   verifyCustomerAccountDocument (static const getter: String = 'mutation VerifyCustomerAccount(\$token: String!, \$password: String) {\n  verifyCustomerAccount(token: \$token, password: \$password) {\n    ... on CurrentUser {\n      id\n      identifier\n      channels {\n        id\n        token\n        code\n      }\n    }\n    ... on VerificationTokenInvalidError {\n      errorCode\n      message\n    }\n    ... on VerificationTokenExpiredError {\n      errorCode\n      message\n    }\n    ... on MissingPasswordError {\n      errorCode\n      message\n    }\n    ... on PasswordValidationError {\n      errorCode\n      message\n      validationErrorMessage\n    }\n    ... on PasswordAlreadySetError {\n      errorCode\n      message\n    }\n    ... on NativeAuthStrategyError {\n      errorCode\n      message\n    }\n    ... on ErrorResult {\n      errorCode\n      message\n    }\n  }\n}\n')
   verifyCustomerAccountOperation (static const getter: GraphqlOperation@1<VerifyCustomerAccountVariables, VerifyCustomerAccountData>)
-  version (static const getter: String = '8.0.0-dev.45')
+  version (static const getter: String = '8.0.0-dev.49')
   visibleForOverriding (static const getter: Object)
   visibleForTesting (static const getter: Object)
   wkWebViewPlatformViewType (static const getter: String = 'dev.zuraffa.webview/wkwebview')
@@ -353,7 +353,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   subagentTool (function: AgentTool<dynamic, dynamic> Function({String Function(List<AgentMessage>)? answer, required Agent Function() childFactory, required String description, required String name}))
   substituteArgs (function: String Function(String, List<String>))
   summarizeMessages (function: Future<String> Function(List<AgentMessage>, Model, {Completer<void>? abortSignal, String? apiKey, String? instructions, required Stream<AgentEvent> Function({required Completer<void>? abortSignal, required String apiKey, required AgentLoopConfig config, required AgentContext context}) loopStreamFn}))
-  tesseractAppFailure (function: AppFailure Function(String, String))
   truncateHead (function: String Function(String, {int? maxBytes, int? maxLines}))
   truncateTail (function: String Function(String, {int? maxBytes, int? maxLines}))
   tryDecodePluginContract (function: ZfaPluginContract? Function(Object?))
@@ -13675,6 +13674,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   CookieCopyWith (class extends Object, abstract, interface):
     call (method: Cookie Function({String? domain, DateTime? expiresAt, bool? httpOnly, String? name, String? path, SameSitePolicy? sameSite, bool? secure, String? value}))
   CookieEntry (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    descriptor (static const getter: ZorphyValueDescriptor<CookieEntry>)
     domainPointer (static const getter: String = '/domain')
     expiresAtPointer (static const getter: String = '/expiresAt')
     httpOnlyPointer (static const getter: String = '/httpOnly')
@@ -42929,9 +42929,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<PlatformCapabilities> Function({int count = 10}))
     maybeSingle (static method: PlatformCapabilities? Function({int depth = 0, int seed = 0}))
     single (static method: PlatformCapabilities Function({int depth = 0, int seed = 0}))
-  PlatformMessagingBridge (class extends Object implements MessagingBridge):
-    new (const constructor: PlatformMessagingBridge Function())
-    invoke (method: Future<Object?> Function(String, Object?))
   PlatformOcrPort (class extends Object implements OcrPort):
     new (const constructor: PlatformOcrPort Function({bool ownsPlatform = false, required OcrPlatform platform}))
     ownsPlatform (getter: bool)
@@ -43584,6 +43581,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     maybeSingle (static method: PrintSettings? Function({int depth = 0, int seed = 0}))
     single (static method: PrintSettings Function({int depth = 0, int seed = 0}))
   ProcessIdempotencyOwnerProvider (class extends Object implements IdempotencyOwnerService, final):
+    resolveBootId (static method: String Function({required bool isLinux, required bool isMacOS, String? procBootId, String? Function(String, List<String>)? sysctl}))
     new (constructor: ProcessIdempotencyOwnerProvider Function({String? ownerId}))
     ownerId (getter: String)
   ProcessTerminated (class extends WebViewEvent implements ZorphyUnionBase, ZorphyBoundedWireEncodable, final):
@@ -55132,6 +55130,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     execute (method: Future<TracingSettings> Function(StopTracingIntent, ZfaContext))
   StorageEntry (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     areaPointer (static const getter: String = '/area')
+    descriptor (static const getter: ZorphyValueDescriptor<StorageEntry>)
     keyPointer (static const getter: String = '/key')
     lenses (static const getter: StorageEntryLenses = StorageEntryLenses())
     originPointer (static const getter: String = '/origin')
@@ -56275,60 +56274,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     ok (enum constant: TelemetryStatus)
     unset (enum constant: TelemetryStatus)
     values (static const getter: List<TelemetryStatus>)
-  TesseractEngine (enum):
-    defaultEngine (enum constant: TesseractEngine)
-    tesseract (enum constant: TesseractEngine)
-    values (static const getter: List<TesseractEngine>)
-    vision (enum constant: TesseractEngine)
-    tryParse (static method: TesseractEngine? Function(Object?))
-    wireValue (getter: String)
-    toString (method: String Function())
-  TesseractModel (class extends Object):
-    new (const constructor: TesseractModel Function({required int byteLength, required String id}))
-    byteLength (getter: int)
-    hashCode (getter: int)
-    id (getter: String)
-    == (method: bool Function(Object))
-    toString (method: String Function())
-  TesseractModule (class extends ZfaModule):
-    new (constructor: TesseractModule Function({TesseractPort? port}))
-    id (getter: String)
-    service (getter: TesseractService?)
-    start (method: Future<Result@1<void, AppFailure>> Function(ZfaContext))
-    stop (method: Future<void> Function())
-  TesseractPort (class extends Object implements ZfaPlatformPort, abstract):
-    new (const constructor: TesseractPort Function())
-    isSupported (method: Future<Result@1<bool, AppFailure>> Function(ZfaContext))
-    loadModel (method: Future<Result@1<TesseractModel, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
-    recognize (method: Future<Result@1<TesseractText, AppFailure>> Function({required ZfaContext context, required String modelId, required TesseractRequest request}))
-    unloadModel (method: Future<Result@1<void, AppFailure>> Function({required ZfaContext context, required String id}))
-  TesseractRequest (class extends Object):
-    new (const constructor: TesseractRequest Function({TesseractEngine engine = TesseractEngine.defaultEngine, required String image, String language = 'eng', Map<String, String> options = {}, String? tessDataPath}))
-    engine (getter: TesseractEngine)
-    image (getter: String)
-    language (getter: String)
-    options (getter: Map<String, String>)
-    tessDataPath (getter: String?)
-    usesVision (getter: bool)
-    encode (method: Map<String, Object?> Function())
-    toString (method: String Function())
-  TesseractService (class extends Object):
-    new (constructor: TesseractService Function({required TesseractPort port}))
-    loadedModels (getter: Set<String>)
-    port (getter: TesseractPort)
-    loadModel (method: Future<Result@1<TesseractModel, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
-    recognize (method: Future<Result@1<TesseractText, AppFailure>> Function({required ZfaContext context, required String modelId, required TesseractRequest request}))
-    supported (method: Future<Result@1<bool, AppFailure>> Function(ZfaContext))
-    unloadModel (method: Future<Result@1<void, AppFailure>> Function({required ZfaContext context, required String id}))
-  TesseractText (class extends Object):
-    decode (static method: Result@1<TesseractText, AppFailure> Function(Object?))
-    new (const constructor: TesseractText Function(String))
-    hashCode (getter: int)
-    isEmpty (getter: bool)
-    text (getter: String)
-    == (method: bool Function(Object))
-    encode (method: Object Function())
-    toString (method: String Function())
   TextBlock (class extends ContentBlock):
     new (const constructor: TextBlock Function(String))
     text (getter: String)
@@ -57234,13 +57179,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     products (method: Future<Result@1<List<CatalogProduct>, AppFailure>> Function(List<String>, ZfaContext))
     purchase (method: Future<Result@1<PurchaseOutcome, AppFailure>> Function(PurchaseIntent, ZfaContext))
     restore (method: Future<Result@1<List<PurchaseOutcome>, AppFailure>> Function(ZfaContext))
-  UnwiredTesseractPort (class extends Object implements TesseractPort):
-    new (const constructor: UnwiredTesseractPort Function())
-    dispose (method: Future<void> Function())
-    isSupported (method: Future<Result@1<bool, AppFailure>> Function(ZfaContext))
-    loadModel (method: Future<Result@1<TesseractModel, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
-    recognize (method: Future<Result@1<TesseractText, AppFailure>> Function({required ZfaContext context, required String modelId, required TesseractRequest request}))
-    unloadModel (method: Future<Result@1<void, AppFailure>> Function({required ZfaContext context, required String id}))
   UnwiredWasmPort (class extends Object implements WasmPort):
     new (const constructor: UnwiredWasmPort Function())
     compile (method: Future<Result@1<CompiledWasmModule, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
@@ -64467,13 +64405,6 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     values (static const getter: List<ZuraffaLogLevel>)
     warning (enum constant: ZuraffaLogLevel)
     toLevel (method: Level Function())
-  ZuraffaMessagingPlatform (class extends PlatformInterface implements ZfaPlatformPort, abstract):
-    instance (static getter: ZuraffaMessagingPlatform)
-    instance= (static setter: ZuraffaMessagingPlatform)
-    resetForTesting (static method: Future<void> Function())
-    new (constructor: ZuraffaMessagingPlatform Function())
-    dispose (method: Future<void> Function())
-    invoke (method: Future<Object?> Function(String, Object?))
   ZuraffaObservability (class extends Object):
     new (constructor: ZuraffaObservability Function({FlightRecorderUploader? crashBundleUploader, FailureReporterRegistry? failureRegistry, OtelLogExporter? logExporter, TraceObserver? traceObserver}))
     captureZone (getter: Zone@2?)
@@ -73412,7 +73343,6 @@ package:zuraffa_commerce/native.dart:
   registerFfiDependencies (see above)
   registerIosFfiDependencies (see above)
   registerMacosFfiDependencies (see above)
-  tesseractAppFailure (see above)
   unloadWasmModule (see above)
   $OcrRequest (see above)
   $OcrResult (see above)
@@ -73485,19 +73415,11 @@ package:zuraffa_commerce/native.dart:
   Result@1 (see above)
   StorageFailure (see above)
   SyncCursorRejectedFailure (see above)
-  TesseractEngine (see above)
-  TesseractModel (see above)
-  TesseractModule (see above)
-  TesseractPort (see above)
-  TesseractRequest (see above)
-  TesseractService (see above)
-  TesseractText (see above)
   TimeoutFailure (see above)
   UnauthenticatedFailure (see above)
   UnavailableMarkdownConversionPort (see above)
   UnexpectedFailure (see above)
   UnwiredOcrPort (see above)
-  UnwiredTesseractPort (see above)
   UnwiredWasmPort (see above)
   WasmEngine (see above)
   WasmEngineException (see above)
@@ -74850,7 +74772,6 @@ package:zuraffa_commerce/plugins.dart:
   PlatformCapabilitiesFields (see above)
   PlatformCapabilitiesLenses (see above)
   PlatformCapabilitiesMockData (see above)
-  PlatformMessagingBridge (see above)
   PlatformUnsupportedError (see above)
   PlatformUnsupportedErrorCopyWith (see above)
   PlatformUnsupportedErrorFields (see above)
@@ -75729,7 +75650,6 @@ package:zuraffa_commerce/plugins.dart:
   ZikzakSessionMigrator (see above)
   ZuraffaIntentsPlatform (see above)
   ZuraffaLogLevel (see above)
-  ZuraffaMessagingPlatform (see above)
   ZuraffaObservability (see above)
   AllowMorphing (see above)
   AlwaysAllowMorphing (see above)
@@ -84470,11 +84390,8 @@ package:zuraffa_messaging/src/platform/bridge_transport.dart (^8.0.0-dev.37):
 package:zuraffa_messaging/src/platform/messaging_bridge.dart (^8.0.0-dev.37):
   MessagingBridge (see above)
   MessagingBridgeException (see above)
-  PlatformMessagingBridge (see above)
-package:zuraffa_messaging_platform_interface/src/messaging_channel_contract.dart:
+package:zuraffa_messaging/src/platform/messaging_channel_contract.dart (^8.0.0-dev.37):
   MessagingChannelContract (see above)
-package:zuraffa_messaging_platform_interface/src/zuraffa_messaging_platform.dart:
-  ZuraffaMessagingPlatform (see above)
 package:zuraffa_minio/src/minio.dart (^8.0.0-dev.49):
   Minio (see above)
   MinioCredentials (see above)
@@ -85185,22 +85102,6 @@ package:zuraffa_subscriptions/src/subscription_service.dart (^8.0.0-dev.47):
   EntitlementSnapshotActive (see above)
 package:zuraffa_subscriptions/src/subscriptions_module.dart (^8.0.0-dev.47):
   SubscriptionsModule (see above)
-package:zuraffa_tesseract/src/tesseract_engine.dart (^8.0.0-dev.41):
-  TesseractEngine (see above)
-package:zuraffa_tesseract/src/tesseract_failure.dart (^8.0.0-dev.41):
-  tesseractAppFailure (see above)
-package:zuraffa_tesseract/src/tesseract_model.dart (^8.0.0-dev.41):
-  TesseractModel (see above)
-  TesseractRequest (see above)
-package:zuraffa_tesseract/src/tesseract_module.dart (^8.0.0-dev.41):
-  TesseractModule (see above)
-package:zuraffa_tesseract/src/tesseract_port.dart (^8.0.0-dev.41):
-  TesseractPort (see above)
-package:zuraffa_tesseract/src/tesseract_service.dart (^8.0.0-dev.41):
-  TesseractService (see above)
-  UnwiredTesseractPort (see above)
-package:zuraffa_tesseract/src/tesseract_value.dart (^8.0.0-dev.41):
-  TesseractText (see above)
 package:zuraffa_ui/src/ast/ui_theme_tokens.dart (^8.0.0-dev.49):
   ZfaThemeTokens (referenced)
 package:zuraffa_ui/src/components/button.dart (^8.0.0-dev.49):
