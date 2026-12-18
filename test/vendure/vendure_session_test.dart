@@ -53,4 +53,34 @@ void main() {
 
     expect(session.authToken, isNull);
   });
+
+  test('U19 intercept attaches the session token and captures its rotation',
+      () async {
+    final session = interceptor();
+    await session.capture(<String, String>{'vendure-auth-token': 'tok-1'});
+    Map<String, String>? seen;
+
+    final result = await session.intercept(
+      const VendureRequest(
+        kind: VendureOperationKind.query,
+        document: '{ ping }',
+      ),
+      ZfaContext.root(),
+      (input, context) async {
+        seen = input.headers;
+        return const Ok<VendureResponse, AppFailure>(
+          VendureResponse(
+            data: <String, Object?>{},
+            errors: <VendureGraphqlError>[],
+            headers: <String, String>{'vendure-auth-token': 'tok-2'},
+            statusCode: 200,
+          ),
+        );
+      },
+    );
+
+    expect(seen?['Authorization'], 'Bearer tok-1');
+    expect(result.errorOrNull, isNull);
+    expect(session.authToken, 'tok-2');
+  });
 }
