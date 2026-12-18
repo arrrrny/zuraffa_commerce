@@ -136,3 +136,11 @@ transitive import (banned by the dependency lint) or a fleet-side export change.
 - A17 stays PENDING: the invalid-edit journey is only pinned at unit level (U35)
 - A1-A4 and A5-A7 remain: A1-A4 need the blocked pi gateway; A5-A7 need a composed copywriter journey
 - test-after waiver: the services existed before this acceptance file; assertions are exact values
+
+## Slice: copywriter and studio acceptance (A5-A7, A17)
+
+- test: `example/test/acceptance/agent_copywriter_acceptance_test.dart` (new, 2 tests)
+- result: `+2: All tests passed!`
+- A5-A7: the draft names both products, two runs are identical, and the catalog keeps its one row (nothing published)
+- A17: after a valid edit, an invalid one keeps the last valid tree and reports the offending path
+- test-after waiver: services existed first; assertions are exact
