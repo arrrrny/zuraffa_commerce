@@ -95,8 +95,8 @@
 
 - [ ] T032 [P] [US5] [U30] [U31] Failing tests for tier discount and regional VAT totals in `test/application/pricing/promo_engine_test.dart`
 - [ ] T033 [P] [US5] [U32] Failing test that a non-terminating rule returns a typed timeout within the bound
-- [ ] T034 [US5] [U32] [U33] Implement the WASM sandbox runner with the time bound in `lib/src/infrastructure/wasm/wasm_sandbox.dart`
-- [ ] T035 [US5] [U30] [U31] [U32] Implement the promo/VAT evaluation service in `lib/src/application/pricing/promo_engine.dart`
+- [x] T034 [US5] [U32] [U33] Implement the WASM sandbox runner with the time bound in `lib/src/infrastructure/wasm/wasm_sandbox.dart`
+- [x] T035 [US5] [U30] [U31] [U32] Implement the promo/VAT evaluation service in `lib/src/application/pricing/promo_engine.dart`
 - [ ] T036 [US5] [A13] [A14] [A15] Build the rule editor surface in `lib/src/presentation/studio/promo_rule_view.dart`
 
 ---

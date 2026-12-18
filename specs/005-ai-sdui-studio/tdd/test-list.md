@@ -112,10 +112,10 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                            | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U30 | The tier-discount rule computes the discounted total                | FR-007 | example | PENDING | |
-| U31 | The VAT rule applies the region's rate                               | FR-007 | example | PENDING | |
-| U32 | A non-terminating rule is torn down at the bound with a typed timeout | SC-005, FR-007 | example | PENDING | |
-| U33 | A host function outside the allow-list is refused                   | FR-007 | example | PENDING | |
+| U30 | The tier-discount rule computes the discounted total                | FR-007 | example | DONE | `example/test/application/pricing/promo_engine_test.dart::the tier-discount rule computes the discounted total` |
+| U31 | The VAT rule applies the region's rate                               | FR-007 | example | DONE | `example/test/application/pricing/promo_engine_test.dart::the VAT rule applies the region's rate` |
+| U32 | A non-terminating rule is torn down at the bound with a typed timeout | SC-005, FR-007 | example | DONE | `example/test/application/pricing/promo_engine_test.dart::a non-terminating rule is torn down at the bound with a typed timeout` |
+| U33 | A host function outside the allow-list is refused                   | FR-007 | example | DONE | `example/test/application/pricing/promo_engine_test.dart::a host function outside the allow-list is refused` |
 
 ### `lib/src/application/studio/studio_service.dart`
 

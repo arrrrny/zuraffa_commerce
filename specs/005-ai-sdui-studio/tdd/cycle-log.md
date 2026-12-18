@@ -26,3 +26,12 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (five behaviors, one valid red after one invalid compile red)
 - note: the clock is injected (`clock`), the OCR engine is the port (native tesseract is the demo engine)
+
+## Cycle 3: U30-U33 promo/VAT engine (slice)
+
+- test: `example/test/application/pricing/promo_engine_test.dart` (new, 4 tests)
+- red: `flutter test test/application/pricing/promo_engine_test.dart` -> `+0 -4`, all threw `UnimplementedError`
+- green: `PromoEngine.evaluate` computes tier discounts and region VAT itself (`vatBasisPoints` table) and runs `wasm:` scripts through `RuleSandboxPort` under a `Duration` bound; a hanging sandbox is a typed timeout, a refusing one keeps its typed failure; `+4: All tests passed!`
+- refactor: none
+- deviation: slice cycle (four behaviors, one red run)
+- note: the native WASM runtime stays behind the port (platform packages); the engine's arithmetic and timeout wrapper are the tested behavior
