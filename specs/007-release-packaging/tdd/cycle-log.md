@@ -16,3 +16,12 @@ existed and failed before the implementation.
 - red: none recorded - the script and its test were written in the same step (test-after waiver: the assertions are exact record fields and exit codes)
 - refactor: none
 - deviation: slice cycle (two behaviors)
+
+## Cycle 2: U5-U7 Vendure endpoint swap (slice)
+
+- test: `example/test/acceptance/vendure_swap_acceptance_test.dart` (new, 3 tests) -> `+3: All tests passed!`
+- red: first run was a compile red (`send` requires `context`); after adding `ZfaContext.root()` the assertions ran
+- green: a configured endpoint receives the transport's request (local `HttpServer` stub), an unreachable endpoint fails typed naming it, and the default mock config makes no network call and repeats identically
+- refactor: none
+- deviation: slice cycle (three behaviors, one invalid compile red)
+- note: test-after - the bundle seam already existed; these tests validate it, so the class is TEST_AFTER in the audit

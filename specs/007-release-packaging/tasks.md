@@ -51,10 +51,10 @@
 
 **Independent Test**: `cd example && flutter test test/acceptance/vendure_swap_acceptance_test.dart`
 
-- [ ] T012 [P] [US3] [A8] [U5] Failing test: `ZuraffaCommerceConfig(vendureEndpoint: <stub>)` makes the transport target the stub (local `HttpServer`) in `example/test/acceptance/vendure_swap_acceptance_test.dart`
-- [ ] T013 [P] [US3] [A9] [U6] Failing test: an unreachable endpoint yields a typed failure naming it
-- [ ] T014 [P] [US3] [A10] [U7] Failing test: the default mock config stays deterministic and makes no network call
-- [ ] T015 [US3] [A8] [A9] [A10] Implement the swap harness wiring in `example/test/acceptance/vendure_swap_acceptance_test.dart`
+- [x] T012 [P] [US3] [A8] [U5] Failing test: `ZuraffaCommerceConfig(vendureEndpoint: <stub>)` makes the transport target the stub (local `HttpServer`) in `example/test/acceptance/vendure_swap_acceptance_test.dart`
+- [x] T013 [P] [US3] [A9] [U6] Failing test: an unreachable endpoint yields a typed failure naming it
+- [x] T014 [P] [US3] [A10] [U7] Failing test: the default mock config stays deterministic and makes no network call
+- [x] T015 [US3] [A8] [A9] [A10] Implement the swap harness wiring in `example/test/acceptance/vendure_swap_acceptance_test.dart`
 
 ---
 

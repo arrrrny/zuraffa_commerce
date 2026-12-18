@@ -44,9 +44,9 @@ One per acceptance scenario in `spec.md` (US1: 3, US2: 4, US3: 3, US4: 2 = 12).
 
 | id | behavior                                                             | traces | kind    | state   | test |
 | -- | -------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U5 | The transport targets the configured endpoint                        | FR-008 | example | PENDING | |
-| U6 | The unreachable-endpoint failure names the endpoint                  | FR-008 | example | PENDING | |
-| U7 | The mock config makes no network call and repeats identically        | FR-008 | example | PENDING | |
+| U5 | The transport targets the configured endpoint                        | FR-008 | example | DONE | `example/test/acceptance/vendure_swap_acceptance_test.dart::the transport targets the configured endpoint` |
+| U6 | The unreachable-endpoint failure names the endpoint                  | FR-008 | example | DONE | `example/test/acceptance/vendure_swap_acceptance_test.dart::the unreachable-endpoint failure names the endpoint` |
+| U7 | The mock config makes no network call and repeats identically        | FR-008 | example | DONE | `example/test/acceptance/vendure_swap_acceptance_test.dart::the mock config makes no network call and repeats identically` |
 
 ### `example/test/release/preflight_test.dart`
 
