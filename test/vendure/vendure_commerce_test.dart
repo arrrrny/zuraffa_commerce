@@ -85,4 +85,36 @@ void main() {
     await transport.close();
     await server.close();
   });
+
+  test('activeCustomer decodes a signed-in customer', () async {
+    final server = await FakeVendureServer.start(
+      replies: <VendureReply>[
+        const VendureReply(
+          body:
+              '{"data":{"activeCustomer":{'
+              '"id":"c1","firstName":"Ada","lastName":"Lovelace",'
+              '"emailAddress":"ada@example.com","phoneNumber":null,'
+              '"title":null,"customFields":null,'
+              '"createdAt":"2026-12-18T00:00:00.000Z",'
+              '"updatedAt":"2026-12-18T00:00:00.000Z",'
+              '"addresses":[],"orders":{"items":[],"totalItems":0},'
+              '"user":null}}}',
+        ),
+      ],
+    );
+    final transport = HttpGraphqlTransport(
+      endpoint: server.endpoint,
+      defaultHeaders: <String, String>{'authorization': 'Bearer test-key'},
+    );
+    final commerce = VendureCommerce.create(
+      port: GraphqlClient(transport: transport),
+    );
+
+    final active = await commerce.customer.activeCustomer();
+
+    expect(active.errorOrNull, isNull, reason: '${active.errorOrNull}');
+    expect(active.valueOrNull?.emailAddress, 'ada@example.com');
+    await transport.close();
+    await server.close();
+  });
 }
