@@ -117,3 +117,13 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (four behaviors, one red run)
 - note: notification ids are an in-session counter until a durable id source is wired
+
+## Cycle 11: U43-U46 support chat (slice)
+
+- test: `example/test/infrastructure/messaging/support_chat_test.dart` (new, 4 tests)
+- red: `+0 -4` (both methods threw `UnimplementedError`)
+- green: `SupportChat` persists and broadcasts each message per thread in send order, reacts via `copyWith` on the matched composite key, and ignores a repeated emoji; `+4: All tests passed!`
+- suite after: `flutter test` -> 133 passed
+- refactor: none
+- deviation: slice cycle (four behaviors, one red run)
+- note: composite-key lookup matches on threadId/messageId via `readAll` until the descriptor's encoded key is used directly

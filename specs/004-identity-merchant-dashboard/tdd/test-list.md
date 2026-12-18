@@ -138,10 +138,10 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                    | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U43 | A sent message appears in the thread stream                 | FR-010 | example | PENDING | |
-| U44 | A support echo is delivered after the buyer message         | FR-010 | example | PENDING | |
-| U45 | A reaction attaches to its message                          | FR-010 | example | PENDING | |
-| U46 | The same reaction twice is idempotent                       | FR-010 | example | PENDING | |
+| U43 | A sent message appears in the thread stream                 | FR-010 | example | DONE | `example/test/infrastructure/messaging/support_chat_test.dart::a sent message appears in the thread stream` |
+| U44 | A support echo is delivered after the buyer message         | FR-010 | example | DONE | `example/test/infrastructure/messaging/support_chat_test.dart::a support echo is delivered after the buyer message` |
+| U45 | A reaction attaches to its message                          | FR-010 | example | DONE | `example/test/infrastructure/messaging/support_chat_test.dart::a reaction attaches to its message` |
+| U46 | The same reaction twice is idempotent                       | FR-010 | example | DONE | `example/test/infrastructure/messaging/support_chat_test.dart::the same reaction twice is idempotent` |
 
 ### `lib/src/infrastructure/files/catalog_csv_importer.dart`
 
