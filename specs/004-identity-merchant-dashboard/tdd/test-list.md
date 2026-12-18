@@ -112,11 +112,11 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                        | traces | kind    | state   | test |
 | --- | --------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U32 | Upload then download is byte-identical                          | FR-007 | property | PENDING | |
-| U33 | Listing with a prefix returns only matching keys                | FR-007 | example | PENDING | |
-| U34 | A transport error maps to a typed storage failure               | FR-015 | example | PENDING | |
-| U35 | A failed upload leaves no asset reference behind                | FR-007 | example | PENDING | |
-| U36 | Objects are scoped to the owning tenant                         | FR-004 | example | PENDING | |
+| U32 | Upload then download is byte-identical                          | FR-007 | property | DONE | `example/test/infrastructure/media/media_bucket_test.dart::upload then download is byte-identical` |
+| U33 | Listing with a prefix returns only matching keys                | FR-007 | example | DONE | `example/test/infrastructure/media/media_bucket_test.dart::listing with a prefix returns only matching keys` |
+| U34 | A transport error maps to a typed storage failure               | FR-015 | example | DONE | `example/test/infrastructure/media/media_bucket_test.dart::a transport error maps to a typed storage failure` |
+| U35 | A failed upload leaves no asset reference behind                | FR-007 | example | DONE | `example/test/infrastructure/media/media_bucket_test.dart::a failed upload leaves no asset reference behind` |
+| U36 | Objects are scoped to the owning tenant                         | FR-004 | example | DONE | `example/test/infrastructure/media/media_bucket_test.dart::objects are scoped to the owning tenant` |
 
 ### `lib/src/application/media/invoice_service.dart`
 

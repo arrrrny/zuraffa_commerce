@@ -88,3 +88,13 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (four behaviors, two red runs in one slice)
 - note: `completed` is passed in as the idempotency record shared with the executor, which records completion atomically with its effect
+
+## Cycle 8: U32-U36 media bucket (slice)
+
+- test: `example/test/infrastructure/media/media_bucket_test.dart` (new, 5 tests)
+- red: `flutter test test/infrastructure/media/media_bucket_test.dart` -> `+0 -5`, all threw `UnimplementedError`
+- green: `InMemoryMediaBucket` stores bytes per `bucket/tenant/objectKey`, computes an FNV-1a checksum on upload, answers typed `storage`/`notFound` failures, and a failed upload writes nothing; `+5: All tests passed!`
+- suite after: `flutter test` -> 123 passed
+- refactor: none
+- deviation: slice cycle (five behaviors, one red run)
+- note: `MinioClient` wraps the real MinIO SDK; the port keeps the fleet client as the live wiring while the example runs mock-first (same pattern as the browser-agent port in ZC-001)
