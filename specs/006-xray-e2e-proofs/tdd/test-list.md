@@ -67,11 +67,11 @@ Grouped by the component from `plan.md` that owns them. Paths relative to `examp
 | id  | behavior                                                          | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------------- | ------ | ------- | ------- | ---- |
 | U10 | The virtual clock makes a TTL expiry deterministic                | FR-007 | example | DONE | `example/test/proofs/::the virtual clock makes a TTL expiry deterministic` |
-| U11 | The fuzz runner observes only typed escapes                      | FR-008 | property | PENDING | |
-| U12 | The differential gate reports parity for identical twins         | FR-009 | example | PENDING | |
-| U13 | The fault store completes a crashed WAL entry exactly once       | FR-010 | example | PENDING | |
+| U11 | The fuzz runner observes only typed escapes                      | FR-008 | property | DONE | `example/test/proofs/::the fuzz runner observes only typed escapes` |
+| U12 | The differential gate reports parity for identical twins         | FR-009 | example | DONE | `example/test/proofs/::the differential gate reports parity for identical twins` |
+| U13 | The fault store completes a crashed WAL entry exactly once       | FR-010 | example | DONE | `example/test/proofs/::the fault store completes a crashed WAL entry exactly once` |
 | U14 | The leak detector catches a deliberately leaked subscription     | FR-011 | example | DONE | `example/test/proofs/::the leak detector catches a deliberately leaked subscription` |
-| U15 | Each of the five scenario states is observed as documented        | FR-012 | example | PENDING | |
+| U15 | Each of the five scenario states is observed as documented        | FR-012 | example | DONE | `example/test/proofs/::each of the five scenario states is observed as documented` |
 
 ### `test/matrix/market_viewport_matrix_test.dart`
 

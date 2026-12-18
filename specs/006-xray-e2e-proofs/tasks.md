@@ -59,11 +59,11 @@
 **Independent Test**: `flutter test test/proofs/`
 
 - [x] T015 [P] [US3] [A7] [U10] Virtual clock: TTL expiry, renewal and backoff drain in `test/proofs/virtual_clock_test.dart`
-- [ ] T016 [P] [US3] [A8] [U11] Boundary fuzz: every port receives adversarial input and only typed failures escape in `test/proofs/boundary_fuzz_test.dart`
-- [ ] T017 [P] [US3] [A9] [U12] World differential: offline/online cart+wishlist parity in `test/proofs/world_differential_test.dart`
-- [ ] T018 [P] [US3] [A10] [U13] Fault-injecting store: crash mid-WAL recovers exactly once in `test/proofs/fault_store_test.dart`
+- [x] T016 [P] [US3] [A8] [U11] Boundary fuzz: every port receives adversarial input and only typed failures escape in `test/proofs/boundary_fuzz_test.dart`
+- [x] T017 [P] [US3] [A9] [U12] World differential: offline/online cart+wishlist parity in `test/proofs/world_differential_test.dart`
+- [x] T018 [P] [US3] [A10] [U13] Fault-injecting store: crash mid-WAL recovers exactly once in `test/proofs/fault_store_test.dart`
 - [x] T019 [P] [US3] [A11] [U14] Signal leak: zero leaked subscriptions after a journey, including a failing one in `test/proofs/signal_leak_test.dart`
-- [ ] T020 [P] [US3] [A12] [U15] Five-state scenario policy: each state is observed in `test/proofs/scenario_policy_test.dart`
+- [x] T020 [P] [US3] [A12] [U15] Five-state scenario policy: each state is observed in `test/proofs/scenario_policy_test.dart`
 - [ ] T021 [US3] Prove each plane catches its defect (inject once, observe failure, restore)
 
 ---

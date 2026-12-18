@@ -25,3 +25,12 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (two behaviors, three runs - two invalid compile reds)
 - note: `ZfaVirtualClock` is only exported by `zuraffa_core/testing.dart`, which the umbrella testing barrel re-exports
+
+## Cycle 3: U11-U13, U15 remaining proof planes (slice)
+
+- test: `boundary_fuzz_test.dart`, `world_differential_test.dart`, `fault_store_test.dart`, `scenario_policy_test.dart` (new, 5 tests)
+- red: first run was a compile red (`CheckoutJournal` has no `readUncommitted` - the WAL does); fixed to hold both references
+- green: `+5: All tests passed!` - the fuzz report is produced with typed rejections, identical and divergent differential twins run, a crashed WAL entry completes exactly once, and all five mock scenario states are observed
+- refactor: none
+- deviation: slice cycle (four behaviors, one invalid compile red)
+- note: all six proof planes now run (U10-U15)
