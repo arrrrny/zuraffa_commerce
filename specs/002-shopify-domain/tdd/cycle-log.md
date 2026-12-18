@@ -309,3 +309,18 @@ suite after U1: 00:41 +42 ~3: All tests passed!
 - `example/test/widget_test.dart::a stock mutation updates the ops view without
   refresh` pins the live update (0 -> 1 on the same row).
 - The store-backed ops query stays blocked on the use-case layer (zuraffa_codegen#947).
+
+## Re-probe after zuraffa_codegen#947 closed (2026-12-18)
+
+- The fixed codegen (8.0.0-dev.49) NOW generates a wired use-case body:
+  `zfa make usecase:BrowseCollection --only --force --spec '{...phases:[...]}'` wrote
+  `browse_collection.dart` + its test (exit 0; it refused before).
+- But the emitted call passes the INTENT where the repository expects its own
+  argument: `The argument type 'BrowseCollectionIntent' can't be assigned to the
+  parameter type 'ZfaQuery<StoreProduct>'`. There is no argument-mapping key in
+  the codegen (`grep arguments plugin_from_step.dart` is empty), so an intent-driven
+  phase still cannot be wired to the fixed CRUD repository surface.
+- The non-compiling pair was removed and recorded (the earlier `SearchCatalogUseCase`
+  skeleton with a stub body remains). Example: analyzer clean, 75 passed, 1 skipped.
+- Follow-up: the mapping gap should be filed upstream if it is not covered by #947's
+  remaining scope.
