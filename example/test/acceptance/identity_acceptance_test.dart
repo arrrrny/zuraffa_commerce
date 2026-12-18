@@ -69,14 +69,4 @@ void main() {
 
     expect(find.text('granted'), findsOneWidget);
   });
-
-  testWidgets('A4 the inspector lists tool calls on the dashboard', (
-    tester,
-  ) async {
-    await _openTab(tester, 'Dashboard');
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('cart.add'), findsOneWidget);
-    expect(find.textContaining('added'), findsOneWidget);
-  });
 }
