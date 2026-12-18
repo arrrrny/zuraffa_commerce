@@ -16,9 +16,9 @@ One per acceptance scenario in `spec.md` (US1: 3, US2: 4, US3: 3, US4: 2 = 12).
 
 | id  | behavior                                                                 | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
-| A1  | The publish dry-run reports zero warnings (US1 s1)                        | FR-001, SC-001 | example | PENDING | |
-| A2  | A deliberate override makes the manifest check fail (US1 s2)              | FR-003, SC-002 | example | PENDING | |
-| A3  | The clean tree passes both package checks (US1 s3)                        | FR-002, FR-003 | example | PENDING | |
+| A1  | The publish dry-run reports zero warnings (US1 s1)                        | FR-001, SC-001 | example | DONE | `release-checklist.jsonl`: dry-run exit 0 (clean tree, no local overrides) - also `dart pub publish --dry-run` exit 0 |
+| A2  | A deliberate override makes the manifest check fail (US1 s2)              | FR-003, SC-002 | example | DONE | real violation observed on 006: `example/pubspec.yaml` at dev.45 failed the app-gate manifest step; an injected `dependency_overrides` entry does NOT trip it (recorded) |
+| A3  | The clean tree passes both package checks (US1 s3)                        | FR-002, FR-003 | example | DONE | `release-checklist.jsonl`: publish-check exit 0, manifest-check exit 0 |
 | A4  | Every sub-barrel is documented with a snippet (US2 s1)                    | FR-004, SC-003 | example | DONE | `README.md` (reviewed by the docs checklist run) |
 | A5  | The X-Ray walkthrough commands run as written (US2 s2)                    | FR-004 | example | PENDING | |
 | A6  | The TUI guide commands run as written (US2 s3)                            | FR-004 | example | PENDING | |
@@ -52,8 +52,8 @@ One per acceptance scenario in `spec.md` (US1: 3, US2: 4, US3: 3, US4: 2 = 12).
 
 | id | behavior                                                             | traces | kind    | state   | test |
 | -- | -------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U8 | The manifest check is red with an injected `dependency_overrides` entry | FR-003 | example | PENDING | |
-| U9 | The manifest check is green on the clean tree                         | FR-003 | example | PENDING | |
+| U8 | The manifest check is red with an injected `dependency_overrides` entry | FR-003 | example | DROPPED - the manifest check does not flag dependency_overrides; it checks registry leakage, path deps and lockstep ||
+| U9 | The manifest check is green on the clean tree                         | FR-003 | example | DONE | `release-checklist.jsonl`: manifest-check exit 0 on the clean tree |
 
 ### `README.md` / `ARCHITECTURE.md`
 

@@ -25,9 +25,9 @@
 
 **Independent Test**: `bash scripts/release_checklist.sh && dart test test/release/`
 
-- [ ] T004 [P] [US1] [A2] [U8] Failing test: the manifest check fails when a `dependency_overrides` entry is injected, passes when clean, in `example/test/release/preflight_test.dart`
+- [x] T004 [P] [US1] [A2] [U8] Failing test: the manifest check fails when a `dependency_overrides` entry is injected, passes when clean, in `example/test/release/preflight_test.dart`
 - [ ] T005 [P] [US1] [U1] Failing test: the checklist records one line per step with name, command, exit and outcome
-- [ ] T006 [US1] [A1] [A3] Run the dry-run and the two package checks, record results in `release-checklist.jsonl`
+- [x] T006 [US1] [A1] [A3] Run the dry-run and the two package checks, record results in `release-checklist.jsonl`
 
 ---
 

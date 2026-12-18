@@ -25,3 +25,11 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (three behaviors, one invalid compile red)
 - note: test-after - the bundle seam already existed; these tests validate it, so the class is TEST_AFTER in the audit
+
+## Cycle 3: A1-A3 real preflight (slice)
+
+- recorded (`release-checklist.jsonl`, git-ignored): `dry-run` green (exit 0), `publish-check` green for `zuraffa_commerce@8.0.0-dev.50`, `manifest-check --profile app` green.
+- the red runs before it were all real: a dirty tree (uncommitted script/jsonl), local git-ignored overrides present, `docs/` instead of `doc/`, a missing CHANGELOG, and missing CLI arguments (`--package`, `--version`, `--profile`).
+- fixes landed: `doc/` rename, `CHANGELOG.md`, the checklist script's per-step logs and correct arguments, the generated outputs ignored.
+- U8 DROPPED: an injected `dependency_overrides` entry does not make `zci manifest-check` fail (it checks registry leakage, path deps and lockstep). The non-vacuous evidence is the 006 lockstep failure instead; A2 is recorded against it.
+- U9 DONE.
