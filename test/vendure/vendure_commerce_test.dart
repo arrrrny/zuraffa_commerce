@@ -62,4 +62,27 @@ void main() {
     await transport.close();
     await server.close();
   });
+
+  test('activeCustomer answers empty for a guest session', () async {
+    final server = await FakeVendureServer.start(
+      replies: <VendureReply>[
+        const VendureReply(body: '{"data":{"activeCustomer":null}}'),
+      ],
+    );
+    final transport = HttpGraphqlTransport(
+      endpoint: server.endpoint,
+      defaultHeaders: <String, String>{'authorization': 'Bearer test-key'},
+    );
+    final commerce = VendureCommerce.create(
+      port: GraphqlClient(transport: transport),
+    );
+
+    final active = await commerce.customer.activeCustomer();
+
+    expect(active.errorOrNull, isNull, reason: '${active.errorOrNull}');
+    expect(active.valueOrNull, isNull);
+    expect(server.requests.single.document, contains('activeCustomer'));
+    await transport.close();
+    await server.close();
+  });
 }
