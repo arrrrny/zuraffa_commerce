@@ -17,9 +17,9 @@
 
 ## Phase 2: Foundational (blocking all stories)
 
-- [ ] T003 Implement `XrayState` + assertion helpers (`expectStoreCount`, `expectRoute`, `expectTreeNode`, `expectAgentTurn`) in `test/xray/support.dart`
-- [ ] T004 Implement the `JourneyHost` interface and a headless VM host in `test/xray/support.dart`
-- [ ] T005 Implement the Flutter widget host (pumps `ZuraffaCommerceExampleApp`, drives the router) in `test/xray/support.dart`
+- [ ] T003 [U1] [U2] [U3] [U4] [U5] Implement `XrayState` + assertion helpers (`expectStoreCount`, `expectRoute`, `expectTreeNode`, `expectAgentTurn`) in `test/xray/support.dart`
+- [ ] T004 [U6] Implement the `JourneyHost` interface and a headless VM host in `test/xray/support.dart`
+- [ ] T005 [U7] Implement the Flutter widget host (pumps `ZuraffaCommerceExampleApp`, drives the router) in `test/xray/support.dart`
 - [ ] T006 [P] Add `JourneyStep`/`GateResult`/`MatrixCell` records per data-model.md in `test/xray/support.dart`
 
 **Checkpoint**: one journey can run in both hosts.
@@ -32,12 +32,12 @@
 
 **Independent Test**: `flutter test test/xray/ && dart test test/xray/`
 
-- [ ] T007 [P] [US1] Write the shopper journey (browse -> PDP -> cart -> sign-in -> checkout guard) in `test/xray/journeys/shopper_journey.dart`
-- [ ] T008 [P] [US1] Write the merchant journey (profile switch -> dashboard -> flag toggle -> CSV import) in `test/xray/journeys/merchant_journey.dart`
-- [ ] T009 [US1] Flutter host runner for both journeys in `test/xray/shopper_xray_test.dart`
-- [ ] T010 [US1] VM host runner for both journeys in `test/xray/shopper_xray_vm_test.dart`
-- [ ] T011 [US1] Guard-redirect assertion: unauthenticated `/checkout` redirects (proven by removing the guard once) in `test/xray/guard_xray_test.dart`
-- [ ] T012 [US1] SDUI node-diff assertion: one edited node is named by stable id in `test/xray/tree_diff_xray_test.dart`
+- [ ] T007 [P] [US1] [A1] Write the shopper journey (browse -> PDP -> cart -> sign-in -> checkout guard) in `test/xray/journeys/shopper_journey.dart`
+- [ ] T008 [P] [US1] [A1] Write the merchant journey (profile switch -> dashboard -> flag toggle -> CSV import) in `test/xray/journeys/merchant_journey.dart`
+- [ ] T009 [US1] [A1] [A4] Flutter host runner for both journeys in `test/xray/shopper_xray_test.dart`
+- [ ] T010 [US1] [A4] VM host runner for both journeys in `test/xray/shopper_xray_vm_test.dart`
+- [ ] T011 [US1] [A2] Guard-redirect assertion: unauthenticated `/checkout` redirects (proven by removing the guard once) in `test/xray/guard_xray_test.dart`
+- [ ] T012 [US1] [A3] SDUI node-diff assertion: one edited node is named by stable id in `test/xray/tree_diff_xray_test.dart`
 
 ---
 
@@ -47,8 +47,8 @@
 
 **Independent Test**: `flutter test test/xray/release_safety_test.dart`
 
-- [ ] T013 [P] [US2] Debug-side test: `ext.zuraffa.*` registrations are present in debug in `test/xray/release_safety_test.dart`
-- [ ] T014 [US2] Release-side test: zero registrations and no inspector state survive in release mode in `test/xray/release_safety_test.dart`
+- [ ] T013 [P] [US2] [A5] [U8] Debug-side test: `ext.zuraffa.*` registrations are present in debug in `test/xray/release_safety_test.dart`
+- [ ] T014 [US2] [A6] [U9] Release-side test: zero registrations and no inspector state survive in release mode in `test/xray/release_safety_test.dart`
 
 ---
 
@@ -58,12 +58,12 @@
 
 **Independent Test**: `flutter test test/proofs/`
 
-- [ ] T015 [P] [US3] Virtual clock: TTL expiry, renewal and backoff drain in `test/proofs/virtual_clock_test.dart`
-- [ ] T016 [P] [US3] Boundary fuzz: every port receives adversarial input and only typed failures escape in `test/proofs/boundary_fuzz_test.dart`
-- [ ] T017 [P] [US3] World differential: offline/online cart+wishlist parity in `test/proofs/world_differential_test.dart`
-- [ ] T018 [P] [US3] Fault-injecting store: crash mid-WAL recovers exactly once in `test/proofs/fault_store_test.dart`
-- [ ] T019 [P] [US3] Signal leak: zero leaked subscriptions after a journey, including a failing one in `test/proofs/signal_leak_test.dart`
-- [ ] T020 [P] [US3] Five-state scenario policy: each state is observed in `test/proofs/scenario_policy_test.dart`
+- [ ] T015 [P] [US3] [A7] [U10] Virtual clock: TTL expiry, renewal and backoff drain in `test/proofs/virtual_clock_test.dart`
+- [ ] T016 [P] [US3] [A8] [U11] Boundary fuzz: every port receives adversarial input and only typed failures escape in `test/proofs/boundary_fuzz_test.dart`
+- [ ] T017 [P] [US3] [A9] [U12] World differential: offline/online cart+wishlist parity in `test/proofs/world_differential_test.dart`
+- [ ] T018 [P] [US3] [A10] [U13] Fault-injecting store: crash mid-WAL recovers exactly once in `test/proofs/fault_store_test.dart`
+- [ ] T019 [P] [US3] [A11] [U14] Signal leak: zero leaked subscriptions after a journey, including a failing one in `test/proofs/signal_leak_test.dart`
+- [ ] T020 [P] [US3] [A12] [U15] Five-state scenario policy: each state is observed in `test/proofs/scenario_policy_test.dart`
 - [ ] T021 [US3] Prove each plane catches its defect (inject once, observe failure, restore)
 
 ---
@@ -74,11 +74,11 @@
 
 **Independent Test**: `flutter test test/matrix/ && bash ../scripts/gates.sh`
 
-- [ ] T022 [P] [US4] Matrix cell generation: languages x currencies x viewports in `test/matrix/market_viewport_matrix_test.dart`
-- [ ] T023 [US4] RTL cell assertions (`ar`, `he`) in `test/matrix/market_viewport_matrix_test.dart`
-- [ ] T024 [US4] Currency and viewport assertions in `test/matrix/market_viewport_matrix_test.dart`
-- [ ] T025 [US4] `scripts/gates.sh` records `gates.jsonl` and stops on the first red
-- [ ] T026 [US4] Record every gate's real result (app-gate, doctor, audit, tdd verify, coverage, mutation, matrix, visual) with `not-run` reasons where the environment is absent
+- [ ] T022 [P] [US4] [U16] Matrix cell generation: languages x currencies x viewports in `test/matrix/market_viewport_matrix_test.dart`
+- [ ] T023 [US4] [U17] RTL cell assertions (`ar`, `he`) in `test/matrix/market_viewport_matrix_test.dart`
+- [ ] T024 [US4] [A16] [U18] [U19] Currency and viewport assertions in `test/matrix/market_viewport_matrix_test.dart`
+- [ ] T025 [US4] [U20] [U21] [U22] `scripts/gates.sh` records `gates.jsonl` and stops on the first red
+- [ ] T026 [US4] [A13] [A14] [A15] [A17] Record every gate's real result (app-gate, doctor, audit, tdd verify, coverage, mutation, matrix, visual) with `not-run` reasons where the environment is absent
 
 ---
 
