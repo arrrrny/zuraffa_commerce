@@ -146,5 +146,51 @@ void main() {
         reason: 'expected a typed failure or an errors envelope',
       );
     }, skip: skip);
+
+    test('collections list through the shop API', () async {
+      final transport = HttpGraphqlTransport(
+        endpoint: Uri.parse(endpoint!),
+        defaultHeaders: <String, String>{
+          'authorization': 'Bearer $apiKey',
+        },
+      );
+
+      final result = await transport.send(
+        const GraphqlRequest(
+          document:
+              '{ collections(options: { take: 2 }) { totalItems items { name slug } } }',
+        ),
+        context: ZfaContext.root(),
+      );
+      await transport.close();
+
+      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+      expect(result.valueOrNull?.data?['collections'], isA<Map>());
+    }, skip: skip);
+
+    test('the active channel exposes its currency codes', () async {
+      final transport = HttpGraphqlTransport(
+        endpoint: Uri.parse(endpoint!),
+        defaultHeaders: <String, String>{
+          'authorization': 'Bearer $apiKey',
+        },
+      );
+
+      final result = await transport.send(
+        const GraphqlRequest(
+          document: '{ activeChannel { availableCurrencyCodes } }',
+        ),
+        context: ZfaContext.root(),
+      );
+      await transport.close();
+
+      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+      expect(
+        (result.valueOrNull?.data?['activeChannel'] as Map?)?[
+          'availableCurrencyCodes'
+        ],
+        isA<List>(),
+      );
+    }, skip: skip);
   });
 }
