@@ -35,15 +35,25 @@ void main() {
       // Each request retries up to three attempts inside the breaker.
       for (var i = 0; i < 3; i++) {
         final result = await port.execute(operation, context: context);
-        expect(result, isA<Err<GraphqlResponseEnvelope<Map<String, Object?>>, AppFailure>>());
+        expect(
+          result,
+          isA<Err<GraphqlResponseEnvelope<Map<String, Object?>>, AppFailure>>(),
+        );
       }
       expect(transport.sends, 9, reason: '3 requests x 3 retry attempts');
 
       // Three breaker-visible failures tripped it: the fourth request
       // fast-fails and the transport is never reached again.
       final fastFail = await port.execute(operation, context: context);
-      expect(fastFail, isA<Err<GraphqlResponseEnvelope<Map<String, Object?>>, AppFailure>>());
-      expect(transport.sends, 9, reason: 'an open breaker must not call the transport');
+      expect(
+        fastFail,
+        isA<Err<GraphqlResponseEnvelope<Map<String, Object?>>, AppFailure>>(),
+      );
+      expect(
+        transport.sends,
+        9,
+        reason: 'an open breaker must not call the transport',
+      );
 
       await bundle.stop();
     },

@@ -266,9 +266,7 @@ void main() {
     expect(find.text('SKU-001-USD: 1'), findsOneWidget);
   });
 
-  testWidgets('a return claim is submitted for the last order', (
-    tester,
-  ) async {
+  testWidgets('a return claim is submitted for the last order', (tester) async {
     await tester.pumpWidget(const ZuraffaCommerceExampleApp());
     await tester.pumpAndSettle();
 

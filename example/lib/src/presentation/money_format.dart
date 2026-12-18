@@ -5,8 +5,7 @@ import 'package:zuraffa_commerce/commerce.dart';
 /// JPY has zero decimals, USD/TRY two: the digits come from the ISO-4217
 /// table in `zuraffa_core`, so the amount is never rendered with a made-up
 /// exponent. Pure integer math - no doubles anywhere.
-String formatMoney(ZfaMoney money) =>
-    '${_amount(money)} ${money.currencyCode}';
+String formatMoney(ZfaMoney money) => '${_amount(money)} ${money.currencyCode}';
 
 /// Formats [money] for [market].
 ///
@@ -14,7 +13,9 @@ String formatMoney(ZfaMoney money) =>
 /// string where the currency stays adjacent to the digits instead of being
 /// reordered away from them.
 String formatMoneyForMarket(ZfaMoney money, ZfaMarketContext market) =>
-    market.isRtl ? '${money.currencyCode} ${_amount(money)}' : formatMoney(money);
+    market.isRtl
+    ? '${money.currencyCode} ${_amount(money)}'
+    : formatMoney(money);
 
 String _amount(ZfaMoney money) {
   final digits = money.minorUnitDigits;

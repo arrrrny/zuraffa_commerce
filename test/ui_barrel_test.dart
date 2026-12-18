@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/package_graph.dart';
+
 import 'package:zuraffa_commerce/ui.dart';
 
 void main() {
@@ -17,7 +18,15 @@ void main() {
     // The real assertion: every bundled package is resolved into the
     // graph. The type references above are a compile-time contract -
     // a missing export fails to compile rather than at runtime.
-    expect(resolvedPackageNames(), containsAll(<String>['zuraffa_code_editor', 'zuraffa_flutter', 'zuraffa_markdown', 'zuraffa_ui']));
+    expect(
+      resolvedPackageNames(),
+      containsAll(<String>[
+        'zuraffa_code_editor',
+        'zuraffa_flutter',
+        'zuraffa_markdown',
+        'zuraffa_ui',
+      ]),
+    );
     expect(surface, isNotEmpty);
   });
 }
