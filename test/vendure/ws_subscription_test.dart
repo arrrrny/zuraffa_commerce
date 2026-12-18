@@ -7,6 +7,7 @@ import 'package:zuraffa_commerce/commerce.dart';
 
 void main() {
   late HttpServer server;
+  var behavior = 'next';
 
   setUp(() async {
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -17,6 +18,18 @@ void main() {
           case 'connection_init':
             socket.add(jsonEncode(<String, Object?>{'type': 'connection_ack'}));
           case 'subscribe':
+            if (behavior == 'error') {
+              socket.add(
+                jsonEncode(<String, Object?>{
+                  'id': message['id'],
+                  'type': 'error',
+                  'payload': <Object?>[
+                    <String, Object?>{'message': 'subscription boom'},
+                  ],
+                }),
+              );
+              return;
+            }
             socket
               ..add(
                 jsonEncode(<String, Object?>{
@@ -58,6 +71,24 @@ void main() {
     expect(events, hasLength(1));
     expect(events.single.errorOrNull, isNull);
     expect(events.single.valueOrNull?.data?['tick'], 1);
+    await transport.close();
+  });
+
+  test('U20 a subscription error message is a typed failure', () async {
+    behavior = 'error';
+    final transport = WsGraphqlTransport(
+      endpoint: Uri.parse('ws://127.0.0.1:${server.port}/graphql'),
+    );
+
+    final events = await transport
+        .subscribe(
+          const GraphqlRequest(document: 'subscription { tick }'),
+          context: ZfaContext.root(),
+        )
+        .toList();
+
+    expect(events, hasLength(1));
+    expect(events.single.errorOrNull, isA<AppFailure>());
     await transport.close();
   });
 }
