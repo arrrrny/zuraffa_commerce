@@ -7,6 +7,11 @@ import 'package:zuraffa_commerce/ui.dart';
 import 'src/domain/domain.dart';
 import 'src/presentation/money_format.dart';
 
+import 'src/application/identity/profile_switch_service.dart';
+import 'src/application/identity/session_service.dart';
+import 'src/application/operations/dashboard_service.dart';
+import 'src/infrastructure/permissions/permission_gateway.dart';
+import 'src/infrastructure/storage/tenant_store.dart';
 import 'src/infrastructure/vendure/fake_catalog.dart';
 import 'src/infrastructure/vendure/scenario_driver.dart';
 import 'src/xray/zfa_xray.dart';
@@ -86,10 +91,67 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       _loadCatalog();
   late final ZfaXray _probe;
 
+  late final ZfaStore _tenantRoot = ZfaStore(
+    registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
+      CustomerSession.descriptor,
+      CartMergeRecord.descriptor,
+      NotificationItem.descriptor,
+      SupportMessage.descriptor,
+      DashboardSnapshot.descriptor,
+    ]),
+  );
+  late final TenantStore _tenants = TenantStore(_tenantRoot);
+  late final ShopperSessionService _session = ShopperSessionService(
+    sessions: InMemoryZfaStore<CustomerSession>(
+      store: _tenantRoot,
+      descriptor: CustomerSession.descriptor,
+    ),
+    tenants: _tenants,
+  );
+  late final ProfileSwitchService _profiles = ProfileSwitchService(
+    tenants: _tenants,
+    profiles: <ProfileTenant>[
+      ProfileTenant.fromTrusted(
+        tenantId: 'shopper',
+        displayName: 'Shopper',
+        storeNamespace: 'shopper',
+        role: 'shopper',
+      ),
+      ProfileTenant.fromTrusted(
+        tenantId: 'admin',
+        displayName: 'Store Admin',
+        storeNamespace: 'admin',
+        role: 'storeAdmin',
+      ),
+    ],
+  );
+  late final PermissionGateway _permissions = PermissionGateway(
+    dialogs: const _AlwaysGrantedDialogs(),
+    profiles: _profiles,
+  );
+  final Map<String, bool> _flags = <String, bool>{'checkout_v2': false};
+  final int _walPending = 0;
+  final int _outboxPending = 0;
+  late final DashboardService _dashboard = DashboardService(
+    trackedFlags: _flags.keys.toList(),
+    flagEnabled: (flag) => _flags[flag] ?? false,
+    setFlag: (flag, enabled) async {
+      _flags[flag] = enabled;
+      return Ok<bool, AppFailure>(enabled);
+    },
+    versionGate: () => 'allowed',
+    breakerState: () => 'closed',
+    connectivity: () => 'online',
+    walPending: () => _walPending,
+    outboxPending: () => _outboxPending,
+  );
+  DashboardSnapshot? _snapshot;
+
   @override
   void initState() {
     super.initState();
     _probe = ZfaXray()..attach(routeStack: _routes, tree: _tree, store: _store);
+    _snapshot = _dashboard.snapshot();
   }
 
   List<String> get _routes => <String>['/${_tabs[_index].label.toLowerCase()}'];
@@ -346,6 +408,29 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     if (_index == 3) {
       return Column(
         children: <Widget>[
+          if (_snapshot case final snapshot?)
+            ListTile(
+              dense: true,
+              leading: const Icon(Icons.monitor_heart),
+              title: Text(
+                'gate ${snapshot.appVersionGate} · breaker '
+                '${snapshot.circuitBreakerState} · ${snapshot.connectivity}',
+              ),
+              subtitle: Text(
+                'WAL ${snapshot.walPending} · outbox ${snapshot.outboxPending}',
+              ),
+            ),
+          for (final flag in _flags.entries)
+            SwitchListTile(
+              dense: true,
+              title: Text(flag.key),
+              value: flag.value,
+              onChanged: (enabled) async {
+                await _dashboard.toggleFlag(flag.key);
+                setState(() => _snapshot = _dashboard.snapshot());
+              },
+            ),
+          const Divider(),
           DropdownButton<CommerceScenarioState>(
             value: _scenario,
             onChanged: (state) => state == null ? null : _selectScenario(state),
@@ -467,26 +552,102 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     }
     if (_index == 4) {
       final market = ZfaMarketScope.maybeOf(context);
-      return Center(
-        child: DropdownButton<String>(
-          value: market?.countryCode ?? 'US',
-          onChanged: (country) {
-            final picked = FakeCatalog.marketContexts().firstWhere(
-              (candidate) => candidate.countryCode == country,
-            );
-            widget.onMarketChanged?.call(picked);
-          },
-          items: <DropdownMenuItem<String>>[
-            for (final candidate in FakeCatalog.marketContexts())
-              DropdownMenuItem<String>(
-                value: candidate.countryCode,
-                child: Text(
-                  '${candidate.currencyCode} · ${candidate.countryCode}'
-                  '${candidate.isRtl ? ' (RTL)' : ''}',
-                ),
-              ),
-          ],
-        ),
+      final session = _session.current;
+      return ListView(
+        children: <Widget>[
+          ListTile(
+            leading: Icon(session == null ? Icons.person_off : Icons.person),
+            title: Text(
+              session == null ? 'Guest' : 'Signed in as ${session.customerId}',
+            ),
+            subtitle: Text('Tenant: ${_tenants.activeTenantId}'),
+            trailing: FilledButton(
+              onPressed: () async {
+                if (_session.current == null) {
+                  final signed = await _session.signIn(
+                    customerId: 'cust-1',
+                    restoreToken: 'demo',
+                  );
+                  if (!mounted) return;
+                  final failure = signed.errorOrNull;
+                  if (failure != null) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(failure.message)));
+                  }
+                } else {
+                  await _session.signOut();
+                }
+                setState(() {});
+              },
+              child: Text(session == null ? 'Sign in' : 'Sign out'),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Wrap(
+              spacing: 8,
+              children: <Widget>[
+                for (final tenant in <String>['shopper', 'admin'])
+                  ChoiceChip(
+                    label: Text(tenant == 'admin' ? 'Store Admin' : 'Shopper'),
+                    selected: _tenants.activeTenantId == tenant,
+                    onSelected: (_) {
+                      final result = _profiles.switchTo(tenant);
+                      final failure = result.errorOrNull;
+                      if (failure != null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(failure.message)),
+                        );
+                      }
+                      setState(() {});
+                    },
+                  ),
+              ],
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.qr_code_scanner),
+            title: const Text('Scan barcode'),
+            subtitle: const Text('asks for the camera permission'),
+            trailing: IconButton(
+              icon: const Icon(Icons.camera_alt),
+              onPressed: () async {
+                final result = await _permissions.ensure('camera');
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      result.valueOrNull ?? result.errorOrNull!.message,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const Divider(),
+          Center(
+            child: DropdownButton<String>(
+              value: market?.countryCode ?? 'US',
+              onChanged: (country) {
+                final picked = FakeCatalog.marketContexts().firstWhere(
+                  (candidate) => candidate.countryCode == country,
+                );
+                widget.onMarketChanged?.call(picked);
+              },
+              items: <DropdownMenuItem<String>>[
+                for (final candidate in FakeCatalog.marketContexts())
+                  DropdownMenuItem<String>(
+                    value: candidate.countryCode,
+                    child: Text(
+                      '${candidate.currencyCode} · ${candidate.countryCode}'
+                      '${candidate.isRtl ? ' (RTL)' : ''}',
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       );
     }
     return Center(child: Text('${_tabs[_index].label} tab'));
@@ -652,4 +813,13 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       ],
     ),
   );
+}
+
+/// Demo permission dialogs: every capability is granted until a platform
+/// adapter (zuraffa_permissions) is wired.
+final class _AlwaysGrantedDialogs implements PermissionRequestPort {
+  const _AlwaysGrantedDialogs();
+
+  @override
+  Future<String> request(String capability) async => 'granted';
 }

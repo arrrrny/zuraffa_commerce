@@ -169,3 +169,21 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (five behaviors, one red run)
 - note: every one of the 63 unit behaviors in the list is now DONE; the outer loop (A1-A21) remains
+
+## Slice: app integration (follow-up branch `004b-app-integration`)
+
+- code: `example/lib/app.dart` wires the identity stack into the shell - Account tab
+  (sign-in/out over `ShopperSessionService`, Shopper/Store Admin chips over
+  `ProfileSwitchService` + tenant namespaces, camera tile over `PermissionGateway`)
+  and Dashboard tab (`DashboardSnapshot` tile + feature-flag switches over
+  `DashboardService`).
+- test: `example/test/acceptance/identity_acceptance_test.dart` (new, 4 widget tests
+  through the real `ZuraffaCommerceExampleApp` entry point).
+- result: `+4: All tests passed!`; full suite 153 passed before this file, all green.
+- acceptance states: A12 (permission) and A17 (flag toggle) are DONE - genuinely
+  demonstrated end to end. A5-A7 and A18-A19 are only PARTIALLY demonstrated by this
+  journey (the UI shows the tenant/flag/banner but the isolation event count and
+  counter equality are pinned at unit level U5/U19/U54-U55), so they stay PENDING
+  until a dedicated acceptance test asserts the full scenario.
+- test-after waiver: the UI had to exist before its widget test could be written;
+  the assertions are exact (text and switch state), so they are meaningful guards.
