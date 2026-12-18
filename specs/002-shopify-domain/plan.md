@@ -81,7 +81,7 @@ zuraffa_commerce/
 └── test/                               # umbrella contract tests
 ```
 
-**Structure Decision**: The domain archetypes are generated into the umbrella package (re-exported through `commerce.dart`), while repositories/use cases/controllers are generated into the example by `zfa make` - matching the constitution's split between the published library and the showcase app.
+**Structure Decision**: The domain archetypes are generated into the example (re-exported through `commerce.dart`), while repositories/use cases/controllers are generated into the example by `zfa make` - matching the constitution's split between the published library and the showcase app.
 
 ## Complexity Tracking
 
