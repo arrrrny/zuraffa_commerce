@@ -25,11 +25,13 @@ final class VendureReply {
     this.status = 200,
     required this.body,
     this.delay = Duration.zero,
+    this.headers = const <String, String>{},
   });
 
   final int status;
   final String body;
   final Duration delay;
+  final Map<String, String> headers;
 }
 
 /// A local Vendure Shop API stand-in: records requests and plays scripted
@@ -60,14 +62,15 @@ final class FakeVendureServer {
 
   Future<void> _handle(HttpRequest request) async {
     final body = await utf8.decoder.bind(request).join();
+    final headers = <String, String>{};
+    request.headers.forEach((name, values) {
+      headers[name.toLowerCase()] = values.join(', ');
+    });
     requests.add(
       RecordedGraphqlRequest(
         method: request.method,
         path: request.uri.path,
-        headers: <String, String>{
-          for (final name in <String>['authorization', 'content-type'])
-            if (request.headers.value(name) case final value?) name: value,
-        },
+        headers: headers,
         body: body,
       ),
     );
@@ -79,8 +82,9 @@ final class FakeVendureServer {
     }
     request.response
       ..statusCode = reply.status
-      ..headers.contentType = ContentType.json
-      ..write(reply.body);
+      ..headers.contentType = ContentType.json;
+    reply.headers.forEach(request.response.headers.set);
+    request.response.write(reply.body);
     await request.response.close();
   }
 
