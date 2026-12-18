@@ -19,6 +19,17 @@ import 'package:zuraffa_commerce/zuraffa_commerce.dart';
 
 Cross-package name collisions are resolved once, at the root: the first sub-barrel exported owns a name and later ones `hide` it (`test/export_conflicts_test.dart` pins the set).
 
+### Importing one surface
+
+```dart
+import 'package:zuraffa_commerce/commerce.dart';  // core, GraphQL, Vendure, the bundle
+import 'package:zuraffa_commerce/ui.dart';        // Flutter widget kit
+import 'package:zuraffa_commerce/plugins.dart';   // auth, storage, media, notifications, ...
+import 'package:zuraffa_commerce/ai.dart';        // the agent + the browser-agent port
+import 'package:zuraffa_commerce/native.dart';    // FFI, WASM, OCR
+import 'package:zuraffa_commerce/testing.dart';   // fakes and harnesses - tests only
+```
+
 ## Quick start
 
 ```dart
@@ -34,6 +45,43 @@ final bundle = ZuraffaCommerceBundle(config: config);
 ```
 
 `ZuraffaCommerceConfig` is a Zorphy-generated value; `isMockFirst` and `validate()` live in `ZuraffaCommerceConfigX`.
+
+## Walkthroughs
+
+### X-Ray end-to-end
+
+The debug-only probe reports route, tree and store state; the suite asserts them.
+
+```bash
+cd example && flutter test test/xray/
+```
+
+In a release build the probe registers nothing and is tree-shaken (`ZFA020`) - pinned by `test/xray/release_safety_test.dart`.
+
+### Terminal store-admin console
+
+```bash
+cd example
+dart run bin/commerce_tui.dart orders
+dart run bin/commerce_tui.dart flags toggle checkout_v2
+dart run bin/commerce_tui.dart queues
+```
+
+### Live Vendure swap
+
+```dart
+final bundle = ZuraffaCommerceBundle(
+  config: ZuraffaCommerceConfig(
+    vendureEndpoint: Uri.parse('https://your-vendure.example/shop-api'),
+  ),
+);
+```
+
+Only the GraphQL transport changes; every other registration stays identical, and the swap is validated by `example/test/acceptance/vendure_swap_acceptance_test.dart`.
+
+### Demo scenarios
+
+`cd example && flutter run -d macos` - the five-tab shell (Home, Search, Cart, Dashboard, Account), six markets with their currencies, and the five scenario states (happy path, empty, failure, timeout, cancelled) selectable on the Dashboard tab.
 
 ## Example
 
