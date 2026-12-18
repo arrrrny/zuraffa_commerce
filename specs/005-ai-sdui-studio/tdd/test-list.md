@@ -60,8 +60,8 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 | U5  | The same prompt on the same cassette yields the same turn                 | SC-001, FR-001 | example | PENDING | |
 | U6  | A missing cassette is a typed transport failure                           | FR-012 | example | PENDING | |
 | U7  | A tool call is proposed, never executed, before approval                  | FR-002 | example | PENDING | |
-| U8  | The cost cap refuses a call that would exceed it, before execution       | FR-004 | example | PENDING | |
-| U9  | The scrubber removes the secret but keeps SKUs and order ids             | FR-004 | example | PENDING | |
+| U8  | The cost cap refuses a call that would exceed it, before execution       | FR-004 | example | DONE | `example/test/application/agent/agent_governance_test.dart::the cost cap refuses a call that would exceed it, before execution` |
+| U9  | The scrubber removes the secret but keeps SKUs and order ids             | FR-004 | example | DONE | `example/test/application/agent/agent_governance_test.dart::the scrubber removes the secret but keeps SKUs and order ids` |
 | U10 | The market context reaches the agent request                              | FR-004 | example | PENDING | |
 
 ### `lib/src/application/agent/concierge_service.dart`

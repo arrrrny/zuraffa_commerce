@@ -70,3 +70,12 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (four behaviors, one valid red)
 - note: the native FFI backend is the live port; the tested core is the orchestration, sanitizer and typed failure path
+
+## Cycle 8: U8-U9 agent governance (slice)
+
+- test: `example/test/application/agent/agent_governance_test.dart` (new, 2 tests)
+- red: `+0 -2` (`UnimplementedError`)
+- green: `AgentGovernance.chargeCost` refuses the call when spent + cost exceeds the cap (typed `policyDenied`, code `agent.cost_cap`), and `scrub` redacts emails, bearer tokens and `sk-` keys while restoring SKU/order tokens; `+2: All tests passed!`
+- refactor: none
+- deviation: slice cycle (two behaviors, one red run)
+- note: U10 (market context reaches the request) stays open until the pi-backed gateway lands
