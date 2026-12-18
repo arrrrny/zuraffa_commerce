@@ -41,7 +41,7 @@ void main() {
     final result = await transport.send(query(), context: ZfaContext.root());
 
     expect(result.errorOrNull, isNull);
-    expect(result.valueOrNull?.data?['activeChannel'], isA<Map>());
+    expect(result.valueOrNull?.data?['activeChannel'], isA<Map<String, Object?>>());
   });
 
   test('W3 a top-level GraphQL error envelope reaches the caller', () async {
@@ -249,5 +249,17 @@ void main() {
       envelope.errors.map((error) => error.message),
       contains('some field failed'),
     );
+  });
+
+  test('U18 the operation name reaches the request body', () async {
+    await transport.send(
+      const GraphqlRequest(
+        document: 'query Channel { activeChannel { code } }',
+        operationName: 'Channel',
+      ),
+      context: ZfaContext.root(),
+    );
+
+    expect(server.requests.single.json['operationName'], 'Channel');
   });
 }
