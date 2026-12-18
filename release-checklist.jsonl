@@ -1,0 +1,1 @@
+{"gate":"dry-run","command":"dart pub publish --dry-run","exitCode":65,"outcome":"red","reason":""}

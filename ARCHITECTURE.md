@@ -84,4 +84,4 @@ Every flow is deterministic and offline by default. Switching a capability to li
 
 ## Known fleet gaps
 
-Every upstream misfire with its workaround and follow-up trigger is recorded in `docs/fleet-misfires.md` (M1-M18). Nothing is worked around silently: each entry names the package, the workaround in place, and when to remove it.
+Every upstream misfire with its workaround and follow-up trigger is recorded in `doc/fleet-misfires.md` (M1-M18). Nothing is worked around silently: each entry names the package, the workaround in place, and when to remove it.
