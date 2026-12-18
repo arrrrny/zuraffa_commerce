@@ -25,3 +25,8 @@ that should remove it. Upstream issues are linked where one exists.
   temporary resolution workaround lives so the published manifest stays clean.
 - M1, M2 and M3 are the only entries that change what the umbrella can expose.
   M4-M6 are pinned or documented and do not block the surface.
+
+## Resolved (2026-12-18)
+
+- **M7** resolved by `zuraffa_ci` 1.2.0: `zci manifest-check --profile ecosystem-flutter` now reports `OK` with the machine-local `pubspec_overrides.yaml` present, so the pre-commit hook is usable locally again.
+- **M11** resolved by `zuraffa_ci` 1.2.0: `local_ci --dry-run` builds the full plan (ci + mutation jobs); the pre-push hook no longer stops at "the plan is empty".
