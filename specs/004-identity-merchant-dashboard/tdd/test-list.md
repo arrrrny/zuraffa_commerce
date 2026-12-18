@@ -16,22 +16,22 @@ One per acceptance scenario in `spec.md` (US1: 4, US2: 3, US3: 4, US4: 5, US5: 5
 
 | id  | behavior                                                                                          | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| A1  | Guest lines reach the signed-in cart and the guest cart empties (US1 s1)                          | SC-001, FR-001 | example | PENDING | |
-| A2  | An overlapping variant merges to one summed line with a merge record (US1 s2)                       | SC-001, FR-002 | example | PENDING | |
-| A3  | Repeating sign-in for the same guest session changes nothing (US1 s3)                              | SC-001, FR-001 | example | PENDING | |
-| A4  | The signed-in cart and session survive a restart (US1 s4)                                          | FR-003 | example | PENDING | |
+| A1  | Guest lines reach the signed-in cart and the guest cart empties (US1 s1)                          | SC-001, FR-001 | example | DONE | `example/test/acceptance/identity_merge_acceptance_test.dart::the guest-cart sign-in journey merges exactly once` |
+| A2  | An overlapping variant merges to one summed line with a merge record (US1 s2)                       | SC-001, FR-002 | example | DONE | `example/test/acceptance/identity_merge_acceptance_test.dart::the guest-cart sign-in journey merges exactly once` |
+| A3  | Repeating sign-in for the same guest session changes nothing (US1 s3)                              | SC-001, FR-001 | example | DONE | `example/test/acceptance/identity_merge_acceptance_test.dart::the guest-cart sign-in journey merges exactly once` |
+| A4  | The signed-in cart and session survive a restart (US1 s4)                                          | FR-003 | example | DONE | `example/test/acceptance/identity_merge_acceptance_test.dart::the cart and session survive a restart` |
 | A5  | Under the shopper profile only shopper records are visible (US2 s1)                                 | SC-003, FR-004 | example | PENDING | |
 | A6  | A switch emits exactly one event and restores the target state (US2 s2)                             | SC-003, FR-005 | example | PENDING | |
 | A7  | An admin operation under shopper fails with a typed authorization failure (US2 s3)                  | FR-005, FR-015 | example | PENDING | |
-| A8  | WAL and outbox entries replay after a restart and the WAL finishes once (US3 s1)                    | SC-002, FR-006 | example | PENDING | |
-| A9  | An uploaded gallery image reads back byte-identical under the merchant namespace (US3 s2)           | FR-007 | example | PENDING | |
-| A10 | An order invoice downloads as a PDF asset (US3 s3)                                                  | FR-007 | example | PENDING | |
-| A11 | An unreachable bucket yields a typed failure and the outbox keeps the op (US3 s4)                   | FR-007, FR-015 | example | PENDING | |
+| A8  | WAL and outbox entries replay after a restart and the WAL finishes once (US3 s1)                    | SC-002, FR-006 | example | DONE | `example/test/acceptance/persistence_media_acceptance_test.dart::WAL and outbox entries replay after a restart and the WAL finishes once` |
+| A9  | An uploaded gallery image reads back byte-identical under the merchant namespace (US3 s2)           | FR-007 | example | DONE | `example/test/acceptance/persistence_media_acceptance_test.dart::an uploaded gallery image reads back byte-identical under the merchant namespace` |
+| A10 | An order invoice downloads as a PDF asset (US3 s3)                                                  | FR-007 | example | DONE | `example/test/acceptance/persistence_media_acceptance_test.dart::an order invoice downloads as a PDF asset` |
+| A11 | An unreachable bucket yields a typed failure and the outbox keeps the op (US3 s4)                   | FR-007, FR-015 | example | DONE | `example/test/acceptance/persistence_media_acceptance_test.dart::an unreachable bucket yields a typed failure and the outbox keeps the op` |
 | A12 | A denied camera permission is a typed failure naming the capability (US4 s1)                        | SC-004, FR-008 | example | DONE | `example/test/acceptance/identity_acceptance_test.dart::a denied camera permission is a typed failure naming the capability` |
-| A13 | Notification taps route shipment→order and stock→product (US4 s2)                                   | FR-009 | example | PENDING | |
-| A14 | A support message echoes and accepts a reaction (US4 s3)                                            | FR-010 | example | PENDING | |
-| A15 | CSV import adds valid rows and reports malformed rows per row (US4 s4)                              | FR-011 | example | PENDING | |
-| A16 | An attached return photo is stored and linked to the claim (US4 s5)                                 | FR-012 | example | PENDING | |
+| A13 | Notification taps route shipment→order and stock→product (US4 s2)                                   | FR-009 | example | DONE | `example/test/acceptance/platform_seams_acceptance_test.dart::notification taps route shipment to order and stock to product` |
+| A14 | A support message echoes and accepts a reaction (US4 s3)                                            | FR-010 | example | DONE | `example/test/acceptance/platform_seams_acceptance_test.dart::a support message echoes and accepts a reaction` |
+| A15 | CSV import adds valid rows and reports malformed rows per row (US4 s4)                              | FR-011 | example | DONE | `example/test/acceptance/platform_seams_acceptance_test.dart::CSV import adds valid rows and reports malformed rows per row` |
+| A16 | An attached return photo is stored and linked to the claim (US4 s5)                                 | FR-012 | example | DONE | `example/test/acceptance/platform_seams_acceptance_test.dart::an attached return photo is stored and linked to the claim` |
 | A17 | Toggling a flag changes the affected surface in-session (US5 s1)                                    | SC-005, FR-013 | example | DONE | `example/test/acceptance/identity_acceptance_test.dart::toggling a flag changes the affected surface in-session` |
 | A18 | The dashboard banner reflects offline connectivity and breaker state (US5 s2)                       | SC-005, FR-013 | example | PENDING | |
 | A19 | Dashboard counters match the WAL and outbox stores (US5 s3)                                         | SC-005, FR-013 | example | PENDING | |
