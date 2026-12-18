@@ -23,6 +23,7 @@ that should remove it. Upstream issues are linked where one exists.
 | M15 | `zorphy create` writes `part '<name>.g.dart'` while the builder emits `<name>.zorphy.dart` | `zorphy` ([#1171](https://github.com/arrrrny/zorphy/issues/1171)) | The part directive is corrected in each spec before `zorphy build` | When #1171 lands |
 | M16 | The plan names `UiScreenDocument` and a `UiNode` tree/diff, which do not exist in the current fleet API (`zuraffa_ui` 8.0.0-dev.45 exports `ZfaSlotNode` only) | `zuraffa_ui` / plan vocabulary | 003 SDUI behaviors (A1-A4, U1-U5) recorded blocked; no hand-written SDUI subsystem invented | When the SDUI document model ships |
 | M17 | `zci app-gate` runs `zfa audit`, but the installed `zfa` no longer has that command (the v8 CLI exposes `proof` and `verify` instead) | `zuraffa_ci` / `zuraffa` | The gate is recorded red at step 4 with this reason; later steps are inspected with `--skip audit`, never reported as a green gate | When `zuraffa_ci` updates its step list |
+| M18 | `zci app-gate` runs `zfa tdd verify` bare, but the installed CLI requires `<feature-dir>` or `--branch` (usage exit 2) | `zuraffa_ci` / `zuraffa` | The step is recorded red with this reason; `zfa tdd verify --branch` is run by hand instead | When `zuraffa_ci` passes the feature/branch |
 
 ## Notes
 
