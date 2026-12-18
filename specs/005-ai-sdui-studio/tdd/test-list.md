@@ -34,9 +34,9 @@ One per acceptance scenario in `spec.md` (US1: 4, US2: 3, US3: 3, US4: 2, US5: 3
 | A16 | Editing one node validates and previews the change (US6 s1)                                     | SC-006, FR-008 | example | PENDING | |
 | A17 | An invalid document reports the path and keeps the last valid tree (US6 s2)                     | FR-009 | example | PENDING | |
 | A18 | A rule snippet edit recomputes the promo preview (US6 s3)                                       | FR-008 | example | PENDING | |
-| A19 | Listing orders prints each id and total (US7 s1)                                                | FR-010 | example | PENDING | |
-| A20 | Flipping a flag is seen by the shared service instance (US7 s2)                                 | SC-007, FR-010 | example | PENDING | |
-| A21 | Console queue depths equal store depths (US7 s3)                                               | SC-007, FR-010 | example | PENDING | |
+| A19 | Listing orders prints each id and total (US7 s1)                                                | FR-010 | example | DONE | `example/test/console/console_cli_test.dart::listing orders prints id and total per order` |
+| A20 | Flipping a flag is seen by the shared service instance (US7 s2)                                 | SC-007, FR-010 | example | DONE | `example/test/console/console_cli_test.dart::flipping a flag is visible to the shared service instance` |
+| A21 | Console queue depths equal store depths (US7 s3)                                               | SC-007, FR-010 | example | DONE | `example/test/console/console_cli_test.dart::queue depths printed equal the stores' depths` |
 | A22 | The mock agent returns a deterministic competitor price (US8 s1)                               | FR-011 | example | PENDING | |
 | A23 | An agent failure is a typed failure (US8 s2)                                                    | FR-012 | example | PENDING | |
 

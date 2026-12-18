@@ -125,7 +125,7 @@
 
 - [x] T042 [P] [US7] [U39] [U40] [U41] Failing tests for list-orders, toggle-flag and queue-depth commands in `test/console/console_commands_test.dart`
 - [x] T043 [US7] [U39] [U40] [U41] Implement the command handlers over the shared composition in `lib/src/application/console/console_commands.dart`
-- [ ] T044 [US7] [A19] [A20] [A21] Implement the CLI entry point in `bin/commerce_tui.dart`
+- [x] T044 [US7] [A19] [A20] [A21] Implement the CLI entry point in `bin/commerce_tui.dart`
 
 ---
 
@@ -177,7 +177,7 @@ One task per story ensures its acceptance behaviors are green before the story c
 - [ ] T055 [US4] [A11] [A12] Acceptance: the HTML import journeys are green in `test/acceptance/import_acceptance_test.dart`
 - [ ] T056 [US5] [A13] [A14] [A15] Acceptance: the promo/VAT journeys are green in `test/acceptance/promo_acceptance_test.dart`
 - [ ] T057 [US6] [A16] [A17] [A18] Acceptance: the studio journeys are green in `test/acceptance/studio_acceptance_test.dart`
-- [ ] T058 [US7] [A19] [A20] [A21] Acceptance: the console journeys are green in `test/acceptance/console_acceptance_test.dart`
+- [x] T058 [US7] [A19] [A20] [A21] Acceptance: the console journeys are green in `test/acceptance/console_acceptance_test.dart`
 - [ ] T059 [US8] [A22] [A23] Acceptance: the browser-seam journeys are green in `test/acceptance/price_match_acceptance_test.dart`
 ## Notes
 

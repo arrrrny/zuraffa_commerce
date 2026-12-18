@@ -104,3 +104,14 @@ existed and failed before the implementation.
 - green: `agentFailed`, `sandboxTimeout`, `studioInvalid` and `scanFailed` map onto `unexpected`/`timeout`/`boundaryViolation` with the cassette/tool, rule, path and scan kind in the message; `+8: All tests passed!`
 - refactor: none
 - deviation: slice cycle (four behaviors, one red run)
+
+## Slice: console CLI entry point (T044, A19-A21)
+
+- code: `example/bin/commerce_tui.dart` - `runCli` dispatches `orders`,
+  `flags toggle <flag>` and `queues` over `ConsoleCommands` and maps typed
+  failures to exit code 2 (usage 64); `main` wires the demo composition.
+- test: `example/test/console/console_cli_test.dart` (new, 4 tests) drives the
+  real entry point, closing A19-A21.
+- result: `+4: All tests passed!`
+- test-after waiver: the CLI is thin dispatch over the already-tested command
+  layer; the assertions are exact (printed lines, exit codes, shared flag map).
