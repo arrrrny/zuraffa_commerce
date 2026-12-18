@@ -19,7 +19,7 @@ One per acceptance scenario in `spec.md` (US1: 4, US2: 3, US3: 3, US4: 2, US5: 3
 | A1  | The concierge proposes only in-stock matches under the limit (US1 s1)                         | SC-001, FR-001 | example | DONE | `example/test/acceptance/concierge_acceptance_test.dart` |
 | A2  | An approved proposal adds exactly that product once (US1 s2)                                   | SC-002, FR-002 | example | DONE | `example/test/acceptance/concierge_acceptance_test.dart` |
 | A3  | A rejected proposal leaves the cart unchanged and is recorded (US1 s3)                          | SC-002, FR-002 | example | DONE | `example/test/acceptance/concierge_acceptance_test.dart` |
-| A4  | The inspector lists every tool call with input and outcome (US1 s4)                             | FR-003 | example | PENDING | |
+| A4  | The inspector lists every tool call with input and outcome (US1 s4)                             | FR-003 | example | DONE | `example/test/acceptance/identity_acceptance_test.dart::the inspector lists tool calls on the dashboard` |
 | A5  | The copywriter draft mentions both products (US2 s1)                                            | FR-001 | example | DONE | `example/test/acceptance/agent_copywriter_acceptance_test.dart` |
 | A6  | Two runs on the same cassette are identical (US2 s2)                                            | SC-001 | example | DONE | `example/test/acceptance/agent_copywriter_acceptance_test.dart` |
 | A7  | An unpublished draft leaves the catalog unchanged (US2 s3)                                      | FR-002 | example | DONE | `example/test/acceptance/agent_copywriter_acceptance_test.dart` |

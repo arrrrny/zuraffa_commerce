@@ -171,3 +171,9 @@ PENDING and the umbrella testing-surface export stays as a genuine improvement.
 - red: `+0 -3` (`UnimplementedError`)
 - green: `+3: All tests passed!`
 - A4 stays PENDING: the inspector's acceptance surface is not wired to the app yet (unit U16-U17 cover it).
+
+## Slice: inspector surface (A4)
+
+- code: the Dashboard tab now lists `AgentInspector.entries()` from a seeded tool-call store, so the inspector is visible in the running app.
+- test: `example/test/acceptance/identity_acceptance_test.dart` gained the A4 widget test; the file reports `+5: All tests passed!`.
+- test-after waiver: the surface existed before the test; the assertion is exact text.
