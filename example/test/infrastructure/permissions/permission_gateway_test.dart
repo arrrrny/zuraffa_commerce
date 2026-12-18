@@ -70,20 +70,31 @@ void main() {
       expect(result.errorOrNull?.message, contains('photos'));
     });
 
-    test('U26 no untyped exception escapes for any platform outcome',
-        () async {
-      // Property sampled over the full outcome vocabulary plus a throwing
-      // platform channel (no property runner in this stack profile).
-      for (final outcome in ['granted', 'denied', 'blocked', 'throw']) {
-        final gateway = PermissionGateway(
-          dialogs: _ScriptedDialogs([outcome]),
-          profiles: profilesOn(),
-        );
+    PermissionGateway gatewayFor(String outcome) => PermissionGateway(
+      dialogs: _ScriptedDialogs([outcome]),
+      profiles: profilesOn(),
+    );
 
-        final result = await gateway.ensure('camera');
+    // U26: the full outcome vocabulary plus a throwing platform channel
+    // (sampled at the boundaries - no property runner in the profile).
+    test('U26 granted is an Ok', () async {
+      final result = await gatewayFor('granted').ensure('camera');
+      expect(result.isOk, isTrue);
+    });
 
-        expect(result.isOk || result.isErr, isTrue, reason: outcome);
-      }
+    test('U26 denied is a typed Err', () async {
+      final result = await gatewayFor('denied').ensure('camera');
+      expect(result.errorOrNull?.code, 'permission_denied');
+    });
+
+    test('U26 blocked is a typed Err', () async {
+      final result = await gatewayFor('blocked').ensure('camera');
+      expect(result.errorOrNull?.code, 'permission_denied');
+    });
+
+    test('U26 a throwing channel is a typed Err', () async {
+      final result = await gatewayFor('throw').ensure('camera');
+      expect(result.errorOrNull, isA<AppFailure>());
     });
 
     test('U27b authorizeAdmin with an unknown active tenant is a typed '

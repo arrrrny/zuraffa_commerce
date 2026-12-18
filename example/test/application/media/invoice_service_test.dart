@@ -15,14 +15,17 @@ void main() {
   );
 
   group('invoice service', () {
+    // The first four bytes every PDF starts with ("%PDF").
+    const pdfMagic = <int>[37, 80, 68, 70];
+
     test('U37 an existing order\'s invoice downloads as PDF bytes', () async {
       final bucket = InMemoryMediaBucket();
-      await bucket.upload(invoice('order-1'), [37, 80, 68, 70]);
+      await bucket.upload(invoice('order-1'), pdfMagic);
       final service = InvoiceService(bucket);
 
       final result = await service.invoiceFor('order-1');
 
-      expect(result.valueOrNull, [37, 80, 68, 70]);
+      expect(result.valueOrNull, pdfMagic);
     });
 
     test('U38 a missing invoice is a typed failure', () async {
