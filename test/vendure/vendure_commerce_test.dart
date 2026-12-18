@@ -117,4 +117,48 @@ void main() {
     await transport.close();
     await server.close();
   });
+
+  test('activeCustomer decodes a nested address and country', () async {
+    final server = await FakeVendureServer.start(
+      replies: <VendureReply>[
+        const VendureReply(
+          body:
+              '{"data":{"activeCustomer":{'
+              '"id":"c1","firstName":"Ada","lastName":"Lovelace",'
+              '"emailAddress":"ada@example.com","phoneNumber":null,'
+              '"title":null,"customFields":null,'
+              '"createdAt":"2026-12-18T00:00:00.000Z",'
+              '"updatedAt":"2026-12-18T00:00:00.000Z",'
+              '"addresses":[{'
+              '"id":"a1","city":"Berlin","company":null,'
+              '"country":{"id":"de","code":"DE","name":"Germany",'
+              '"enabled":true,"languageCode":"de",'
+              '"createdAt":"2026-12-18T00:00:00.000Z","customFields":null,'
+              '"parent":null,"translations":[],"type":"country",'
+              '"updatedAt":"2026-12-18T00:00:00.000Z"},'
+              '"createdAt":"2026-12-18T00:00:00.000Z","customFields":null,'
+              '"defaultBillingAddress":true,"defaultShippingAddress":false,'
+              '"fullName":"Ada Lovelace","phoneNumber":null,'
+              '"postalCode":"10115","province":"Berlin","streetLine1":"Main 1",'
+              '"streetLine2":null,"updatedAt":"2026-12-18T00:00:00.000Z"'
+              '}],'
+              '"orders":{"items":[],"totalItems":0},"user":null}}}',
+        ),
+      ],
+    );
+    final transport = HttpGraphqlTransport(
+      endpoint: server.endpoint,
+      defaultHeaders: <String, String>{'authorization': 'Bearer test-key'},
+    );
+    final commerce = VendureCommerce.create(
+      port: GraphqlClient(transport: transport),
+    );
+
+    final active = await commerce.customer.activeCustomer();
+
+    expect(active.errorOrNull, isNull, reason: '${active.errorOrNull}');
+    expect(active.valueOrNull?.addresses?.single.country.code, 'DE');
+    await transport.close();
+    await server.close();
+  });
 }
