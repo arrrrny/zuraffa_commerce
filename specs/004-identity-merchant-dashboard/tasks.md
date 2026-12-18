@@ -1,0 +1,160 @@
+# Tasks: ZC-004 Identity, Multi-Profile Session, Storage/MinIO, Messaging & Merchant Dashboard
+
+**Input**: Design documents from `specs/004-identity-merchant-dashboard/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/public-api.md
+
+**Tests**: MANDATORY for this repo (constitution: 100% TDD). Every behavior task is preceded by its failing-test task; `speckit-tdd-plan` mirrors these into `tdd/test-list.md`.
+
+**Organization**: grouped by user story; paths are relative to `example/` unless stated otherwise.
+
+## Phase 1: Setup
+
+- [ ] T001 Verify branch `004-identity-merchant-dashboard` and `flutter pub get` in `example/`; confirm the ten fleet packages resolve from the umbrella
+- [ ] T002 [P] Create the new domain directories under `lib/src/domain/` per data-model.md (eight archetypes + intents)
+- [ ] T003 [P] Confirm `zfa doctor` is clean before generating anything (no hand-written domain)
+
+---
+
+## Phase 2: Foundational (blocking all stories)
+
+**Purpose**: shared archetypes, ports, fakes and failure mapping every story uses.
+
+- [ ] T004 Generate `CustomerSession`, `ProfileTenant` archetypes with `zorphy create` and build the parts
+- [ ] T005 [P] Generate `CartMergeRecord`, `MediaAsset` archetypes
+- [ ] T006 [P] Generate `NotificationItem`, `SupportMessage` archetypes
+- [ ] T007 [P] Generate `DashboardSnapshot`, `DiagnosticExport` archetypes
+- [ ] T008 Generate the replay-safe intents from data-model.md (`SignInIntent` … `ExportDiagnosticsIntent`)
+- [ ] T009 Export every archetype and intent from `lib/src/domain/domain.dart`
+- [x] T010 [P] [U1] [U2] [U3] [U4] Implement the typed failure map (`AppFailure` variants: permissionDenied, unauthorized, storage, transport, validation) in `lib/src/application/failures.dart` with unit tests in `test/application/failures_test.dart`
+- [ ] T011 [P] [U5] [U6] [U7] Wire one `ZfaStore` namespace per tenant in `lib/src/infrastructure/storage/tenant_store.dart` with unit tests in `test/infrastructure/storage/tenant_store_test.dart`
+- [ ] T012 [P] Create fake adapters (auth, permission dialog, file picker, messaging socket, MinIO in-memory bucket) in `test/support/fakes.dart`
+
+**Checkpoint**: archetypes compile, fakes exist - stories can start.
+
+---
+
+## Phase 3: User Story 1 - Sign in and keep the guest cart (Priority: P1) 🎯 MVP
+
+**Goal**: guest cart merges into the customer cart exactly once, session restores on restart.
+
+**Independent Test**: `flutter test test/application/identity/cart_merge_test.dart test/application/identity/session_restore_test.dart`
+
+- [ ] T013 [P] [US1] [U8] [U9] [U10] [U11] [U12] [U13] Write failing tests for merge policy (empty target, overlapping variant sums, missing variant dropped, repeat sign-in idempotent) in `test/application/identity/cart_merge_test.dart`
+- [ ] T014 [P] [US1] [U15] [U17] [U18] Write failing tests for session restore across restart in `test/application/identity/session_restore_test.dart`
+- [ ] T015 [US1] [U15] [U16] Implement `AuthGateway` adapter + fake provider in `lib/src/infrastructure/auth/` (make T013/T014 pass)
+- [ ] T016 [US1] [U8] [U9] [U10] [U11] [U12] [U13] [U14] Implement `CartMergeService` in `lib/src/application/identity/cart_merge_service.dart` with the durable merge journal
+- [ ] T017 [US1] [U15] [U16] [U17] [U18] Implement session persistence/restore in `lib/src/application/identity/session_service.dart` over the tenant store
+- [ ] T018 [US1] [U15] Wire the sign-in surface in `lib/src/presentation/account/sign_in_view.dart` and register it in the shell
+- [ ] T019 [US1] [A1] [A2] [A3] [A4] Add acceptance test `test/acceptance/identity_acceptance_test.dart` covering scenarios 1-4 of spec US1
+
+**Checkpoint**: US1 demoable standalone.
+
+---
+
+## Phase 4: User Story 2 - Shopper ↔ merchant profile switch (Priority: P1)
+
+**Goal**: isolated profiles with a single change event and authorization on admin ops.
+
+**Independent Test**: `flutter test test/application/identity/profile_switch_test.dart`
+
+- [ ] T020 [P] [US2] [U5] [U21] Write failing tests for namespace isolation (records never cross tenants) in `test/application/identity/profile_switch_test.dart`
+- [ ] T021 [P] [US2] [U19] [U20] [U22] [U27] Write failing tests for exactly-one change event per switch and typed authorization failure for admin ops under shopper
+- [ ] T022 [US2] [U19] [U20] [U21] [U22] Implement `ProfileSwitchService` in `lib/src/application/identity/profile_switch_service.dart`
+- [ ] T023 [US2] [U23] [U24] [U25] [U26] [U27] Implement the RBAC gate over `zuraffa_permissions` in `lib/src/infrastructure/permissions/permission_gateway.dart`
+- [ ] T024 [US2] [U19] Add the profile switcher UI in `lib/src/presentation/account/profile_switch_view.dart`
+
+**Checkpoint**: US2 independently testable; no leakage in either direction.
+
+---
+
+## Phase 5: User Story 3 - Persistence and media storage (Priority: P2)
+
+**Goal**: durable entities/WAL/outbox replay; mock-first bucket round-trips; invoice download.
+
+**Independent Test**: `flutter test test/infrastructure/storage/ test/infrastructure/media/`
+
+- [ ] T025 [P] [US3] [U28] [U29] [U30] Write failing tests for WAL replay exactly-once under `FaultInjectingStoreAdapter` in `test/infrastructure/storage/wal_replay_test.dart`
+- [ ] T026 [P] [US3] [U32] [U33] [U34] [U35] [U36] Write failing tests for upload/download/list round-trip and typed storage failure in `test/infrastructure/media/media_bucket_test.dart`
+- [ ] T027 [US3] [U28] [U29] [U30] [U31] Wire `DurableStoreAdapter` + in-memory/fault-injecting adapters in `lib/src/infrastructure/storage/persistence.dart`
+- [ ] T028 [US3] [U32] [U33] [U34] [U35] [U36] Implement `MediaBucketPort` over `MinioClient` (mock-first) in `lib/src/infrastructure/media/media_bucket.dart`
+- [ ] T029 [US3] [U37] [U38] Implement the invoice download flow in `lib/src/application/media/invoice_service.dart`
+- [ ] T030 [US3] [U32] Add the merchant gallery upload surface in `lib/src/presentation/dashboard/gallery_upload_view.dart`
+
+---
+
+## Phase 6: User Story 4 - Permissions, notifications, messaging, files (Priority: P2)
+
+**Goal**: typed permission outcomes, notification tap routing, support chat with reactions, CSV import, return-photo attach.
+
+**Independent Test**: `flutter test test/infrastructure/permissions/ test/infrastructure/notifications/ test/application/support/ test/infrastructure/files/`
+
+- [ ] T031 [P] [US4] [U23] [U24] [U25] [U26] Failing tests for granted/denied/blocked → typed results in `test/infrastructure/permissions/permission_gateway_test.dart`
+- [ ] T032 [P] [US4] [U39] [U40] [U41] [U42] Failing tests for notification tap routing (shipment→order, stock→product, second tap no-op) in `test/infrastructure/notifications/notification_center_test.dart`
+- [ ] T033 [P] [US4] [U43] [U44] [U45] [U46] Failing tests for chat send/echo/react in `test/application/support/support_chat_test.dart`
+- [ ] T034 [P] [US4] [U47] [U48] [U49] [U50] Failing tests for CSV per-row errors + last-row-wins in `test/infrastructure/files/csv_import_test.dart`
+- [ ] T035 [US4] [U23] [U24] [U25] [U26] Implement the OS permission fake + mapping in `lib/src/infrastructure/permissions/permission_request.dart`
+- [ ] T036 [US4] [U39] [U40] [U41] [U42] Implement `NotificationCenterPort` + tap router in `lib/src/infrastructure/notifications/notification_center.dart`
+- [ ] T037 [US4] [U43] [U44] [U45] [U46] Implement `SupportChatPort` with `ZfaReactionBus` in `lib/src/infrastructure/messaging/support_chat.dart`
+- [ ] T038 [US4] [U47] [U48] [U49] [U50] Implement the CSV importer in `lib/src/infrastructure/files/catalog_csv_importer.dart`
+- [ ] T039 [US4] [U51] [U52] [U53] Implement return-photo attach via `FilePickPort` in `lib/src/application/media/return_photo_service.dart`
+- [ ] T040 [US4] [U39] [U43] Add the notification center and support chat surfaces in `lib/src/presentation/notifications/` and `lib/src/presentation/support/`
+
+---
+
+## Phase 7: User Story 5 - Merchant dashboard and diagnostics (Priority: P3)
+
+**Goal**: live dashboard snapshot, flag toggles, breaker/connectivity banner, counters, spans, redacted export.
+
+**Independent Test**: `flutter test test/application/operations/ test/infrastructure/telemetry/`
+
+- [ ] T041 [P] [US5] [U54] [U55] [U56] [U57] [U58] Failing tests for snapshot counters matching stores and flag toggles in `test/application/operations/dashboard_snapshot_test.dart`
+- [ ] T042 [P] [US5] [U59] [U60] [U61] [U62] [U63] Failing tests for span emission and PII-redacted export (email/name gone, orderId/SKU kept) in `test/infrastructure/telemetry/diagnostic_export_test.dart`
+- [ ] T043 [US5] [U54] [U55] [U56] [U57] [U58] Implement `DashboardServices.snapshot/toggleFlag` in `lib/src/application/operations/dashboard_service.dart`
+- [ ] T044 [US5] [U59] [U60] [U61] [U62] [U63] Implement telemetry spans + redaction in `lib/src/infrastructure/telemetry/telemetry.dart`
+- [ ] T045 [US5] [U56] [U58] Build the dashboard tab in `lib/src/presentation/dashboard/dashboard_view.dart` (tiles via `zuraffa_dashboard`)
+
+---
+
+## Phase 8: Polish & Cross-Cutting
+
+- [ ] T046 Run the full example suite (`flutter test`) and the root suite (`flutter test` at the repo root) - both green
+- [ ] T047 [P] Update `example/README.md` with the ZC-004 demo walkthrough from quickstart.md
+- [ ] T048 [P] Re-check the umbrella manifest and `api.txt` are unchanged (`zci manifest-check`; api_summary --check)
+- [ ] T049 Run `zfa tdd verify --feature specs/004-identity-merchant-dashboard` and resolve findings
+- [ ] T050 Run `zuraffa_mutation_gate --auto-scope --auto-workspace` on changed files; 100% kill floor
+- [ ] T051 Final `dart analyze --fatal-infos` in `example/` and at the root - zero issues
+
+---
+
+## Dependencies & Execution Order
+
+- Setup (T001-T003) → Foundational (T004-T012) → stories.
+- US1 and US2 are independent after foundational; US3 needs the tenant store (T011); US4 needs the permission gate (T023); US5 needs the WAL/outbox stores (T027).
+- Within each story: failing test → implementation → integration.
+- Polish last.
+
+### Parallel Opportunities
+
+- T002/T003; T005/T006/T007; T010/T011/T012.
+- All test tasks of a story marked [P] (different files) run together.
+
+### MVP Scope
+
+User Story 1 (T013-T019) on top of Setup + Foundational - a shippable identity slice.
+
+---
+
+## Phase 9: Acceptance completion (outer loop)
+
+One task per story ensures its acceptance behaviors are green before the story counts as done.
+
+- [ ] T052 [US2] Acceptance: profile isolation, one switch event and typed admin authorization are green in `test/acceptance/identity_acceptance_test.dart`
+- [ ] T053 [US3] Acceptance: WAL replay, media round-trip and invoice download are green in `test/acceptance/persistence_media_acceptance_test.dart`
+- [ ] T054 [US4] Acceptance: permission, notification, chat, CSV and return-photo journeys are green in `test/acceptance/platform_seams_acceptance_test.dart`
+- [ ] T055 [US5] Acceptance: dashboard, redaction and span journeys are green in `test/acceptance/operations_acceptance_test.dart`
+## Notes
+
+- No task adds a dependency; no task hand-writes an entity or use case (constitution).
+- [P] = different files, no dependency on an incomplete task.
+- Commit after each logical group; the pool PR runs the full gates.

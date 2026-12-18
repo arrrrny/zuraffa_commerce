@@ -6,13 +6,14 @@ typedef SupportMessageKey = ({String threadId, String messageId});
 
 final class SupportMessage
     implements ZorphyEntityBase<SupportMessageKey>, ZorphyBoundedWireEncodable {
-  const SupportMessage.fromTrusted({
+  SupportMessage.fromTrusted({
     required this.threadId,
     required this.messageId,
     required this.sender,
     required this.body,
     required this.sentAt,
-  });
+    required List<String> reactions,
+  }) : reactions = List<String>.unmodifiable(reactions);
 
   final String threadId;
 
@@ -23,6 +24,8 @@ final class SupportMessage
   final String body;
 
   final DateTime sentAt;
+
+  final List<String> reactions;
 
   static const SupportMessageLenses lenses = SupportMessageLenses();
 
@@ -39,6 +42,8 @@ final class SupportMessage
 
   static const String sentAtPointer = '/sentAt';
 
+  static const String reactionsPointer = '/reactions';
+
   SupportMessageCopyWith get copyWith => _SupportMessageCopyWith(this);
 
   @override
@@ -49,16 +54,23 @@ final class SupportMessage
         this.messageId == other.messageId &&
         this.sender == other.sender &&
         this.body == other.body &&
-        this.sentAt == other.sentAt;
+        this.sentAt == other.sentAt &&
+        ZorphyCollections.equals(this.reactions, other.reactions);
   }
 
   @override
-  int get hashCode =>
-      Object.hashAll([threadId, messageId, sender, body, sentAt]);
+  int get hashCode => Object.hashAll([
+    threadId,
+    messageId,
+    sender,
+    body,
+    sentAt,
+    ZorphyCollections.hash(reactions),
+  ]);
 
   @override
   String toString() =>
-      'SupportMessage(threadId: ${threadId}, messageId: ${messageId}, sender: ${sender}, body: ${body}, sentAt: ${sentAt})';
+      'SupportMessage(threadId: ${threadId}, messageId: ${messageId}, sender: ${sender}, body: ${body}, sentAt: ${sentAt}, reactions: ${reactions})';
 
   SupportMessageKey get principalKey =>
       (threadId: threadId, messageId: messageId);
@@ -115,6 +127,7 @@ final class SupportMessage
           'sender',
           'body',
           'sentAt',
+          'reactions',
         }.contains(key)) {
           violations.add(
             FieldViolation(
@@ -157,6 +170,28 @@ final class SupportMessage
       sentAtPointer,
       violations,
     );
+    final Object? raw_reactions = rawMap['reactions'];
+    List<String>? _reactions;
+    final list_reactions = _boundaryList(
+      raw_reactions,
+      reactionsPointer,
+      violations,
+    );
+    if (list_reactions != null) {
+      final decoded_reactions = <String>[];
+      for (var i = 0; i < list_reactions.length; i++) {
+        final path_reactions = reactionsPointer + '[$i]';
+        final element_reactions = _boundaryAs<String>(
+          list_reactions[i],
+          path_reactions,
+          violations,
+        );
+        if (element_reactions != null) {
+          decoded_reactions.add(element_reactions);
+        }
+      }
+      _reactions = decoded_reactions;
+    }
     if (violations.isNotEmpty) {
       return BoundaryErr<SupportMessage>(
         targetType: 'SupportMessage',
@@ -170,6 +205,7 @@ final class SupportMessage
         sender: _sender!,
         body: _body!,
         sentAt: _sentAt!,
+        reactions: _reactions!,
       ),
     );
   }
@@ -186,6 +222,7 @@ final class SupportMessage
     map['sender'] = this.sender;
     map['body'] = this.body;
     map['sentAt'] = this.sentAt.toIso8601String();
+    map['reactions'] = this.reactions;
     return map;
   }
 
@@ -232,6 +269,11 @@ final class SupportMessage
         get: (root) => root.sentAt,
         set: (root, value) => root.copyWith(sentAt: value as DateTime),
       ),
+      reactionsPointer => ZorphyLens<SupportMessage, Object?>(
+        path: reactionsPointer,
+        get: (root) => root.reactions,
+        set: (root, value) => root.copyWith(reactions: value as List<String>),
+      ),
       _ => null,
     };
   }
@@ -244,6 +286,7 @@ abstract interface class SupportMessageCopyWith {
     String? sender,
     String? body,
     DateTime? sentAt,
+    List<String>? reactions,
   });
 }
 
@@ -259,6 +302,7 @@ final class _SupportMessageCopyWith implements SupportMessageCopyWith {
     Object? sender,
     Object? body,
     Object? sentAt,
+    Object? reactions,
   }) {
     _value;
     return SupportMessage.fromTrusted(
@@ -267,6 +311,9 @@ final class _SupportMessageCopyWith implements SupportMessageCopyWith {
       sender: sender == null ? _value.sender : sender as String,
       body: body == null ? _value.body : body as String,
       sentAt: sentAt == null ? _value.sentAt : sentAt as DateTime,
+      reactions: reactions == null
+          ? _value.reactions
+          : reactions as List<String>,
     );
   }
 }
@@ -278,11 +325,13 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
     PatchValue<String> sender = const PatchValue.unchanged(),
     PatchValue<String> body = const PatchValue.unchanged(),
     PatchValue<DateTime> sentAt = const PatchValue.unchanged(),
+    PatchValue<List<String>> reactions = const PatchValue.unchanged(),
   }) : threadId = threadId,
        messageId = messageId,
        sender = sender,
        body = body,
-       sentAt = sentAt;
+       sentAt = sentAt,
+       reactions = reactions;
 
   final PatchValue<String> threadId;
 
@@ -294,6 +343,8 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
 
   final PatchValue<DateTime> sentAt;
 
+  final PatchValue<List<String>> reactions;
+
   SupportMessagePatch withThreadId(String value) {
     return SupportMessagePatch(
       threadId: PatchValue.set(value),
@@ -301,6 +352,7 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
       sender: this.sender,
       body: this.body,
       sentAt: this.sentAt,
+      reactions: this.reactions,
     );
   }
 
@@ -311,6 +363,7 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
       sender: this.sender,
       body: this.body,
       sentAt: this.sentAt,
+      reactions: this.reactions,
     );
   }
 
@@ -321,6 +374,7 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
       sender: PatchValue.set(value),
       body: this.body,
       sentAt: this.sentAt,
+      reactions: this.reactions,
     );
   }
 
@@ -331,6 +385,7 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
       sender: this.sender,
       body: PatchValue.set(value),
       sentAt: this.sentAt,
+      reactions: this.reactions,
     );
   }
 
@@ -341,6 +396,18 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
       sender: this.sender,
       body: this.body,
       sentAt: PatchValue.set(value),
+      reactions: this.reactions,
+    );
+  }
+
+  SupportMessagePatch withReactions(List<String> value) {
+    return SupportMessagePatch(
+      threadId: this.threadId,
+      messageId: this.messageId,
+      sender: this.sender,
+      body: this.body,
+      sentAt: this.sentAt,
+      reactions: PatchValue.set(value),
     );
   }
 
@@ -350,7 +417,8 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
         messageId.isUnchanged &&
         sender.isUnchanged &&
         body.isUnchanged &&
-        sentAt.isUnchanged;
+        sentAt.isUnchanged &&
+        reactions.isUnchanged;
   }
 
   @override
@@ -396,6 +464,13 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
             : '${SupportMessage.sentAtPointer}$pointer',
       );
     }
+    for (final pointer in this.reactions.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? SupportMessage.reactionsPointer
+            : '${SupportMessage.reactionsPointer}$pointer',
+      );
+    }
     return paths;
   }
 
@@ -412,6 +487,9 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
       sender: this.sender.isUnchanged ? target.sender : this.sender.valueOrNull,
       body: this.body.isUnchanged ? target.body : this.body.valueOrNull,
       sentAt: this.sentAt.isUnchanged ? target.sentAt : this.sentAt.valueOrNull,
+      reactions: this.reactions.isUnchanged
+          ? target.reactions
+          : this.reactions.valueOrNull,
     );
   }
 
@@ -432,6 +510,7 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
       sender: next.sender.isUnchanged ? this.sender : next.sender,
       body: next.body.isUnchanged ? this.body : next.body,
       sentAt: next.sentAt.isUnchanged ? this.sentAt : next.sentAt,
+      reactions: next.reactions.isUnchanged ? this.reactions : next.reactions,
     );
   }
 
@@ -453,6 +532,9 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
       sentAt: this.sentAt.isUnchanged
           ? const PatchValue.unchanged()
           : PatchValue.set(before.sentAt),
+      reactions: this.reactions.isUnchanged
+          ? const PatchValue.unchanged()
+          : PatchValue.set(before.reactions),
     );
   }
 
@@ -465,6 +547,10 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
     if (this.body.isSet) wire['body'] = this.body.valueOrNull;
     if (this.sentAt.isSet)
       wire['sentAt'] = this.sentAt.valueOrNull?.toIso8601String();
+    if (this.reactions.isSet)
+      wire['reactions'] = this.reactions.valueOrNull
+          ?.map((element) => element)
+          .toList();
     return wire;
   }
 
@@ -497,12 +583,17 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
     final patch_sentAt = previous.sentAt != next.sentAt
         ? PatchValue<DateTime>.set(next.sentAt)
         : const PatchValue<DateTime>.unchanged();
+    final patch_reactions =
+        !zorphyCollectionEquals(previous.reactions, next.reactions)
+        ? PatchValue<List<String>>.set(next.reactions)
+        : const PatchValue<List<String>>.unchanged();
     return SupportMessagePatch(
       threadId: patch_threadId,
       messageId: patch_messageId,
       sender: patch_sender,
       body: patch_body,
       sentAt: patch_sentAt,
+      reactions: patch_reactions,
     );
   }
 
@@ -600,6 +691,26 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
             : PatchValue<DateTime>.set(sentAtDecoded);
       })();
     }
+    PatchValue<List<String>>? reactionsValue;
+    if (ops != null && ops.containsKey('reactions')) {
+      final Object? rawValue = ZorphyPatchWire.fieldValue(
+        ops['reactions'],
+        '$prefix/reactions',
+        violations,
+      );
+      reactionsValue = (() {
+        final reactionsDecoded = ZorphyPatchWire.listValue<String>(
+          rawValue,
+          '$prefix/reactions',
+          violations,
+          (element, elementPath, violations) =>
+              ZorphyPatchWire.as<String>(element, elementPath, violations),
+        );
+        return reactionsDecoded == null
+            ? null
+            : PatchValue<List<String>>.set(reactionsDecoded);
+      })();
+    }
     if (violations.isNotEmpty) {
       return BoundaryErr<SupportMessagePatch>(
         targetType: 'SupportMessagePatch',
@@ -613,6 +724,7 @@ final class SupportMessagePatch implements ZorphyPatch<SupportMessage> {
         sender: senderValue ?? const PatchValue<String>.unchanged(),
         body: bodyValue ?? const PatchValue<String>.unchanged(),
         sentAt: sentAtValue ?? const PatchValue<DateTime>.unchanged(),
+        reactions: reactionsValue ?? const PatchValue<List<String>>.unchanged(),
       ),
     );
   }
@@ -632,6 +744,7 @@ class SupportMessageMockData {
       sender: 'sender-${seed}',
       body: 'body-${seed}',
       sentAt: DateTime.utc(2026, 1, 1).add(Duration(hours: seed + 603)),
+      reactions: ['reactions-${seed}'],
     );
   }
 
@@ -656,6 +769,7 @@ class SupportMessageMockData {
     patch = patch.withSentAt(
       DateTime.utc(2026, 1, 1).add(Duration(hours: 0 + 603)),
     );
+    patch = patch.withReactions(['reactions-${0}']);
     return patch;
   }
 }
@@ -680,6 +794,8 @@ class SupportMessageWireFixtures {
     maps.add(Map<String, Object?>.of(base)..['body'] = 12345);
     maps.add(Map<String, Object?>.of(base)..remove('sentAt'));
     maps.add(Map<String, Object?>.of(base)..['sentAt'] = 'not-a-datetime');
+    maps.add(Map<String, Object?>.of(base)..remove('reactions'));
+    maps.add(Map<String, Object?>.of(base)..['reactions'] = 'not-a-list');
     return maps;
   }
 }
@@ -701,6 +817,27 @@ T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
     FieldViolation(
       path: path,
       expected: '$T',
+      actual: _boundaryDescribe(value),
+    ),
+  );
+  return null;
+}
+
+List<Object?>? _boundaryList(
+  Object? value,
+  String path,
+  List<FieldViolation> violations,
+) {
+  if (value is List<Object?>) {
+    return value;
+  }
+  if (value is List) {
+    return List<Object?>.of(value);
+  }
+  violations.add(
+    FieldViolation(
+      path: path,
+      expected: 'List<Object?>',
       actual: _boundaryDescribe(value),
     ),
   );
@@ -797,6 +934,20 @@ final class SupportMessageLenses {
 
   static SupportMessage _setSentAt(SupportMessage root, DateTime value) =>
       root.copyWith(sentAt: value);
+
+  ZorphyLens<SupportMessage, List<String>> get reactions =>
+      const ZorphyLens<SupportMessage, List<String>>(
+        path: SupportMessage.reactionsPointer,
+        get: _getReactions,
+        set: _setReactions,
+      );
+
+  static List<String> _getReactions(SupportMessage root) => root.reactions;
+
+  static SupportMessage _setReactions(
+    SupportMessage root,
+    List<String> value,
+  ) => root.copyWith(reactions: value);
 }
 
 /// Typed field descriptors over [SupportMessage] — one
@@ -852,6 +1003,15 @@ abstract final class SupportMessageFields {
         set: _setSentAt,
       );
 
+  static const ZorphyField<SupportMessage, List<String>> reactions =
+      ZorphyField<SupportMessage, List<String>>(
+        name: 'reactions',
+        jsonKey: 'reactions',
+        pointer: SupportMessage.reactionsPointer,
+        get: _getReactions,
+        set: _setReactions,
+      );
+
   static final List<ZorphyField<SupportMessage, Object?>> all =
       List.unmodifiable([
         threadId.asObject,
@@ -859,6 +1019,7 @@ abstract final class SupportMessageFields {
         sender.asObject,
         body.asObject,
         sentAt.asObject,
+        reactions.asObject,
       ]);
 
   static const SupportMessageKeyField key = SupportMessageKeyField();
@@ -887,6 +1048,13 @@ abstract final class SupportMessageFields {
 
   static SupportMessage _setSentAt(SupportMessage root, DateTime value) =>
       root.copyWith(sentAt: value);
+
+  static List<String> _getReactions(SupportMessage root) => root.reactions;
+
+  static SupportMessage _setReactions(
+    SupportMessage root,
+    List<String> value,
+  ) => root.copyWith(reactions: value);
 }
 
 /// The composite principal-key field of [SupportMessage]
@@ -1062,6 +1230,11 @@ final class _SupportMessageDescriptor
         'sentAt',
         (entity) => entity.sentAt,
         (entity, value) => entity.copyWith(sentAt: value as DateTime),
+      ),
+      Field<SupportMessage, Object?>(
+        'reactions',
+        (entity) => entity.reactions,
+        (entity, value) => entity.copyWith(reactions: value as List<String>),
       ),
     ];
   }

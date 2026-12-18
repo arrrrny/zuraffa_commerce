@@ -116,6 +116,7 @@ void main() {
     sender: 'buyer',
     body: 'Where is my order?',
     sentAt: at,
+    reactions: const <String>[],
   );
 
   group('every archetype round-trips its wire codec unchanged', () {
