@@ -18014,6 +18014,16 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     unregister (method: Future<void> Function(String))
   FailureReportingPort (class extends Object implements ObservabilityPort, abstract, interface):
     reportFailure (method: Future<Result@1<void, AppFailure>> Function(AppFailure, {Map<String, String>? attributes, required ZfaContext context, StackTrace? stackTrace}))
+  FakeGraphqlPort (class extends Object implements GraphqlPort, final):
+    new (constructor: FakeGraphqlPort Function({Duration delay = Duration(seconds: 0), AppFailure? failure, GraphqlResponseEnvelope<Object?>? response, List<GraphqlResponseEnvelope<Object?>>? streamResponses}))
+    delay (getter: Duration)
+    executedDocuments (getter: List<String>)
+    failure (getter: AppFailure?)
+    response (getter: GraphqlResponseEnvelope<Object?>)
+    streamResponses (getter: List<GraphqlResponseEnvelope<Object?>>)
+    subscribedDocuments (getter: List<String>)
+    execute (method: Future<Result@1<GraphqlResponseEnvelope<TData>, AppFailure>> Function<TVariables, TData>(GraphqlOperation@1<TVariables, TData>, {required ZfaContext context, TVariables? variables}))
+    subscribe (method: Stream<Result@1<GraphqlResponseEnvelope<TData>, AppFailure>> Function<TVariables, TData>(GraphqlOperation@1<TVariables, TData>, {required ZfaContext context, TVariables? variables}))
   FaultInjectingStoreAdapter (class<T extends ZorphyEntityBase<Object?>> extends Object implements ZfaStoreAdapter<T>, final):
     new (constructor: FaultInjectingStoreAdapter<T> Function(ZfaStoreAdapter<T>))
     delegate (getter: ZfaStoreAdapter<T>)
@@ -34349,6 +34359,13 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     close (method: Future<void> Function())
     push (method: Future<Result@1<void, AppFailure>> Function(Map<K, ZorphyPatch<T>>, {required String idempotencyKey}))
     remotePatches (method: Future<Result@1<ZfaSyncPull<T, K>, AppFailure>> Function({String? cursor}))
+  GraphqlCall (class extends Object, final):
+    new (const constructor: GraphqlCall Function({required String document, required GraphqlOperationKind kind, required String? operationName, required bool subscribed, required Map<String, Object?> variables}))
+    document (getter: String)
+    kind (getter: GraphqlOperationKind)
+    operationName (getter: String?)
+    subscribed (getter: bool)
+    variables (getter: Map<String, Object?>)
   GraphqlClient (class extends Object implements GraphqlPort, final):
     new (constructor: GraphqlClient Function({List<ZfaMiddleware<GraphqlRequest, GraphqlWireResponse>> interceptors = [], required GraphqlTransport transport}))
     transport (getter: GraphqlTransport)
@@ -42929,6 +42946,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<PlatformCapabilities> Function({int count = 10}))
     maybeSingle (static method: PlatformCapabilities? Function({int depth = 0, int seed = 0}))
     single (static method: PlatformCapabilities Function({int depth = 0, int seed = 0}))
+  PlatformMessagingBridge (class extends Object implements MessagingBridge):
+    new (const constructor: PlatformMessagingBridge Function())
+    invoke (method: Future<Object?> Function(String, Object?))
   PlatformOcrPort (class extends Object implements OcrPort):
     new (const constructor: PlatformOcrPort Function({bool ownsPlatform = false, required OcrPlatform platform}))
     ownsPlatform (getter: bool)
@@ -46142,6 +46162,12 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     new (constructor: RecordingEngagementReporter Function())
     events (getter: List<NotificationEngagementEvent>)
     report (method: Future<bool> Function(NotificationEngagementEvent))
+  RecordingGraphqlPort (class extends Object implements GraphqlPort, final):
+    new (constructor: RecordingGraphqlPort Function(GraphqlPort))
+    calls (getter: List<GraphqlCall>)
+    delegate (getter: GraphqlPort)
+    execute (method: Future<Result@1<GraphqlResponseEnvelope<TData>, AppFailure>> Function<TVariables, TData>(GraphqlOperation@1<TVariables, TData>, {required ZfaContext context, TVariables? variables}))
+    subscribe (method: Stream<Result@1<GraphqlResponseEnvelope<TData>, AppFailure>> Function<TVariables, TData>(GraphqlOperation@1<TVariables, TData>, {required ZfaContext context, TVariables? variables}))
   RecordingStoreApi (class extends Object implements StoreApi):
     new (constructor: RecordingStoreApi Function({bool available = true, List<StoreProduct> catalog = [], Future<StoreTransaction> Function(StorePurchaseRequest)? onPurchase, List<StoreTransaction> restoredTransactions = []}))
     available (getter: bool)
@@ -64405,6 +64431,13 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     values (static const getter: List<ZuraffaLogLevel>)
     warning (enum constant: ZuraffaLogLevel)
     toLevel (method: Level Function())
+  ZuraffaMessagingPlatform (class extends PlatformInterface implements ZfaPlatformPort, abstract):
+    instance (static getter: ZuraffaMessagingPlatform)
+    instance= (static setter: ZuraffaMessagingPlatform)
+    resetForTesting (static method: Future<void> Function())
+    new (constructor: ZuraffaMessagingPlatform Function())
+    dispose (method: Future<void> Function())
+    invoke (method: Future<Object?> Function(String, Object?))
   ZuraffaObservability (class extends Object):
     new (constructor: ZuraffaObservability Function({FlightRecorderUploader? crashBundleUploader, FailureReporterRegistry? failureRegistry, OtelLogExporter? logExporter, TraceObserver? traceObserver}))
     captureZone (getter: Zone@2?)
@@ -74772,6 +74805,7 @@ package:zuraffa_commerce/plugins.dart:
   PlatformCapabilitiesFields (see above)
   PlatformCapabilitiesLenses (see above)
   PlatformCapabilitiesMockData (see above)
+  PlatformMessagingBridge (see above)
   PlatformUnsupportedError (see above)
   PlatformUnsupportedErrorCopyWith (see above)
   PlatformUnsupportedErrorFields (see above)
@@ -75650,6 +75684,7 @@ package:zuraffa_commerce/plugins.dart:
   ZikzakSessionMigrator (see above)
   ZuraffaIntentsPlatform (see above)
   ZuraffaLogLevel (see above)
+  ZuraffaMessagingPlatform (see above)
   ZuraffaObservability (see above)
   AllowMorphing (see above)
   AlwaysAllowMorphing (see above)
@@ -75790,13 +75825,16 @@ package:zuraffa_commerce/testing.dart:
   $ZfaMutantRow (see above)
   $ZfaProofReport (see above)
   $ZfaProofSuiteReport (see above)
+  FakeGraphqlPort (see above)
   FaultInjectingStoreAdapter (see above)
+  GraphqlCall (see above)
   InMemoryAppVersionPolicySource (see above)
   InMemoryFeatureFlagCache (see above)
   InMemoryFeatureFlagSource (see above)
   MockCommerceBrowserAgentPort (see above)
   MockScenarioPolicy@2 (see above)
   NoopTelemetrySink (see above)
+  RecordingGraphqlPort (see above)
   RecordingTelemetrySink (see above)
   ZfaBoundaryFuzzRunner (see above)
   ZfaConformanceHarness (see above)
@@ -84192,6 +84230,10 @@ package:zuraffa_graphql/src/wire/graphql_response.dart (^8.0.0-dev.49):
   GraphqlWireResponse (see above)
 package:zuraffa_graphql/src/wire/graphql_upload.dart (^8.0.0-dev.49):
   GraphqlUpload (see above)
+package:zuraffa_graphql/testing.dart (^8.0.0-dev.49):
+  FakeGraphqlPort (see above)
+  GraphqlCall (see above)
+  RecordingGraphqlPort (see above)
 package:zuraffa_html_to_markdown_ffi/src/html_to_markdown_module.dart (^8.0.0-dev.49):
   HtmlToMarkdownModule (see above)
 package:zuraffa_html_to_markdown_ffi/src/markdown_conversion_port.dart (^8.0.0-dev.49):
@@ -84390,8 +84432,11 @@ package:zuraffa_messaging/src/platform/bridge_transport.dart (^8.0.0-dev.37):
 package:zuraffa_messaging/src/platform/messaging_bridge.dart (^8.0.0-dev.37):
   MessagingBridge (see above)
   MessagingBridgeException (see above)
-package:zuraffa_messaging/src/platform/messaging_channel_contract.dart (^8.0.0-dev.37):
+  PlatformMessagingBridge (see above)
+package:zuraffa_messaging_platform_interface/src/messaging_channel_contract.dart:
   MessagingChannelContract (see above)
+package:zuraffa_messaging_platform_interface/src/zuraffa_messaging_platform.dart:
+  ZuraffaMessagingPlatform (see above)
 package:zuraffa_minio/src/minio.dart (^8.0.0-dev.49):
   Minio (see above)
   MinioCredentials (see above)
