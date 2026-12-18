@@ -5,6 +5,8 @@ import 'package:zuraffa_commerce_example/src/application/identity/session_servic
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/storage/tenant_store.dart';
 
+import '../support/stores.dart';
+
 /// The composed identity stack exactly as the app wires it.
 ({ShopperSessionService session, CartMergeService merge}) boot(ZfaStore root) {
   final tenants = TenantStore(root);
@@ -26,13 +28,11 @@ import 'package:zuraffa_commerce_example/src/infrastructure/storage/tenant_store
 }
 
 void main() {
-  ZfaStore rootStore() => ZfaStore(
-    registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
-      CustomerSession.descriptor,
-      CartMergeRecord.descriptor,
-      CartLine.descriptor,
-    ]),
-  );
+  ZfaStore rootStore() => registryStore(<ZorphyEntityDescriptor>[
+    CustomerSession.descriptor,
+    CartMergeRecord.descriptor,
+    CartLine.descriptor,
+  ]);
 
   CartLine line(String cartId, String variant, int qty) => CartLine.fromTrusted(
     cartId: cartId,

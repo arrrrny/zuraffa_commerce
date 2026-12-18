@@ -7,14 +7,15 @@ import 'package:zuraffa_commerce_example/src/infrastructure/permissions/permissi
 import 'package:zuraffa_commerce_example/src/infrastructure/storage/checkout_journal.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/storage/tenant_store.dart';
 
+import '../support/stores.dart';
+
 final class _GrantedDialogs implements PermissionRequestPort {
   @override
   Future<String> request(String capability) async => 'granted';
 }
 
 void main() {
-  ZfaStore rootStore() =>
-      ZfaStore(registry: ZfaTypeRegistry([CustomerSession.descriptor]));
+  ZfaStore rootStore() => registryStore([CustomerSession.descriptor]);
 
   ProfileTenant tenant(String id) => ProfileTenant.fromTrusted(
     tenantId: id,
@@ -24,10 +25,7 @@ void main() {
   );
 
   InMemoryZfaStore<CustomerSession> sessionsOn(ZfaStore store) =>
-      InMemoryZfaStore<CustomerSession>(
-        store: store,
-        descriptor: CustomerSession.descriptor,
-      );
+      adapterOn<CustomerSession>(store, CustomerSession.descriptor);
 
   test('A5 under the shopper profile only shopper records are visible',
       () async {
