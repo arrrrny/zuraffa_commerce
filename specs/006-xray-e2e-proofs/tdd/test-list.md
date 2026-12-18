@@ -17,22 +17,22 @@ One per acceptance scenario in `spec.md` (US1: 4, US2: 2, US3: 6, US4: 5 = 17).
 | id  | behavior                                                                     | traces | kind    | state   | test |
 | --- | ---------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
 | A1  | A shopper journey asserts store, route, tree and agent state per step (US1 s1) | SC-001, FR-001 | example | DONE | `example/test/xray/shopper_journey_test.dart` |
-| A2  | An unauthenticated `/checkout` navigation is asserted as a redirect (US1 s2)   | FR-002 | example | PENDING | |
-| A3  | A one-node edit diff names exactly that node by stable id (US1 s3)             | FR-003 | example | PENDING | |
+| A2  | An unauthenticated `/checkout` navigation is asserted as a redirect (US1 s2)   | FR-002 | example | BLOCKED - no 006 acceptance test yet; guard mechanism exists from 003 ||
+| A3  | A one-node edit diff names exactly that node by stable id (US1 s3)             | FR-003 | example | BLOCKED - SDUI document model absent (M14) ||
 | A4  | The same journeys are green under `dart test` and `flutter test` (US1 s4)      | FR-005 | example | DONE | `example/test/xray/shopper_journey_test.dart` |
-| A5  | A debug build registers at least one `ext.zuraffa.*` extension (US2 s2)        | SC-002, FR-006 | example | PENDING | |
-| A6  | A release build registers zero extensions and no inspector state (US2 s1)     | SC-002, FR-006 | example | PENDING | |
-| A7  | TTLs, renewals and backoff drain deterministically under the virtual clock (US3 s1) | FR-007 | example | PENDING | |
-| A8  | Every fuzzed port escape is a typed failure (US3 s2)                           | FR-008, FR-015 | property | PENDING | |
-| A9  | Offline and online twins agree on cart/wishlist state (US3 s3)                 | FR-009 | example | PENDING | |
-| A10 | A crash mid-WAL recovers exactly once (US3 s4)                                 | FR-010 | example | PENDING | |
-| A11 | Zero subscriptions or controllers leak after a journey (US3 s5)               | FR-011 | example | PENDING | |
-| A12 | Each of the five mock scenario states is observed (US3 s6)                     | FR-012 | example | PENDING | |
-| A13 | `zci app-gate`, `zfa doctor` and `zfa audit` report clean (US4 s1)             | FR-013 | example | PENDING | |
-| A14 | Executable line coverage is 100% (US4 s2)                                      | SC-004, FR-013 | example | PENDING | |
-| A15 | The mutation kill rate is 100% on changed files (US4 s3)                       | SC-004, FR-013 | example | PENDING | |
-| A16 | Every matrix cell (RTL/LTR x 6 currencies x 3 viewports) is green or not-run with a reason (US4 s4) | SC-005, FR-014 | example | PENDING | |
-| A17 | macOS, iOS and Android surfaces pass visual verification or are recorded not-run (US4 s5) | FR-013 | example | PENDING | |
+| A5  | A debug build registers at least one `ext.zuraffa.*` extension (US2 s2)        | SC-002, FR-006 | example | DONE | `example/test/xray/release_safety_test.dart::debug` |
+| A6  | A release build registers zero extensions and no inspector state (US2 s1)     | SC-002, FR-006 | example | DONE | `example/test/xray/release_safety_test.dart::release` |
+| A7  | TTLs, renewals and backoff drain deterministically under the virtual clock (US3 s1) | FR-007 | example | DONE | `example/test/proofs/virtual_clock_test.dart` |
+| A8  | Every fuzzed port escape is a typed failure (US3 s2)                           | FR-008, FR-015 | property | DONE | `example/test/proofs/boundary_fuzz_test.dart` |
+| A9  | Offline and online twins agree on cart/wishlist state (US3 s3)                 | FR-009 | example | DONE | `example/test/proofs/world_differential_test.dart` |
+| A10 | A crash mid-WAL recovers exactly once (US3 s4)                                 | FR-010 | example | DONE | `example/test/proofs/fault_store_test.dart` |
+| A11 | Zero subscriptions or controllers leak after a journey (US3 s5)               | FR-011 | example | DONE | `example/test/proofs/signal_leak_test.dart` |
+| A12 | Each of the five mock scenario states is observed (US3 s6)                     | FR-012 | example | DONE | `example/test/proofs/scenario_policy_test.dart` |
+| A13 | `zci app-gate`, `zfa doctor` and `zfa audit` report clean (US4 s1)             | FR-013 | example | BLOCKED - app-gate red at step 4: `zfa audit` no longer exists (M17) and step 5 needs a feature arg (M18) ||
+| A14 | Executable line coverage is 100% (US4 s2)                                      | SC-004, FR-013 | example | BLOCKED - coverage gate not run in this environment (host load) ||
+| A15 | The mutation kill rate is 100% on changed files (US4 s3)                       | SC-004, FR-013 | example | BLOCKED - mutation gate not run in this environment (host load) ||
+| A16 | Every matrix cell (RTL/LTR x 6 currencies x 3 viewports) is green or not-run with a reason (US4 s4) | SC-005, FR-014 | example | DONE | `example/test/matrix/market_viewport_matrix_test.dart` |
+| A17 | macOS, iOS and Android surfaces pass visual verification or are recorded not-run (US4 s5) | FR-013 | example | BLOCKED - visual verification needs device hosts ||
 
 ## Inner loop: unit behaviors
 
