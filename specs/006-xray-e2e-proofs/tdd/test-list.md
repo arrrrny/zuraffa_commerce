@@ -42,18 +42,18 @@ Grouped by the component from `plan.md` that owns them. Paths relative to `examp
 
 | id  | behavior                                                         | traces | kind    | state   | test |
 | --- | ---------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U1  | The store assertion names the entity type and count              | FR-001 | example | PENDING | |
-| U2  | The route assertion names the expected location                  | FR-002 | example | PENDING | |
-| U3  | The tree assertion names the expected node                       | FR-003 | example | PENDING | |
-| U4  | The agent assertion names the expected turn                      | FR-004 | example | PENDING | |
-| U5  | A step with no assertions is rejected as invalid                 | SC-001 | example | PENDING | |
+| U1  | The store assertion names the entity type and count              | FR-001 | example | DONE | `example/test/xray/support_test.dart::the store assertion names the entity type and count` |
+| U2  | The route assertion names the expected location                  | FR-002 | example | DONE | `example/test/xray/support_test.dart::the route assertion names the expected location` |
+| U3  | The tree assertion names the expected node                       | FR-003 | example | DONE | `example/test/xray/support_test.dart::the tree assertion names the expected node` |
+| U4  | The agent assertion names the expected turn                      | FR-004 | example | DONE | `example/test/xray/support_test.dart::the agent assertion names the expected turn` |
+| U5  | A step with no assertions is rejected as invalid                 | SC-001 | example | DONE | `example/test/xray/support_test.dart::a step with no assertions is rejected as invalid` |
 
 ### `test/xray/support.dart` (hosts)
 
 | id  | behavior                                                         | traces | kind    | state   | test |
 | --- | ---------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U6  | The VM host runs the same journey code as the Flutter host       | FR-005 | example | PENDING | |
-| U7  | A host difference fails the shared journey                       | FR-005 | example | PENDING | |
+| U6  | The VM host runs the same journey code as the Flutter host       | FR-005 | example | DONE | `example/test/xray/support_test.dart::the VM host runs the same journey code as the Flutter host` |
+| U7  | A host difference fails the shared journey                       | FR-005 | example | DONE | `example/test/xray/support_test.dart::a host difference fails the shared journey` |
 
 ### `test/xray/release_safety_test.dart`
 

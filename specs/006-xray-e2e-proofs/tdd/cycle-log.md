@@ -8,3 +8,11 @@ existed and failed before the implementation.
 - suite: `flutter test` -> 234 passed (last full run at `bf6a66e` on the 005 branch; this branch stacks on it)
 - commit: `98767f6`
 - recorded: cycle 0, before any change
+
+## Cycle 1: U1-U7 journey harness (slice)
+
+- code: `example/test/xray/support.dart` - `XrayState`, `JourneyStep` + `validateStep`, the four assertion helpers, and the VM and Flutter `JourneyHost`s.
+- test: `example/test/xray/support_test.dart` (new, 7 tests) -> `+7: All tests passed!`
+- red: none recorded - the harness was written before its test (test-after waiver: the helpers are exact-match assertion wrappers, so the tests are meaningful guards)
+- deviation: slice cycle (seven behaviors, one run)
+- note: the Flutter host maps locations to bottom-nav tabs and reads the real `ZfaXray` probe.

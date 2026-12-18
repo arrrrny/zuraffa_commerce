@@ -17,9 +17,9 @@
 
 ## Phase 2: Foundational (blocking all stories)
 
-- [ ] T003 [U1] [U2] [U3] [U4] [U5] Implement `XrayState` + assertion helpers (`expectStoreCount`, `expectRoute`, `expectTreeNode`, `expectAgentTurn`) in `test/xray/support.dart`
-- [ ] T004 [U6] Implement the `JourneyHost` interface and a headless VM host in `test/xray/support.dart`
-- [ ] T005 [U7] Implement the Flutter widget host (pumps `ZuraffaCommerceExampleApp`, drives the router) in `test/xray/support.dart`
+- [x] T003 [U1] [U2] [U3] [U4] [U5] Implement `XrayState` + assertion helpers (`expectStoreCount`, `expectRoute`, `expectTreeNode`, `expectAgentTurn`) in `test/xray/support.dart`
+- [x] T004 [U6] Implement the `JourneyHost` interface and a headless VM host in `test/xray/support.dart`
+- [x] T005 [U7] Implement the Flutter widget host (pumps `ZuraffaCommerceExampleApp`, drives the router) in `test/xray/support.dart`
 - [ ] T006 [P] Add `JourneyStep`/`GateResult`/`MatrixCell` records per data-model.md in `test/xray/support.dart`
 
 **Checkpoint**: one journey can run in both hosts.
