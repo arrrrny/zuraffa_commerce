@@ -23,6 +23,12 @@ void main() {
           body:
               '{"data":{"adjustOrderLine":{"__typename":"Order","lines":[{"id":"l1","quantity":2}]}}}',
         ),
+      )
+      ..enqueue(
+        const VendureReply(
+          body:
+              '{"data":{"removeOrderLine":{"__typename":"Order","id":"o1"}}}',
+        ),
       );
 
     final module = VendureModule(
@@ -56,9 +62,22 @@ void main() {
       context: ZfaContext.root(),
     );
 
+    final removed = await client.execute(
+      op(r'mutation { removeOrderLine(orderLineId: "l1") { __typename } }'),
+      context: ZfaContext.root(),
+    );
+
     expect(added.errorOrNull, isNull, reason: '${added.errorOrNull}');
     expect(adjusted.errorOrNull, isNull, reason: '${adjusted.errorOrNull}');
-    expect(server.requests, hasLength(2));
+    expect(removed.errorOrNull, isNull, reason: '${removed.errorOrNull}');
+    expect(
+      ((adjusted.valueOrNull?.data?['adjustOrderLine'] as Map?)?['lines']
+              as List?)
+          ?.cast<Map<String, Object?>>()
+          .single['quantity'],
+      2,
+    );
+    expect(server.requests, hasLength(3));
     expect(
       server.requests.every(
         (request) => request.headers['vendure-api-key'] == 'test-key',
