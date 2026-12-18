@@ -27,12 +27,12 @@ One per acceptance scenario in `spec.md` (US1: 4, US2: 3, US3: 4, US4: 5, US5: 5
 | A9  | An uploaded gallery image reads back byte-identical under the merchant namespace (US3 s2)           | FR-007 | example | PENDING | |
 | A10 | An order invoice downloads as a PDF asset (US3 s3)                                                  | FR-007 | example | PENDING | |
 | A11 | An unreachable bucket yields a typed failure and the outbox keeps the op (US3 s4)                   | FR-007, FR-015 | example | PENDING | |
-| A12 | A denied camera permission is a typed failure naming the capability (US4 s1)                        | SC-004, FR-008 | example | PENDING | |
+| A12 | A denied camera permission is a typed failure naming the capability (US4 s1)                        | SC-004, FR-008 | example | DONE | `example/test/acceptance/identity_acceptance_test.dart::a denied camera permission is a typed failure naming the capability` |
 | A13 | Notification taps route shipment→order and stock→product (US4 s2)                                   | FR-009 | example | PENDING | |
 | A14 | A support message echoes and accepts a reaction (US4 s3)                                            | FR-010 | example | PENDING | |
 | A15 | CSV import adds valid rows and reports malformed rows per row (US4 s4)                              | FR-011 | example | PENDING | |
 | A16 | An attached return photo is stored and linked to the claim (US4 s5)                                 | FR-012 | example | PENDING | |
-| A17 | Toggling a flag changes the affected surface in-session (US5 s1)                                    | SC-005, FR-013 | example | PENDING | |
+| A17 | Toggling a flag changes the affected surface in-session (US5 s1)                                    | SC-005, FR-013 | example | DONE | `example/test/acceptance/identity_acceptance_test.dart::toggling a flag changes the affected surface in-session` |
 | A18 | The dashboard banner reflects offline connectivity and breaker state (US5 s2)                       | SC-005, FR-013 | example | PENDING | |
 | A19 | Dashboard counters match the WAL and outbox stores (US5 s3)                                         | SC-005, FR-013 | example | PENDING | |
 | A20 | A diagnostic export redacts the email but keeps order ids and SKUs (US5 s4)                         | SC-006, FR-014 | example | PENDING | |
