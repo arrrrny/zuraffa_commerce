@@ -127,15 +127,17 @@ void main() {
         () async {
       final service = CartMergeService(journalOn(journalStore()));
       final events = <String>[];
+      final gate = Completer<void>();
 
       final merging = service.serialized(() async {
         events.add('merge:start');
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await gate.future;
         events.add('merge:end');
       });
       final adding = service.serialized(() async {
         events.add('add');
       });
+      gate.complete();
       await Future.wait([merging, adding]);
 
       expect(events, ['merge:start', 'merge:end', 'add']);

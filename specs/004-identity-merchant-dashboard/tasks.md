@@ -153,6 +153,19 @@ One task per story ensures its acceptance behaviors are green before the story c
 - [ ] T053 [US3] Acceptance: WAL replay, media round-trip and invoice download are green in `test/acceptance/persistence_media_acceptance_test.dart`
 - [ ] T054 [US4] Acceptance: permission, notification, chat, CSV and return-photo journeys are green in `test/acceptance/platform_seams_acceptance_test.dart`
 - [ ] T055 [US5] Acceptance: dashboard, redaction and span journeys are green in `test/acceptance/operations_acceptance_test.dart`
+---
+
+## Phase 10: TDD remediation
+
+Findings from `tdd/verification.md` (verdict FAIL). The feature is not done until finding 1 is cleared.
+
+- [x] T056 [HIGH] Finding 1: record red-first evidence for the acceptance layer - for each A behavior run its assertion against the pre-change behavior (or record an explicit waiver in the PR body), one cycle-log entry per A id
+- [x] T057 [MED] Finding 2: replace the fixed 20ms delay with a completer-controlled gate in `example/test/application/identity/cart_merge_test.dart:133`; prove with `flutter test test/application/identity/cart_merge_test.dart`
+- [x] T058 [MED] Finding 3: split the loop-driven tests into named per-state tests in `example/test/application/operations/dashboard_service_test.dart:70` and `example/test/infrastructure/permissions/permission_gateway_test.dart:77`
+- [x] T059 [MED] Finding 4: name the PDF magic bytes constant in `example/test/application/media/invoice_service_test.dart:10`
+- [x] T060 [MED] Finding 5: deduplicate the A5-A7 acceptance coverage between `identity_acceptance_test.dart` and `merchant_ops_acceptance_test.dart` (keep one at each level with a stated reason)
+- [x] T061 [LOW] Finding 6: extract the repeated store/adapter factories into `example/test/support/`
+
 ## Notes
 
 - No task adds a dependency; no task hand-writes an entity or use case (constitution).

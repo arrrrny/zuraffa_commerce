@@ -66,22 +66,31 @@ void main() {
       expect(snapshot.featureFlags, ['checkout_v2=true']);
     });
 
-    test('U57 version-gate states come from the service', () {
-      for (final state in ['allowed', 'updateRequired', 'blocked']) {
-        final service = DashboardService(
-          trackedFlags: const [],
-          flagEnabled: (_) => false,
-          setFlag: (_, _) async => const Ok(true),
-          versionGate: () => state,
-          breakerState: () => 'closed',
-          connectivity: () => 'online',
-          walPending: () => 0,
-          outboxPending: () => 0,
-          clock: () => DateTime.utc(2026, 12, 18),
-        );
+    DashboardService serviceWithGate(String gate) => DashboardService(
+      trackedFlags: const [],
+      flagEnabled: (_) => false,
+      setFlag: (_, _) async => const Ok(true),
+      versionGate: () => gate,
+      breakerState: () => 'closed',
+      connectivity: () => 'online',
+      walPending: () => 0,
+      outboxPending: () => 0,
+      clock: () => DateTime.utc(2026, 12, 18),
+    );
 
-        expect(service.snapshot().appVersionGate, state);
-      }
+    test('U57 an allowed version gate renders allowed', () {
+      expect(serviceWithGate('allowed').snapshot().appVersionGate, 'allowed');
+    });
+
+    test('U57 an update-required version gate renders updateRequired', () {
+      expect(
+        serviceWithGate('updateRequired').snapshot().appVersionGate,
+        'updateRequired',
+      );
+    });
+
+    test('U57 a blocked version gate renders blocked', () {
+      expect(serviceWithGate('blocked').snapshot().appVersionGate, 'blocked');
     });
 
     test('U58 the breaker/connectivity banner reflects the services\' state',
