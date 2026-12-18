@@ -95,8 +95,8 @@ US1 (T004-T006): a passing, provably non-vacuous preflight.
 Findings from `tdd/verification.md` (verdict FAIL). The feature is not done until finding 1 is cleared.
 
 - [ ] T022 [HIGH] Finding 1: record red-first evidence or an explicit waiver for the 007 behaviors (console, swap, preflight, docs)
-- [ ] T023 [MED] Finding 2: replace the 50ms delay in `example/test/acceptance/vendure_swap_acceptance_test.dart:36` with a completer the stub server completes
-- [ ] T024 [MED] Finding 3: extract the repo-root resolver into `example/test/support/`
+- [x] T023 [MED] Finding 2: replace the 50ms delay in `example/test/acceptance/vendure_swap_acceptance_test.dart:36` with a completer the stub server completes
+- [x] T024 [MED] Finding 3: extract the repo-root resolver into `example/test/support/`
 - [ ] T025 [LOW] Finding 4: commit the recorded preflight lines (or quote them in the cycle log) so A1/A3 evidence is durable
 - [ ] T026 A11 stays open until the maintainer authorizes the publish and the tag; record them when they happen
 

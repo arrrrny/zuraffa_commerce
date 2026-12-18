@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -6,12 +7,15 @@ import 'package:zuraffa_commerce/zuraffa_commerce.dart';
 void main() {
   late HttpServer server;
   late List<String> received;
+  late Completer<void> requestReceived;
 
   setUp(() async {
     received = <String>[];
+    requestReceived = Completer<void>();
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) async {
       received.add(request.uri.toString());
+      if (!requestReceived.isCompleted) requestReceived.complete();
       request.response
         ..statusCode = 200
         ..headers.contentType = ContentType.json
@@ -36,7 +40,7 @@ void main() {
       );
 
       await bundle.graphqlTransport.send(ping(), context: ZfaContext.root());
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await requestReceived.future;
 
       expect(received, isNotEmpty);
       expect(received.single, contains('/graphql'));

@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/repo_root.dart';
+
 void main() {
   late Directory dir;
 
@@ -14,17 +16,6 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  String repoRoot() {
-    var current = Directory.current;
-    while (!File('${current.path}/scripts/release_checklist.sh').existsSync()) {
-      final parent = current.parent;
-      if (parent.path == current.path) {
-        throw StateError('repo root not found');
-      }
-      current = parent;
-    }
-    return current.path;
-  }
 
   Future<({int exit, List<Map<String, Object?>> lines})> runRelease(
     String steps,

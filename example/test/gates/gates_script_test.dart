@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/repo_root.dart';
+
 void main() {
   late Directory dir;
 
@@ -14,17 +16,6 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  String repoRoot() {
-    var dir = Directory.current;
-    while (!File('${dir.path}/scripts/gates.sh').existsSync()) {
-      final parent = dir.parent;
-      if (parent.path == dir.path) {
-        throw StateError('repo root with scripts/gates.sh not found');
-      }
-      dir = parent;
-    }
-    return dir.path;
-  }
 
   Future<({int exit, List<Map<String, Object?>> lines})> runGates(
     String gates,
