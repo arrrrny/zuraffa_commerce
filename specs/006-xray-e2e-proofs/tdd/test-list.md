@@ -86,9 +86,9 @@ Grouped by the component from `plan.md` that owns them. Paths relative to `examp
 
 | id  | behavior                                                          | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U20 | A recorded gate line carries name, command, exit and outcome      | FR-013 | example | PENDING | |
-| U21 | A not-run gate carries a reason and never counts as green         | FR-013 | example | PENDING | |
-| U22 | The script stops at the first red gate                             | FR-013 | example | PENDING | |
+| U20 | A recorded gate line carries name, command, exit and outcome      | FR-013 | example | DONE | `example/test/gates/gates_script_test.dart::A recorded gate line carries name, command, exit and outcome` |
+| U21 | A not-run gate carries a reason and never counts as green         | FR-013 | example | DONE | `example/test/gates/gates_script_test.dart::A not-run gate carries a reason and never counts as green` |
+| U22 | The script stops at the first red gate                             | FR-013 | example | DONE | `example/test/gates/gates_script_test.dart::The script stops at the first red gate` |
 
 ## Invariants and edge cases still to place
 

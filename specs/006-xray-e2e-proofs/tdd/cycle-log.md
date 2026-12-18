@@ -43,3 +43,11 @@ existed and failed before the implementation.
 - refactor: none
 - deviation: slice cycle (six behaviors, one failed run then green)
 - note: U9 asserts the probe's release behavior through `enabled: false`; it does not AOT-compile a release artifact
+
+## Cycle 5: U20-U22 gate recording (slice)
+
+- code: `scripts/gates.sh` - runs a gate list (injectable via `GATES`), records `gate/command/exitCode/outcome/reason` JSON lines to `GATES_OUT`, treats a missing command as `not-run` with a reason, and stops at the first red.
+- test: `example/test/gates/gates_script_test.dart` (new, 3 tests) -> `+3: All tests passed!`
+- red: first run `+0 -3` (the test ran from `example/` where `scripts/gates.sh` does not exist); fixed by resolving the repo root from the test.
+- refactor: none
+- note: the real gate list has not been executed end to end yet (T026); environment-bound gates will record `not-run`.
