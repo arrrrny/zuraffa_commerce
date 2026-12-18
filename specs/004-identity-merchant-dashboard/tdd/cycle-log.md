@@ -159,3 +159,13 @@ existed and failed before the implementation.
   - the fleet has `FeatureFlagService` and `AppVersionGateService` but no connectivity service and only a breaker middleware, so the dashboard takes function seams the composition wires to the real services
   - `DashboardSnapshot.featureFlags` is a `List<String>` of `name=enabled` entries (the zorphy CLI cannot express a `Map` field - misfire M16)
   - T045 (dashboard view) stays open: its markers are DONE but the widget is not built
+
+## Cycle 15: U59-U63 telemetry (slice)
+
+- test: `example/test/infrastructure/telemetry/telemetry_test.dart` (new, 5 tests)
+- red: `+0 -5` (all threw `UnimplementedError`)
+- green: `Telemetry.span` records a span with a mutable status via its handle; `exportDiagnostics` freezes the spans into JSON at capture time, redacts `email`/`customerName`, preserves everything else (orderId, sku), and records which fields were redacted vs preserved in the `DiagnosticExport`; `+5: All tests passed!`
+- suite after: `flutter test` -> 150 passed
+- refactor: none
+- deviation: slice cycle (five behaviors, one red run)
+- note: every one of the 63 unit behaviors in the list is now DONE; the outer loop (A1-A21) remains

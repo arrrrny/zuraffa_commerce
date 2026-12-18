@@ -174,11 +174,11 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                            | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U59 | A catalog fetch emits one span with a status                        | FR-014 | example | PENDING | |
-| U60 | A checkout emits one span with a status                             | FR-014 | example | PENDING | |
-| U61 | The export redacts email and customer name                           | SC-006, FR-014 | example | PENDING | |
-| U62 | The export preserves order ids and SKUs                              | SC-006, FR-014 | example | PENDING | |
-| U63 | An export while a span is open captures a consistent snapshot       | FR-014 | example | PENDING | |
+| U59 | A catalog fetch emits one span with a status                        | FR-014 | example | DONE | `example/test/infrastructure/telemetry/telemetry_test.dart::a catalog fetch emits one span with a status` |
+| U60 | A checkout emits one span with a status                             | FR-014 | example | DONE | `example/test/infrastructure/telemetry/telemetry_test.dart::a checkout emits one span with a status` |
+| U61 | The export redacts email and customer name                           | SC-006, FR-014 | example | DONE | `example/test/infrastructure/telemetry/telemetry_test.dart::the export redacts email and customer name` |
+| U62 | The export preserves order ids and SKUs                              | SC-006, FR-014 | example | DONE | `example/test/infrastructure/telemetry/telemetry_test.dart::the export preserves order ids and SKUs` |
+| U63 | An export while a span is open captures a consistent snapshot       | FR-014 | example | DONE | `example/test/infrastructure/telemetry/telemetry_test.dart::an export while a span is open captures a consistent snapshot` |
 
 ## Invariants and edge cases still to place
 
