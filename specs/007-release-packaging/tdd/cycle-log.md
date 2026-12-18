@@ -58,3 +58,9 @@ One line per behavior group, as the remediation task requires:
 - A4-A7, A12: accepted by the docs-only run (all four documented commands exit 0).
 - A8-A10: accepted by the swap test.
 - A11: human-gated; not waived, simply not yet due.
+
+## Final stack validation
+
+- root suite: `flutter test` -> 42 passed, 4 skipped
+- example suite: `cd example && flutter test` -> 266 passed
+- both green on `007-release-packaging` (the top of the stack), so the whole 004-007 tree works together, not just per-slice.
