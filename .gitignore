@@ -5,3 +5,7 @@ pubspec.lock
 coverage/
 __pycache__/
 *.pyc
+
+# Release checklist outputs
+release-checklist.jsonl
+release-checklist.logs/

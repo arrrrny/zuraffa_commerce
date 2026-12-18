@@ -38,7 +38,9 @@ fi
 
 while IFS='|' read -r name command; do
   [ -z "$name" ] && continue
-  bash -c "$command" >/dev/null 2>&1
+  logdir="${out%.jsonl}.logs"
+  mkdir -p "$logdir"
+  bash -c "$command" > "$logdir/$name.log" 2>&1
   code=$?
   outcome=green
   reason=""
