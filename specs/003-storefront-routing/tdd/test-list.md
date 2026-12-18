@@ -98,8 +98,8 @@ suite_baseline: green
 
 | id  | behavior                                                                | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U26 | A location parses into its route state                                 | A18, FR-008 | example | DONE |  |
-| U27 | Restore(parse(x)) round-trips the location                             | A18, FR-008 | example | DONE |  |
+| U26 | A location parses into its route state                                 | A18, FR-008 | example | DONE | `example/test/routing/route_state_test.dart::a location parses into its route state` |
+| U27 | Restore(parse(x)) round-trips the location                             | A18, FR-008 | example | DONE | `example/test/routing/route_state_test.dart::restore(parse(x)) round-trips the location` |
 | U28 | An authorized guard passes                                           | A19, FR-008 | example | PENDING | |
 | U29 | An unauthenticated guard redirects to login                            | A19, FR-008 | example | PENDING | |
 | U30 | A non-admin guard refuses typed                                      | A20, FR-008 | example | PENDING | |
