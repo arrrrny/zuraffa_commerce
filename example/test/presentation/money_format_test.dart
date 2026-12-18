@@ -35,4 +35,28 @@ void main() {
       '-4.99 USD',
     );
   });
+
+  test('an RTL market keeps the currency adjacent, ahead of the amount', () {
+    const aed = ZfaMarketContext(
+      languageTag: 'ar-AE',
+      countryCode: 'AE',
+      currencyCode: 'AED',
+      timeZoneId: 'Asia/Dubai',
+      isRtl: true,
+    );
+    const usd = ZfaMarketContext(
+      languageTag: 'en-US',
+      countryCode: 'US',
+      currencyCode: 'USD',
+      timeZoneId: 'America/New_York',
+      isRtl: false,
+    );
+    const money = ZfaMoney(amountMinor: 12999, currencyCode: 'AED');
+
+    final rtl = formatMoneyForMarket(money, aed);
+    expect(rtl, 'AED 129.99');
+    expect('AED'.allMatches(rtl).length, 1);
+
+    expect(formatMoneyForMarket(money, usd), '129.99 AED');
+  });
 }
