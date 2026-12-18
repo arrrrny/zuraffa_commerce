@@ -139,4 +139,23 @@ void main() {
     expect(server.requests.single.method, 'POST');
     expect(server.requests.single.headers['content-type'], contains('json'));
   });
+
+  test('U11 an admin-api request is recorded on /admin-api', () async {
+    final adminTransport = HttpGraphqlTransport(
+      endpoint: server.endpoint.replace(path: '/admin-api'),
+      defaultHeaders: <String, String>{'authorization': 'Bearer test-key'},
+    );
+
+    await adminTransport.send(
+      const GraphqlRequest(document: '{ channels { totalItems } }'),
+      context: ZfaContext.root(),
+    );
+
+    expect(server.requests.single.path, '/admin-api');
+    expect(
+      server.requests.single.document,
+      contains('channels'),
+    );
+    await adminTransport.close();
+  });
 }
