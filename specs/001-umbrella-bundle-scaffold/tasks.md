@@ -161,8 +161,8 @@
 
 **Purpose**: Documentation, contract verification and final sweep.
 
-- [ ] T052 [P] Update `README.md` with the barrel cheat-sheet, quickstart and example launch instructions
-- [ ] T053 [P] Write `example/README.md` describing the showcase app and its X-Ray/TUI entry points
+- [X] T052 [P] Update `README.md` with the barrel cheat-sheet, quickstart and example launch instructions
+- [X] T053 [P] Write `example/README.md` describing the showcase app and its X-Ray/TUI entry points
 - [ ] T054 Run `zci manifest-check` and `dart pub publish --dry-run` and fix every warning
 - [ ] T055 Run the full quickstart.md validation end-to-end (including the negative checks)
 - [ ] T056 Run `dart format --set-exit-if-changed` and `dart analyze --fatal-infos` over `lib`, `test` and `example`, fixing all findings

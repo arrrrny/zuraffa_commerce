@@ -1,12 +1,18 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:zuraffa_commerce/zuraffa_commerce.dart';
+import 'package:zuraffa_commerce/ai.dart';
+import 'package:zuraffa_commerce/commerce.dart'
+    hide Collection, Order, ProductVariant;
+import 'package:zuraffa_commerce/ui.dart';
 
+import 'src/domain/domain.dart';
+import 'src/presentation/money_format.dart';
+
+import 'src/infrastructure/vendure/fake_catalog.dart';
+import 'src/infrastructure/vendure/scenario_driver.dart';
 import 'src/xray/zfa_xray.dart';
 
-import 'package:zuraffa_flutter/zuraffa_flutter.dart';
-
 /// The application composition root.
-class ZuraffaCommerceExampleApp extends StatelessWidget {
+class ZuraffaCommerceExampleApp extends StatefulWidget {
   const ZuraffaCommerceExampleApp({super.key});
 
   /// Boots the application root.
@@ -20,18 +26,34 @@ class ZuraffaCommerceExampleApp extends StatelessWidget {
       );
 
   @override
+  State<ZuraffaCommerceExampleApp> createState() =>
+      _ZuraffaCommerceExampleAppState();
+}
+
+class _ZuraffaCommerceExampleAppState extends State<ZuraffaCommerceExampleApp> {
+  ZfaMarketContext _market = FakeCatalog.marketContexts().first;
+
+  @override
   Widget build(BuildContext context) => ZuraffaAppRunner(
-    bootstrap: boot,
-    builder: (context, bootstrap) => MaterialApp(
-      title: 'zuraffa_commerce_example',
-      home: const CommerceTabShell(),
+    bootstrap: ZuraffaCommerceExampleApp.boot,
+    builder: (context, bootstrap) => ZfaMarketScope(
+      market: _market,
+      child: MaterialApp(
+        title: 'zuraffa_commerce_example',
+        home: CommerceTabShell(
+          onMarketChanged: (market) => setState(() => _market = market),
+        ),
+      ),
     ),
   );
 }
 
 /// The five-tab commerce shell: Home, Search, Cart, Dashboard, Account.
 class CommerceTabShell extends StatefulWidget {
-  const CommerceTabShell({super.key});
+  const CommerceTabShell({super.key, this.onMarketChanged});
+
+  /// Called from the Account tab when the shopper picks another market.
+  final ValueChanged<ZfaMarketContext>? onMarketChanged;
 
   @override
   State<CommerceTabShell> createState() => _CommerceTabShellState();
@@ -48,6 +70,20 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       ];
 
   int _index = 0;
+  String _query = '';
+  final List<CartLine> _lines = <CartLine>[];
+  final Set<String> _wishlist = <String>{};
+  CheckoutSession? _checkout;
+  final List<ReturnClaim> _claims = <ReturnClaim>[];
+  late final Map<String, int> _stock = <String, int>{
+    for (final variant in FakeCatalog.variants())
+      variant.variantId: variant.stock,
+  };
+  final List<Order> _orders = <Order>[];
+  CommerceScenarioState _scenario = CommerceScenarioState.happyPath;
+  String? _collection;
+  late Future<Result<List<StoreProduct>, AppFailure>> _catalogFuture =
+      _loadCatalog();
   late final ZfaXray _probe;
 
   @override
@@ -58,7 +94,9 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
 
   List<String> get _routes => <String>['/${_tabs[_index].label.toLowerCase()}'];
   String get _tree => 'CommerceTabShell/${_tabs[_index].label}';
-  Map<String, Object?> get _store => const <String, Object?>{};
+  Map<String, Object?> get _store => <String, Object?>{
+    'StoreProduct': FakeCatalog.products().length,
+  };
 
   @override
   void dispose() {
@@ -66,10 +104,383 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     super.dispose();
   }
 
+  void _addToCart(StoreProduct product) {
+    final code = ZfaMarketScope.maybeOf(context)?.currencyCode ?? 'USD';
+    final variants = FakeCatalog.variants()
+        .where((candidate) => candidate.sku == product.sku)
+        .toList();
+    final variant = variants.firstWhere(
+      (candidate) => candidate.price.currencyCode == code,
+      orElse: () => variants.first,
+    );
+    if (variant.stock <= 0) return;
+    setState(() {
+      final index = _lines.indexWhere(
+        (line) => line.variantKey == variant.variantId,
+      );
+      if (index < 0) {
+        _lines.add(
+          CartLine.fromTrusted(
+            cartId: 'cart-1',
+            variantKey: variant.variantId,
+            quantity: 1,
+            unitPrice: variant.price,
+          ),
+        );
+      } else {
+        final line = _lines[index];
+        _lines[index] = line.copyWith(quantity: line.quantity + 1);
+      }
+    });
+  }
+
+  Future<Result<List<StoreProduct>, AppFailure>> _loadCatalog() =>
+      ScenarioDriver(state: _scenario, now: DateTime.now).catalog();
+
+  void _selectScenario(CommerceScenarioState state) {
+    setState(() {
+      _scenario = state;
+      _catalogFuture = _loadCatalog();
+    });
+  }
+
+  String _marketPrice(StoreProduct product) {
+    final code = ZfaMarketScope.maybeOf(context)?.currencyCode ?? 'USD';
+    final minor = FakeCatalog.priceMinorByCurrency[code];
+    if (minor == null) {
+      final variant = FakeCatalog.variants().firstWhere(
+        (candidate) => candidate.sku == product.sku,
+      );
+      return formatMoney(variant.price);
+    }
+    return formatMoney(ZfaMoney(amountMinor: minor, currencyCode: code));
+  }
+
+  void _decrement(String variantKey) {
+    setState(() {
+      final index = _lines.indexWhere((l) => l.variantKey == variantKey);
+      if (index < 0) return;
+      final line = _lines[index];
+      if (line.quantity <= 1) {
+        _lines.removeAt(index);
+      } else {
+        _lines[index] = line.copyWith(quantity: line.quantity - 1);
+      }
+    });
+  }
+
+  String get _currency =>
+      _lines.isEmpty ? 'USD' : _lines.first.unitPrice.currencyCode;
+
+  void _beginCheckout() {
+    if (_lines.isEmpty || _checkout != null) return;
+    setState(() {
+      _checkout = CheckoutSession.fromTrusted(
+        checkoutId: 'co-${_orders.length + 1}',
+        cartId: 'cart-1',
+        step: 'payment',
+        idempotencyKey: 'idem-${_orders.length + 1}',
+        paymentRef: null,
+      );
+    });
+  }
+
+  void _completeOrder() {
+    final session = _checkout;
+    if (session == null) return;
+    setState(() {
+      _orders.add(
+        Order.fromTrusted(
+          orderId: 'ord-${_orders.length + 1}',
+          checkoutId: session.checkoutId,
+          total: ZfaMoney(amountMinor: _totalMinor, currencyCode: _currency),
+          status: 'placed',
+          placedAt: DateTime.utc(2026, 12, 17, 12),
+        ),
+      );
+      _checkout = null;
+      _lines.clear();
+    });
+  }
+
+  int get _totalMinor => _lines.fold(
+    0,
+    (sum, line) => sum + line.unitPrice.amountMinor * line.quantity,
+  );
+
+  List<StoreProduct> _visible(List<StoreProduct> products) {
+    final selected = _collection;
+    if (selected == null) return products;
+    final keys = FakeCatalog.collections()
+        .firstWhere((collection) => collection.collectionId == selected)
+        .productKeys;
+    return products
+        .where((product) => keys.contains('${product.sellerId}/${product.sku}'))
+        .toList();
+  }
+
+  Widget _catalogView(List<StoreProduct> products) {
+    final visible = _visible(products);
+    return Column(
+      children: <Widget>[
+        Wrap(
+          spacing: 8,
+          children: <Widget>[
+            ChoiceChip(
+              label: const Text('All'),
+              selected: _collection == null,
+              onSelected: (_) => setState(() => _collection = null),
+            ),
+            for (final collection in FakeCatalog.collections())
+              ChoiceChip(
+                label: Text(collection.title),
+                selected: _collection == collection.collectionId,
+                onSelected: (_) =>
+                    setState(() => _collection = collection.collectionId),
+              ),
+          ],
+        ),
+        Expanded(
+          child: visible.isEmpty
+              ? const Center(child: Text('No products in this scenario'))
+              : ListView(
+                  children: <Widget>[
+                    for (final product in visible)
+                      ListTile(
+                        key: ValueKey<String>('product-${product.sku}'),
+                        title: Text(product.title),
+                        subtitle: Text(
+                          '${product.brand} · ${_marketPrice(product)}',
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            IconButton(
+                              icon: Icon(
+                                _wishlist.contains(
+                                      '${product.sellerId}/${product.sku}',
+                                    )
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                              ),
+                              onPressed: () => setState(() {
+                                final key =
+                                    '${product.sellerId}/${product.sku}';
+                                if (!_wishlist.remove(key)) _wishlist.add(key);
+                              }),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.add_shopping_cart),
+                              onPressed: () => _addToCart(product),
+                            ),
+                          ],
+                        ),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ProductDetailScreen(
+                              product: product,
+                              onAdd: _addToCart,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _body() {
+    if (_index == 0) {
+      // The scenario driver feeds the catalog until the generated application
+      // layer lands (zuraffa_codegen#947).
+      return FutureBuilder<Result<List<StoreProduct>, AppFailure>>(
+        future: _catalogFuture,
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return switch (snapshot.data!) {
+            Ok<List<StoreProduct>, AppFailure>(:final value) => _catalogView(
+              value,
+            ),
+            Err<List<StoreProduct>, AppFailure>(:final failure) => Center(
+              child: Text(failure.message),
+            ),
+          };
+        },
+      );
+    }
+    if (_index == 3) {
+      return Column(
+        children: <Widget>[
+          DropdownButton<CommerceScenarioState>(
+            value: _scenario,
+            onChanged: (state) => state == null ? null : _selectScenario(state),
+            items: <DropdownMenuItem<CommerceScenarioState>>[
+              for (final state in CommerceScenarioState.values)
+                DropdownMenuItem<CommerceScenarioState>(
+                  value: state,
+                  child: Text(state.name),
+                ),
+            ],
+          ),
+          Expanded(
+            child: ListView(
+              children: <Widget>[
+                for (final entry in _stock.entries.take(6))
+                  ListTile(
+                    title: Text('${entry.key}: ${entry.value}'),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.add_box),
+                      onPressed: () =>
+                          setState(() => _stock[entry.key] = entry.value + 1),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    if (_index == 1) {
+      final matches = FakeCatalog.products()
+          .where(
+            (product) =>
+                product.title.toLowerCase().contains(_query.toLowerCase()),
+          )
+          .toList();
+      return Column(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              onChanged: (value) => setState(() => _query = value),
+              decoration: const InputDecoration(hintText: 'Search products'),
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              children: <Widget>[
+                for (final product in matches)
+                  ListTile(title: Text(product.title)),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    if (_index == 2) {
+      final currency = _lines.isEmpty
+          ? 'USD'
+          : _lines.first.unitPrice.currencyCode;
+      return Column(
+        children: <Widget>[
+          Expanded(
+            child: _lines.isEmpty
+                ? const Center(child: Text('Your cart is empty'))
+                : ListView(
+                    children: <Widget>[
+                      for (final line in _lines)
+                        ListTile(
+                          title: Text(line.variantKey),
+                          subtitle: Text('x${line.quantity}'),
+                          trailing: Text(
+                            '${line.unitPrice.amountMinor * line.quantity} '
+                            '${line.unitPrice.currencyCode}',
+                          ),
+                          onTap: () => _decrement(line.variantKey),
+                        ),
+                    ],
+                  ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              children: <Widget>[
+                Text('Total: $_totalMinor $currency'),
+                if (_checkout != null)
+                  Text('Checkout: ${_checkout!.step}')
+                else
+                  TextButton(
+                    onPressed: _lines.isEmpty ? null : _beginCheckout,
+                    child: const Text('Begin checkout'),
+                  ),
+                if (_checkout != null)
+                  TextButton(
+                    onPressed: _completeOrder,
+                    child: const Text('Complete order'),
+                  ),
+                if (_orders.isNotEmpty)
+                  Text(
+                    'Last order: ${_orders.last.orderId} '
+                    '${_orders.last.total.amountMinor} '
+                    '${_orders.last.total.currencyCode}',
+                  ),
+                if (_orders.isNotEmpty)
+                  TextButton(
+                    onPressed: () => setState(
+                      () => _claims.add(
+                        ReturnClaim.fromTrusted(
+                          orderId: _orders.last.orderId,
+                          claimId: 'claim-${_claims.length + 1}',
+                          reason: 'size',
+                          status: 'submitted',
+                        ),
+                      ),
+                    ),
+                    child: const Text('Return claim'),
+                  ),
+                if (_claims.isNotEmpty)
+                  Text('Claim ${_claims.last.claimId} submitted'),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    if (_index == 4) {
+      final market = ZfaMarketScope.maybeOf(context);
+      return Center(
+        child: DropdownButton<String>(
+          value: market?.countryCode ?? 'US',
+          onChanged: (country) {
+            final picked = FakeCatalog.marketContexts().firstWhere(
+              (candidate) => candidate.countryCode == country,
+            );
+            widget.onMarketChanged?.call(picked);
+          },
+          items: <DropdownMenuItem<String>>[
+            for (final candidate in FakeCatalog.marketContexts())
+              DropdownMenuItem<String>(
+                value: candidate.countryCode,
+                child: Text(
+                  '${candidate.currencyCode} · ${candidate.countryCode}'
+                  '${candidate.isRtl ? ' (RTL)' : ''}',
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+    return Center(child: Text('${_tabs[_index].label} tab'));
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(_tabs[_index].label)),
-    body: Center(child: Text('${_tabs[_index].label} tab')),
+    appBar: AppBar(
+      title: Text(_tabs[_index].label),
+      actions: <Widget>[
+        IconButton(
+          icon: const Icon(Icons.support_agent),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const SupportChatScreen()),
+          ),
+        ),
+      ],
+    ),
+    body: _body(),
     bottomNavigationBar: NavigationBar(
       selectedIndex: _index,
       onDestinationSelected: (index) => setState(() {
@@ -79,6 +490,137 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       destinations: <Widget>[
         for (final tab in _tabs)
           NavigationDestination(icon: Icon(tab.icon), label: tab.label),
+      ],
+    ),
+  );
+}
+
+/// Product detail: every variant with its stock badge. Out-of-stock variants
+/// are listed but cannot be added (US1.5).
+class ProductDetailScreen extends StatelessWidget {
+  const ProductDetailScreen({
+    super.key,
+    required this.product,
+    required this.onAdd,
+  });
+
+  final StoreProduct product;
+  final void Function(StoreProduct) onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final variants = FakeCatalog.variants()
+        .where((variant) => variant.sku == product.sku)
+        .toList();
+    return Scaffold(
+      appBar: AppBar(title: Text(product.title)),
+      body: ListView(
+        children: <Widget>[
+          for (final variant in variants)
+            ListTile(
+              title: Text(variant.name),
+              subtitle: Text(formatMoney(variant.price)),
+              trailing: variant.stock > 0
+                  ? IconButton(
+                      icon: const Icon(Icons.add_shopping_cart),
+                      onPressed: () => onAdd(product),
+                    )
+                  : const Chip(label: Text('Out of stock')),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Buyer <-> support conversation over the generated SupportMessage entity.
+class SupportChatScreen extends StatefulWidget {
+  const SupportChatScreen({super.key});
+
+  @override
+  State<SupportChatScreen> createState() => _SupportChatScreenState();
+}
+
+class _SupportChatScreenState extends State<SupportChatScreen> {
+  static final DateTime _at = DateTime.utc(2026, 12, 17, 12);
+
+  final List<SupportMessage> _messages = <SupportMessage>[
+    SupportMessage.fromTrusted(
+      threadId: 'thread-1',
+      messageId: 'msg-0',
+      sender: 'support',
+      body: 'Hi! How can we help with your order?',
+      sentAt: _at,
+    ),
+  ];
+  final TextEditingController _input = TextEditingController();
+  int _next = 1;
+
+  @override
+  void dispose() {
+    _input.dispose();
+    super.dispose();
+  }
+
+  void _send() {
+    final body = _input.text.trim();
+    if (body.isEmpty) return;
+    setState(() {
+      _messages
+        ..add(
+          SupportMessage.fromTrusted(
+            threadId: 'thread-1',
+            messageId: 'msg-${_next++}',
+            sender: 'buyer',
+            body: body,
+            sentAt: _at,
+          ),
+        )
+        ..add(
+          SupportMessage.fromTrusted(
+            threadId: 'thread-1',
+            messageId: 'msg-${_next++}',
+            sender: 'support',
+            body: 'Thanks - looking into it now.',
+            sentAt: _at,
+          ),
+        );
+    });
+    _input.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Support')),
+    body: Column(
+      children: <Widget>[
+        Expanded(
+          child: ListView(
+            children: <Widget>[
+              for (final message in _messages)
+                ListTile(
+                  title: Text(message.body),
+                  subtitle: Text(message.sender),
+                ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: TextField(
+                  controller: _input,
+                  decoration: const InputDecoration(
+                    hintText: 'Message support',
+                  ),
+                ),
+              ),
+              IconButton(icon: const Icon(Icons.send), onPressed: _send),
+            ],
+          ),
+        ),
       ],
     ),
   );
