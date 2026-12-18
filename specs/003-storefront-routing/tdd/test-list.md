@@ -100,9 +100,9 @@ suite_baseline: green
 | --- | ----------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
 | U26 | A location parses into its route state                                 | A18, FR-008 | example | DONE | `example/test/routing/route_state_test.dart::a location parses into its route state` |
 | U27 | Restore(parse(x)) round-trips the location                             | A18, FR-008 | example | DONE | `example/test/routing/route_state_test.dart::restore(parse(x)) round-trips the location` |
-| U28 | An authorized guard passes                                           | A19, FR-008 | example | PENDING | |
-| U29 | An unauthenticated guard redirects to login                            | A19, FR-008 | example | PENDING | |
-| U30 | A non-admin guard refuses typed                                      | A20, FR-008 | example | PENDING | |
+| U28 | An authorized guard passes                                           | A19, FR-008 | example | DONE | `example/test/routing/guards_test.dart::an authenticated shopper passes the checkout guard` |
+| U29 | An unauthenticated guard redirects to login                            | A19, FR-008 | example | DONE | `example/test/routing/guards_test.dart::an unauthenticated shopper is redirected to login` |
+| U30 | A non-admin guard refuses typed                                      | A20, FR-008 | example | DONE | `example/test/routing/guards_test.dart::a non-admin is refused without a redirect` |
 | U31 | Tab stacks are isolated per tab                                       | A18, FR-008 | example | PENDING | |
 | U32 | A product deep link resolves to the PDP state                          | A21, FR-009 | example | DONE | `example/test/routing/route_mapper_test.dart::a known product link resolves to its route` |
 | U33 | An unknown slug resolves to not-found, never a crash                  | FR-009 | example | DONE | `example/test/routing/route_mapper_test.dart::an unknown slug resolves to not-found` |
