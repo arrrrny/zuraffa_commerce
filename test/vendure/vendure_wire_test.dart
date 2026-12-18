@@ -93,4 +93,50 @@ void main() {
 
     expect(result.errorOrNull, isA<AppFailure>());
   });
+
+  test('U7 a cancelled context sends nothing and answers a typed failure',
+      () async {
+    final token = CancellationToken()..cancel();
+
+    final result = await transport.send(
+      query(),
+      context: ZfaContext.root(cancellation: token),
+    );
+
+    expect(result.errorOrNull, isA<AppFailure>());
+    expect(server.requests, isEmpty);
+  });
+
+  test('U8 variables reach the server in the request body', () async {
+    await transport.send(
+      const GraphqlRequest(
+        document: r'query($id: ID!) { product(id: $id) { name } }',
+        variables: <String, Object?>{'id': '42'},
+      ),
+      context: ZfaContext.root(),
+    );
+
+    expect(server.requests.single.json['variables'], <String, Object?>{
+      'id': '42',
+    });
+  });
+
+  test('U9 an HTTP subscription answers the documented unsupported failure',
+      () async {
+    final events = await transport
+        .subscribe(query(), context: ZfaContext.root())
+        .toList();
+
+    expect(events, hasLength(1));
+    expect(events.single.errorOrNull, isA<AppFailure>());
+    expect(events.single.errorOrNull!.message, contains('WsGraphqlTransport'));
+  });
+
+  test('U10 the request is recorded as a POST with a JSON content type',
+      () async {
+    await transport.send(query(), context: ZfaContext.root());
+
+    expect(server.requests.single.method, 'POST');
+    expect(server.requests.single.headers['content-type'], contains('json'));
+  });
 }
