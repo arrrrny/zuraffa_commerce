@@ -94,4 +94,14 @@ void main() {
       expect(find.text('permission denied: camera'), findsOneWidget);
     },
   );
+
+  testWidgets('A4 the inspector lists tool calls on the dashboard', (
+    tester,
+  ) async {
+    await _openTab(tester, 'Dashboard');
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('cart.add'), findsOneWidget);
+    expect(find.textContaining('added'), findsOneWidget);
+  });
 }

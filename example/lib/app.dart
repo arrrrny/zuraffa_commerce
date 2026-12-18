@@ -7,6 +7,7 @@ import 'package:zuraffa_commerce/ui.dart';
 import 'src/domain/domain.dart';
 import 'src/presentation/money_format.dart';
 
+import 'src/application/agent/inspector.dart';
 import 'src/application/identity/profile_switch_service.dart';
 import 'src/application/identity/session_service.dart';
 import 'src/application/operations/dashboard_service.dart';
@@ -106,6 +107,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       NotificationItem.descriptor,
       SupportMessage.descriptor,
       DashboardSnapshot.descriptor,
+      ToolCall.descriptor,
     ]),
   );
   late final TenantStore _tenants = TenantStore(_tenantRoot);
@@ -154,12 +156,31 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     outboxPending: () => _outboxPending,
   );
   DashboardSnapshot? _snapshot;
+  late final InMemoryZfaStore<ToolCall> _toolCalls = InMemoryZfaStore<ToolCall>(
+    store: _tenantRoot,
+    descriptor: ToolCall.descriptor,
+  );
+  late final AgentInspector _inspector = AgentInspector(toolCalls: _toolCalls);
 
   @override
   void initState() {
     super.initState();
     _probe = ZfaXray()..attach(routeStack: _routes, tree: _tree, store: _store);
     _snapshot = _dashboard.snapshot();
+    _seedInspector();
+  }
+
+  void _seedInspector() {
+    _toolCalls.upsert(
+      ToolCall.fromTrusted(
+        toolCallId: 'demo-call-1',
+        agentSessionId: 'concierge-demo',
+        toolName: 'cart.add',
+        argumentsJson: '{"sku":"SKU-1"}',
+        state: 'executed',
+        outcomeJson: '{"added":true}',
+      ),
+    );
   }
 
   List<String> get _routes => <String>['/${_tabs[_index].label.toLowerCase()}'];
@@ -440,6 +461,23 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                 setState(() => _snapshot = _dashboard.snapshot());
               },
             ),
+          FutureBuilder<Result<List<String>, AppFailure>>(
+            future: _inspector.entries(),
+            builder: (context, snapshot) {
+              final entries =
+                  snapshot.data?.valueOrNull ?? const <String>[];
+              return Column(
+                children: <Widget>[
+                  for (final entry in entries)
+                    ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.terminal),
+                      title: Text(entry),
+                    ),
+                ],
+              );
+            },
+          ),
           const Divider(),
           DropdownButton<CommerceScenarioState>(
             value: _scenario,
