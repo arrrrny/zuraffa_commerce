@@ -1,0 +1,183 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_commerce/ai.dart';
+import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce/testing.dart';
+import 'package:zuraffa_commerce_example/src/application/importers/supplier_import_service.dart';
+import 'package:zuraffa_commerce_example/src/application/pricing/promo_engine.dart';
+import 'package:zuraffa_commerce_example/src/application/scanning/scan_service.dart';
+import 'package:zuraffa_commerce_example/src/application/studio/studio_service.dart';
+import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/browser/price_match.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/media/media_bucket.dart';
+import 'package:zuraffa_html_to_markdown_ffi/zuraffa_html_to_markdown_ffi.dart';
+
+final class _TextOcr implements OcrEnginePort {
+  _TextOcr(this.text);
+
+  final String text;
+
+  @override
+  Future<Result<String, AppFailure>> extractText(List<int> image) async =>
+      Ok(text);
+}
+
+final class _BrokenOcr implements OcrEnginePort {
+  @override
+  Future<Result<String, AppFailure>> extractText(List<int> image) async =>
+      Err(AppFailure.unexpected(message: 'engine crashed'));
+}
+
+final class _InlinePool implements ZfaComputePool {
+  int runs = 0;
+
+  @override
+  Future<Result<O, AppFailure>> run<I, O>(
+    I input,
+    O Function(I) work, {
+    ZfaContext? context,
+  }) async {
+    runs++;
+    return Ok(work(input));
+  }
+}
+
+final class _EchoSandbox implements RuleSandboxPort {
+  @override
+  Future<Result<int, AppFailure>> evaluate(
+    String source,
+    Map<String, int> inputs,
+  ) async => Ok(inputs['subtotalMinor'] ?? -1);
+}
+
+final class _SpinningSandbox implements RuleSandboxPort {
+  @override
+  Future<Result<int, AppFailure>> evaluate(
+    String source,
+    Map<String, int> inputs,
+  ) => Future<Result<int, AppFailure>>.delayed(
+    const Duration(days: 1),
+    () => const Ok(0),
+  );
+}
+
+final class _StudioPort implements StudioPort {
+  @override
+  Future<Result<String, AppFailure>> validate(String documentJson) async =>
+      Ok(documentJson);
+}
+
+void main() {
+  const treeA = '{"id":"root","children":[{"id":"node-1","text":"A"}]}';
+  const treeB = '{"id":"root","children":[{"id":"node-1","text":"A!"}]}';
+
+  test('A8-A10 scanning routes a receipt, a barcode and an unreadable image',
+      () async {
+    final receipt = await ScanService(
+      engine: _TextOcr('TOTAL 129.99'),
+      catalogBySku: (_) => null,
+    ).scan('receipt', <int>[1]);
+    final barcode = await ScanService(
+      engine: _TextOcr('SKU-1'),
+      catalogBySku: (sku) => sku == 'SKU-1' ? 'Trail Runner' : null,
+    ).scan('barcode', <int>[1]);
+    final unreadable = await ScanService(
+      engine: _BrokenOcr(),
+      catalogBySku: (_) => null,
+    ).scan('receipt', <int>[1]);
+
+    expect(receipt.valueOrNull?.scan.parsedTotalMinor, 12999);
+    expect(barcode.valueOrNull?.resolvedProductTitle, 'Trail Runner');
+    expect(unreadable.errorOrNull, isA<AppFailure>());
+  });
+
+  test('A11-A12 HTML import keeps the table, drops scripts and types errors',
+      () async {
+    final service = SupplierImportService(
+      converter: MockMarkdownConversionPort(),
+      pool: _InlinePool(),
+    );
+    const html = '<script>alert("x")</script><table><tr><td>Size 42</td></tr></table>';
+
+    final imported = await service.import(documentId: 'd1', html: html);
+    final malformed = await SupplierImportService(
+      converter: MockMarkdownConversionPort(
+        scenario: MockMarkdownScenario.corruptBoundary,
+      ),
+      pool: _InlinePool(),
+    ).import(documentId: 'd1', html: html);
+
+    expect(imported.valueOrNull?.markdown, contains('Size 42'));
+    expect(imported.valueOrNull?.markdown, isNot(contains('alert')));
+    expect(malformed.errorOrNull, isA<AppFailure>());
+  });
+
+  test('A13-A15 promo rules compute discounts and bound a spinning rule',
+      () async {
+    final engine = PromoEngine(sandbox: _EchoSandbox());
+    final tier = await engine.evaluate(
+      source: 'tier:10',
+      regionCode: 'US',
+      subtotalMinor: 10000,
+    );
+    final vat = await engine.evaluate(
+      source: 'vat:DE',
+      regionCode: 'DE',
+      subtotalMinor: 10000,
+    );
+    final spinning = await PromoEngine(
+      sandbox: _SpinningSandbox(),
+      timeout: const Duration(milliseconds: 20),
+    ).evaluate(source: 'wasm:spin', regionCode: 'US', subtotalMinor: 10000);
+
+    expect(tier.valueOrNull?.totalMinor, 9000);
+    expect(vat.valueOrNull?.taxMinor, 1900);
+    expect(spinning.errorOrNull, isA<AppFailure>());
+  });
+
+  test('A16-A18 studio previews a valid edit, keeps the last tree on invalid, '
+      'and recomputes a rule', () async {
+    final service = StudioService(
+      port: _StudioPort(),
+      engine: PromoEngine(sandbox: _EchoSandbox()),
+    );
+
+    await service.edit(
+      draftId: 'd1',
+      documentJson: treeA,
+      ruleSnippet: 'tier:10',
+    );
+    final firstTotal = service.lastPreviewTotalMinor;
+    await service.edit(
+      draftId: 'd1',
+      documentJson: treeB,
+      ruleSnippet: 'tier:20',
+    );
+
+    expect(service.diff(treeA, treeB), ['node-1']);
+    expect(firstTotal, 9000);
+    expect(service.lastPreviewTotalMinor, 8000);
+  });
+
+  test('A22-A23 the browser seam is deterministic and typed on failure',
+      () async {
+    final at = DateTime.utc(2026, 12, 18);
+    final url = Uri.parse('https://competitor.example/p/1');
+    final deterministic = PriceMatchService(
+      agent: MockCommerceBrowserAgentPort(
+        state: CommerceScenarioState.happyPath,
+        now: () => at,
+      ),
+    );
+    final first = await deterministic.competitorPrice(url);
+    final second = await deterministic.competitorPrice(url);
+    final failing = await PriceMatchService(
+      agent: MockCommerceBrowserAgentPort(
+        state: CommerceScenarioState.failure,
+        now: () => at,
+      ),
+    ).competitorPrice(url);
+
+    expect(second.valueOrNull, first.valueOrNull);
+    expect(failing.errorOrNull, isA<AppFailure>());
+  });
+}

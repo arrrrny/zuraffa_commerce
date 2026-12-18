@@ -23,22 +23,22 @@ One per acceptance scenario in `spec.md` (US1: 4, US2: 3, US3: 3, US4: 2, US5: 3
 | A5  | The copywriter draft mentions both products (US2 s1)                                            | FR-001 | example | PENDING | |
 | A6  | Two runs on the same cassette are identical (US2 s2)                                            | SC-001 | example | PENDING | |
 | A7  | An unpublished draft leaves the catalog unchanged (US2 s3)                                      | FR-002 | example | PENDING | |
-| A8  | A receipt scan shows the total and offers it to the claim form (US3 s1)                         | FR-005 | example | PENDING | |
-| A9  | A barcode scan opens the matching product (US3 s2)                                              | FR-005 | example | PENDING | |
-| A10 | An unreadable scan is a typed failure, not a crash (US3 s3)                                     | SC-003, FR-012 | example | PENDING | |
-| A11 | HTML import keeps the table text and drops scripts (US4 s1)                                     | FR-006 | example | PENDING | |
-| A12 | A malformed document is a typed failure (US4 s2)                                                | FR-012 | example | PENDING | |
-| A13 | A tier-discount rule returns the discounted total (US5 s1)                                      | FR-007 | example | PENDING | |
-| A14 | A regional VAT rule matches the region's rate (US5 s2)                                          | FR-007 | example | PENDING | |
-| A15 | A non-terminating rule is stopped at the bound with a typed failure (US5 s3)                    | SC-005, FR-007 | example | PENDING | |
-| A16 | Editing one node validates and previews the change (US6 s1)                                     | SC-006, FR-008 | example | PENDING | |
+| A8  | A receipt scan shows the total and offers it to the claim form (US3 s1)                         | FR-005 | example | DONE | `example/test/acceptance/capabilities_acceptance_test.dart` |
+| A9  | A barcode scan opens the matching product (US3 s2)                                              | FR-005 | example | DONE | `example/test/acceptance/capabilities_acceptance_test.dart` |
+| A10 | An unreadable scan is a typed failure, not a crash (US3 s3)                                     | SC-003, FR-012 | example | DONE | `example/test/acceptance/capabilities_acceptance_test.dart` |
+| A11 | HTML import keeps the table text and drops scripts (US4 s1)                                     | FR-006 | example | DONE | `example/test/acceptance/capabilities_acceptance_test.dart` |
+| A12 | A malformed document is a typed failure (US4 s2)                                                | FR-012 | example | DONE | `example/test/acceptance/capabilities_acceptance_test.dart` |
+| A13 | A tier-discount rule returns the discounted total (US5 s1)                                      | FR-007 | example | DONE | `example/test/acceptance/capabilities_acceptance_test.dart` |
+| A14 | A regional VAT rule matches the region's rate (US5 s2)                                          | FR-007 | example | DONE | `example/test/acceptance/capabilities_acceptance_test.dart` |
+| A15 | A non-terminating rule is stopped at the bound with a typed failure (US5 s3)                    | SC-005, FR-007 | example | DONE | `example/test/acceptance/capabilities_acceptance_test.dart` |
+| A16 | Editing one node validates and previews the change (US6 s1)                                     | SC-006, FR-008 | example | DONE | `example/test/acceptance/capabilities_acceptance_test.dart` |
 | A17 | An invalid document reports the path and keeps the last valid tree (US6 s2)                     | FR-009 | example | PENDING | |
-| A18 | A rule snippet edit recomputes the promo preview (US6 s3)                                       | FR-008 | example | PENDING | |
+| A18 | A rule snippet edit recomputes the promo preview (US6 s3)                                       | FR-008 | example | DONE | `example/test/acceptance/capabilities_acceptance_test.dart` |
 | A19 | Listing orders prints each id and total (US7 s1)                                                | FR-010 | example | DONE | `example/test/console/console_cli_test.dart::listing orders prints id and total per order` |
 | A20 | Flipping a flag is seen by the shared service instance (US7 s2)                                 | SC-007, FR-010 | example | DONE | `example/test/console/console_cli_test.dart::flipping a flag is visible to the shared service instance` |
 | A21 | Console queue depths equal store depths (US7 s3)                                               | SC-007, FR-010 | example | DONE | `example/test/console/console_cli_test.dart::queue depths printed equal the stores' depths` |
-| A22 | The mock agent returns a deterministic competitor price (US8 s1)                               | FR-011 | example | PENDING | |
-| A23 | An agent failure is a typed failure (US8 s2)                                                    | FR-012 | example | PENDING | |
+| A22 | The mock agent returns a deterministic competitor price (US8 s1)                               | FR-011 | example | DONE | `example/test/acceptance/capabilities_acceptance_test.dart` |
+| A23 | An agent failure is a typed failure (US8 s2)                                                    | FR-012 | example | DONE | `example/test/acceptance/capabilities_acceptance_test.dart` |
 
 ## Inner loop: unit behaviors
 

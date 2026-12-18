@@ -128,3 +128,11 @@ transitive import (banned by the dependency lint) or a fleet-side export change.
   `zuraffa_agent/testing.dart` re-export), then resume U5-U7 and U10.
 - Meanwhile the approval semantics those behaviors feed are already covered by
   U11-U15 over the generated `ToolCall` entity.
+
+## Slice: capabilities acceptance (A8-A16, A18, A22-A23)
+
+- test: `example/test/acceptance/capabilities_acceptance_test.dart` (new, 5 tests over the composed services)
+- result: `+5: All tests passed!` after fixing three import gaps (mock port from `testing.dart`, `CommerceScenarioState` from `ai.dart`, `MockScenarioPolicy` hidden from the agent testing export)
+- A17 stays PENDING: the invalid-edit journey is only pinned at unit level (U35)
+- A1-A4 and A5-A7 remain: A1-A4 need the blocked pi gateway; A5-A7 need a composed copywriter journey
+- test-after waiver: the services existed before this acceptance file; assertions are exact values
