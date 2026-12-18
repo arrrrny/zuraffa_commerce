@@ -231,4 +231,23 @@ void main() {
     expect(result.errorOrNull, isNull);
     expect(result.valueOrNull?.extensions['cost'], 7);
   });
+
+  test('U17 partial data keeps both the payload and the errors', () async {
+    server.enqueue(
+      const VendureReply(
+        body:
+            '{"data":{"activeChannel":{"code":"default"}},"errors":[{"message":"some field failed"}]}',
+      ),
+    );
+
+    final result = await transport.send(query(), context: ZfaContext.root());
+
+    expect(result.errorOrNull, isNull);
+    final envelope = result.valueOrNull!;
+    expect(envelope.data?['activeChannel'], isA<Map<String, Object?>>());
+    expect(
+      envelope.errors.map((error) => error.message),
+      contains('some field failed'),
+    );
+  });
 }
