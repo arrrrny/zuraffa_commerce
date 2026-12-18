@@ -38,7 +38,7 @@ One per acceptance scenario in `spec.md` (US1: 3, US2: 4, US3: 3, US4: 2 = 12).
 | U1 | A recorded step line carries name, command, exit and outcome             | FR-001 | example | DONE | `example/test/release/release_checklist_test.dart::a recorded step line carries name, command, exit and outcome` |
 | U2 | The script stops at the first red step                                    | FR-001 | example | DONE | `example/test/release/release_checklist_test.dart::the script stops at the first red step` |
 | U3 | `--docs-only` runs every documented command                              | FR-004 | example | DONE | `scripts/release_checklist.sh --docs-only`: xray journey + the three console commands all exit 0 |
-| U4 | `--release-preconditions` refuses a version mismatch, a dirty tree or an existing tag | FR-007 | example | PENDING | |
+| U4 | `--release-preconditions` refuses a version mismatch, a dirty tree or an existing tag | FR-007 | example | DONE | `scripts/release_checklist.sh --release-preconditions` (green clean; exit 1 on a dirty tree and on an existing tag) |
 
 ### `example/test/acceptance/vendure_swap_acceptance_test.dart`
 

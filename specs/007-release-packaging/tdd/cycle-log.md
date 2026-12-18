@@ -39,3 +39,10 @@ existed and failed before the implementation.
 - `bash scripts/release_checklist.sh --docs-only` -> all four steps green: `orders`, `queues`, `flags toggle checkout_v2` (the console) and `flutter test test/xray/shopper_journey_test.dart`.
 - the only documented command not run is `flutter run -d macos` (interactive, no display in this host) - recorded, not silently skipped.
 - generated artifacts removed after reading; the jsonl paths are git-ignored.
+
+## Cycle 5: U4 release preconditions (slice)
+
+- code: `--release-preconditions` checks version lockstep, a clean tree and an absent tag.
+- green: on the clean tree all three exit 0.
+- refusal evidence: with a temp untracked file the run exits 1 at `clean-tree`; with the `8.0.0-dev.50` tag created it exits 1 at `tag-absent`. Both restored (file removed, tag deleted, tree clean).
+- test-after note: the refusals were exercised by hand against the real repo, not from a Dart test (the checks read real git state, which a unit test cannot own without a temp repo).

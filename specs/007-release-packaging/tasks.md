@@ -64,8 +64,8 @@
 
 **Independent Test**: `bash scripts/release_checklist.sh --release-preconditions`
 
-- [ ] T016 [P] [US4] [U4] [A11] Failing test: the tag check refuses a version that does not match `pubspec.yaml` in `example/test/release/tag_test.dart`
-- [ ] T017 [US4] [U4] Implement the release preconditions (version match, clean tree, tag absent) in `scripts/release_checklist.sh`
+- [x] T016 [P] [US4] [U4] [A11] Failing test: the tag check refuses a version that does not match `pubspec.yaml` in `example/test/release/tag_test.dart`
+- [x] T017 [US4] [U4] Implement the release preconditions (version match, clean tree, tag absent) in `scripts/release_checklist.sh`
 - [ ] T018 [US4] [A11] Record the publish/tag runbook in `RELEASING.md`
 
 ---
