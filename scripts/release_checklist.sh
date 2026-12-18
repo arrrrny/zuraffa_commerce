@@ -20,7 +20,13 @@ steps="${RELEASE_STEPS:-}"
 if [ -z "$steps" ]; then
   case "$mode" in
     --docs-only)
-      steps='docs-commands|echo "documented commands run here"'
+      steps=$(cat <<'LIST'
+docs-console-orders|(cd example && dart run bin/commerce_tui.dart orders)
+docs-console-queues|(cd example && dart run bin/commerce_tui.dart queues)
+docs-console-flags|(cd example && dart run bin/commerce_tui.dart flags toggle checkout_v2)
+docs-xray-journey|(cd example && flutter test test/xray/shopper_journey_test.dart)
+LIST
+)
       ;;
     --release-preconditions)
       steps='version-match|echo "pubspec version check"'
