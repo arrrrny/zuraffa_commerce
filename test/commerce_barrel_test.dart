@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/package_graph.dart';
+
 import 'package:zuraffa_commerce/commerce.dart';
 
 void main() {
@@ -12,7 +13,15 @@ void main() {
     // The real assertion: every bundled package is resolved into the
     // graph. The type references above are a compile-time contract -
     // a missing export fails to compile rather than at runtime.
-    expect(resolvedPackageNames(), containsAll(<String>['zorphy_annotation', 'zuraffa_core', 'zuraffa_graphql', 'vendure']));
+    expect(
+      resolvedPackageNames(),
+      containsAll(<String>[
+        'zorphy_annotation',
+        'zuraffa_core',
+        'zuraffa_graphql',
+        'vendure',
+      ]),
+    );
     expect(surface, isNotEmpty);
   });
 
@@ -21,5 +30,4 @@ void main() {
 
     expect(surface, hasLength(2));
   });
-
 }
