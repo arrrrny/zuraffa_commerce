@@ -35,8 +35,8 @@ One per acceptance scenario in `spec.md` (US1: 3, US2: 4, US3: 3, US4: 2 = 12).
 
 | id | behavior                                                                 | traces | kind    | state   | test |
 | -- | ------------------------------------------------------------------------ | ------ | ------- | ------- | ---- |
-| U1 | A recorded step line carries name, command, exit and outcome             | FR-001 | example | PENDING | |
-| U2 | The script stops at the first red step                                    | FR-001 | example | PENDING | |
+| U1 | A recorded step line carries name, command, exit and outcome             | FR-001 | example | DONE | `example/test/release/release_checklist_test.dart::a recorded step line carries name, command, exit and outcome` |
+| U2 | The script stops at the first red step                                    | FR-001 | example | DONE | `example/test/release/release_checklist_test.dart::the script stops at the first red step` |
 | U3 | `--docs-only` runs every documented command                              | FR-004 | example | PENDING | |
 | U4 | `--release-preconditions` refuses a version mismatch, a dirty tree or an existing tag | FR-007 | example | PENDING | |
 

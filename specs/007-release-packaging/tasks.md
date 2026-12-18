@@ -15,7 +15,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T003 [U1] [U2] Implement `scripts/release_checklist.sh` with injectable steps, JSONL recording and stop-on-first-red (mirroring `scripts/gates.sh`)
+- [x] T003 [U1] [U2] Implement `scripts/release_checklist.sh` with injectable steps, JSONL recording and stop-on-first-red (mirroring `scripts/gates.sh`)
 
 ---
 
