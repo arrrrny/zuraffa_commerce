@@ -161,4 +161,27 @@ void main() {
     await transport.close();
     await server.close();
   });
+
+  test('a GraphQL error envelope through the facade is a typed failure',
+      () async {
+    final server = await FakeVendureServer.start(
+      replies: <VendureReply>[
+        const VendureReply(body: '{"errors":[{"message":"denied"}]}'),
+      ],
+    );
+    final transport = HttpGraphqlTransport(
+      endpoint: server.endpoint,
+      defaultHeaders: <String, String>{'authorization': 'Bearer test-key'},
+    );
+    final commerce = VendureCommerce.create(
+      port: GraphqlClient(transport: transport),
+    );
+
+    final listed = await commerce.catalog.products();
+
+    expect(listed.errorOrNull, isA<AppFailure>());
+    expect(listed.errorOrNull!.message, contains('denied'));
+    await transport.close();
+    await server.close();
+  });
 }
