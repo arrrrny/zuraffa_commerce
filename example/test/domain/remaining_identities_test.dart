@@ -156,6 +156,7 @@ void main() {
         sender: 'buyer',
         body: 'hi',
         sentAt: at,
+        reactions: const <String>[],
       ),
     );
   });

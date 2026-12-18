@@ -576,6 +576,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       sender: 'support',
       body: 'Hi! How can we help with your order?',
       sentAt: _at,
+      reactions: const <String>[],
     ),
   ];
   final TextEditingController _input = TextEditingController();
@@ -599,6 +600,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
             sender: 'buyer',
             body: body,
             sentAt: _at,
+            reactions: const <String>[],
           ),
         )
         ..add(
@@ -608,6 +610,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
             sender: 'support',
             body: 'Thanks - looking into it now.',
             sentAt: _at,
+            reactions: const <String>[],
           ),
         );
     });

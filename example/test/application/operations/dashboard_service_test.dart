@@ -1,0 +1,107 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce_example/src/application/operations/dashboard_service.dart';
+
+void main() {
+  group('dashboard service', () {
+    test('U54 counters match stores when empty', () {
+      final service = DashboardService(
+        trackedFlags: ['checkout_v2'],
+        flagEnabled: (_) => false,
+        setFlag: (_, _) async => const Ok(true),
+        versionGate: () => 'allowed',
+        breakerState: () => 'closed',
+        connectivity: () => 'online',
+        walPending: () => 0,
+        outboxPending: () => 0,
+        clock: () => DateTime.utc(2026, 12, 18),
+      );
+
+      final snapshot = service.snapshot();
+
+      expect(snapshot.walPending, 0);
+      expect(snapshot.outboxPending, 0);
+    });
+
+    test('U55 counters match stores with a backlog', () {
+      final service = DashboardService(
+        trackedFlags: const [],
+        flagEnabled: (_) => false,
+        setFlag: (_, _) async => const Ok(true),
+        versionGate: () => 'allowed',
+        breakerState: () => 'closed',
+        connectivity: () => 'online',
+        walPending: () => 3,
+        outboxPending: () => 2,
+        clock: () => DateTime.utc(2026, 12, 18),
+      );
+
+      final snapshot = service.snapshot();
+
+      expect(snapshot.walPending, 3);
+      expect(snapshot.outboxPending, 2);
+    });
+
+    test('U56 toggling a flag is reflected in the next snapshot', () async {
+      var enabled = false;
+      final service = DashboardService(
+        trackedFlags: ['checkout_v2'],
+        flagEnabled: (_) => enabled,
+        setFlag: (_, next) async {
+          enabled = next;
+          return Ok(next);
+        },
+        versionGate: () => 'allowed',
+        breakerState: () => 'closed',
+        connectivity: () => 'online',
+        walPending: () => 0,
+        outboxPending: () => 0,
+        clock: () => DateTime.utc(2026, 12, 18),
+      );
+
+      final toggled = await service.toggleFlag('checkout_v2');
+      final snapshot = service.snapshot();
+
+      expect(toggled.valueOrNull, isTrue);
+      expect(snapshot.featureFlags, ['checkout_v2=true']);
+    });
+
+    test('U57 version-gate states come from the service', () {
+      for (final state in ['allowed', 'updateRequired', 'blocked']) {
+        final service = DashboardService(
+          trackedFlags: const [],
+          flagEnabled: (_) => false,
+          setFlag: (_, _) async => const Ok(true),
+          versionGate: () => state,
+          breakerState: () => 'closed',
+          connectivity: () => 'online',
+          walPending: () => 0,
+          outboxPending: () => 0,
+          clock: () => DateTime.utc(2026, 12, 18),
+        );
+
+        expect(service.snapshot().appVersionGate, state);
+      }
+    });
+
+    test('U58 the breaker/connectivity banner reflects the services\' state',
+        () {
+      final service = DashboardService(
+        trackedFlags: const [],
+        flagEnabled: (_) => false,
+        setFlag: (_, _) async => const Ok(true),
+        versionGate: () => 'allowed',
+        breakerState: () => 'open',
+        connectivity: () => 'offline',
+        walPending: () => 0,
+        outboxPending: () => 0,
+        clock: () => DateTime.utc(2026, 12, 18),
+      );
+
+      final snapshot = service.snapshot();
+
+      expect(snapshot.circuitBreakerState, 'open');
+      expect(snapshot.connectivity, 'offline');
+    });
+  });
+}

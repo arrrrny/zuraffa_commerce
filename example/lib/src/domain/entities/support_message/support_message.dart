@@ -11,4 +11,5 @@ abstract class $SupportMessage {
   String get sender;
   String get body;
   DateTime get sentAt;
+  List<String> get reactions;
 }
