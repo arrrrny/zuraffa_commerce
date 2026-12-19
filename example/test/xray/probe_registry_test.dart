@@ -45,4 +45,14 @@ void main() {
     expect(probe.storeSnapshot, isEmpty);
     expect(probe.query('Cart'), isNull);
   });
+
+  test('U44 the extension readers mirror the probe', () {
+    final probe = ZfaXray(enabled: true)
+      ..attach(routeStack: routes, tree: tree, store: store);
+
+    expect(probe.navigate(), routes);
+    expect(probe.tree(), tree);
+
+    probe.dispose();
+  });
 }

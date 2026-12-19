@@ -126,5 +126,25 @@ void main() {
 
       expect(telemetry.spans.single.status, 'error');
     });
+
+    test('U44 localized amounts parse every separator shape', () async {
+      final both = await serviceWith('TOTAL 1.234,56')
+          .scan('receipt', <int>[1]);
+      final commaOnly = await serviceWith('TOTAL 12,345')
+          .scan('receipt', <int>[1]);
+      final dotOnly = await serviceWith('TOTAL 1.234')
+          .scan('receipt', <int>[1]);
+
+      expect(both.valueOrNull?.scan.parsedTotalMinor, 123456);
+      expect(commaOnly.valueOrNull?.scan.parsedTotalMinor, 1234500);
+      expect(dotOnly.valueOrNull?.scan.parsedTotalMinor, 123400);
+    });
+
+    test('U44 a gift code without the CODE prefix parses', () async {
+      final result = await serviceWith('GIFT-ABC123')
+          .scan('giftCard', <int>[1]);
+
+      expect(result.valueOrNull?.scan.parsedGiftCode, 'GIFT-ABC123');
+    });
   });
 }

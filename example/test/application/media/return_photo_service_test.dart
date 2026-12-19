@@ -81,5 +81,15 @@ void main() {
         isEmpty,
       );
     });
+
+    test('U44 a picker failure is a typed failure', () async {
+      final service = serviceOn(
+        pick: Err(AppFailure.storage(message: 'picker broke')),
+      );
+
+      final attached = await service.attach(orderId: 'o-1', claimId: 'c-1');
+
+      expect(attached.errorOrNull, isA<AppFailure>());
+    });
   });
 }

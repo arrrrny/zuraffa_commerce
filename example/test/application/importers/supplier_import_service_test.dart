@@ -18,6 +18,22 @@ final class _RecordingPool implements ZfaComputePool {
   }
 }
 
+final class _RawTagConverter extends MarkdownConversionPort {
+  const _RawTagConverter();
+
+  @override
+  Future<Result<bool, AppFailure>> isSupported(ZfaContext context) async =>
+      const Ok(true);
+
+  @override
+  Future<Result<MarkdownConversionResult, AppFailure>> convert({
+    required String id,
+    required String html,
+    int? maxInputBytes,
+    required ZfaContext context,
+  }) async => const Ok(MarkdownConversionResult(markdown: '<b>bold</b>'));
+}
+
 void main() {
   const supplierHtml = '''
 <html><body>
@@ -113,6 +129,20 @@ void main() {
       await service.import(documentId: 'doc-2', html: supplierHtml);
 
       expect(telemetry.spans.single.status, 'error');
+    });
+
+    test('U44 a raw HTML tag in the Markdown is escaped', () async {
+      final service = SupplierImportService(
+        converter: const _RawTagConverter(),
+        pool: _RecordingPool(),
+      );
+
+      final imported = await service.import(
+        documentId: 'doc-3',
+        html: '<b>bold</b>',
+      );
+
+      expect(imported.valueOrNull?.markdown, contains('&lt;b&gt;'));
     });
   });
 }

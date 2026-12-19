@@ -105,5 +105,25 @@ void main() {
 
       expect(entries.valueOrNull!.single, contains('cost cap exceeded'));
     });
+
+    test('U44 a broken tool-call store is a typed failure', () async {
+      final inspector = AgentInspector(toolCalls: _BrokenCalls());
+
+      final entries = await inspector.entries();
+
+      expect(entries.errorOrNull, isA<AppFailure>());
+    });
   });
+}
+
+final class _BrokenCalls implements ZfaStoreAdapter<ToolCall> {
+  @override
+  ZorphyEntityDescriptor<ToolCall> get descriptor => ToolCall.descriptor;
+
+  @override
+  Future<Result<List<ToolCall>, AppFailure>> readAll() async =>
+      Err(AppFailure.storage(message: 'calls broke'));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

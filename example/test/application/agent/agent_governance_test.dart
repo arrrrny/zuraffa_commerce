@@ -60,5 +60,14 @@ void main() {
       expect(scrubbed.toLowerCase(), isNot(contains('sk-live-1')));
       expect(scrubbed.toLowerCase(), isNot(contains('bearer sk')));
     });
+
+    test('U44 a negative cost is refused at the boundary', () {
+      final governance = AgentGovernance();
+
+      final refused = governance.chargeCost(session(spent: 0, cap: 100), -1);
+
+      expect(refused.errorOrNull, isA<AppFailure>());
+      expect(refused.errorOrNull?.message, contains('negative cost'));
+    });
   });
 }

@@ -119,4 +119,15 @@ void main() {
 
     expect(asked.errorOrNull, isNull);
   });
+
+  test('U44 a failing spawner is a typed start failure', () async {
+    final gateway = gatewayWith(provider());
+
+    final started = await gateway.start(
+      spawner: (entryPoint, bootstrap) async =>
+          throw StateError('spawn failed'),
+    );
+
+    expect(started.errorOrNull, isA<AppFailure>());
+  });
 }

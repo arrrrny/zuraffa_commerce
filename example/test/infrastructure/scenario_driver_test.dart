@@ -18,6 +18,10 @@ void main() {
     expect((result as Ok<List<StoreProduct>, AppFailure>).value, isNotEmpty);
   });
 
+  test('U44 the driver stamps its observation instant', () {
+    expect(driver(CommerceScenarioState.happyPath).at, at);
+  });
+
   test('empty serves an empty catalog, not an error', () async {
     final result = await driver(CommerceScenarioState.empty).catalog();
 

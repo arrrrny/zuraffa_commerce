@@ -35,6 +35,14 @@ final class _EchoSandbox implements RuleSandboxPort {
   ) async => Ok(inputs['subtotalMinor'] ?? -1);
 }
 
+final class _ThrowingSandbox implements RuleSandboxPort {
+  @override
+  Future<Result<int, AppFailure>> evaluate(
+    String source,
+    Map<String, int> inputs,
+  ) async => throw StateError('sandbox threw');
+}
+
 void main() {
   group('promo engine', () {
     test('U30 the tier-discount rule computes the discounted total', () async {
@@ -124,6 +132,42 @@ void main() {
       );
 
       expect(telemetry.spans.single.status, 'error');
+    });
+
+    test('U44 an out-of-range tier is a typed failure', () async {
+      final engine = PromoEngine(sandbox: _EchoSandbox());
+
+      final outcome = await engine.evaluate(
+        source: 'tier:101',
+        regionCode: 'US',
+        subtotalMinor: 1000,
+      );
+
+      expect(outcome.errorOrNull, isA<AppFailure>());
+    });
+
+    test('U44 a wasm rule returns the sandbox total', () async {
+      final engine = PromoEngine(sandbox: _EchoSandbox());
+
+      final outcome = await engine.evaluate(
+        source: 'wasm:rule',
+        regionCode: 'US',
+        subtotalMinor: 1000,
+      );
+
+      expect(outcome.valueOrNull?.totalMinor, 1000);
+    });
+
+    test('U44 a throwing sandbox is a typed failure', () async {
+      final engine = PromoEngine(sandbox: _ThrowingSandbox());
+
+      final outcome = await engine.evaluate(
+        source: 'wasm:rule',
+        regionCode: 'US',
+        subtotalMinor: 1000,
+      );
+
+      expect(outcome.errorOrNull?.message, contains('sandbox threw'));
     });
   });
 }

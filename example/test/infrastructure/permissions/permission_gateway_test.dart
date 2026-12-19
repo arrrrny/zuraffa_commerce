@@ -124,5 +124,17 @@ void main() {
       expect(result.errorOrNull?.code, 'unauthorized');
       expect(result.errorOrNull?.message, contains('storeAdmin'));
     });
+
+    test('U44 an unknown outcome is a typed failure', () async {
+      final gateway = PermissionGateway(
+        dialogs: _ScriptedDialogs(['mystery']),
+        profiles: profilesOn(),
+      );
+
+      final result = await gateway.ensure('camera');
+
+      expect(result.errorOrNull, isA<AppFailure>());
+      expect(result.errorOrNull?.message, contains('unknown outcome'));
+    });
   });
 }
