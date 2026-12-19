@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce/plugins.dart';
+import 'package:zuraffa_commerce_example/src/application/media/gallery_uploads.dart';
 import 'package:zuraffa_commerce_example/src/application/media/return_photo_service.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/media/media_bucket.dart';
 import 'package:zuraffa_commerce_example/src/presentation/dashboard/gallery_upload_view.dart';
@@ -24,6 +25,9 @@ final class _Picker implements FilePickPort {
 }
 
 void main() {
+  GalleryUploads uploadsOn(MediaBucketPort bucket) =>
+      GalleryUploads(bucket: bucket, tenantId: 'merchant-1');
+
   testWidgets('S5 an uploaded gallery image is listed from the bucket', (
     tester,
   ) async {
@@ -33,14 +37,13 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: GalleryUploadView(
-            bucket: bucket,
+            uploads: uploadsOn(bucket),
             picker: _Picker(
               Ok<({PickedFile file, List<int> bytes})?, AppFailure>((
                 file: _hero,
                 bytes: <int>[1, 2, 3],
               )),
             ),
-            tenantId: 'merchant-1',
           ),
         ),
       ),
@@ -67,11 +70,10 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: GalleryUploadView(
-            bucket: bucket,
+            uploads: uploadsOn(bucket),
             picker: _Picker(
               const Ok<({PickedFile file, List<int> bytes})?, AppFailure>(null),
             ),
-            tenantId: 'merchant-1',
           ),
         ),
       ),
@@ -98,14 +100,13 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: GalleryUploadView(
-            bucket: bucket,
+            uploads: uploadsOn(bucket),
             picker: _Picker(
               Ok<({PickedFile file, List<int> bytes})?, AppFailure>((
                 file: _hero,
                 bytes: <int>[1, 2, 3],
               )),
             ),
-            tenantId: 'merchant-1',
           ),
         ),
       ),

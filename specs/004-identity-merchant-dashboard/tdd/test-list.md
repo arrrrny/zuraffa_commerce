@@ -186,6 +186,20 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 - A merge whose guest cart has one dropped and one valid line must still write the record (covered by U10 + U14).
 - The outbox must not duplicate an upload after a crash between store and bucket write (candidate U64 when the persistence component lands).
 
+## Presentation surfaces (issue 17)
+
+| id | behavior | traces | kind | state | test |
+| -- | -------- | ------ | ---- | ----- | ---- |
+| S1 | The sign-in view shows the guest, signs in and signs out | U15 | example | DONE | `example/test/presentation/account/sign_in_view_test.dart::S1` |
+| S3 | The switcher activates a tenant and emits one event | U19 | example | DONE | `example/test/presentation/account/profile_switch_view_test.dart::S3` |
+| S4 | The dashboard renders the snapshot, toggles a flag and lists the inspector entries | U56, U58 | example | DONE | `example/test/presentation/dashboard/dashboard_view_test.dart::S4` |
+| S5 | An uploaded gallery image is listed from the bucket | U32 | example | DONE | `example/test/presentation/dashboard/gallery_upload_view_test.dart::S5` |
+| S6 | A cancelled pick uploads nothing | U35 | example | DONE | `example/test/presentation/dashboard/gallery_upload_view_test.dart::S6` |
+| S7 | A bucket failure is shown as its typed message | U34 | example | DONE | `example/test/presentation/dashboard/gallery_upload_view_test.dart::S7` |
+| S8 | A notification taps through once and is dismissable | U41, U42 | example | DONE | `example/test/presentation/notifications/notification_center_view_test.dart::S8` |
+| S9 | Sending a message appends it and the support echo | U43, U44 | example | DONE | `example/test/presentation/support/support_chat_view_test.dart::S9` |
+| S10 | An empty message sends nothing | U43 | example | DONE | `example/test/presentation/support/support_chat_view_test.dart::S10` |
+
 ## Out of scope
 
 - 3DS webview payment confirmation and carrier tracking: Phase 3 surface, depends on `zuraffa_webview#58`.

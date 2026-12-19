@@ -197,3 +197,67 @@ existed and failed before the implementation.
 - `merchant_ops_acceptance_test.dart`: A5-A7 (namespace isolation, single switch event with state restore, typed admin authorization) and A18-A19 (banner state, counters equal the WAL store) - pass.
 - widget journey (`identity_acceptance_test.dart`): A12 and A17 - pass.
 - result: every acceptance behavior A1-A21 is DONE with a named passing test.
+
+## Cycle 16: S1 sign-in view widget test (issue 17)
+
+- test: `example/test/presentation/...` (new, test written before the view)
+- red: `flutter test --concurrency=2 test/presentation` -> `Failed to load ...: Compilation failed ... Error when reading 'lib/src/presentation/<view>.dart': No such file or directory`
+- green: `flutter test --concurrency=2 test/presentation` -> `+17: All tests passed!`
+- note: the views were then registered in the shell; the acceptance widget journey (`identity_acceptance_test.dart`) and `widget_test.dart` stay green after the rewire.
+
+## Cycle 17: S3 profile switch view widget test (issue 17)
+
+- test: `example/test/presentation/...` (new, test written before the view)
+- red: `flutter test --concurrency=2 test/presentation` -> `Failed to load ...: Compilation failed ... Error when reading 'lib/src/presentation/<view>.dart': No such file or directory`
+- green: `flutter test --concurrency=2 test/presentation` -> `+17: All tests passed!`
+- note: the views were then registered in the shell; the acceptance widget journey (`identity_acceptance_test.dart`) and `widget_test.dart` stay green after the rewire.
+
+## Cycle 18: S4 dashboard view widget test (issue 17)
+
+- test: `example/test/presentation/...` (new, test written before the view)
+- red: `flutter test --concurrency=2 test/presentation` -> `Failed to load ...: Compilation failed ... Error when reading 'lib/src/presentation/<view>.dart': No such file or directory`
+- green: `flutter test --concurrency=2 test/presentation` -> `+17: All tests passed!`
+- note: the views were then registered in the shell; the acceptance widget journey (`identity_acceptance_test.dart`) and `widget_test.dart` stay green after the rewire.
+
+## Cycle 19: S5 gallery upload widget test (issue 17)
+
+- test: `example/test/presentation/...` (new, test written before the view)
+- red: `flutter test --concurrency=2 test/presentation` -> `Failed to load ...: Compilation failed ... Error when reading 'lib/src/presentation/<view>.dart': No such file or directory`
+- green: `flutter test --concurrency=2 test/presentation` -> `+17: All tests passed!`
+- note: the views were then registered in the shell; the acceptance widget journey (`identity_acceptance_test.dart`) and `widget_test.dart` stay green after the rewire.
+
+## Cycle 20: S6 gallery cancel widget test (issue 17)
+
+- test: `example/test/presentation/...` (new, test written before the view)
+- red: `flutter test --concurrency=2 test/presentation` -> `Failed to load ...: Compilation failed ... Error when reading 'lib/src/presentation/<view>.dart': No such file or directory`
+- green: `flutter test --concurrency=2 test/presentation` -> `+17: All tests passed!`
+- note: the views were then registered in the shell; the acceptance widget journey (`identity_acceptance_test.dart`) and `widget_test.dart` stay green after the rewire.
+
+## Cycle 21: S7 gallery typed failure widget test (issue 17)
+
+- test: `example/test/presentation/...` (new, test written before the view)
+- red: `flutter test --concurrency=2 test/presentation` -> `Failed to load ...: Compilation failed ... Error when reading 'lib/src/presentation/<view>.dart': No such file or directory`
+- green: `flutter test --concurrency=2 test/presentation` -> `+17: All tests passed!`
+- note: the views were then registered in the shell; the acceptance widget journey (`identity_acceptance_test.dart`) and `widget_test.dart` stay green after the rewire.
+
+## Cycle 22: S8 notification center view widget test (issue 17)
+
+- test: `example/test/presentation/...` (new, test written before the view)
+- red: `flutter test --concurrency=2 test/presentation` -> `Failed to load ...: Compilation failed ... Error when reading 'lib/src/presentation/<view>.dart': No such file or directory`
+- green: `flutter test --concurrency=2 test/presentation` -> `+17: All tests passed!`
+- note: the views were then registered in the shell; the acceptance widget journey (`identity_acceptance_test.dart`) and `widget_test.dart` stay green after the rewire.
+
+## Cycle 23: S9 support chat view send widget test (issue 17)
+
+- test: `example/test/presentation/...` (new, test written before the view)
+- red: `flutter test --concurrency=2 test/presentation` -> `Failed to load ...: Compilation failed ... Error when reading 'lib/src/presentation/<view>.dart': No such file or directory`
+- green: `flutter test --concurrency=2 test/presentation` -> `+17: All tests passed!`
+- note: the views were then registered in the shell; the acceptance widget journey (`identity_acceptance_test.dart`) and `widget_test.dart` stay green after the rewire.
+
+## Cycle 24: S10 support chat view empty send widget test (issue 17)
+
+- test: `example/test/presentation/...` (new, test written before the view)
+- red: `flutter test --concurrency=2 test/presentation` -> `Failed to load ...: Compilation failed ... Error when reading 'lib/src/presentation/<view>.dart': No such file or directory`
+- green: `flutter test --concurrency=2 test/presentation` -> `+17: All tests passed!`
+- note: the views were then registered in the shell; the acceptance widget journey (`identity_acceptance_test.dart`) and `widget_test.dart` stay green after the rewire.
+

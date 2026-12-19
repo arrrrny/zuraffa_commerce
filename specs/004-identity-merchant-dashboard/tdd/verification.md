@@ -2,13 +2,13 @@
 feature: 004-identity-merchant-dashboard
 verdict: FAIL
 standard: tdd-test-quality-rubric.md
-verified_at: b7421b7
-behaviors: 84
+verified_at: af82c22
+behaviors: 94
 proven: 0
-likely: 15
-test_after: 69
+likely: 24
+test_after: 70
 no_test: 0
-high_smells: 153
+high_smells: 163
 criteria_total: 0
 criteria_covered: 0
 mutation_score: unmeasured
@@ -108,6 +108,16 @@ suite: not run (auditor does not run the suite)
 | U61 | TEST_AFTER | The export redacts email and customer name |
 | U62 | TEST_AFTER | The export preserves order ids and SKUs |
 | U63 | TEST_AFTER | An export while a span is open captures a consistent snapshot |
+| -- | TEST_AFTER | -------- |
+| S1 | LIKELY | The sign-in view shows the guest, signs in and signs out |
+| S3 | LIKELY | The switcher activates a tenant and emits one event |
+| S4 | LIKELY | The dashboard renders the snapshot, toggles a flag and lists the inspector entries |
+| S5 | LIKELY | An uploaded gallery image is listed from the bucket |
+| S6 | LIKELY | A cancelled pick uploads nothing |
+| S7 | LIKELY | A bucket failure is shown as its typed message |
+| S8 | LIKELY | A notification taps through once and is dismissable |
+| S9 | LIKELY | Sending a message appends it and the support echo |
+| S10 | LIKELY | An empty message sends nothing |
 
 ## Findings
 
@@ -266,94 +276,110 @@ suite: not run (auditor does not run the suite)
 | 151 | HIGH | U62 traces to a missing test | example/test/infrastructure/telemetry/telemetry_test.dart::the export preserves order ids and SKUs |
 | 152 | HIGH | U63 is DONE with no red-phase entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
 | 153 | HIGH | U63 traces to a missing test | example/test/infrastructure/telemetry/telemetry_test.dart::an export while a span is open captures a consistent snapshot |
-| 154 | MED | A1 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 155 | MED | A2 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 156 | MED | A3 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 157 | MED | A4 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 158 | MED | A5 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 159 | MED | A6 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 160 | LOW | A6 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 161 | MED | A7 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 162 | MED | A8 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 163 | LOW | A8 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 164 | MED | A9 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 165 | LOW | A9 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 166 | MED | A10 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 167 | LOW | A10 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 168 | MED | A11 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 169 | LOW | A11 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 170 | MED | A12 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 171 | LOW | A12 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 172 | MED | A13 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 173 | LOW | A13 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 174 | MED | A14 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 175 | LOW | A14 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 176 | MED | A15 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 177 | LOW | A15 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 178 | MED | A16 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 179 | LOW | A16 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 180 | MED | A17 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 181 | LOW | A17 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 182 | MED | A18 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 183 | LOW | A18 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 184 | MED | A19 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 185 | LOW | A19 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 186 | MED | A20 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 187 | LOW | A20 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 188 | MED | A21 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 189 | LOW | A21 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
-| 190 | MED | U2 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 191 | MED | U3 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 192 | MED | U4 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 193 | MED | U6 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 194 | MED | U7 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 195 | MED | U9 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 196 | MED | U10 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 197 | MED | U11 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 198 | MED | U12 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 199 | MED | U13 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 200 | MED | U14 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 201 | MED | U16 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 202 | MED | U17 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 203 | MED | U18 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 204 | MED | U20 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 205 | MED | U21 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 206 | MED | U22 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 207 | MED | U24 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 208 | MED | U25 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 209 | MED | U26 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 210 | MED | U27 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 211 | MED | U29 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 212 | MED | U30 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 213 | MED | U31 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 214 | MED | U33 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 215 | MED | U34 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 216 | MED | U35 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 217 | MED | U36 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 218 | MED | U38 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 219 | MED | U40 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 220 | MED | U41 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 221 | MED | U42 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 222 | MED | U44 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 223 | MED | U45 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 224 | MED | U46 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 225 | MED | U48 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 226 | MED | U49 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 227 | MED | U50 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 228 | MED | U52 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 229 | MED | U53 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 230 | MED | U55 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 231 | MED | U56 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 232 | MED | U57 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 233 | MED | U58 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 234 | MED | U60 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 235 | MED | U61 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 236 | MED | U62 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
-| 237 | MED | U63 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 154 | HIGH | -- traces to a missing test | ---- |
+| 155 | HIGH | S1 traces to a missing test | example/test/presentation/account/sign_in_view_test.dart::S1 |
+| 156 | HIGH | S3 traces to a missing test | example/test/presentation/account/profile_switch_view_test.dart::S3 |
+| 157 | HIGH | S4 traces to a missing test | example/test/presentation/dashboard/dashboard_view_test.dart::S4 |
+| 158 | HIGH | S5 traces to a missing test | example/test/presentation/dashboard/gallery_upload_view_test.dart::S5 |
+| 159 | HIGH | S6 traces to a missing test | example/test/presentation/dashboard/gallery_upload_view_test.dart::S6 |
+| 160 | HIGH | S7 traces to a missing test | example/test/presentation/dashboard/gallery_upload_view_test.dart::S7 |
+| 161 | HIGH | S8 traces to a missing test | example/test/presentation/notifications/notification_center_view_test.dart::S8 |
+| 162 | HIGH | S9 traces to a missing test | example/test/presentation/support/support_chat_view_test.dart::S9 |
+| 163 | HIGH | S10 traces to a missing test | example/test/presentation/support/support_chat_view_test.dart::S10 |
+| 164 | MED | A1 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 165 | MED | A2 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 166 | MED | A3 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 167 | MED | A4 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 168 | MED | A5 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 169 | MED | A6 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 170 | LOW | A6 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 171 | MED | A7 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 172 | MED | A8 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 173 | LOW | A8 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 174 | MED | A9 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 175 | LOW | A9 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 176 | MED | A10 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 177 | LOW | A10 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 178 | MED | A11 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 179 | LOW | A11 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 180 | MED | A12 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 181 | LOW | A12 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 182 | MED | A13 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 183 | LOW | A13 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 184 | MED | A14 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 185 | LOW | A14 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 186 | MED | A15 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 187 | LOW | A15 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 188 | MED | A16 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 189 | LOW | A16 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 190 | MED | A17 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 191 | LOW | A17 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 192 | MED | A18 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 193 | LOW | A18 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 194 | MED | A19 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 195 | LOW | A19 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 196 | MED | A20 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 197 | LOW | A20 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 198 | MED | A21 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 199 | LOW | A21 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 200 | MED | U2 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 201 | MED | U3 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 202 | MED | U4 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 203 | MED | U6 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 204 | MED | U7 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 205 | MED | U9 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 206 | MED | U10 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 207 | MED | U11 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 208 | MED | U12 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 209 | MED | U13 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 210 | MED | U14 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 211 | MED | U16 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 212 | MED | U17 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 213 | MED | U18 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 214 | MED | U20 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 215 | MED | U21 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 216 | MED | U22 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 217 | MED | U24 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 218 | MED | U25 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 219 | MED | U26 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 220 | MED | U27 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 221 | MED | U29 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 222 | MED | U30 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 223 | MED | U31 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 224 | MED | U33 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 225 | MED | U34 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 226 | MED | U35 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 227 | MED | U36 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 228 | MED | U38 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 229 | MED | U40 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 230 | MED | U41 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 231 | MED | U42 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 232 | MED | U44 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 233 | MED | U45 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 234 | MED | U46 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 235 | MED | U48 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 236 | MED | U49 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 237 | MED | U50 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 238 | MED | U52 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 239 | MED | U53 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 240 | MED | U55 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 241 | MED | U56 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 242 | MED | U57 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 243 | MED | U58 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 244 | MED | U60 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 245 | MED | U61 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 246 | MED | U62 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 247 | MED | U63 has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 248 | MED | -- has no cycle-log entry | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tdd/cycle-log.md |
+| 249 | LOW | S6 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 250 | LOW | S7 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 251 | LOW | S8 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 252 | LOW | S9 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
+| 253 | LOW | S10 has no tasks.md task | /var/tmp/issue-17-05e15976-e557-4bb3-9c2a-d070eeca5c88/specs/004-identity-merchant-dashboard/tasks.md |
 
 ## Mutation results
 
-Scope: 140 source file(s).
+Scope: 146 source file(s).
 Measured: false.
 
 No mutants recorded.

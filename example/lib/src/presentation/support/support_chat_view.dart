@@ -1,64 +1,68 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/domain.dart';
+import '../../infrastructure/messaging/support_chat.dart';
 
-/// Buyer <-> support conversation over the generated SupportMessage entity.
+/// Buyer <-> support conversation over [SupportChat].
+///
+/// The thread is the service's stream: a message the view sends comes back
+/// through [SupportChat.messagesFor] in send order, so the widget holds no
+/// message state of its own beyond the initial backlog.
 class SupportChatView extends StatefulWidget {
-  const SupportChatView({super.key});
+  const SupportChatView({
+    super.key,
+    required this.chat,
+    required this.threadId,
+    this.initialMessages = const <SupportMessage>[],
+  });
+
+  final SupportChat chat;
+  final String threadId;
+
+  /// Messages already in the thread before this view mounted.
+  final List<SupportMessage> initialMessages;
 
   @override
   State<SupportChatView> createState() => _SupportChatViewState();
 }
 
 class _SupportChatViewState extends State<SupportChatView> {
-  static final DateTime _at = DateTime.utc(2026, 12, 17, 12);
-
-  final List<SupportMessage> _messages = <SupportMessage>[
-    SupportMessage.fromTrusted(
-      threadId: 'thread-1',
-      messageId: 'msg-0',
-      sender: 'support',
-      body: 'Hi! How can we help with your order?',
-      sentAt: _at,
-      reactions: const <String>[],
-    ),
+  late final List<SupportMessage> _messages = <SupportMessage>[
+    ...widget.initialMessages,
   ];
+  late final StreamSubscription<SupportMessage> _subscription;
   final TextEditingController _input = TextEditingController();
-  int _next = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription = widget.chat.messagesFor(widget.threadId).listen(_onMessage);
+  }
+
+  void _onMessage(SupportMessage message) {
+    if (!mounted) return;
+    setState(() => _messages.add(message));
+  }
 
   @override
   void dispose() {
+    _subscription.cancel();
     _input.dispose();
     super.dispose();
   }
 
-  void _send() {
+  Future<void> _send() async {
     final body = _input.text.trim();
     if (body.isEmpty) return;
-    setState(() {
-      _messages
-        ..add(
-          SupportMessage.fromTrusted(
-            threadId: 'thread-1',
-            messageId: 'msg-${_next++}',
-            sender: 'buyer',
-            body: body,
-            sentAt: _at,
-            reactions: const <String>[],
-          ),
-        )
-        ..add(
-          SupportMessage.fromTrusted(
-            threadId: 'thread-1',
-            messageId: 'msg-${_next++}',
-            sender: 'support',
-            body: 'Thanks - looking into it now.',
-            sentAt: _at,
-            reactions: const <String>[],
-          ),
-        );
-    });
     _input.clear();
+    await widget.chat.send(widget.threadId, body);
+    await widget.chat.send(
+      widget.threadId,
+      'Thanks - looking into it now.',
+      authorRole: 'support',
+    );
   }
 
   @override
@@ -73,6 +77,9 @@ class _SupportChatViewState extends State<SupportChatView> {
                 ListTile(
                   title: Text(message.body),
                   subtitle: Text(message.sender),
+                  trailing: message.reactions.isEmpty
+                      ? null
+                      : Text(message.reactions.join(' ')),
                 ),
             ],
           ),

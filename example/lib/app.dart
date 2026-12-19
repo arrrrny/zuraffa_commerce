@@ -17,9 +17,11 @@ import 'src/presentation/support/support_chat_view.dart';
 import 'src/application/agent/inspector.dart';
 import 'src/application/identity/profile_switch_service.dart';
 import 'src/application/identity/session_service.dart';
+import 'src/application/media/gallery_uploads.dart';
 import 'src/application/media/return_photo_service.dart';
 import 'src/application/operations/dashboard_service.dart';
 import 'src/infrastructure/media/media_bucket.dart';
+import 'src/infrastructure/messaging/support_chat.dart';
 import 'src/infrastructure/notifications/notification_center.dart';
 import 'src/infrastructure/permissions/permission_gateway.dart';
 import 'src/infrastructure/storage/tenant_store.dart';
@@ -173,6 +175,22 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   late final AgentInspector _inspector = AgentInspector(toolCalls: _toolCalls);
   late final InMemoryMediaBucket _galleryBucket = InMemoryMediaBucket();
   late final _DemoGalleryPicker _galleryPicker = _DemoGalleryPicker();
+  late final SupportChat _supportChat = SupportChat(
+    messages: InMemoryZfaStore<SupportMessage>(
+      store: _tenantRoot,
+      descriptor: SupportMessage.descriptor,
+    ),
+  );
+  static final List<SupportMessage> _supportWelcome = <SupportMessage>[
+    SupportMessage.fromTrusted(
+      threadId: 'thread-1',
+      messageId: 'welcome',
+      sender: 'support',
+      body: 'Hi! How can we help with your order?',
+      sentAt: DateTime.utc(2026, 12, 17, 12),
+      reactions: const <String>[],
+    ),
+  ];
   late final NotificationCenter _notifications = NotificationCenter(
     inbox: InMemoryZfaStore<NotificationItem>(
       store: _tenantRoot,
@@ -488,9 +506,11 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
           SizedBox(
             height: 220,
             child: GalleryUploadView(
-              bucket: _galleryBucket,
+              uploads: GalleryUploads(
+                bucket: _galleryBucket,
+                tenantId: _tenants.activeTenantId,
+              ),
               picker: _galleryPicker,
-              tenantId: _tenants.activeTenantId,
             ),
           ),
         ],
@@ -669,7 +689,13 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
         IconButton(
           icon: const Icon(Icons.support_agent),
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const SupportChatView()),
+            MaterialPageRoute<void>(
+              builder: (_) => SupportChatView(
+                chat: _supportChat,
+                threadId: 'thread-1',
+                initialMessages: _supportWelcome,
+              ),
+            ),
           ),
         ),
       ],

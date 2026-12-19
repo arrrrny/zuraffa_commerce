@@ -1,27 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 
+import '../../application/media/gallery_uploads.dart';
 import '../../application/media/return_photo_service.dart';
-import '../../domain/domain.dart';
-import '../../infrastructure/media/media_bucket.dart';
 
 /// Merchant gallery upload surface.
 ///
-/// Picks one file through [FilePickPort], uploads it to the merchant's
-/// namespace of [MediaBucketPort] and lists what the bucket holds. A cancelled
-/// pick uploads nothing; a typed failure is shown verbatim and leaves the list
-/// unchanged.
+/// Picks one file through [FilePickPort], stores it through [GalleryUploads]
+/// and lists what the merchant namespace holds. A cancelled pick uploads
+/// nothing; a typed failure is shown verbatim and leaves the list unchanged.
 class GalleryUploadView extends StatefulWidget {
   const GalleryUploadView({
     super.key,
-    required this.bucket,
+    required this.uploads,
     required this.picker,
-    required this.tenantId,
   });
 
-  final MediaBucketPort bucket;
+  final GalleryUploads uploads;
   final FilePickPort picker;
-  final String tenantId;
 
   @override
   State<GalleryUploadView> createState() => _GalleryUploadViewState();
@@ -39,10 +35,7 @@ class _GalleryUploadViewState extends State<GalleryUploadView> {
   }
 
   Future<void> _refresh() async {
-    final listed = await widget.bucket.list(
-      'gallery',
-      ownerTenantId: widget.tenantId,
-    );
+    final listed = await widget.uploads.list();
     if (!mounted) return;
     switch (listed) {
       case Ok(:final value):
@@ -70,17 +63,13 @@ class _GalleryUploadViewState extends State<GalleryUploadView> {
           setState(() => _busy = false);
           return;
         }
-        final asset = MediaAsset.fromTrusted(
-          bucket: 'gallery',
-          objectKey: value.file.name,
-          contentType: value.file.mimeType ?? 'application/octet-stream',
-          checksum: '',
-          ownerTenantId: widget.tenantId,
-          kind: 'galleryImage',
+        final stored = await widget.uploads.store(
+          name: value.file.name,
+          mimeType: value.file.mimeType,
+          bytes: value.bytes,
         );
-        final uploaded = await widget.bucket.upload(asset, value.bytes);
         if (!mounted) return;
-        switch (uploaded) {
+        switch (stored) {
           case Err(:final failure):
             setState(() {
               _busy = false;
@@ -102,7 +91,7 @@ class _GalleryUploadViewState extends State<GalleryUploadView> {
     children: <Widget>[
       ListTile(
         title: const Text('Merchant gallery'),
-        subtitle: const Text('Uploads land under the merchant namespace'),
+        subtitle: Text('Tenant ${widget.uploads.tenantId}'),
         trailing: FilledButton.icon(
           onPressed: _busy ? null : _upload,
           icon: const Icon(Icons.upload_file),
