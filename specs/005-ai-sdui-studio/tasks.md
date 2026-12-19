@@ -175,10 +175,10 @@ One task per story ensures its acceptance behaviors are green before the story c
 - [x] T053 [US2] [A5] [A6] [A7] Acceptance: the copywriter journeys are green in `test/acceptance/copywriter_acceptance_test.dart`
 - [x] T054 [US3] [A8] [A9] [A10] Acceptance: the scan journeys are green in `test/acceptance/scan_acceptance_test.dart`
 - [x] T055 [US4] [A11] [A12] Acceptance: the HTML import journeys are green in `test/acceptance/import_acceptance_test.dart`
-- [ ] T056 [US5] [A13] [A14] [A15] Acceptance: the promo/VAT journeys are green in `test/acceptance/promo_acceptance_test.dart`
-- [ ] T057 [US6] [A16] [A17] [A18] Acceptance: the studio journeys are green in `test/acceptance/studio_acceptance_test.dart`
+- [x] T056 [US5] [A13] [A14] [A15] Acceptance: the promo/VAT journeys are green in `test/acceptance/promo_acceptance_test.dart`
+- [x] T057 [US6] [A16] [A17] [A18] Acceptance: the studio journeys are green in `test/acceptance/studio_acceptance_test.dart`
 - [x] T058 [US7] [A19] [A20] [A21] Acceptance: the console journeys are green in `test/acceptance/console_acceptance_test.dart`
-- [ ] T059 [US8] [A22] [A23] Acceptance: the browser-seam journeys are green in `test/acceptance/price_match_acceptance_test.dart`
+- [x] T059 [US8] [A22] [A23] Acceptance: the browser-seam journeys are green in `test/acceptance/price_match_acceptance_test.dart`
 ---
 
 ## Phase 13: TDD remediation

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/agent/copywriter_service.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';

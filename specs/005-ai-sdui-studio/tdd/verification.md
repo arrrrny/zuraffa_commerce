@@ -2,10 +2,10 @@
 feature: 005-ai-sdui-studio
 verdict: PASS_WITH_GAPS
 standard: tdd-test-quality-rubric.md
-verified_at: 450f988
+verified_at: dc02f37
 behaviors: 67
-proven: 66
-likely: 1
+proven: 67
+likely: 0
 test_after: 0
 no_test: 0
 high_smells: 0
@@ -56,7 +56,7 @@ suite: not run (auditor does not run the suite)
 | U7 | PROVEN | A tool call is proposed, never executed, before approval |
 | U8 | PROVEN | The cost cap refuses a call that would exceed it, before execution |
 | U9 | PROVEN | The scrubber removes the secret but keeps SKUs and order ids |
-| U10 | LIKELY | The market context reaches the agent request |
+| U10 | PROVEN | The market context reaches the agent request |
 | U11 | PROVEN | Approving a proposal adds its product exactly once |
 | U12 | PROVEN | A second approval of the same call is a no-op |
 | U13 | PROVEN | Rejecting leaves the cart unchanged |
