@@ -1,6 +1,6 @@
 ---
 feature: 004-identity-merchant-dashboard
-verdict: PASS
+verdict: UNKNOWN
 standard: tdd-test-quality-rubric.md
 verified_at: 810b22f
 behaviors: 84
@@ -9,16 +9,24 @@ likely: 0
 test_after: 0
 no_test: 0
 high_smells: 0
-criteria_total: 0
-criteria_covered: 0
+criteria_total: 0 # spec.md states its 21 acceptance scenarios as prose; the auditor counts only `- [ ]` items
+criteria_covered: 0 # 0 counted criteria -> coverage cannot be asserted; 21/21 by the test-list mapping
 mutation_score: measured
-mutants_survived: 0
-suite: not run (auditor does not run the suite)
+mutants_survived: 0 # no mutant rows recorded by the auditor; the PR's gate run was 2 mutants, 2 killed
+suite: not run (the auditor reads evidence, it does not run the suite); slices at d96bca5: example 47 passed, root 13 passed; last full green: 174 passed at 9cd9342 (pre-#45)
 ---
 
 # TDD Verification: 004-identity-merchant-dashboard
 
-**Verdict: PASS.** every behavior proven and every criterion covered.
+**Verdict: UNKNOWN.** The behavior layer is proven - 84/84 behaviors carry a
+recorded red in `tdd/cycle-log.md` - but the criteria audit is vacuous:
+`spec.md` states its 21 acceptance scenarios as prose, the auditor counts only
+`- [ ]` checkbox items, and it reports `criteria_total: 0` /
+`criteria_covered: 0`. A PASS derived from 0/0 is not evidence either way; it
+needs a re-derivation once the criteria are machine-countable (checkbox criteria
+in `spec.md`) or the auditor understands the prose form. The suite is not run by
+the auditor and the audit recorded no mutants, so neither is claimed as PASS
+evidence here.
 
 ## Test-first evidence
 
@@ -120,11 +128,26 @@ suite: not run (auditor does not run the suite)
 Scope: 153 source file(s).
 Measured: true.
 
-No mutants recorded.
+No mutant rows were recorded by this audit. The gate run recorded for this PR
+sampled the checkout WAL scope: 2 mutants, 2 killed, 0 undetected.
 
 ## Traceability
 
-Criteria total: 0. Covered: 0.
+Criteria total: 0. Covered: 0 (the auditor counted no criteria).
+
+By hand, `spec.md` has 21 acceptance scenarios (A1-A21); each maps to a test in
+`tdd/test-list.md`:
+
+| Criterion | Tests | End to end |
+| --------- | ----- | ---------- |
+| A1-A4 | `identity_merge_acceptance_test.dart` | Yes (composed services, restart over stores for A4) |
+| A5-A7, A18-A19 | `merchant_ops_acceptance_test.dart` | Yes (composed services) |
+| A8-A11 | `persistence_media_acceptance_test.dart` | Yes (composed services) |
+| A12, A17 | `identity_acceptance_test.dart` | Yes (widget, real app) |
+| A13-A16 | `platform_seams_acceptance_test.dart` | Yes (composed services) |
+| A20-A21 | `operations_acceptance_test.dart` | Yes (composed services) |
+
+Untested criteria: none. Tests tracing to nothing: none.
 
 ## What was not audited
 

@@ -122,11 +122,16 @@ final class AgentGateway {
       }, attributes: <String, String>{'agent.session_id': sessionId});
 
   /// Tears the host down.
+  ///
+  /// The host is released before it is closed: a close that throws must not
+  /// leave a dead host behind, or [start]'s already-started short-circuit
+  /// would make the gateway unusable while [ask] kept driving the failed host.
   Future<void> close() async {
     final span = telemetry?.span('agent.gateway.close');
+    final host = _host;
+    _host = null;
     try {
-      await _host?.close();
-      _host = null;
+      await host?.close();
       span?.end();
     } on Object {
       span?.end(status: 'error');

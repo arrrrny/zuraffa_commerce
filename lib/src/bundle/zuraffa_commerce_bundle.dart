@@ -24,6 +24,10 @@ import 'zuraffa_commerce_config/zuraffa_commerce_config_x.dart';
 /// [FilePickerModule], and the MinIO-backed [ObjectStoragePort] seam
 /// (`zuraffa_minio` supplies the client, `zuraffa_storage` the port).
 ///
+/// Passing [children] replaces that whole default composition: the
+/// per-module injections and [graphqlTransport] shape only the default set,
+/// and nothing from it is constructed when an explicit child list is given.
+///
 /// In live mode the GraphQL child runs behind the layers `zuraffa_core`
 /// exposes over a wire pipeline: in-flight dedupe (idempotent requests only),
 /// circuit breaker, bulkhead and retry. FR-013 also names a store cache, a
@@ -53,77 +57,87 @@ final class ZuraffaCommerceBundle extends ZfaModule {
     ObjectStoragePort? objectStorage,
   }) {
     final transport = graphqlTransport ?? _defaultTransport(config);
-    // Non-idempotent requests get a unique dedupe key, so dedupe can never
-    // collapse two intentional mutations into one.
-    var uniqueKey = 0;
-    // Dependency order: a module starts before every module that names it in
-    // its `dependsOn` (session -> auth, subscriptions -> purchase,
-    // permissions -> notifications).
-    final capabilityModules = <ZfaModule>[
-      session ??
-          SessionModule(
-            storeDir: sessionStoreDir ?? _defaultSessionStoreDir,
-            secrets: sessionSecrets ?? InMemorySecureStorage(),
-          ),
-      subscriptions ?? SubscriptionsModule(),
-      purchase ?? PurchaseModule(),
-      auth ?? AuthModule(),
-      permissions ?? PermissionsModule(),
-      notifications ?? NotificationsModule(),
-      storage ?? StorageModule(objectStorage: objectStorage),
-      messaging ?? MessagingModule(),
-      filePicker ?? FilePickerModule(),
-    ];
+    Directory? ownedSessionStoreDir;
+    final List<ZfaModule> resolvedChildren;
+    if (children != null) {
+      // An explicit child list replaces the whole default composition: the
+      // per-module injections above only shape that default set, and nothing
+      // here is constructed (or created on disk) just to be discarded.
+      resolvedChildren = children;
+    } else {
+      // Non-idempotent requests get a unique dedupe key, so dedupe can never
+      // collapse two intentional mutations into one.
+      var uniqueKey = 0;
+      // Dependency order: a module starts before every module that names it in
+      // its `dependsOn` (session -> auth, subscriptions -> purchase,
+      // permissions -> notifications).
+      final capabilityModules = <ZfaModule>[
+        session ??
+            SessionModule(
+              storeDir:
+                  sessionStoreDir ??
+                  (ownedSessionStoreDir = _createSessionStoreDir()),
+              secrets: sessionSecrets ?? InMemorySecureStorage(),
+            ),
+        subscriptions ?? SubscriptionsModule(),
+        purchase ?? PurchaseModule(),
+        auth ?? AuthModule(),
+        permissions ?? PermissionsModule(),
+        notifications ?? NotificationsModule(),
+        storage ?? StorageModule(objectStorage: objectStorage),
+        messaging ?? MessagingModule(),
+        filePicker ?? FilePickerModule(),
+      ];
+      resolvedChildren = <ZfaModule>[
+        ...capabilityModules,
+        GraphqlModule(
+          transport: transport,
+          interceptors: config.isMockFirst
+              ? const <ZfaMiddleware<GraphqlRequest, GraphqlWireResponse>>[]
+              : <ZfaMiddleware<GraphqlRequest, GraphqlWireResponse>>[
+                  CircuitBreakerMiddleware<GraphqlRequest, GraphqlWireResponse>(
+                    clock: clock ?? const ZfaSystemClock(),
+                    channel: 'zuraffa_commerce.graphql',
+                  ),
+                  BulkheadMiddleware<GraphqlRequest, GraphqlWireResponse>(
+                    channel: 'zuraffa_commerce.graphql',
+                  ),
+                  DedupeMiddleware<GraphqlRequest, GraphqlWireResponse>(
+                    digest: (request) =>
+                        commerceDedupeKey(request, () => uniqueKey++),
+                  ),
+                  RetryMiddleware<GraphqlRequest, GraphqlWireResponse>(
+                    clock: clock ?? const ZfaSystemClock(),
+                  ),
+                ],
+        ),
+      ];
+    }
     return ZuraffaCommerceBundle._(
       config: config,
       graphqlTransport: transport,
-      children:
-          children ??
-          <ZfaModule>[
-            ...capabilityModules,
-            GraphqlModule(
-              transport: transport,
-              interceptors: config.isMockFirst
-                  ? const <ZfaMiddleware<GraphqlRequest, GraphqlWireResponse>>[]
-                  : <ZfaMiddleware<GraphqlRequest, GraphqlWireResponse>>[
-                      CircuitBreakerMiddleware<
-                        GraphqlRequest,
-                        GraphqlWireResponse
-                      >(
-                        clock: clock ?? const ZfaSystemClock(),
-                        channel: 'zuraffa_commerce.graphql',
-                      ),
-                      BulkheadMiddleware<GraphqlRequest, GraphqlWireResponse>(
-                        channel: 'zuraffa_commerce.graphql',
-                      ),
-                      DedupeMiddleware<GraphqlRequest, GraphqlWireResponse>(
-                        digest: (request) =>
-                            commerceDedupeKey(request, () => uniqueKey++),
-                      ),
-                      RetryMiddleware<GraphqlRequest, GraphqlWireResponse>(
-                        clock: clock ?? const ZfaSystemClock(),
-                      ),
-                    ],
-            ),
-          ],
+      children: resolvedChildren,
+      ownedSessionStoreDir: ownedSessionStoreDir,
     );
   }
 
-  /// The mock-first session store root: a fresh temp directory per process,
-  /// so a demo run never writes into the caller's working tree and two
-  /// processes never share one plaintext session store.
+  /// The mock-first session store root: a fresh temp directory, so a demo run
+  /// never writes into the caller's working tree and two stores never share
+  /// one plaintext session root.
   ///
-  /// [Directory.createTemp] creates it owner-only (0700) on POSIX hosts.
-  /// Lazily created: a caller that injects its own [SessionModule] or
-  /// [sessionStoreDir] never touches it. Pass [sessionStoreDir] to keep
-  /// sessions across restarts.
-  static final Directory _defaultSessionStoreDir = Directory.systemTemp
-      .createTempSync('zuraffa_commerce_sessions_');
+  /// [Directory.createTemp] creates it owner-only (0700) on POSIX hosts. It is
+  /// created only when the default [SessionModule] actually needs it (never
+  /// for [children], an injected [SessionModule] or [sessionStoreDir]) and is
+  /// deleted on [stop], so session records do not outlive the bundle. Pass
+  /// [sessionStoreDir] to keep sessions across restarts.
+  static Directory _createSessionStoreDir() =>
+      Directory.systemTemp.createTempSync('zuraffa_commerce_sessions_');
 
   ZuraffaCommerceBundle._({
     required this.config,
     required this._graphqlTransport,
     required List<ZfaModule> children,
+    this._ownedSessionStoreDir,
   }) : _children = List<ZfaModule>.unmodifiable(children);
 
   /// The configuration this bundle was built from.
@@ -131,6 +145,13 @@ final class ZuraffaCommerceBundle extends ZfaModule {
 
   final GraphqlTransport _graphqlTransport;
   final List<ZfaModule> _children;
+
+  /// The session root this bundle created for its default [SessionModule], or
+  /// null when the caller supplied the module or the directory.
+  ///
+  /// Deleted on [stop]; a caller-supplied [sessionStoreDir] is never touched.
+  Directory? _ownedSessionStoreDir;
+
   bool _stopped = false;
 
   static GraphqlTransport _defaultTransport(ZuraffaCommerceConfig config) =>
@@ -199,5 +220,16 @@ final class ZuraffaCommerceBundle extends ZfaModule {
       }
     }
     _stopped = true;
+    final ownedSessionStoreDir = _ownedSessionStoreDir;
+    _ownedSessionStoreDir = null;
+    if (ownedSessionStoreDir != null) {
+      try {
+        if (ownedSessionStoreDir.existsSync()) {
+          await ownedSessionStoreDir.delete(recursive: true);
+        }
+      } on Object {
+        // Same teardown contract: a retained temp dir must not make stop throw.
+      }
+    }
   }
 }

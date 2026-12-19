@@ -157,6 +157,39 @@ void main() {
     expect(asked.errorOrNull, isA<AppFailure>());
   });
 
+  test('a host close failure does not poison the gateway', () async {
+    var spawns = 0;
+    final gateway = AgentGateway(
+      agent: Agent(
+        streamFn: (context, config) =>
+            turnLoop(context, config, streamFn: provider().call),
+        tools: const <AgentTool<dynamic, dynamic>>[],
+      ),
+      sessionId: sessionId,
+      uiStore: store(),
+      workerStore: store(),
+      host: _ThrowingHost(),
+    );
+
+    await expectLater(gateway.close(), throwsStateError);
+
+    // The failed close released the host: ask reports a fresh gateway, and a
+    // later start spawns a new host instead of short-circuiting on the dead one.
+    final asked = await gateway.ask('one');
+    expect(asked.errorOrNull?.message, contains('not started'));
+
+    final started = await gateway.start(
+      spawner: (entryPoint, bootstrap) async {
+        spawns++;
+        entryPoint(bootstrap);
+        return null;
+      },
+    );
+
+    expect(started.errorOrNull, isNull);
+    expect(spawns, 1);
+  });
+
   test('a host close failure ends the span error and rethrows', () async {
     final telemetry = Telemetry();
     final gateway = AgentGateway(

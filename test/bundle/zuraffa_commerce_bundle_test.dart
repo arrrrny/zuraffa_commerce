@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/src/bundle/fake_graphql_transport.dart';
 import 'package:zuraffa_commerce/plugins.dart';
@@ -54,8 +56,7 @@ final class _FakeObjectStorage implements ObjectStoragePort {
   String get id => 'fake';
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -115,6 +116,59 @@ void main() {
       withPort.modules.whereType<StorageModule>().single.objectStorage,
       same(port),
     );
+  });
+
+  test('an injected capability module is part of the default composition', () {
+    final auth = AuthModule();
+    final bundle = ZuraffaCommerceBundle(
+      config: ZuraffaCommerceConfig(),
+      auth: auth,
+    );
+
+    expect(bundle.modules, contains(same(auth)));
+  });
+
+  test('children replaces the default composition', () {
+    final auth = AuthModule();
+    final custom = _RecordingModule('custom');
+    final bundle = ZuraffaCommerceBundle(
+      config: ZuraffaCommerceConfig(),
+      children: <ZfaModule>[custom],
+      auth: auth,
+    );
+
+    expect(bundle.modules, <ZfaModule>[custom]);
+  });
+
+  test('stop removes the default session store directory', () async {
+    final bundle = ZuraffaCommerceBundle(config: ZuraffaCommerceConfig());
+    final storeDir = bundle.modules.whereType<SessionModule>().single.storeDir;
+
+    expect(storeDir.existsSync(), isTrue);
+
+    await bundle.stop();
+
+    expect(storeDir.existsSync(), isFalse);
+  });
+
+  test('stop keeps a caller-supplied session store directory', () async {
+    final supplied = Directory.systemTemp.createTempSync('sessions_test_');
+    addTearDown(() async {
+      if (supplied.existsSync()) await supplied.delete(recursive: true);
+    });
+    final bundle = ZuraffaCommerceBundle(
+      config: ZuraffaCommerceConfig(),
+      sessionStoreDir: supplied,
+    );
+
+    expect(
+      bundle.modules.whereType<SessionModule>().single.storeDir,
+      same(supplied),
+    );
+
+    await bundle.stop();
+
+    expect(supplied.existsSync(), isTrue);
   });
 
   test('a sibling dependency is internal, never in the bundle dependsOn', () {
