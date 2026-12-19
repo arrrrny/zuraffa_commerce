@@ -23,6 +23,7 @@ final class ConciergeService {
     required List<StoreProduct> catalog,
     required String query,
     required int maxPriceMinor,
+    required ZfaContext context,
   }) {
     if (maxPriceMinor < 0) {
       return Err(
@@ -50,10 +51,13 @@ final class ConciergeService {
   }
 
   /// Proposes adding [product] to the cart (no mutation before approval).
-  Future<Result<ToolCall, AppFailure>> proposeAdd(StoreProduct product) =>
-      approvals.propose(
+  Future<Result<ToolCall, AppFailure>> proposeAdd(
+    StoreProduct product, {
+    required ZfaContext context,
+  }) => approvals.propose(
         agentSessionId: 'concierge',
         toolName: 'cart.add',
         argumentsJson: jsonEncode(<String, Object?>{'sku': product.sku}),
+        context: context,
       );
 }

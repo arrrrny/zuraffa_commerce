@@ -7,6 +7,7 @@ final class CopywriterService {
   /// The draft for [products]; identical input yields identical output.
   Future<Result<String, AppFailure>> draft({
     required List<StoreProduct> products,
+    required ZfaContext context,
   }) async {
     if (products.isEmpty) {
       return Err(

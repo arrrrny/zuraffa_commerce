@@ -48,6 +48,7 @@ final class ToolApprovalService {
     required String agentSessionId,
     required String toolName,
     required String argumentsJson,
+    required ZfaContext context,
   }) => _serialized(() async {
     final call = ToolCall.fromTrusted(
       toolCallId: 'call-$_instanceId-${_sequence++}',
@@ -68,8 +69,9 @@ final class ToolApprovalService {
 
   /// Executes a proposed call once, re-checking stock.
   Future<Result<ToolCall, AppFailure>> approve(
-    String toolCallId,
-  ) => _serialized(() async {
+    String toolCallId, {
+    required ZfaContext context,
+  }) => _serialized(() async {
     final read = await toolCalls.read(toolCallId);
     switch (read) {
       case Err(:final failure):
@@ -125,8 +127,9 @@ final class ToolApprovalService {
 
   /// Rejects a proposed call; the cart is untouched.
   Future<Result<ToolCall, AppFailure>> reject(
-    String toolCallId,
-  ) => _serialized(() async {
+    String toolCallId, {
+    required ZfaContext context,
+  }) => _serialized(() async {
     final read = await toolCalls.read(toolCallId);
     switch (read) {
       case Err(:final failure):
