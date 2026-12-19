@@ -166,6 +166,34 @@ Findings from `tdd/verification.md` (verdict FAIL). The feature is not done unti
 - [x] T060 [MED] Finding 5: deduplicate the A5-A7 acceptance coverage between `identity_acceptance_test.dart` and `merchant_ops_acceptance_test.dart` (keep one at each level with a stated reason)
 - [x] T061 [LOW] Finding 6: extract the repeated store/adapter factories into `example/test/support/`
 
+
+### Acceptance red re-derivations (A1-A21)
+
+One task per acceptance behavior: the test was run against a reverted implementation,
+the red recorded in the cycle log, and the source restored (cycles 64-84).
+
+- [x] T062 [A1] Acceptance red re-derivation: the guest-cart sign-in journey merges exactly once (revert: merge returned customerLines instead of the merged set) - cycle 64
+- [x] T063 [A2] Acceptance red re-derivation: the guest-cart sign-in journey merges exactly once (revert: overlap sum dropped (test strengthened with an overlapping v1 line)) - cycle 65
+- [x] T064 [A3] Acceptance red re-derivation: the guest-cart sign-in journey merges exactly once (revert: repeat merge answered `merged` instead of `alreadyMerged`) - cycle 66
+- [x] T065 [A4] Acceptance red re-derivation: the cart and session survive a restart (revert: session restore answered null) - cycle 67
+- [x] T066 [A5] Acceptance red re-derivation: under the shopper profile only shopper records are visible (revert: tenant partition dropped (scopeFor returned the root)) - cycle 68
+- [x] T067 [A6] Acceptance red re-derivation: a switch emits exactly one event and restores the target state (revert: profile switch emitted each change twice) - cycle 69
+- [x] T068 [A7] Acceptance red re-derivation: an admin operation under shopper fails with a typed authorization failure (revert: admin authorization answered Ok for every role) - cycle 70
+- [x] T069 [A8] Acceptance red re-derivation: WAL and outbox entries replay after a restart and the WAL finishes once (revert: WAL commit marker dropped on replay) - cycle 71
+- [x] T070 [A9] Acceptance red re-derivation: an uploaded gallery image reads back byte-identical under the merchant namespace (revert: media key dropped the owner tenant) - cycle 72
+- [x] T071 [A10] Acceptance red re-derivation: an order invoice downloads as a PDF asset (revert: invoice object key changed) - cycle 73
+- [x] T072 [A11] Acceptance red re-derivation: an unreachable bucket yields a typed failure and the outbox keeps the op (revert: failed outbox op committed) - cycle 74
+- [x] T073 [A12] Acceptance red re-derivation: A12 a denied camera permission is a typed failure naming the capability (revert: permission denial answered as unexpected) - cycle 75
+- [x] T074 [A13] Acceptance red re-derivation: notification taps route shipment to order and stock to product (revert: notification routes swapped) - cycle 76
+- [x] T075 [A14] Acceptance red re-derivation: a support message echoes and accepts a reaction (revert: chat reaction not appended) - cycle 77
+- [x] T076 [A15] Acceptance red re-derivation: CSV import adds valid rows and reports malformed rows per row (revert: CSV row number off by one) - cycle 78
+- [x] T077 [A16] Acceptance red re-derivation: an attached return photo is stored and linked to the claim (revert: return-photo key dropped the claim id) - cycle 79
+- [x] T078 [A17] Acceptance red re-derivation: A17-A19 the dashboard shows the snapshot and toggles a flag (revert: flag toggle passed the current value) - cycle 80
+- [x] T079 [A18] Acceptance red re-derivation: the dashboard banner reflects offline connectivity and breaker state (revert: connectivity pinned to online) - cycle 81
+- [x] T080 [A19] Acceptance red re-derivation: dashboard counters match the WAL and outbox stores (revert: WAL count pinned to 0) - cycle 82
+- [x] T081 [A20] Acceptance red re-derivation: a diagnostic export redacts the email but keeps order ids and SKUs (revert: PII redaction disabled) - cycle 83
+- [x] T082 [A21] Acceptance red re-derivation: a catalog fetch and a checkout each emit a span with a status (revert: span status ignored) - cycle 84
+
 ## Notes
 
 - No task adds a dependency; no task hand-writes an entity or use case (constitution).

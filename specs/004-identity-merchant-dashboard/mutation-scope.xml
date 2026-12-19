@@ -15,6 +15,6 @@
     <file>example/lib/src/application/operations/dashboard_service.dart</file>
   </files>
   <commands>
-    <command group="test" expected-return="0" working-directory="example" timeout="600">flutter test --concurrency=2 test/application/identity/cart_merge_test.dart test/infrastructure/storage/checkout_journal_test.dart test/application/operations/dashboard_service_test.dart</command>
+    <command group="test" expected-return="0" working-directory="example" timeout="45">flutter test --concurrency=2 test/application/identity/cart_merge_test.dart test/infrastructure/storage/checkout_journal_test.dart test/application/operations/dashboard_service_test.dart</command>
   </commands>
 </mutations>
