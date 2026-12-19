@@ -32,7 +32,11 @@ export 'plugins.dart'
         ProductLenses,
         ProductMockData,
         ProductPatch,
-        ProductWireFixtures;
+        ProductWireFixtures,
+        Asset,
+        $Asset,
+        AssetCopyWith,
+        AssetMockData;
 export 'ai.dart';
 export 'native.dart' hide IsolateComputePool;
 export 'testing.dart';
