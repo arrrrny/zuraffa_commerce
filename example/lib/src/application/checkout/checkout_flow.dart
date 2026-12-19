@@ -1,0 +1,413 @@
+import 'package:zuraffa_commerce/commerce.dart' hide Order;
+
+import '../../domain/domain.dart';
+import '../../infrastructure/storage/checkout_journal.dart';
+import 'monetization.dart';
+import 'three_ds.dart';
+
+/// The journaled steps of a checkout, in execution order.
+enum CheckoutStep { reserve, payment, grant }
+
+extension CheckoutStepName on CheckoutStep {
+  /// The WAL intent name of this step.
+  String get intentName => switch (this) {
+    CheckoutStep.reserve => 'checkout.reserve',
+    CheckoutStep.payment => 'checkout.payment',
+    CheckoutStep.grant => 'checkout.grant',
+  };
+}
+
+/// A checkout to run.
+final class CheckoutRequest {
+  const CheckoutRequest({
+    required this.checkoutId,
+    required this.cartId,
+    required this.lines,
+    required this.total,
+    this.giftCardProductId,
+    this.applyVipPromo = false,
+  });
+
+  final String checkoutId;
+  final String cartId;
+  final List<CartLine> lines;
+  final ZfaMoney total;
+
+  /// Redeems this gift card product as part of the grant step.
+  final String? giftCardProductId;
+
+  /// Requires an active Zuraffa Plus membership for the VIP promo.
+  final bool applyVipPromo;
+
+  /// The idempotency key of the payment: stable across resumes of the same
+  /// checkout, so a re-opened 3DS challenge authorizes the same charge.
+  String get idempotencyKey => 'idem-$checkoutId';
+
+  /// The id of the one order this checkout can place.
+  String get orderId => 'order-$checkoutId';
+
+  /// The ACS page the 3DS WebView loads.
+  Uri get acsUrl => Uri.parse('https://acs.example.test/3ds/$checkoutId');
+}
+
+/// What a finished checkout leaves behind.
+final class CheckoutReceipt {
+  const CheckoutReceipt({
+    required this.session,
+    required this.order,
+    required this.giftCard,
+    required this.vipUnlocked,
+    required this.resumedSteps,
+  });
+
+  /// The checkout row: its step is `done` and it carries the payment ref.
+  final CheckoutSession session;
+
+  /// The exactly-once order.
+  final Order order;
+
+  /// The gift card this checkout redeemed, when one was requested.
+  final GiftCardRedemption? giftCard;
+
+  /// Whether the VIP promo was unlocked (it always is when it was asked for,
+  /// because a locked membership fails the checkout).
+  final bool vipUnlocked;
+
+  /// How many pending WAL steps a crash resume replayed (0 on a fresh run).
+  final int resumedSteps;
+}
+
+/// Runs a checkout as three WAL-journaled steps: reserve, payment (3DS) and
+/// grant (gift card, VIP gate, order).
+///
+/// Every step is appended to [journal] before its side effect and committed
+/// after it, so a crash at any point resumes from the WAL: committed steps are
+/// skipped, a pending step whose effect landed (the journal's completion set)
+/// is committed without running again, and a pending step that never ran is
+/// executed. Exactly one order and one charge result from any fault point.
+final class CheckoutFlow {
+  CheckoutFlow({
+    required this.journal,
+    required this.placeOrder,
+    required this.lockCart,
+    required this.restoreCart,
+    required this.now,
+  });
+
+  final CheckoutJournal journal;
+
+  /// Upserts the order for [orderId] and returns it. It is called at most
+  /// once per checkout in a run, and again only to rebuild an already
+  /// committed order on a resume, so it must be idempotent by id.
+  final Order Function({
+    required String orderId,
+    required String checkoutId,
+    required ZfaMoney total,
+    required DateTime placedAt,
+  })
+  placeOrder;
+
+  /// Marks the cart busy while the checkout owns it.
+  final void Function() lockCart;
+
+  /// Releases the cart: the shopper can edit it again.
+  final void Function() restoreCart;
+
+  final DateTime Function() now;
+
+  /// Runs (or resumes) the checkout described by [request].
+  Future<Result<CheckoutReceipt, AppFailure>> run(
+    CheckoutRequest request, {
+    required ThreeDsChallengePort threeDs,
+    required MonetizationService monetization,
+  }) async {
+    try {
+      return await _run(request, threeDs: threeDs, monetization: monetization);
+    } on AppFailure catch (failure) {
+      return Err(failure);
+    } on Object catch (error, stackTrace) {
+      return Err(AppFailure.from(error, stackTrace));
+    }
+  }
+
+  Future<Result<CheckoutReceipt, AppFailure>> _run(
+    CheckoutRequest request, {
+    required ThreeDsChallengePort threeDs,
+    required MonetizationService monetization,
+  }) async {
+    final state = _RunState(request);
+    var resumed = 0;
+
+    // Resume first: a crash mid-flow left records behind.
+    for (final record in await journal.records()) {
+      if (record.intentName == cancelIntentName &&
+          record.wirePayload['checkoutId'] == request.checkoutId) {
+        return Err(
+          AppFailure.cancelled(
+            message: 'This checkout was cancelled.',
+            code: 'checkout_cancelled',
+          ),
+        );
+      }
+      if (record.wirePayload['checkoutId'] != request.checkoutId) continue;
+      final step = _stepOf(record.intentName);
+      if (step == null) continue;
+      if (record.status == ZfaWalStatus.committed) {
+        state.apply(record);
+        state.done.add(step);
+        continue;
+      }
+      final result = await _execute(record, state, threeDs, monetization);
+      switch (result) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok():
+          resumed++;
+      }
+    }
+
+    // Then the remaining steps, in order.
+    for (final step in CheckoutStep.values) {
+      if (state.done.contains(step)) continue;
+      final record = await journal.enqueue(
+        step.intentName,
+        state.payloadFor(step),
+      );
+      final result = await _execute(record, state, threeDs, monetization);
+      switch (result) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok():
+          break;
+      }
+    }
+
+    // A resumed grant already placed the order; placeOrder is idempotent by
+    // id, so rebuilding it here returns the same row instead of a second one.
+    final order =
+        state.order ??
+        (state.done.contains(CheckoutStep.grant)
+            ? placeOrder(
+                orderId: request.orderId,
+                checkoutId: request.checkoutId,
+                total: request.total,
+                placedAt: now(),
+              )
+            : null);
+    if (order == null) {
+      return Err(
+        AppFailure.unexpected(
+          message: 'The checkout finished without an order.',
+          code: 'checkout_no_order',
+        ),
+      );
+    }
+    return Ok(
+      CheckoutReceipt(
+        session: state.session.copyWith(
+          step: 'done',
+          paymentRef: state.paymentRef,
+        ),
+        order: order,
+        giftCard: state.giftCard,
+        vipUnlocked: state.vipUnlocked,
+        resumedSteps: resumed,
+      ),
+    );
+  }
+
+  /// The intent a cancelled checkout is retired under.
+  static const String cancelIntentName = 'checkout.cancel';
+
+  /// Cancels [checkoutId]: restores the cart, records the cancel and closes
+  /// the journal.
+  ///
+  /// Closing commits every pending record unrun, and the cancel record makes
+  /// a later run of the same checkout refuse instead of placing its order.
+  Future<void> cancel(String checkoutId) async {
+    restoreCart();
+    await journal.enqueue(cancelIntentName, <String, Object?>{
+      'checkoutId': checkoutId,
+    });
+    await journal.close();
+  }
+
+  Future<Result<void, AppFailure>> _execute(
+    ZfaWalRecord record,
+    _RunState state,
+    ThreeDsChallengePort threeDs,
+    MonetizationService monetization,
+  ) async {
+    final step = _stepOf(record.intentName);
+    if (step == null) {
+      return Err(
+        AppFailure.unexpected(
+          message: 'Unknown checkout step ${record.intentName}.',
+          code: 'checkout_unknown_step',
+        ),
+      );
+    }
+    if (journal.completed.contains(record.recordId)) {
+      // The side effect landed before the crash: commit the marker only.
+      await journal.commit(record);
+      state.apply(record);
+      state.done.add(step);
+      return const Ok<void, AppFailure>(null);
+    }
+    final result = switch (step) {
+      CheckoutStep.reserve => _reserve(state),
+      CheckoutStep.payment => _pay(record, state, threeDs),
+      CheckoutStep.grant => _grant(record, state, monetization),
+    };
+    switch (await result) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok():
+        journal.completed.add(record.recordId);
+        await journal.commit(record);
+        state.apply(record);
+        state.done.add(step);
+        return const Ok<void, AppFailure>(null);
+    }
+  }
+
+  Future<Result<void, AppFailure>> _reserve(_RunState state) async {
+    lockCart();
+    return const Ok<void, AppFailure>(null);
+  }
+
+  Future<Result<void, AppFailure>> _pay(
+    ZfaWalRecord record,
+    _RunState state,
+    ThreeDsChallengePort threeDs,
+  ) async {
+    final challenge = ThreeDsChallenge(
+      acsUrl: Uri.parse(record.wirePayload['acsUrl']! as String),
+      paymentRef: record.wirePayload['paymentRef']! as String,
+      amount: state.request.total,
+    );
+    final verdict = await threeDs.verify(challenge);
+    switch (verdict) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(value: ThreeDsVerdict.declined):
+        restoreCart();
+        return Err(
+          AppFailure.cancelled(
+            message: 'The 3DS challenge was declined.',
+            code: 'three_ds_declined',
+          ),
+        );
+      case Ok(value: ThreeDsVerdict.approved):
+        state.paymentRef = challenge.paymentRef;
+        return const Ok<void, AppFailure>(null);
+    }
+  }
+
+  Future<Result<void, AppFailure>> _grant(
+    ZfaWalRecord record,
+    _RunState state,
+    MonetizationService monetization,
+  ) async {
+    final giftCardProductId =
+        record.wirePayload['giftCardProductId'] as String?;
+    if (giftCardProductId != null) {
+      final redeemed = await monetization.redeemGiftCard(
+        giftCardProductId,
+        // The WAL record is the idempotency key: a retried grant step
+        // redeems the same card instead of buying it again.
+        idempotencyKey: record.recordId,
+      );
+      switch (redeemed) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(:final value):
+          state.giftCard = value;
+      }
+    }
+    if (record.wirePayload['applyVipPromo'] == true) {
+      final gate = await monetization.requireZuraffaPlus();
+      switch (gate) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok():
+          state.vipUnlocked = true;
+      }
+    }
+    state.order = placeOrder(
+      orderId: record.wirePayload['orderId']! as String,
+      checkoutId: state.request.checkoutId,
+      total: state.request.total,
+      placedAt: now(),
+    );
+    return const Ok<void, AppFailure>(null);
+  }
+
+  /// The step an intent name names, or null when the record is not a
+  /// checkout step.
+  static CheckoutStep? _stepOf(String intentName) {
+    for (final step in CheckoutStep.values) {
+      if (step.intentName == intentName) return step;
+    }
+    return null;
+  }
+}
+
+/// The mutable progress of one run, rebuilt from the WAL on a resume.
+final class _RunState {
+  _RunState(this.request)
+    : session = CheckoutSession.fromTrusted(
+        checkoutId: request.checkoutId,
+        cartId: request.cartId,
+        step: 'reserve',
+        idempotencyKey: request.idempotencyKey,
+        paymentRef: null,
+      );
+
+  final CheckoutRequest request;
+  final Set<CheckoutStep> done = <CheckoutStep>{};
+  CheckoutSession session;
+  String? paymentRef;
+  Order? order;
+  GiftCardRedemption? giftCard;
+  bool vipUnlocked = false;
+
+  /// The WAL payload of [step]: everything a resume needs to rebuild the
+  /// step's inputs without the original closures.
+  Map<String, Object?> payloadFor(CheckoutStep step) => switch (step) {
+    CheckoutStep.reserve => <String, Object?>{
+      'checkoutId': request.checkoutId,
+      'cartId': request.cartId,
+      'totalMinor': request.total.amountMinor,
+      'currency': request.total.currencyCode,
+      'lineCount': request.lines.length,
+    },
+    CheckoutStep.payment => <String, Object?>{
+      'checkoutId': request.checkoutId,
+      'idempotencyKey': request.idempotencyKey,
+      'paymentRef': 'pay-${request.checkoutId}',
+      'acsUrl': request.acsUrl.toString(),
+      'amountMinor': request.total.amountMinor,
+      'currency': request.total.currencyCode,
+    },
+    CheckoutStep.grant => <String, Object?>{
+      'checkoutId': request.checkoutId,
+      'orderId': request.orderId,
+      'paymentRef': paymentRef,
+      'giftCardProductId': request.giftCardProductId,
+      'applyVipPromo': request.applyVipPromo,
+    },
+  };
+
+  /// Restores the state a committed [record] recorded.
+  void apply(ZfaWalRecord record) {
+    switch (record.intentName) {
+      case 'checkout.payment':
+        final ref = record.wirePayload['paymentRef'];
+        if (ref is String) {
+          paymentRef = ref;
+          session = session.copyWith(step: 'grant', paymentRef: ref);
+        }
+    }
+  }
+}

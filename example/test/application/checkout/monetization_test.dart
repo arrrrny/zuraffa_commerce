@@ -1,0 +1,119 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_commerce/plugins.dart'
+    show
+        InMemorySubscriptionStore,
+        Product,
+        PurchaseException,
+        PurchaseOutcome,
+        PurchasePort,
+        PurchaseService,
+        PurchaseStatus,
+        ScriptedPurchasePort,
+        SubscriptionService;
+import 'package:zuraffa_commerce_example/src/application/checkout/monetization.dart';
+
+void main() {
+  const giftCardOutcome = PurchaseOutcome(
+    transactionId: 'tx-gift-1',
+    productId: 'giftcard.25.usd',
+    status: PurchaseStatus.purchased,
+    purchasedAt: 1700000000000,
+  );
+
+  MonetizationService monetization({PurchasePort? port}) {
+    final store = InMemorySubscriptionStore(
+      products: <Product>[
+        Product.fromTrusted(
+          id: 'plus-entitlement',
+          storeId: MonetizationService.zuraffaPlusProductId,
+          title: 'Zuraffa Plus',
+          description: 'VIP membership',
+          priceMicros: 9990000,
+          currency: 'USD',
+          period: 'P1M',
+        ),
+      ],
+    );
+    return MonetizationService(
+      purchases: PurchaseService(
+        port: port ?? ScriptedPurchasePort(outcome: giftCardOutcome),
+      ),
+      subscriptions: SubscriptionService(
+        store: store,
+        now: () => 1700000000000,
+      ),
+      userId: 'cust-1',
+    );
+  }
+
+  group('gift cards', () {
+    test('A15 a gift card credits its value once', () async {
+      final service = monetization();
+
+      final first = (await service.redeemGiftCard('giftcard.25.usd'))
+          .valueOrNull;
+      expect(first?.creditedMinor, 2500);
+      expect(first?.replayed, isFalse);
+      expect(service.balanceMinor, 2500);
+
+      final second = (await service.redeemGiftCard('giftcard.25.usd'))
+          .valueOrNull;
+      expect(second?.entitlementId, first?.entitlementId);
+      expect(second?.creditedMinor, 0);
+      expect(second?.replayed, isTrue);
+      expect(service.balanceMinor, 2500);
+    });
+
+    test('A15b a cancelled purchase credits nothing', () async {
+      final service = monetization(
+        port: ScriptedPurchasePort(failure: PurchaseException.cancelled()),
+      );
+
+      final result = await service.redeemGiftCard('giftcard.25.usd');
+
+      expect(result.isErr, isTrue);
+      expect(service.balanceMinor, 0);
+    });
+
+    test('A15c a pending purchase does not credit', () async {
+      final service = monetization(
+        port: ScriptedPurchasePort(
+          outcome: const PurchaseOutcome(
+            transactionId: 'tx-pending',
+            productId: 'giftcard.25.usd',
+            status: PurchaseStatus.pending,
+            purchasedAt: 1700000000000,
+          ),
+        ),
+      );
+
+      final result = await service.redeemGiftCard('giftcard.25.usd');
+
+      expect(result.isErr, isTrue);
+      expect(result.errorOrNull?.code, 'gift_card_not_purchased');
+      expect(service.balanceMinor, 0);
+    });
+  });
+
+  group('Zuraffa Plus', () {
+    test('A16 the VIP promo is locked without a subscription', () async {
+      final service = monetization();
+
+      expect(await service.hasZuraffaPlus(), isFalse);
+      final gate = await service.requireZuraffaPlus();
+
+      expect(gate.isErr, isTrue);
+      expect(gate.errorOrNull?.code, 'vip_required');
+    });
+
+    test('A16b subscribing unlocks the VIP promo', () async {
+      final service = monetization();
+
+      final subscribed = await service.subscribeZuraffaPlus();
+      expect(subscribed.isOk, isTrue);
+
+      expect(await service.hasZuraffaPlus(), isTrue);
+      expect((await service.requireZuraffaPlus()).isOk, isTrue);
+    });
+  });
+}

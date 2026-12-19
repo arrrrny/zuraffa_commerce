@@ -8,13 +8,18 @@ import 'src/domain/domain.dart';
 import 'src/presentation/money_format.dart';
 
 import 'src/application/agent/inspector.dart';
+import 'src/application/checkout/checkout_flow.dart';
+import 'src/application/checkout/monetization.dart';
+import 'src/application/checkout/three_ds.dart';
 import 'src/application/identity/profile_switch_service.dart';
 import 'src/application/identity/session_service.dart';
 import 'src/application/operations/dashboard_service.dart';
 import 'src/infrastructure/permissions/permission_gateway.dart';
+import 'src/infrastructure/storage/checkout_journal.dart';
 import 'src/infrastructure/storage/tenant_store.dart';
 import 'src/infrastructure/vendure/fake_catalog.dart';
 import 'src/infrastructure/vendure/scenario_driver.dart';
+import 'src/presentation/checkout/three_ds_dialog.dart';
 import 'src/xray/zfa_xray.dart';
 
 /// The application composition root.
@@ -46,8 +51,11 @@ class _ZuraffaCommerceExampleAppState extends State<ZuraffaCommerceExampleApp> {
       market: _market,
       child: MaterialApp(
         title: 'zuraffa_commerce_example',
-        home: CommerceTabShell(
-          onMarketChanged: (market) => setState(() => _market = market),
+        home: Directionality(
+          textDirection: _market.isRtl ? TextDirection.rtl : TextDirection.ltr,
+          child: CommerceTabShell(
+            onMarketChanged: (market) => setState(() => _market = market),
+          ),
         ),
       ),
     ),
@@ -88,6 +96,24 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   final List<CartLine> _lines = <CartLine>[];
   final Set<String> _wishlist = <String>{};
   CheckoutSession? _checkout;
+  bool _checkoutRunning = false;
+  bool _cartLocked = false;
+  bool _redeemGiftCard = false;
+  bool _applyVipPromo = false;
+  bool _vipUnlocked = false;
+  bool _plusActive = false;
+  GiftCardRedemption? _lastGiftCard;
+  late final MonetizationService _monetization = MonetizationService.demo();
+  late final CheckoutFlow _checkoutFlow = CheckoutFlow(
+    journal: CheckoutJournal(
+      journal: ZfaWalJournal(InMemoryJournalStorage()),
+      completed: <String>{},
+    ),
+    placeOrder: _placeOrder,
+    lockCart: () => _cartLocked = true,
+    restoreCart: () => _cartLocked = false,
+    now: DateTime.now,
+  );
   final List<ReturnClaim> _claims = <ReturnClaim>[];
   late final Map<String, int> _stock = <String, int>{
     for (final variant in FakeCatalog.variants())
@@ -168,6 +194,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     _probe = ZfaXray()..attach(routeStack: _routes, tree: _tree, store: _store);
     _snapshot = _dashboard.snapshot();
     _seedInspector();
+    _refreshPlus();
   }
 
   void _seedInspector() {
@@ -284,35 +311,92 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     return '${subtotal.amountMinor} ${subtotal.currencyCode}';
   }
 
-  void _beginCheckout() {
-    if (_lines.isEmpty || _checkout != null) return;
+  Order _placeOrder({
+    required String orderId,
+    required String checkoutId,
+    required ZfaMoney total,
+    required DateTime placedAt,
+  }) {
+    final order = Order.fromTrusted(
+      orderId: orderId,
+      checkoutId: checkoutId,
+      total: total,
+      status: 'placed',
+      placedAt: placedAt,
+    );
+    _orders
+      ..removeWhere((existing) => existing.orderId == orderId)
+      ..add(order);
+    return order;
+  }
+
+  Future<void> _beginCheckout() async {
+    if (_lines.isEmpty || _checkoutRunning) return;
+    _checkoutRunning = true;
+    final checkoutId = _checkout?.checkoutId ?? 'co-${_orders.length + 1}';
     setState(() {
-      _checkout = CheckoutSession.fromTrusted(
-        checkoutId: 'co-${_orders.length + 1}',
-        cartId: 'cart-1',
-        step: 'payment',
-        idempotencyKey: 'idem-${_orders.length + 1}',
-        paymentRef: null,
+      _cartLocked = true;
+      _checkout =
+          _checkout ??
+          CheckoutSession.fromTrusted(
+            checkoutId: checkoutId,
+            cartId: 'cart-1',
+            step: 'reserve',
+            idempotencyKey: 'idem-$checkoutId',
+            paymentRef: null,
+          );
+    });
+    try {
+      final result = await _checkoutFlow.run(
+        CheckoutRequest(
+          checkoutId: checkoutId,
+          cartId: 'cart-1',
+          lines: List<CartLine>.of(_lines),
+          total: _total,
+          giftCardProductId: _redeemGiftCard
+              ? MonetizationService.giftCardProductId
+              : null,
+          applyVipPromo: _applyVipPromo,
+        ),
+        threeDs: _DialogThreeDsChallenge(context),
+        monetization: _monetization,
       );
+      if (!mounted) return;
+      switch (result) {
+        case Ok(:final value):
+          setState(() {
+            _checkout = null;
+            _cartLocked = false;
+            _lines.clear();
+            _lastGiftCard = value.giftCard;
+            _vipUnlocked = value.vipUnlocked;
+          });
+          await _refreshPlus();
+        case Err(:final failure):
+          setState(() => _checkout = _checkout?.copyWith(step: 'payment'));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
+    } finally {
+      _checkoutRunning = false;
+    }
+  }
+
+  Future<void> _cancelCheckout() async {
+    final session = _checkout;
+    if (session == null) return;
+    await _checkoutFlow.cancel(session.checkoutId);
+    if (!mounted) return;
+    setState(() {
+      _checkout = null;
+      _cartLocked = false;
     });
   }
 
-  void _completeOrder() {
-    final session = _checkout;
-    if (session == null) return;
-    setState(() {
-      _orders.add(
-        Order.fromTrusted(
-          orderId: 'ord-${_orders.length + 1}',
-          checkoutId: session.checkoutId,
-          total: _total,
-          status: 'placed',
-          placedAt: DateTime.utc(2026, 12, 17, 12),
-        ),
-      );
-      _checkout = null;
-      _lines.clear();
-    });
+  Future<void> _refreshPlus() async {
+    final active = await _monetization.hasZuraffaPlus();
+    if (!mounted) return;
+    setState(() => _plusActive = active);
   }
 
   ZfaMoney get _total {
@@ -547,7 +631,9 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                           title: Text(line.variantKey),
                           subtitle: Text('x${line.quantity}'),
                           trailing: Text(_lineLabel(line)),
-                          onTap: () => _decrement(line.variantKey),
+                          onTap: _cartLocked
+                              ? null
+                              : () => _decrement(line.variantKey),
                         ),
                     ],
                   ),
@@ -557,18 +643,47 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
             child: Column(
               children: <Widget>[
                 Text('Total: ${_total.amountMinor} ${_total.currencyCode}'),
-                if (_checkout != null)
-                  Text('Checkout: ${_checkout!.step}')
-                else
+                if (_checkout != null) ...<Widget>[
+                  Text('Checkout: ${_checkout!.step} · WAL-backed'),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      TextButton(
+                        onPressed: _checkoutRunning ? null : _beginCheckout,
+                        child: const Text('Retry checkout'),
+                      ),
+                      TextButton(
+                        onPressed: _cancelCheckout,
+                        child: const Text('Cancel checkout'),
+                      ),
+                    ],
+                  ),
+                ] else
                   TextButton(
                     onPressed: _lines.isEmpty ? null : _beginCheckout,
                     child: const Text('Begin checkout'),
                   ),
-                if (_checkout != null)
-                  TextButton(
-                    onPressed: _completeOrder,
-                    child: const Text('Complete order'),
+                SwitchListTile(
+                  dense: true,
+                  title: const Text('Redeem gift card in checkout'),
+                  value: _redeemGiftCard,
+                  onChanged: (enabled) =>
+                      setState(() => _redeemGiftCard = enabled),
+                ),
+                SwitchListTile(
+                  dense: true,
+                  title: const Text('Apply Zuraffa Plus promo'),
+                  value: _applyVipPromo,
+                  onChanged: (enabled) =>
+                      setState(() => _applyVipPromo = enabled),
+                ),
+                if (_lastGiftCard case final gift?)
+                  Text(
+                    'Gift card ${gift.entitlementId}: '
+                    '${gift.creditedMinor} credited'
+                    '${gift.replayed ? ' (replay)' : ''}',
                   ),
+                if (_vipUnlocked) const Text('Zuraffa Plus promo unlocked'),
                 if (_orders.isNotEmpty)
                   Text(
                     'Last order: ${_orders.last.orderId} '
@@ -669,6 +784,48 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                   ),
                 );
               },
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.card_giftcard),
+            title: const Text('Gift card'),
+            subtitle: Text('Balance ${_monetization.balanceMinor} minor units'),
+            trailing: FilledButton(
+              onPressed: () async {
+                final redeemed = await _monetization.redeemGiftCard(
+                  MonetizationService.giftCardProductId,
+                );
+                if (!mounted) return;
+                final failure = redeemed.errorOrNull;
+                final credit = redeemed.valueOrNull;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      failure?.message ??
+                          'Credited ${credit!.creditedMinor}'
+                              '${credit.replayed ? ' (replay)' : ''}',
+                    ),
+                  ),
+                );
+                setState(() {});
+              },
+              child: const Text('Buy \$25'),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.workspace_premium),
+            title: const Text('Zuraffa Plus'),
+            subtitle: Text(
+              _plusActive ? 'Active membership' : 'Not subscribed',
+            ),
+            trailing: FilledButton(
+              onPressed: _plusActive
+                  ? null
+                  : () async {
+                      await _monetization.subscribeZuraffaPlus();
+                      await _refreshPlus();
+                    },
+              child: Text(_plusActive ? 'Member' : 'Subscribe'),
             ),
           ),
           const Divider(),
@@ -869,4 +1026,30 @@ final class _AlwaysGrantedDialogs implements PermissionRequestPort {
 
   @override
   Future<String> request(String capability) async => 'granted';
+}
+
+/// Bridges the checkout's 3DS port to the challenge dialog.
+final class _DialogThreeDsChallenge implements ThreeDsChallengePort {
+  _DialogThreeDsChallenge(this._context);
+
+  final BuildContext _context;
+
+  @override
+  Future<Result<ThreeDsVerdict, AppFailure>> verify(
+    ThreeDsChallenge challenge,
+  ) async {
+    final verdict = await showDialog<ThreeDsVerdict>(
+      context: _context,
+      builder: (_) => ThreeDsChallengeDialog(challenge: challenge),
+    );
+    if (verdict == null) {
+      return Err(
+        AppFailure.cancelled(
+          message: 'The 3DS challenge was dismissed.',
+          code: 'three_ds_dismissed',
+        ),
+      );
+    }
+    return Ok(verdict);
+  }
 }

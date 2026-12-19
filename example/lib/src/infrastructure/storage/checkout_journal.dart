@@ -21,6 +21,30 @@ final class CheckoutJournal {
     replaySafe: true,
   );
 
+  /// Every record the WAL holds, committed or pending, in sequence order.
+  Future<List<ZfaWalRecord>> records() => journal.readAll();
+
+  /// The records still waiting to run, in sequence order.
+  Future<List<ZfaWalRecord>> pending() => journal.readUncommitted();
+
+  /// Commits [record] after its side effect landed.
+  ///
+  /// The caller adds the record to [completed] first, atomically with the
+  /// effect: a crash between the two leaves a record that replays, and the
+  /// completion set is what tells the replay the effect already ran.
+  Future<void> commit(ZfaWalRecord record) =>
+      journal.markCommitted(record.recordId);
+
+  /// Closes the journal: every pending record is committed unrun.
+  ///
+  /// A cancelled checkout must never resume, so its journaled steps are
+  /// retired instead of left for the next replay to execute.
+  Future<void> close() async {
+    for (final record in await journal.readUncommitted()) {
+      await journal.markCommitted(record.recordId);
+    }
+  }
+
   /// Executes every uncommitted record once and returns how many ran.
   ///
   /// A record whose completion is on record is committed without running, so

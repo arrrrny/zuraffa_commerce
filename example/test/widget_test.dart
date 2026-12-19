@@ -269,14 +269,14 @@ void main() {
 
     await tester.tap(find.text('Begin checkout'));
     await tester.pumpAndSettle();
-    expect(find.text('Checkout: payment'), findsOneWidget);
+    expect(find.text('3-D Secure'), findsOneWidget);
 
-    await tester.tap(find.text('Complete order'));
+    await tester.tap(find.text('Approve'));
     await tester.pumpAndSettle();
 
     expect(find.text('Your cart is empty'), findsOneWidget);
-    expect(find.text('Last order: ord-1 12999 USD'), findsOneWidget);
-    expect(find.text('Complete order'), findsNothing);
+    expect(find.text('Last order: order-co-1 12999 USD'), findsOneWidget);
+    expect(find.text('Retry checkout'), findsNothing);
   });
 
   testWidgets('a stock mutation updates the ops view without refresh', (
@@ -315,7 +315,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Begin checkout'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Complete order'));
+    await tester.tap(find.text('Approve'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Return claim'));
