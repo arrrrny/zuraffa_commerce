@@ -146,7 +146,7 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 
 | id  | behavior                                                        | traces | kind    | state   | test |
 | --- | --------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U44 | Each agent/scan/ffi/sandbox/studio operation emits a span with a status | FR-013 | example | PENDING | |
+| U44 | Each agent/scan/ffi/sandbox/studio operation emits a span with a status | FR-013 | example | DEFERRED | no span sink in the fleet yet — zuraffa_commerce#25 |
 
 ## Invariants and edge cases still to place
 

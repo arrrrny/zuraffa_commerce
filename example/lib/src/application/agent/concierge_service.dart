@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/agent/approval_service.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
@@ -52,6 +54,6 @@ final class ConciergeService {
       approvals.propose(
         agentSessionId: 'concierge',
         toolName: 'cart.add',
-        argumentsJson: '{"sku":"${product.sku}"}',
+        argumentsJson: jsonEncode(<String, Object?>{'sku': product.sku}),
       );
 }

@@ -10,35 +10,42 @@ Every method returns `Future<Result<T, AppFailure>>` or a typed value; no port t
 
 ```text
 AgentGateway
-  ask(AgentRequest request) -> Result<AgentTurn, AppFailure>          // deterministic cassette
+  start({ZfaContext? context, AgentSpawner? spawner}) -> Result<void, AppFailure>
+  ask(String prompt) -> Result<void, AppFailure>                      // deterministic cassette
+  close() -> Future<void>
+
+ToolApprovalService
+  propose({agentSessionId, toolName, argumentsJson}) -> Result<ToolCall, AppFailure>
   approve(String toolCallId) -> Result<ToolCall, AppFailure>          // executes the approved call once
   reject(String toolCallId) -> Result<ToolCall, AppFailure>
-  transcript() -> List<AgentTurn>
-  spans() -> List<SpanRecord>                                         // X-Ray inspector source
 
-ScanPort
-  scan(ScanKind kind, List<int> image) -> Result<ScanResult, AppFailure>
+ScanService
+  scan(String kind, List<int> image) -> Result<({ScanResult scan, String? resolvedProductTitle}), AppFailure>
 
-SupplierImportPort
-  toMarkdown(String html) -> Result<String, AppFailure>               // runs through the compute pool
+SupplierImportService
+  import({documentId, html}) -> Result<SupplierDocument, AppFailure>  // runs through the compute pool
 
 PromoEngine
-  evaluate(PromoRule rule, CartSample cart) -> Result<PromoOutcome, AppFailure> // time-bounded
+  evaluate({source, regionCode, subtotalMinor}) -> Result<({int totalMinor, int discountMinor, int taxMinor}), AppFailure> // time-bounded
 
 StudioPort
-  validate(String documentJson) -> Result<StudioDraft, AppFailure>
-  preview(StudioDraft draft) -> Result<UiNodeTree, AppFailure>
-  diff(UiNodeTree before, UiNodeTree after) -> List<NodeDiff>         // by stable node id
+  validate(String documentJson) -> Result<String, AppFailure>        // canonical tree JSON
+
+StudioService
+  edit({draftId, documentJson, ruleSnippet}) -> Result<StudioDraft, AppFailure>
+  load(String draftId) -> Result<StudioDraft, AppFailure>
+  diff(String beforeJson, String afterJson) -> List<String>          // by stable node id
 
 ConsoleCommands
   listOrders() -> Result<List<String>, AppFailure>
   toggleFlag(String flag) -> Result<bool, AppFailure>
-  queueDepths() -> Result<({int wal, int outbox}), AppFailure>
+  inspectQueues() -> Result<({int wal, int outbox}), AppFailure>
 
-PriceMatchPort (CommerceBrowserAgentPort)
-  competitorPrice(String sku) -> Result<ZfaMoney, AppFailure>
-  supplierStock(String sku) -> Result<int, AppFailure>
+PriceMatchService (CommerceBrowserAgentPort)
+  competitorPrice(Uri productUrl) -> Result<ZfaMoney, AppFailure>
 ```
+
+FR-013 telemetry (a `spans()` surface) is deferred - see `tdd/verification.md`.
 
 ## Typed failure map
 
@@ -55,9 +62,11 @@ PriceMatchPort (CommerceBrowserAgentPort)
 
 ## Approval contract
 
-- A tool call has states: `proposed -> approved -> executed | rejected | failed`.
-- `approve` executes at most once per tool call id; a second approval is a no-op.
-- Cart mutation happens only in the `approved -> executed` transition, after a stock re-check.
+- A tool call has states: `proposed` (initial), `approved` (reserved), `executed` | `rejected` | `failed` (terminal).
+- `approve` executes at most once per tool call id: it moves `proposed -> executed` after a stock re-check; a second approval answers a typed `policyDenied` failure and never mutates the cart.
+- `reject` moves `proposed -> rejected`; on a terminal call it answers the same `policyDenied` failure.
+- Cart mutation happens only in the `proposed -> executed` transition, after the stock re-check.
+- Approvals run serialized per service, so two concurrent approvals cannot both pass the `proposed` check.
 
 ## Console contract
 

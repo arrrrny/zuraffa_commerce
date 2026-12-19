@@ -21,7 +21,8 @@ flutter pub get && cd example && flutter pub get
 cd example && flutter test
 
 # 2. The AI assistant acceptance
-flutter test test/acceptance/agent_acceptance_test.dart
+flutter test test/acceptance/concierge_acceptance_test.dart
+flutter test test/acceptance/agent_copywriter_acceptance_test.dart
 
 # 3. The TUI console on the Dart VM
 dart test test/console/
@@ -33,7 +34,9 @@ zfa tdd verify --feature specs/005-ai-sdui-studio
 zuraffa_mutation_gate --auto-scope --auto-workspace
 ```
 
-Expected: all green; the audit verdict PASS or PASS_WITH_GAPS with no blocking finding.
+Expected: all green. The TDD audit records `PASS_WITH_GAPS`: the 24 test-after
+behaviors (U5, A1-A23) are waived under the fleet backfill clause - see
+`tdd/verification.md` and the PR body's per-behavior waiver lines.
 
 ## Demo scenarios
 

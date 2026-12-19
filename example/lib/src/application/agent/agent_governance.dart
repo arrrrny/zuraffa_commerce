@@ -28,22 +28,39 @@ final class AgentGovernance {
   static final RegExp _keepPattern = RegExp(
     r'\b(?:SKU|ORD|ORDER|order|sku)-[A-Za-z0-9-]+',
   );
+  static final RegExp _emailPattern = RegExp(r'[\w.+-]+@[\w-]+\.[\w.]+');
+  static final RegExp _bearerPattern = RegExp(
+    r'(Bearer)\s+\S+',
+    caseSensitive: false,
+  );
+  static final RegExp _apiKeyPattern = RegExp(
+    r'\bsk-[A-Za-z0-9-]+',
+    caseSensitive: false,
+  );
+
+  int _scrubSequence = 0;
 
   /// Removes secrets from [text] while keeping SKUs and order ids.
   String scrub(String text) {
+    // A per-call placeholder that cannot occur in the input: a literal
+    // `__KEEP0__` in [text] can never be swapped for a kept token.
+    var marker = '__KEEP${_scrubSequence++}_';
+    while (text.contains(marker)) {
+      marker = '__KEEP${_scrubSequence++}_';
+    }
     final kept = <String, String>{};
     var index = 0;
     var out = text.replaceAllMapped(_keepPattern, (match) {
-      final placeholder = '__KEEP${index++}__';
+      final placeholder = '$marker${index++}__';
       kept[placeholder] = match.group(0)!;
       return placeholder;
     });
-    out = out.replaceAll(
-      RegExp(r'[\w.+-]+@[\w-]+\.[\w.]+'),
-      '[REDACTED_EMAIL]',
+    out = out.replaceAll(_emailPattern, '[REDACTED_EMAIL]');
+    out = out.replaceAllMapped(
+      _bearerPattern,
+      (match) => '${match.group(1)} [REDACTED]',
     );
-    out = out.replaceAll(RegExp(r'(Bearer)\s+\S+'), r'$1 [REDACTED]');
-    out = out.replaceAll(RegExp(r'\bsk-[A-Za-z0-9-]+'), '[REDACTED]');
+    out = out.replaceAll(_apiKeyPattern, '[REDACTED]');
     for (final entry in kept.entries) {
       out = out.replaceAll(entry.key, entry.value);
     }

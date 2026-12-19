@@ -37,9 +37,7 @@ final class StudioService {
   Future<Result<StudioDraft, AppFailure>> load(String draftId) async {
     final store = drafts;
     if (store == null) {
-      return Err(
-        AppFailure.unexpected(message: 'no draft store wired'),
-      );
+      return Err(AppFailure.unexpected(message: 'no draft store wired'));
     }
     final read = await store.read(draftId);
     switch (read) {
@@ -91,7 +89,12 @@ final class StudioService {
           _previewTotalMinor = total.valueOrNull?.totalMinor;
         }
         if (drafts case final store?) {
-          await store.upsert(draft);
+          final persisted = await store.upsert(draft);
+          switch (persisted) {
+            case Err(:final failure):
+              return Err(failure);
+            case Ok():
+          }
         }
         return Ok(draft);
     }

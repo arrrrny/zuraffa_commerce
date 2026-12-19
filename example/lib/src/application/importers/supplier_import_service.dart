@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce/native.dart';
@@ -30,7 +32,7 @@ final class SupplierImportService {
       case Ok(:final value):
         final sanitized = await pool.run<String, String>(
           value.markdown,
-          _stripScripts,
+          _sanitizeMarkdown,
         );
         switch (sanitized) {
           case Err(:final failure):
@@ -49,8 +51,30 @@ final class SupplierImportService {
     }
   }
 
-  static String _stripScripts(String markdown) => markdown.replaceAll(
-    RegExp(r'<script[\s\S]*?</script>', caseSensitive: false),
-    '',
+  static final RegExp _scriptOrStyleBlock = RegExp(
+    r'<(script|style)\b[\s\S]*?</\1\s*>',
+    caseSensitive: false,
   );
+  static final RegExp _danglingScriptOrStyleTag = RegExp(
+    r'</?(script|style)\b[^>]*>',
+    caseSensitive: false,
+  );
+  static final RegExp _scriptUrl = RegExp(
+    r'''((?:href|src)\s*=\s*["']?)\s*(?:javascript|vbscript|data):[^"'\s>]*''',
+    caseSensitive: false,
+  );
+  static final RegExp _rawHtmlTag = RegExp(r'</?[A-Za-z][^>]*>');
+
+  /// Strips script/style payloads, neutralizes script-bearing URLs, and
+  /// escapes every remaining raw HTML tag: the Markdown carries no executable
+  /// markup, only its text.
+  static String _sanitizeMarkdown(String markdown) {
+    var out = markdown.replaceAll(_scriptOrStyleBlock, '');
+    out = out.replaceAll(_danglingScriptOrStyleTag, '');
+    out = out.replaceAll(_scriptUrl, r'$1#');
+    return out.replaceAllMapped(
+      _rawHtmlTag,
+      (match) => const HtmlEscape().convert(match.group(0)!),
+    );
+  }
 }

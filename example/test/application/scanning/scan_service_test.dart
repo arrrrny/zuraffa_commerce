@@ -15,9 +15,7 @@ final class _FixtureOcr implements OcrEnginePort {
 final class _BrokenOcr implements OcrEnginePort {
   @override
   Future<Result<String, AppFailure>> extractText(List<int> image) async =>
-      Err<String, AppFailure>(
-        AppFailure.unexpected(message: 'engine crashed'),
-      );
+      Err<String, AppFailure>(AppFailure.unexpected(message: 'engine crashed'));
 }
 
 void main() {
@@ -28,17 +26,15 @@ void main() {
 
   group('scan service', () {
     test('U21 a receipt fixture parses its total', () async {
-      final result = await serviceWith(
-        'ACME STORE\nTOTAL 129.99\nTHANK YOU',
-      ).scan('receipt', <int>[1]);
+      final result = await serviceWith('ACME STORE\nTOTAL 129.99\nTHANK YOU')
+          .scan('receipt', <int>[1]);
 
       expect(result.valueOrNull?.scan.parsedTotalMinor, 12999);
     });
 
     test('U22 a gift-card fixture parses its code', () async {
-      final result = await serviceWith(
-        'GIFT CARD\nCODE: GIFT-ABC123',
-      ).scan('giftCard', <int>[1]);
+      final result = await serviceWith('GIFT CARD\nCODE: GIFT-ABC123')
+          .scan('giftCard', <int>[1]);
 
       expect(result.valueOrNull?.scan.parsedGiftCode, 'GIFT-ABC123');
     });
@@ -55,33 +51,50 @@ void main() {
       expect(result.valueOrNull?.resolvedProductTitle, 'Trail Runner');
     });
 
-    test('U25 an unreadable fixture is a typed failure naming the scan kind',
-        () async {
-      final broken = ScanService(
-        engine: _BrokenOcr(),
-        catalogBySku: (_) => null,
-      );
+    test(
+      'U25 an unreadable fixture is a typed failure naming the scan kind',
+      () async {
+        final broken = ScanService(
+          engine: _BrokenOcr(),
+          catalogBySku: (_) => null,
+        );
 
-      final result = await broken.scan('receipt', <int>[1]);
+        final result = await broken.scan('receipt', <int>[1]);
 
-      expect(result.errorOrNull, isA<AppFailure>());
-      expect(result.errorOrNull?.message, contains('receipt'));
-    });
-  
+        expect(result.errorOrNull, isA<AppFailure>());
+        expect(result.errorOrNull?.message, contains('receipt'));
+      },
+    );
+
     test('U21b a thousands separator parses the full total', () async {
-      final result = await serviceWith(
-        'ACME STORE\nTOTAL 1,234.56\nTHANK YOU',
-      ).scan('receipt', <int>[1]);
+      final result = await serviceWith('ACME STORE\nTOTAL 1,234.56\nTHANK YOU')
+          .scan('receipt', <int>[1]);
 
       expect(result.valueOrNull?.scan.parsedTotalMinor, 123456);
     });
 
     test('U21c a comma decimal still parses', () async {
-      final result = await serviceWith(
-        'TOTAL 129,99',
-      ).scan('receipt', <int>[1]);
+      final result = await serviceWith('TOTAL 129,99')
+          .scan('receipt', <int>[1]);
 
       expect(result.valueOrNull?.scan.parsedTotalMinor, 12999);
+    });
+
+    test('U22b a gift-card code parses case-insensitively', () async {
+      final result = await serviceWith('gift card\ncode: gift-abc123')
+          .scan('giftCard', <int>[1]);
+
+      expect(result.valueOrNull?.scan.parsedGiftCode, 'gift-abc123');
+    });
+
+    test('U22c scan ids do not collide across instances', () async {
+      final first = await serviceWith('SKU-1').scan('barcode', <int>[1]);
+      final second = await serviceWith('SKU-1').scan('barcode', <int>[1]);
+
+      expect(
+        first.valueOrNull?.scan.scanResultId,
+        isNot(second.valueOrNull?.scan.scanResultId),
+      );
     });
   });
 }

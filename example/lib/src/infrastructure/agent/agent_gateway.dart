@@ -5,11 +5,10 @@ import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/failures.dart';
 
 /// The host's isolate entry signature (see `AgentIsolateHost.spawn`).
-typedef AgentSpawner =
-    Future<Isolate?> Function(
-      void Function(AgentIsolateBootstrap) entryPoint,
-      AgentIsolateBootstrap bootstrap,
-    );
+typedef AgentSpawner = Future<Isolate?> Function(
+  void Function(AgentIsolateBootstrap) entryPoint,
+  AgentIsolateBootstrap bootstrap,
+);
 
 /// Runs a pi [Agent] over the isolate host and exposes it as typed results.
 final class AgentGateway {
@@ -18,12 +17,21 @@ final class AgentGateway {
     required this.sessionId,
     required this.uiStore,
     required this.workerStore,
+    this.workingDirectory = '/work',
+    this.modelId = 'mock-model',
+    this.providerId = 'mock',
   });
 
   final Agent agent;
   final String sessionId;
   final ZfaStore uiStore;
   final ZfaStore workerStore;
+
+  /// The host/worker spawn parameters: the mock-first defaults, overridable
+  /// when a real spawner is injected.
+  final String workingDirectory;
+  final String modelId;
+  final String providerId;
 
   AgentIsolateHost? _host;
 
@@ -45,17 +53,17 @@ final class AgentGateway {
         agent: agent,
         store: workerStore,
         sessionId: sessionId,
-        workingDirectory: '/work',
-        modelId: 'mock-model',
-        providerId: 'mock',
+        workingDirectory: workingDirectory,
+        modelId: modelId,
+        providerId: providerId,
       );
       _host = await AgentIsolateHost.spawn(
         store: uiStore,
         context: context ?? ZfaContext.root(),
         sessionId: sessionId,
-        workingDirectory: '/work',
-        modelId: 'mock-model',
-        providerId: 'mock',
+        workingDirectory: workingDirectory,
+        modelId: modelId,
+        providerId: providerId,
         entryPoint: worker.start,
         spawner: spawner ?? _inProcessSpawner,
       );

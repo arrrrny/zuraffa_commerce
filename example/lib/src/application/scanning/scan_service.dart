@@ -18,18 +18,13 @@ final class ScanService {
   final OcrEnginePort engine;
   final String? Function(String sku) catalogBySku;
   final DateTime Function() _clock;
-  int _next = 0;
+  static int _sequence = 0;
+
+  final String _instanceId = DateTime.now().microsecondsSinceEpoch
+      .toRadixString(36);
 
   /// Scans [image] as [kind] (`receipt` | `giftCard` | `barcode`).
-  Future<
-    Result<
-      ({
-        ScanResult scan,
-        String? resolvedProductTitle,
-      }),
-      AppFailure
-    >
-  >
+  Future<Result<({ScanResult scan, String? resolvedProductTitle}), AppFailure>>
   scan(String kind, List<int> image) async {
     final extracted = await engine.extractText(image);
     switch (extracted) {
@@ -41,12 +36,10 @@ final class ScanService {
         );
       case Ok(:final value):
         final int? total = kind == 'receipt' ? _parseTotalMinor(value) : null;
-        final String? gift = kind == 'giftCard'
-            ? _parseGiftCode(value)
-            : null;
+        final String? gift = kind == 'giftCard' ? _parseGiftCode(value) : null;
         final String? sku = kind == 'barcode' ? value.trim() : null;
         final scan = ScanResult.fromTrusted(
-          scanResultId: 'scan-${_next++}',
+          scanResultId: 'scan-$_instanceId-${_sequence++}',
           kind: kind,
           rawText: value,
           confidence: 1,
@@ -100,8 +93,11 @@ final class ScanService {
 
   String? _parseGiftCode(String text) {
     final match =
-        RegExp(r'CODE\s*:\s*([A-Z0-9-]+)').firstMatch(text) ??
-        RegExp(r'(GIFT-[A-Z0-9]+)').firstMatch(text);
+        RegExp(
+          r'CODE\s*:\s*([A-Z0-9-]+)',
+          caseSensitive: false,
+        ).firstMatch(text) ??
+        RegExp(r'(GIFT-[A-Z0-9]+)', caseSensitive: false).firstMatch(text);
     return match?.group(1);
   }
 }

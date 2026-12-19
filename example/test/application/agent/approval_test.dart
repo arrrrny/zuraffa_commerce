@@ -45,7 +45,10 @@ void main() {
       await s.approve(call.toolCallId);
 
       expect(cart, ['SKU-1']);
-      expect((await calls.read(call.toolCallId)).valueOrNull?.state, 'executed');
+      expect(
+        (await calls.read(call.toolCallId)).valueOrNull?.state,
+        'executed',
+      );
     });
 
     test('U12 a second approval of the same call is a no-op', () async {
@@ -65,7 +68,10 @@ void main() {
       await s.reject(call.toolCallId);
 
       expect(cart, isEmpty);
-      expect((await calls.read(call.toolCallId)).valueOrNull?.state, 'rejected');
+      expect(
+        (await calls.read(call.toolCallId)).valueOrNull?.state,
+        'rejected',
+      );
     });
 
     test('U14 a stock change before execution fails the add with a typed '
@@ -126,8 +132,18 @@ void main() {
       expect(result.errorOrNull, isA<AppFailure>());
     });
 
-    test('a non-string sku argument is a typed failure, not a crash',
-        () async {
+    test('a second approval answers a typed failure', () async {
+      final s = service();
+      final call = await propose(s);
+      await s.approve(call.toolCallId);
+
+      final second = await s.approve(call.toolCallId);
+
+      expect(second.errorOrNull, isA<AppFailure>());
+      expect(cart, ['SKU-1']);
+    });
+
+    test('a non-string sku argument is a typed failure, not a crash', () async {
       final s = service();
       final call = (await s.propose(
         agentSessionId: 'agent-1',
@@ -174,4 +190,3 @@ final class _FailingUpsertAdapter implements ZfaStoreAdapter<ToolCall> {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
-
