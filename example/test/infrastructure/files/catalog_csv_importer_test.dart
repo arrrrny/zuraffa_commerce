@@ -60,5 +60,43 @@ void main() {
       expect(report.valueOrNull?.imported, 0);
       expect(report.valueOrNull?.errors, isEmpty);
     });
+
+    test('U44 a row without sku or title is reported', () async {
+      final importer = CatalogCsvImporter(products: productsOn());
+
+      final report = await importer.import(
+        '$header\n,Shoe A,Acme,shoes,shoe-a',
+      );
+
+      expect(report.valueOrNull?.errors.single.reason, contains('required'));
+    });
+
+    test('U44 a failing product write is a typed failure', () async {
+      final importer = CatalogCsvImporter(
+        products: _BrokenProducts(productsOn()),
+      );
+
+      final report = await importer.import(
+        '$header\ns1,Shoe A,Acme,shoes,shoe-a',
+      );
+
+      expect(report.errorOrNull, isA<AppFailure>());
+    });
   });
+}
+
+final class _BrokenProducts implements ZfaStoreAdapter<StoreProduct> {
+  _BrokenProducts(this._reads);
+
+  final ZfaStoreAdapter<StoreProduct> _reads;
+
+  @override
+  ZorphyEntityDescriptor<StoreProduct> get descriptor => _reads.descriptor;
+
+  @override
+  Future<Result<StoreProduct, AppFailure>> upsert(StoreProduct entity) async =>
+      Err(AppFailure.storage(message: 'write broke'));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

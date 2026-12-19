@@ -63,5 +63,75 @@ void main() {
 
       expect(second.valueOrNull?.reactions, ['👍']);
     });
+
+    test('U44 a broken message store is a typed failure', () async {
+      final backing = InMemoryZfaStore<SupportMessage>(
+        store: rootStore(),
+        descriptor: SupportMessage.descriptor,
+      );
+      final sent = await SupportChat(messages: backing).send('t', 'hi');
+      final id = sent.valueOrNull!.messageId;
+      final brokenRead = SupportChat(
+        messages: _BrokenMessages(backing, failReads: true),
+      );
+      final brokenWrite = SupportChat(
+        messages: _BrokenMessages(backing, failWrites: true),
+      );
+
+      expect(
+        (await brokenRead.react('t', id, '+')).errorOrNull,
+        isA<AppFailure>(),
+      );
+      expect(
+        (await brokenWrite.send('t', 'hi')).errorOrNull,
+        isA<AppFailure>(),
+      );
+      expect(
+        (await brokenWrite.react('t', id, '+')).errorOrNull,
+        isA<AppFailure>(),
+      );
+    });
+
+    test('U44 reacting to a missing message is a typed failure', () async {
+      final missing = await chatOn().react('thread-1', 'nope', '+');
+
+      expect(missing.errorOrNull, isA<AppFailure>());
+    });
   });
+}
+
+final class _BrokenMessages implements ZfaStoreAdapter<SupportMessage> {
+  _BrokenMessages(
+    this._reads, {
+    this.failReads = false,
+    this.failWrites = false,
+  });
+
+  final ZfaStoreAdapter<SupportMessage> _reads;
+  final bool failReads;
+  final bool failWrites;
+
+  @override
+  ZorphyEntityDescriptor<SupportMessage> get descriptor => _reads.descriptor;
+
+  @override
+  Future<Result<SupportMessage?, AppFailure>> read(Object key) async =>
+      failReads
+      ? Err(AppFailure.storage(message: 'read broke'))
+      : _reads.read(key);
+
+  @override
+  Future<Result<List<SupportMessage>, AppFailure>> readAll() async => failReads
+      ? Err(AppFailure.storage(message: 'read broke'))
+      : _reads.readAll();
+
+  @override
+  Future<Result<SupportMessage, AppFailure>> upsert(
+    SupportMessage entity,
+  ) async => failWrites
+      ? Err(AppFailure.storage(message: 'write broke'))
+      : _reads.upsert(entity);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

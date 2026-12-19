@@ -3,6 +3,7 @@ import 'dart:isolate';
 import 'package:zuraffa_commerce/ai.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/failures.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
 /// The host's isolate entry signature (see `AgentIsolateHost.spawn`).
 typedef AgentSpawner = Future<Isolate?> Function(
@@ -20,12 +21,14 @@ final class AgentGateway {
     this.workingDirectory = '/work',
     this.modelId = 'mock-model',
     this.providerId = 'mock',
+    this.telemetry,
   });
 
   final Agent agent;
   final String sessionId;
   final ZfaStore uiStore;
   final ZfaStore workerStore;
+  final Telemetry? telemetry;
 
   /// The host/worker spawn parameters: the mock-first defaults, overridable
   /// when a real spawner is injected.
@@ -47,7 +50,7 @@ final class AgentGateway {
   Future<Result<void, AppFailure>> start({
     ZfaContext? context,
     AgentSpawner? spawner,
-  }) async {
+  }) => tracedResult(telemetry, 'agent.gateway.start', () async {
     try {
       final worker = AgentIsolateWorker(
         agent: agent,
@@ -71,23 +74,31 @@ final class AgentGateway {
     } on Object catch (error) {
       return Err(agentFailed('gateway start: $error'));
     }
-  }
+  }, attributes: <String, String>{'agent.session_id': sessionId});
 
   /// Sends [prompt] to the agent loop and waits for the turn to finish.
-  Future<Result<void, AppFailure>> ask(String prompt) async {
-    final host = _host;
-    if (host == null) return Err(agentFailed('gateway not started'));
-    try {
-      await host.prompt(prompt);
-      return const Ok<void, AppFailure>(null);
-    } on Object catch (error) {
-      return Err(agentFailed('prompt failed: $error'));
-    }
-  }
+  Future<Result<void, AppFailure>> ask(String prompt) =>
+      tracedResult(telemetry, 'agent.gateway.ask', () async {
+        final host = _host;
+        if (host == null) return Err(agentFailed('gateway not started'));
+        try {
+          await host.prompt(prompt);
+          return const Ok<void, AppFailure>(null);
+        } on Object catch (error) {
+          return Err(agentFailed('prompt failed: $error'));
+        }
+      }, attributes: <String, String>{'agent.session_id': sessionId});
 
   /// Tears the host down.
   Future<void> close() async {
-    await _host?.close();
-    _host = null;
+    final span = telemetry?.span('agent.gateway.close');
+    try {
+      await _host?.close();
+      _host = null;
+      span?.end();
+    } on Object {
+      span?.end(status: 'error');
+      rethrow;
+    }
   }
 }

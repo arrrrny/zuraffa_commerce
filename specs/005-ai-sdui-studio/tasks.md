@@ -175,10 +175,10 @@ One task per story ensures its acceptance behaviors are green before the story c
 - [x] T053 [US2] [A5] [A6] [A7] Acceptance: the copywriter journeys are green in `test/acceptance/copywriter_acceptance_test.dart`
 - [x] T054 [US3] [A8] [A9] [A10] Acceptance: the scan journeys are green in `test/acceptance/scan_acceptance_test.dart`
 - [x] T055 [US4] [A11] [A12] Acceptance: the HTML import journeys are green in `test/acceptance/import_acceptance_test.dart`
-- [ ] T056 [US5] [A13] [A14] [A15] Acceptance: the promo/VAT journeys are green in `test/acceptance/promo_acceptance_test.dart`
-- [ ] T057 [US6] [A16] [A17] [A18] Acceptance: the studio journeys are green in `test/acceptance/studio_acceptance_test.dart`
+- [x] T056 [US5] [A13] [A14] [A15] Acceptance: the promo/VAT journeys are green in `test/acceptance/promo_acceptance_test.dart`
+- [x] T057 [US6] [A16] [A17] [A18] Acceptance: the studio journeys are green in `test/acceptance/studio_acceptance_test.dart`
 - [x] T058 [US7] [A19] [A20] [A21] Acceptance: the console journeys are green in `test/acceptance/console_acceptance_test.dart`
-- [ ] T059 [US8] [A22] [A23] Acceptance: the browser-seam journeys are green in `test/acceptance/price_match_acceptance_test.dart`
+- [x] T059 [US8] [A22] [A23] Acceptance: the browser-seam journeys are green in `test/acceptance/price_match_acceptance_test.dart`
 ---
 
 ## Phase 13: TDD remediation
@@ -188,6 +188,7 @@ Findings from `tdd/verification.md` (verdict FAIL). The feature is not done unti
 - [x] T060 [HIGH] Finding 1: record red-first evidence for the acceptance layer (U5 and A1-A23) or record an explicit waiver in the PR body, one line per behavior
 - [x] T061 [MED] Finding 2: `_HangingSandbox` must not leave a day-long timer - hold a `Completer` and complete it at teardown in `example/test/application/pricing/promo_engine_test.dart:16`
 - [x] T062 [MED] Finding 3: reuse the fleet `InlineComputePool` and extract the acceptance store factories into `example/test/support/` instead of hand-rolled equivalents
+- [x] T063 [U44] FR-013 telemetry: every agent/scan/ffi/sandbox/studio operation emits a span with a status (`Telemetry` seam, span assertions per family; the fleet now ships `TelemetrySpan`/`TelemetrySpanExporter` in `zuraffa_observability`, so the deferral reason is stale)
 
 ## Notes
 

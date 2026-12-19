@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/pricing/promo_engine.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
 /// The SDUI document validation seam (the fleet document model is the live
 /// implementation; a scripted port stands in until it lands - misfire M14).
@@ -20,12 +21,14 @@ final class StudioService {
     this.engine,
     this.drafts,
     this.previewSubtotalMinor = 10000,
+    this.telemetry,
   });
 
   final StudioPort port;
   final PromoEngine? engine;
   final ZfaStoreAdapter<StudioDraft>? drafts;
   final int previewSubtotalMinor;
+  final Telemetry? telemetry;
 
   StudioDraft? _draft;
   int? _previewTotalMinor;
@@ -34,22 +37,23 @@ final class StudioService {
   int? get lastPreviewTotalMinor => _previewTotalMinor;
 
   /// Reads a persisted draft back.
-  Future<Result<StudioDraft, AppFailure>> load(String draftId) async {
-    final store = drafts;
-    if (store == null) {
-      return Err(AppFailure.unexpected(message: 'no draft store wired'));
-    }
-    final read = await store.read(draftId);
-    switch (read) {
-      case Err(:final failure):
-        return Err(failure);
-      case Ok(:final value):
-        if (value == null) {
-          return Err(AppFailure.notFound(message: 'no draft $draftId'));
+  Future<Result<StudioDraft, AppFailure>> load(String draftId) =>
+      tracedResult(telemetry, 'studio.load', () async {
+        final store = drafts;
+        if (store == null) {
+          return Err(AppFailure.unexpected(message: 'no draft store wired'));
         }
-        return Ok(value);
-    }
-  }
+        final read = await store.read(draftId);
+        switch (read) {
+          case Err(:final failure):
+            return Err(failure);
+          case Ok(:final value):
+            if (value == null) {
+              return Err(AppFailure.notFound(message: 'no draft $draftId'));
+            }
+            return Ok(value);
+        }
+      }, attributes: <String, String>{'studio.draft_id': draftId});
 
   /// Validates and stores [documentJson] as the draft's tree when it is valid;
   /// an invalid edit keeps the previous valid tree and records the path.
@@ -57,7 +61,7 @@ final class StudioService {
     required String draftId,
     required String documentJson,
     required String ruleSnippet,
-  }) async {
+  }) => tracedResult(telemetry, 'studio.edit', () async {
     final validated = await port.validate(documentJson);
     switch (validated) {
       case Err(:final failure):
@@ -98,21 +102,22 @@ final class StudioService {
         }
         return Ok(draft);
     }
-  }
+  }, attributes: <String, String>{'studio.draft_id': draftId});
 
   /// The stable ids of nodes that changed between two tree JSON documents.
   ///
   /// A node's own scalar fields are compared (not its subtree), so editing a
   /// child implicates the child, never its ancestors.
-  List<String> diff(String beforeJson, String afterJson) {
-    final before = _ownFields(beforeJson);
-    final after = _ownFields(afterJson);
-    final changed = <String>{
-      for (final id in {...before.keys, ...after.keys})
-        if (before[id] != after[id]) id,
-    };
-    return changed.toList()..sort();
-  }
+  List<String> diff(String beforeJson, String afterJson) =>
+      tracedValue(telemetry, 'studio.diff', () {
+        final before = _ownFields(beforeJson);
+        final after = _ownFields(afterJson);
+        final changed = <String>{
+          for (final id in {...before.keys, ...after.keys})
+            if (before[id] != after[id]) id,
+        };
+        return changed.toList()..sort();
+      });
 
   Map<String, String> _ownFields(String json) {
     final out = <String, String>{};

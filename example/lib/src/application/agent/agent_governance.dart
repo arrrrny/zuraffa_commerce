@@ -1,29 +1,43 @@
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
 /// Cost-cap and secret-scrubbing rules for the assistant.
 final class AgentGovernance {
+  AgentGovernance({this.telemetry});
+
+  final Telemetry? telemetry;
+
   /// Refuses [costMinor] when it would push [session] past its cap.
-  Result<void, AppFailure> chargeCost(AgentSession session, int costMinor) {
-    if (costMinor < 0) {
-      return Err(
-        AppFailure.boundaryViolation(
-          message: 'negative cost: $costMinor',
-          violations: const [],
-        ),
+  Result<void, AppFailure> chargeCost(AgentSession session, int costMinor) =>
+      tracedResultSync(
+        telemetry,
+        'agent.governance.charge',
+        () {
+          if (costMinor < 0) {
+            return Err(
+              AppFailure.boundaryViolation(
+                message: 'negative cost: $costMinor',
+                violations: const [],
+              ),
+            );
+          }
+          final next = session.costSpentMinor + costMinor;
+          if (next > session.costCapMinor) {
+            return Err(
+              AppFailure.policyDenied(
+                message: 'cost cap exceeded: $next > ${session.costCapMinor}',
+                code: 'agent.cost_cap',
+              ),
+            );
+          }
+          return const Ok<void, AppFailure>(null);
+        },
+        attributes: <String, String>{
+          'agent.cost_minor': '$costMinor',
+          'agent.cost_cap_minor': '${session.costCapMinor}',
+        },
       );
-    }
-    final next = session.costSpentMinor + costMinor;
-    if (next > session.costCapMinor) {
-      return Err(
-        AppFailure.policyDenied(
-          message: 'cost cap exceeded: $next > ${session.costCapMinor}',
-          code: 'agent.cost_cap',
-        ),
-      );
-    }
-    return const Ok<void, AppFailure>(null);
-  }
 
   static final RegExp _keepPattern = RegExp(
     r'\b(?:SKU|ORD|ORDER|order|sku)-[A-Za-z0-9-]+',

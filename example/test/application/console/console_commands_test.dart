@@ -75,5 +75,47 @@ void main() {
       expect(depths.valueOrNull?.wal, 2);
       expect(depths.valueOrNull?.outbox, 0);
     });
+
+    test('U44 a broken order store is a typed failure', () async {
+      final console = ConsoleCommands(
+        orders: _BrokenOrders(orders),
+        flagEnabled: (_) => false,
+        setFlag: (_, enabled) async => Ok(enabled),
+        queueDepths: () async => (wal: 0, outbox: 0),
+      );
+
+      final listed = await console.listOrders();
+
+      expect(listed.errorOrNull, isA<AppFailure>());
+    });
+
+    test('U44 a throwing queue probe is a typed failure', () async {
+      final console = ConsoleCommands(
+        orders: orders,
+        flagEnabled: (_) => false,
+        setFlag: (_, enabled) async => Ok(enabled),
+        queueDepths: () async => throw StateError('db down'),
+      );
+
+      final depths = await console.inspectQueues();
+
+      expect(depths.errorOrNull, isA<AppFailure>());
+    });
   });
+}
+
+final class _BrokenOrders implements ZfaStoreAdapter<Order> {
+  _BrokenOrders(this._reads);
+
+  final ZfaStoreAdapter<Order> _reads;
+
+  @override
+  ZorphyEntityDescriptor<Order> get descriptor => _reads.descriptor;
+
+  @override
+  Future<Result<List<Order>, AppFailure>> readAll() async =>
+      Err(AppFailure.storage(message: 'orders broke'));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

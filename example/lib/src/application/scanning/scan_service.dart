@@ -1,5 +1,6 @@
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
 /// The OCR engine seam: image bytes in, extracted text out.
 abstract interface class OcrEnginePort {
@@ -13,10 +14,12 @@ final class ScanService {
     required this.engine,
     required this.catalogBySku,
     DateTime Function()? clock,
+    this.telemetry,
   }) : _clock = clock ?? (() => DateTime.now().toUtc());
 
   final OcrEnginePort engine;
   final String? Function(String sku) catalogBySku;
+  final Telemetry? telemetry;
   final DateTime Function() _clock;
   static int _sequence = 0;
 
@@ -25,7 +28,10 @@ final class ScanService {
 
   /// Scans [image] as [kind] (`receipt` | `giftCard` | `barcode`).
   Future<Result<({ScanResult scan, String? resolvedProductTitle}), AppFailure>>
-  scan(String kind, List<int> image) async {
+  scan(
+    String kind,
+    List<int> image,
+  ) => tracedResult(telemetry, 'scan.scan', () async {
     final extracted = await engine.extractText(image);
     switch (extracted) {
       case Err(:final failure):
@@ -53,7 +59,7 @@ final class ScanService {
           resolvedProductTitle: sku == null ? null : catalogBySku(sku),
         ));
     }
-  }
+  }, attributes: <String, String>{'scan.kind': kind});
 
   int? _parseTotalMinor(String text) {
     final match = RegExp(

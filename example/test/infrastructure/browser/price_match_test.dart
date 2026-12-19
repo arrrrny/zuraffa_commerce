@@ -2,6 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/zuraffa_commerce.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/browser/price_match.dart';
 
+final class _NoObservationAgent implements CommerceBrowserAgentPort {
+  @override
+  Future<Result<CompetitorPrice?, AppFailure>> checkCompetitorPrice(
+    Uri productUrl,
+  ) async => const Ok<CompetitorPrice?, AppFailure>(null);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   final productUrl = Uri.parse(
     'https://competitor.example/products/trail-runner',
@@ -35,6 +45,15 @@ void main() {
       final result = await service.competitorPrice(productUrl);
 
       expect(result.errorOrNull, isA<AppFailure>());
+    });
+
+    test('U44 a missing observation is a typed notFound', () async {
+      final service = PriceMatchService(agent: _NoObservationAgent());
+
+      final result = await service.competitorPrice(productUrl);
+
+      expect(result.errorOrNull, isA<AppFailure>());
+      expect(result.errorOrNull?.message, contains('no competitor price'));
     });
   });
 }

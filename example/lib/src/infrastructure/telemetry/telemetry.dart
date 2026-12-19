@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// One span as captured by [Telemetry].
 final class SpanRecord {
@@ -79,5 +80,74 @@ final class Telemetry {
       preservedFields: preserved.toList(),
       bundleJson: jsonEncode(<String, Object?>{'spans': entries}),
     );
+  }
+}
+
+/// Opens a span for [name] and stamps every [attributes] entry on it.
+SpanHandle? _openSpan(
+  Telemetry? telemetry,
+  String name,
+  Map<String, String> attributes,
+) {
+  final span = telemetry?.span(name);
+  if (span != null) {
+    attributes.forEach(span.setAttribute);
+  }
+  return span;
+}
+
+/// Runs [body] inside a span named [name], ending it `ok` on [Ok] and
+/// `error` on [Err] or a thrown error.
+Future<Result<T, AppFailure>> tracedResult<T>(
+  Telemetry? telemetry,
+  String name,
+  Future<Result<T, AppFailure>> Function() body, {
+  Map<String, String> attributes = const <String, String>{},
+}) async {
+  final span = _openSpan(telemetry, name, attributes);
+  try {
+    final result = await body();
+    span?.end(status: result is Ok ? 'ok' : 'error');
+    return result;
+  } on Object {
+    span?.end(status: 'error');
+    rethrow;
+  }
+}
+
+/// Synchronous [tracedResult].
+Result<T, AppFailure> tracedResultSync<T>(
+  Telemetry? telemetry,
+  String name,
+  Result<T, AppFailure> Function() body, {
+  Map<String, String> attributes = const <String, String>{},
+}) {
+  final span = _openSpan(telemetry, name, attributes);
+  try {
+    final result = body();
+    span?.end(status: result is Ok ? 'ok' : 'error');
+    return result;
+  } on Object {
+    span?.end(status: 'error');
+    rethrow;
+  }
+}
+
+/// Runs [body] inside a span named [name], ending it `ok` when the body
+/// returns and `error` when it throws.
+T tracedValue<T>(
+  Telemetry? telemetry,
+  String name,
+  T Function() body, {
+  Map<String, String> attributes = const <String, String>{},
+}) {
+  final span = _openSpan(telemetry, name, attributes);
+  try {
+    final value = body();
+    span?.end();
+    return value;
+  } on Object {
+    span?.end(status: 'error');
+    rethrow;
   }
 }
