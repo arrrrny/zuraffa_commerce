@@ -11,7 +11,7 @@ stacks:
     suite: flutter test
     watch: null
     coverage: flutter test --coverage
-    mutation: null
+    mutation: 'dart run zuraffa_mutation_gate:zmutation_gate --config specs/004-identity-merchant-dashboard/mutation-scope.xml --run specs/004-identity-merchant-dashboard/mutation-scope.xml --out .dart_tool/mutation-004-bd9ccfda'
     acceptance: flutter test --tags acceptance --run-skipped {file}
     property: null
     approval: null
