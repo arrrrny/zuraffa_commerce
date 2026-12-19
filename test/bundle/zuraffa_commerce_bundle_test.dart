@@ -36,6 +36,9 @@ final class _RecordingModule extends ZfaModule {
       events?.add('register:$name');
 
   @override
+  void configure(ZfaBootstrapBuilder builder) => events?.add('configure:$name');
+
+  @override
   Future<Result<void, AppFailure>> start(ZfaContext context) async {
     events?.add('start:$name');
     return startResult ?? const Ok<void, AppFailure>(null);
@@ -75,6 +78,21 @@ void main() {
     bundle.registerDescriptors(ZfaTypeRegistry());
 
     expect(events, <String>['register:a', 'register:b']);
+  });
+
+  test('configure forwards to every child in start order', () {
+    final events = <String>[];
+    final bundle = ZuraffaCommerceBundle(
+      config: ZuraffaCommerceConfig(),
+      children: <ZfaModule>[
+        _RecordingModule('a', events: events),
+        _RecordingModule('b', events: events),
+      ],
+    );
+
+    bundle.configure(ZfaBootstrapBuilder());
+
+    expect(events, <String>['configure:a', 'configure:b']);
   });
 
   test('start short-circuits on the first child failure', () async {

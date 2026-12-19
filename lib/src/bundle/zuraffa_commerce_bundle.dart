@@ -1,6 +1,7 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_graphql/zuraffa_graphql.dart';
 
+import 'dedupe_key.dart';
 import 'fake_graphql_transport.dart';
 import 'zuraffa_commerce_config/zuraffa_commerce_config.dart';
 import 'zuraffa_commerce_config/zuraffa_commerce_config_x.dart';
@@ -54,9 +55,8 @@ final class ZuraffaCommerceBundle extends ZfaModule {
                         channel: 'zuraffa_commerce.graphql',
                       ),
                       DedupeMiddleware<GraphqlRequest, GraphqlWireResponse>(
-                        digest: (request) => request.idempotent
-                            ? '${request.document}|${request.operationName}|${request.variables}'
-                            : 'unique-${uniqueKey++}',
+                        digest: (request) =>
+                            commerceDedupeKey(request, () => uniqueKey++),
                       ),
                       RetryMiddleware<GraphqlRequest, GraphqlWireResponse>(
                         clock: clock ?? const ZfaSystemClock(),
@@ -71,8 +71,7 @@ final class ZuraffaCommerceBundle extends ZfaModule {
     required this.config,
     required this._graphqlTransport,
     required List<ZfaModule> children,
-  }) : // ignore: prefer_initializing_formals
-       _children = List<ZfaModule>.unmodifiable(children);
+  }) : _children = List<ZfaModule>.unmodifiable(children);
 
   /// The configuration this bundle was built from.
   final ZuraffaCommerceConfig config;

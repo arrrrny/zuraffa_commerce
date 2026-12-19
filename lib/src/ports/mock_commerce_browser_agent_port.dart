@@ -12,16 +12,18 @@ final class MockCommerceBrowserAgentPort implements CommerceBrowserAgentPort {
     required DateTime Function() now,
     this.timeoutDelay = const Duration(milliseconds: 10),
     Future<void> Function(Duration)? delay,
-  }) : // The named parameter is public (`now`) while the field is private, so an
-       // initializing formal would make the public constructor unusable.
-       // ignore: prefer_initializing_formals
-       _now = now,
-       _delay = delay ?? Future<void>.delayed;
+  }) {
+    // Assigned here because the named parameter is public (`now`) while the
+    // field is private: an initializing formal would make the public
+    // constructor unusable.
+    _now = now;
+    _delay = delay ?? Future<void>.delayed;
+  }
 
   final CommerceScenarioState state;
   final Duration timeoutDelay;
-  final DateTime Function() _now;
-  final Future<void> Function(Duration) _delay;
+  late final DateTime Function() _now;
+  late final Future<void> Function(Duration) _delay;
 
   @override
   Future<Result<CompetitorPrice?, AppFailure>> checkCompetitorPrice(
