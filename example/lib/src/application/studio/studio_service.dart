@@ -34,7 +34,10 @@ final class StudioService {
   int? _previewTotalMinor;
 
   /// The total the promo engine last computed for the preview, if any.
-  Result<int?, AppFailure> lastPreviewTotalMinor(ZfaContext context) =>
+  ///
+  /// [context] is optional until this in-memory read observes cancellation or
+  /// telemetry; a caller may still pass its context.
+  Result<int?, AppFailure> lastPreviewTotalMinor([ZfaContext? context]) =>
       Ok(_previewTotalMinor);
 
   /// Reads a persisted draft back.
@@ -112,20 +115,23 @@ final class StudioService {
   ///
   /// A node's own scalar fields are compared (not its subtree), so editing a
   /// child implicates the child, never its ancestors.
+  ///
+  /// [context] is optional until this in-memory diff observes cancellation or
+  /// telemetry; a caller may still pass its context.
   Result<List<String>, AppFailure> diff(
     String beforeJson,
-    String afterJson,
-    ZfaContext context,
-  ) => Ok(
+    String afterJson, [
+    ZfaContext? context,
+  ]) => Ok(
     tracedValue(telemetry, 'studio.diff', () {
-        final before = _ownFields(beforeJson);
-        final after = _ownFields(afterJson);
-        final changed = <String>{
-          for (final id in {...before.keys, ...after.keys})
-            if (before[id] != after[id]) id,
-        };
-        return changed.toList()..sort();
-      }),
+      final before = _ownFields(beforeJson);
+      final after = _ownFields(afterJson);
+      final changed = <String>{
+        for (final id in {...before.keys, ...after.keys})
+          if (before[id] != after[id]) id,
+      };
+      return changed.toList()..sort();
+    }),
   );
 
   Map<String, String> _ownFields(String json) {

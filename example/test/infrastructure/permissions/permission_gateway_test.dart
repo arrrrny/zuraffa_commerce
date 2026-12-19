@@ -108,7 +108,7 @@ void main() {
         profiles: profiles,
       );
 
-      final result = gateway.authorizeAdmin();
+      final result = gateway.authorizeAdmin(ZfaContext.root());
 
       expect(result.errorOrNull?.code, 'profile_missing');
     });
@@ -119,7 +119,7 @@ void main() {
         profiles: profilesOn(),
       );
 
-      final result = gateway.authorizeAdmin();
+      final result = gateway.authorizeAdmin(ZfaContext.root());
 
       expect(result.errorOrNull?.code, 'unauthorized');
       expect(result.errorOrNull?.message, contains('storeAdmin'));

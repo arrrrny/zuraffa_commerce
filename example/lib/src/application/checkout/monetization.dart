@@ -54,44 +54,40 @@ final class MonetizationService {
   /// The mock-first composition the example app runs: the purchase and
   /// subscription packages' scriptable stores, so every flow is offline and
   /// deterministic. A device swaps the stores, not this API.
-  static Result<MonetizationService, AppFailure> demo({
-    String userId = 'cust-1',
-    required ZfaContext context,
-  }) => Ok(
-    MonetizationService(
-      purchases: PurchaseService(
-        port: StoreApiPurchasePort(
-          store: MockPurchaseStore(
-            catalog: const <StoreProduct>[
-              StoreProduct(
-                id: giftCardProductId,
-                title: 'Gift card \$25',
-                description: 'Store credit',
-                priceMicros: 2500000,
+  static MonetizationService demo({String userId = 'cust-1'}) =>
+      MonetizationService(
+        purchases: PurchaseService(
+          port: StoreApiPurchasePort(
+            store: MockPurchaseStore(
+              catalog: const <StoreProduct>[
+                StoreProduct(
+                  id: giftCardProductId,
+                  title: 'Gift card \$25',
+                  description: 'Store credit',
+                  priceMicros: 2500000,
+                  currency: 'USD',
+                ),
+              ],
+            ),
+          ),
+        ),
+        subscriptions: SubscriptionService(
+          store: InMemorySubscriptionStore(
+            products: <Product>[
+              Product.fromTrusted(
+                id: 'plus-entitlement',
+                storeId: zuraffaPlusProductId,
+                title: 'Zuraffa Plus',
+                description: 'VIP membership',
+                priceMicros: 9990000,
                 currency: 'USD',
+                period: 'P1M',
               ),
             ],
           ),
         ),
-      ),
-      subscriptions: SubscriptionService(
-        store: InMemorySubscriptionStore(
-          products: <Product>[
-            Product.fromTrusted(
-              id: 'plus-entitlement',
-              storeId: zuraffaPlusProductId,
-              title: 'Zuraffa Plus',
-              description: 'VIP membership',
-              priceMicros: 9990000,
-              currency: 'USD',
-              period: 'P1M',
-            ),
-          ],
-        ),
-      ),
-      userId: userId,
-    ),
-  );
+        userId: userId,
+      );
 
   /// The store credit each demo gift card is worth, in minor units.
   static const Map<String, int> defaultGiftCardValues = <String, int>{
@@ -114,7 +110,10 @@ final class MonetizationService {
       <String, GiftCardRedemption>{};
 
   /// Total store credit granted so far, in minor units.
-  Result<int, AppFailure> balanceMinor(ZfaContext context) =>
+  ///
+  /// [context] is optional until this in-memory read observes cancellation or
+  /// telemetry; a caller may still pass its context.
+  Result<int, AppFailure> balanceMinor([ZfaContext? context]) =>
       Ok(_credited.values.fold(0, (sum, value) => sum + value));
 
   /// Buys [productId] as a gift card and credits it once.
@@ -183,10 +182,13 @@ final class MonetizationService {
 
   /// The redemption this instance already granted for [idempotencyKey], or
   /// null: what a resumed grant restores into its receipt.
+  ///
+  /// [context] is optional until this in-memory read observes cancellation or
+  /// telemetry; a caller may still pass its context.
   Result<GiftCardRedemption?, AppFailure> redemptionFor(
-    String idempotencyKey,
-    ZfaContext context,
-  ) => Ok(_redeemedByKey[idempotencyKey]);
+    String idempotencyKey, [
+    ZfaContext? context,
+  ]) => Ok(_redeemedByKey[idempotencyKey]);
 
   /// Buys (or restores) the Zuraffa Plus membership.
   Future<Result<void, AppFailure>> subscribeZuraffaPlus(

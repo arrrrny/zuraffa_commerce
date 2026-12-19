@@ -113,9 +113,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   bool _plusActive = false;
   GiftCardRedemption? _lastGiftCard;
   final ZfaContext _ctx = ZfaContext.root();
-  late final MonetizationService _monetization = MonetizationService.demo(
-    context: _ctx,
-  ).valueOrNull!;
+  late final MonetizationService _monetization = MonetizationService.demo();
   late final CheckoutFlow _checkoutFlow = CheckoutFlow(
     journal: CheckoutJournal(
       journal: ZfaWalJournal(InMemoryJournalStorage()),
@@ -235,7 +233,9 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   @override
   void dispose() {
     _probe.dispose();
-    _profiles.dispose(_ctx);
+    // Only the instance this shell created is ours to close; an injected
+    // service stays owned by its caller.
+    if (widget.profiles == null) _profiles.dispose(_ctx);
     super.dispose();
   }
 
@@ -379,6 +379,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
         ),
         threeDs: _DialogThreeDsChallenge(context),
         monetization: _monetization,
+        context: _ctx,
       );
       if (!mounted) return;
       switch (result) {

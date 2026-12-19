@@ -16,5 +16,6 @@ Future<void> pumpExampleApp(WidgetTester tester) async {
     );
     await tester.pump();
   }
+  expect(find.byType(CommerceTabShell), findsOneWidget);
   await tester.pumpAndSettle();
 }

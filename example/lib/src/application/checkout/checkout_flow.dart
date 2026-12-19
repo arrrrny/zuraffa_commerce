@@ -124,13 +124,22 @@ final class CheckoutFlow {
   final DateTime Function() now;
 
   /// Runs (or resumes) the checkout described by [request].
+  ///
+  /// [context] is the caller's context: its trace id, deadline and
+  /// cancellation reach every service this flow calls.
   Future<Result<CheckoutReceipt, AppFailure>> run(
     CheckoutRequest request, {
     required ThreeDsChallengePort threeDs,
     required MonetizationService monetization,
+    required ZfaContext context,
   }) async {
     try {
-      return await _run(request, threeDs: threeDs, monetization: monetization);
+      return await _run(
+        request,
+        threeDs: threeDs,
+        monetization: monetization,
+        context: context,
+      );
     } on AppFailure catch (failure) {
       return Err(failure);
     } on Object catch (error, stackTrace) {
@@ -142,6 +151,7 @@ final class CheckoutFlow {
     CheckoutRequest request, {
     required ThreeDsChallengePort threeDs,
     required MonetizationService monetization,
+    required ZfaContext context,
   }) async {
     final state = _RunState(request);
     var resumed = 0;
@@ -161,11 +171,18 @@ final class CheckoutFlow {
       final step = _stepOf(record.intentName);
       if (step == null) continue;
       if (record.status == ZfaWalStatus.committed) {
-        state.apply(record, monetization: monetization);
+        state.apply(record, monetization: monetization, context: context);
         state.done.add(step);
         continue;
       }
-      final result = await _execute(record, step, state, threeDs, monetization);
+      final result = await _execute(
+        record,
+        step,
+        state,
+        threeDs,
+        monetization,
+        context,
+      );
       switch (result) {
         case Err(:final failure):
           return Err(failure);
@@ -181,7 +198,14 @@ final class CheckoutFlow {
         step.intentName,
         state.payloadFor(step),
       );
-      final result = await _execute(record, step, state, threeDs, monetization);
+      final result = await _execute(
+        record,
+        step,
+        state,
+        threeDs,
+        monetization,
+        context,
+      );
       switch (result) {
         case Err(:final failure):
           return Err(failure);
@@ -237,18 +261,19 @@ final class CheckoutFlow {
     _RunState state,
     ThreeDsChallengePort threeDs,
     MonetizationService monetization,
+    ZfaContext context,
   ) async {
     if (journal.completed.contains(record.recordId)) {
       // The side effect landed before the crash: commit the marker only.
       await journal.commit(record);
-      state.apply(record, monetization: monetization);
+      state.apply(record, monetization: monetization, context: context);
       state.done.add(step);
       return const Ok<void, AppFailure>(null);
     }
     final result = switch (step) {
       CheckoutStep.reserve => _reserve(state),
       CheckoutStep.payment => _pay(record, state, threeDs),
-      CheckoutStep.grant => _grant(record, state, monetization),
+      CheckoutStep.grant => _grant(record, state, monetization, context),
     };
     switch (await result) {
       case Err(:final failure):
@@ -256,7 +281,7 @@ final class CheckoutFlow {
       case Ok():
         journal.completed.add(record.recordId);
         await journal.commit(record);
-        state.apply(record, monetization: monetization);
+        state.apply(record, monetization: monetization, context: context);
         state.done.add(step);
         return const Ok<void, AppFailure>(null);
     }
@@ -299,6 +324,7 @@ final class CheckoutFlow {
     ZfaWalRecord record,
     _RunState state,
     MonetizationService monetization,
+    ZfaContext context,
   ) async {
     final giftCardProductId =
         record.wirePayload['giftCardProductId'] as String?;
@@ -308,7 +334,7 @@ final class CheckoutFlow {
         // The WAL record is the idempotency key: a retried grant step
         // redeems the same card instead of buying it again.
         idempotencyKey: record.recordId,
-        context: ZfaContext.root(),
+        context: context,
       );
       switch (redeemed) {
         case Err(:final failure):
@@ -318,7 +344,7 @@ final class CheckoutFlow {
       }
     }
     if (record.wirePayload['applyVipPromo'] == true) {
-      final gate = await monetization.requireZuraffaPlus(ZfaContext.root());
+      final gate = await monetization.requireZuraffaPlus(context);
       switch (gate) {
         case Err(:final failure):
           return Err(failure);
@@ -392,7 +418,11 @@ final class _RunState {
   };
 
   /// Restores the state a committed [record] recorded.
-  void apply(ZfaWalRecord record, {MonetizationService? monetization}) {
+  void apply(
+    ZfaWalRecord record, {
+    MonetizationService? monetization,
+    required ZfaContext context,
+  }) {
     switch (record.intentName) {
       case 'checkout.payment':
         final ref = record.wirePayload['paymentRef'];
@@ -407,7 +437,7 @@ final class _RunState {
         if (record.wirePayload['applyVipPromo'] == true) vipUnlocked = true;
         if (record.wirePayload['giftCardProductId'] is String) {
           giftCard = monetization
-              ?.redemptionFor(record.recordId, ZfaContext.root())
+              ?.redemptionFor(record.recordId, context)
               .valueOrNull;
         }
     }

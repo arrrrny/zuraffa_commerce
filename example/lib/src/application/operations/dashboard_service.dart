@@ -32,7 +32,10 @@ final class DashboardService {
   int _next = 0;
 
   /// Captures the current state of every summarized service.
-  Result<DashboardSnapshot, AppFailure> snapshot(ZfaContext context) => Ok(
+  ///
+  /// [context] is optional until this in-memory summary observes cancellation
+  /// or telemetry; a caller may still pass its context.
+  Result<DashboardSnapshot, AppFailure> snapshot([ZfaContext? context]) => Ok(
     DashboardSnapshot.fromTrusted(
       snapshotId: 'snap-${_next++}',
       capturedAt: _clock(),
@@ -48,8 +51,11 @@ final class DashboardService {
   );
 
   /// Flips [flag] through the flag service and reports its new value.
+  ///
+  /// [context] is optional until this in-memory write observes cancellation or
+  /// telemetry; a caller may still pass its context.
   Future<Result<bool, AppFailure>> toggleFlag(
-    String flag,
-    ZfaContext context,
-  ) => setFlag(flag, !flagEnabled(flag));
+    String flag, [
+    ZfaContext? context,
+  ]) => setFlag(flag, !flagEnabled(flag));
 }

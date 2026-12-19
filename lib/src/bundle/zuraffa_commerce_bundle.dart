@@ -109,12 +109,16 @@ final class ZuraffaCommerceBundle extends ZfaModule {
     );
   }
 
-  /// The mock-first session store root: a temp subdirectory, so a demo run
-  /// never writes into the caller's working tree.
-  static Directory get _defaultSessionStoreDir => Directory(
-    '${Directory.systemTemp.path}${Platform.pathSeparator}'
-    'zuraffa_commerce_sessions',
-  );
+  /// The mock-first session store root: a fresh temp directory per process,
+  /// so a demo run never writes into the caller's working tree and two
+  /// processes never share one plaintext session store.
+  ///
+  /// [Directory.createTemp] creates it owner-only (0700) on POSIX hosts.
+  /// Lazily created: a caller that injects its own [SessionModule] or
+  /// [sessionStoreDir] never touches it. Pass [sessionStoreDir] to keep
+  /// sessions across restarts.
+  static final Directory _defaultSessionStoreDir = Directory.systemTemp
+      .createTempSync('zuraffa_commerce_sessions_');
 
   ZuraffaCommerceBundle._({
     required this.config,
@@ -149,9 +153,8 @@ final class ZuraffaCommerceBundle extends ZfaModule {
     // bootstrap must not look for them as separately registered modules. A
     // child's dependency on a sibling is an internal ordering edge.
     final childIds = <String>{for (final child in _children) child.id};
-    return <String>{
-      for (final child in _children) ...child.dependsOn,
-    }..removeAll(childIds);
+    return <String>{for (final child in _children) ...child.dependsOn}
+      ..removeAll(childIds);
   }
 
   @override

@@ -100,9 +100,9 @@ void main() {
       profiles: profiles,
     );
 
-    final denied = gateway.authorizeAdmin();
+    final denied = gateway.authorizeAdmin(ctx);
     profiles.switchTo('admin', ctx);
-    final allowed = gateway.authorizeAdmin();
+    final allowed = gateway.authorizeAdmin(ctx);
 
     expect(denied.errorOrNull, isA<AppFailure>());
     expect(allowed.errorOrNull, isNull);
