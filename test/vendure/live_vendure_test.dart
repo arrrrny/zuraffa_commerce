@@ -10,15 +10,19 @@ void main() {
       ? 'set VENDURE_ENDPOINT and VENDURE_API_KEY to run the live Vendure checks'
       : null;
 
-  /// Retries the origin's transient 502s (the site's proxy flaps). Anything
-  /// else is returned as-is, so a real failure still fails the test.
+  /// Retries the origin's transient gateway errors (502/503/530, the site's
+  /// proxy flaps). Anything else is returned as-is, so a real failure still
+  /// fails the test.
   Future<Result<T, AppFailure>> retryOnFlake<T>(
     Future<Result<T, AppFailure>> Function() send,
   ) async {
     for (var attempt = 0; attempt < 3; attempt++) {
       final result = await send();
       final failure = result.errorOrNull;
-      if (failure is NetworkFailure && failure.statusCode == 502) continue;
+      if (failure is NetworkFailure &&
+          const <int?>{502, 503, 530}.contains(failure.statusCode)) {
+        continue;
+      }
       return result;
     }
     return send();
@@ -306,4 +310,73 @@ void main() {
       expect(result.valueOrNull?.data?['search'], isA<Map<String, Object?>>());
     }, skip: skip);
   });
+
+  test('the public Shop API answers without any auth', () async {
+    final transport = HttpGraphqlTransport(endpoint: Uri.parse(endpoint!));
+
+    final result = await retryOnFlake(
+      () => transport.send(
+        const GraphqlRequest(
+          document: '{ products(options: { take: 3 }) { totalItems items { name slug } } }',
+        ),
+        context: ZfaContext.root(),
+      ),
+    );
+    await transport.close();
+
+    expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+    final products =
+        result.valueOrNull?.data?['products'] as Map<String, Object?>?;
+    expect(products?['totalItems'], isA<int>());
+    expect(products?['items'], isA<List<Object?>>());
+  }, skip: skip);
+
+  test('an admin login token authenticates the Shop API', () async {
+    final username = Platform.environment['VENDURE_ADMIN_USERNAME'];
+    final password = Platform.environment['VENDURE_ADMIN_PASSWORD'];
+    if (username == null || password == null) {
+      markTestSkipped(
+        'set VENDURE_ADMIN_USERNAME and VENDURE_ADMIN_PASSWORD to run the admin login check',
+      );
+      return;
+    }
+
+    final admin = HttpGraphqlTransport(
+      endpoint: Uri.parse(endpoint!).replace(path: '/admin-api'),
+    );
+    final login = await retryOnFlake(
+      () => admin.send(
+        GraphqlRequest(
+          document: r'mutation($u: String!, $p: String!) { login(username: $u, password: $p) { __typename ... on CurrentUser { identifier } ... on ErrorResult { errorCode } } }',
+          variables: <String, Object?>{'u': username, 'p': password},
+        ),
+        context: ZfaContext.root(),
+      ),
+    );
+    await admin.close();
+    expect(login.errorOrNull, isNull, reason: '${login.errorOrNull}');
+    final token = login.valueOrNull?.headers.entries
+        .where((entry) => entry.key.toLowerCase() == 'vendure-auth-token')
+        .map((entry) => entry.value)
+        .firstOrNull;
+    expect(
+      token,
+      isNotNull,
+      reason: 'login returned no vendure-auth-token header',
+    );
+
+    final shop = HttpGraphqlTransport(
+      endpoint: Uri.parse(endpoint),
+      defaultHeaders: <String, String>{'authorization': 'Bearer $token'},
+    );
+    final result = await retryOnFlake(
+      () => shop.send(
+        const GraphqlRequest(document: '{ activeCustomer { id } }'),
+        context: ZfaContext.root(),
+      ),
+    );
+    await shop.close();
+
+    expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+  }, skip: skip);
 }
