@@ -1,0 +1,3 @@
+{"gate":"dry-run","command":"dart pub publish --dry-run","exitCode":0,"outcome":"green","reason":""}
+{"gate":"publish-check","command":"zci publish-check --package \"zuraffa_commerce@$(sed -n 's/^version: //p' pubspec.yaml)\"","exitCode":0,"outcome":"green","reason":""}
+{"gate":"manifest-check","command":"zci manifest-check --profile app","exitCode":0,"outcome":"green","reason":""}

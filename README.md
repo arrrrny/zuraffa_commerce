@@ -45,6 +45,22 @@ cd example && flutter run -d macos
 
 ## Development
 
+### Vendure integration tests
+
+`test/vendure/` covers the exported `zuraffa_graphql`/`zuraffa_vendure` surfaces against a local fake Shop API (an `HttpServer` that records requests and plays scripted GraphQL replies):
+
+```bash
+# offline: transport wire contract, headers, session, facade, resilience
+flutter test test/vendure/
+
+# live: needs the shop endpoint and an API key; skips without them
+VENDURE_ENDPOINT=https://your-vendure.example/shop-api \
+VENDURE_API_KEY=<key> \
+flutter test test/vendure/live_vendure_test.dart
+```
+
+Known gaps are tracked as repository issues.
+
 - Local fleet resolution lives in a git-ignored `pubspec_overrides.yaml` (see `docs/fleet-misfires.md`); the published manifest carries hosted constraints only.
 - Gates: `flutter test`, `dart analyze --fatal-infos`, `zci manifest-check`, `zfa doctor` / `zfa proof check`, `api_summary --check`; CI uses the SHA-pinned reusable workflows in `.github/workflows/`.
 - Spec-driven work: `specs/` (spec, plan, tasks and TDD evidence per feature), `docs/fleet-misfires.md` (upstream fixes and temporary workarounds), `IMPLEMENTATION_PLAN.md` (the seven-phase roadmap).
