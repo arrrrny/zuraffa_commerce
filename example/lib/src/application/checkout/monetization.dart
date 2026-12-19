@@ -42,10 +42,8 @@ final class MonetizationService {
     required this.purchases,
     required this.subscriptions,
     required this.userId,
-    ZfaContext? context,
     Map<String, int> giftCardValues = defaultGiftCardValues,
-  }) : _context = context ?? ZfaContext.root(traceId: 'monetization'),
-       _giftCardValues = Map<String, int>.of(giftCardValues);
+  }) : _giftCardValues = Map<String, int>.of(giftCardValues);
 
   /// The store id of the Zuraffa Plus membership.
   static const String zuraffaPlusProductId = 'zuraffa.plus.monthly';
@@ -56,40 +54,44 @@ final class MonetizationService {
   /// The mock-first composition the example app runs: the purchase and
   /// subscription packages' scriptable stores, so every flow is offline and
   /// deterministic. A device swaps the stores, not this API.
-  static MonetizationService demo({String userId = 'cust-1'}) =>
-      MonetizationService(
-        purchases: PurchaseService(
-          port: StoreApiPurchasePort(
-            store: MockPurchaseStore(
-              catalog: const <StoreProduct>[
-                StoreProduct(
-                  id: giftCardProductId,
-                  title: 'Gift card \$25',
-                  description: 'Store credit',
-                  priceMicros: 2500000,
-                  currency: 'USD',
-                ),
-              ],
-            ),
-          ),
-        ),
-        subscriptions: SubscriptionService(
-          store: InMemorySubscriptionStore(
-            products: <Product>[
-              Product.fromTrusted(
-                id: 'plus-entitlement',
-                storeId: zuraffaPlusProductId,
-                title: 'Zuraffa Plus',
-                description: 'VIP membership',
-                priceMicros: 9990000,
+  static Result<MonetizationService, AppFailure> demo({
+    String userId = 'cust-1',
+    required ZfaContext context,
+  }) => Ok(
+    MonetizationService(
+      purchases: PurchaseService(
+        port: StoreApiPurchasePort(
+          store: MockPurchaseStore(
+            catalog: const <StoreProduct>[
+              StoreProduct(
+                id: giftCardProductId,
+                title: 'Gift card \$25',
+                description: 'Store credit',
+                priceMicros: 2500000,
                 currency: 'USD',
-                period: 'P1M',
               ),
             ],
           ),
         ),
-        userId: userId,
-      );
+      ),
+      subscriptions: SubscriptionService(
+        store: InMemorySubscriptionStore(
+          products: <Product>[
+            Product.fromTrusted(
+              id: 'plus-entitlement',
+              storeId: zuraffaPlusProductId,
+              title: 'Zuraffa Plus',
+              description: 'VIP membership',
+              priceMicros: 9990000,
+              currency: 'USD',
+              period: 'P1M',
+            ),
+          ],
+        ),
+      ),
+      userId: userId,
+    ),
+  );
 
   /// The store credit each demo gift card is worth, in minor units.
   static const Map<String, int> defaultGiftCardValues = <String, int>{
@@ -100,7 +102,6 @@ final class MonetizationService {
   final PurchaseService purchases;
   final SubscriptionService subscriptions;
   final String userId;
-  final ZfaContext _context;
   final Map<String, int> _giftCardValues;
 
   /// The credit ledger, keyed by store transaction: the idempotency record
@@ -113,7 +114,8 @@ final class MonetizationService {
       <String, GiftCardRedemption>{};
 
   /// Total store credit granted so far, in minor units.
-  int get balanceMinor => _credited.values.fold(0, (sum, value) => sum + value);
+  Result<int, AppFailure> balanceMinor(ZfaContext context) =>
+      Ok(_credited.values.fold(0, (sum, value) => sum + value));
 
   /// Buys [productId] as a gift card and credits it once.
   ///
@@ -123,6 +125,7 @@ final class MonetizationService {
   Future<Result<GiftCardRedemption, AppFailure>> redeemGiftCard(
     String productId, {
     String? idempotencyKey,
+    required ZfaContext context,
   }) async {
     final previous = idempotencyKey == null
         ? null
@@ -138,7 +141,7 @@ final class MonetizationService {
     }
     final purchased = await purchases.purchase(
       PurchaseIntent(productId: productId, appAccountId: userId),
-      _context,
+      context,
     );
     switch (purchased) {
       case Err(:final failure):
@@ -155,7 +158,7 @@ final class MonetizationService {
             ),
           );
         }
-        await purchases.finish(value.transactionId, _context);
+        await purchases.finish(value.transactionId, context);
         final previous = _credited[value.transactionId];
         if (previous != null) {
           return Ok(
@@ -180,23 +183,27 @@ final class MonetizationService {
 
   /// The redemption this instance already granted for [idempotencyKey], or
   /// null: what a resumed grant restores into its receipt.
-  GiftCardRedemption? redemptionFor(String idempotencyKey) =>
-      _redeemedByKey[idempotencyKey];
+  Result<GiftCardRedemption?, AppFailure> redemptionFor(
+    String idempotencyKey,
+    ZfaContext context,
+  ) => Ok(_redeemedByKey[idempotencyKey]);
 
   /// Buys (or restores) the Zuraffa Plus membership.
-  Future<Result<void, AppFailure>> subscribeZuraffaPlus() async {
+  Future<Result<void, AppFailure>> subscribeZuraffaPlus(
+    ZfaContext context,
+  ) async {
     final purchased = await subscriptions.purchase(
       PurchaseRequest(
         productId: zuraffaPlusProductId,
         appAccountUserId: userId,
       ),
-      _context,
+      context,
     );
     switch (purchased) {
       case Err(:final failure):
         return Err(failure);
       case Ok(:final value):
-        await subscriptions.finishPurchase(value, _context);
+        await subscriptions.finishPurchase(value, context);
         return const Ok<void, AppFailure>(null);
     }
   }
@@ -205,20 +212,22 @@ final class MonetizationService {
   ///
   /// The policy gate reads this answer, so a failing entitlement lookup is
   /// never mistaken for a missing membership.
-  Future<Result<bool, AppFailure>> plusStatus() =>
-      subscriptions.hasEntitlement(userId, zuraffaPlusProductId, _context);
+  Future<Result<bool, AppFailure>> plusStatus(ZfaContext context) =>
+      subscriptions.hasEntitlement(userId, zuraffaPlusProductId, context);
 
   /// Whether [userId] currently holds Zuraffa Plus, folded for display: a
   /// store failure reads as not active. Where the answer decides something
   /// (the VIP gate), use [plusStatus] instead.
-  Future<bool> hasZuraffaPlus() async =>
-      (await plusStatus()).valueOrNull ?? false;
+  Future<Result<bool, AppFailure>> hasZuraffaPlus(ZfaContext context) async =>
+      Ok((await plusStatus(context)).valueOrNull ?? false);
 
   /// The VIP policy gate: `Ok` when the promo is unlocked, the store's failure
   /// when the membership could not be read, and a typed `policyDenied` only
   /// when the membership is definitively missing.
-  Future<Result<void, AppFailure>> requireZuraffaPlus() async {
-    switch (await plusStatus()) {
+  Future<Result<void, AppFailure>> requireZuraffaPlus(
+    ZfaContext context,
+  ) async {
+    switch (await plusStatus(context)) {
       case Err(:final failure):
         return Err(failure);
       case Ok(value: true):

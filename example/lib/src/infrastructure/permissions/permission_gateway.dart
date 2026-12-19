@@ -46,7 +46,7 @@ final class PermissionGateway {
   /// An active tenant with no registered profile is a typed failure, never a
   /// bare `StateError` from a force-unwrap.
   Result<void, AppFailure> authorizeAdmin() {
-    final active = profiles.active;
+    final active = profiles.active(ZfaContext.root()).valueOrNull;
     if (active == null) {
       return Err(
         AppFailure.notFound(

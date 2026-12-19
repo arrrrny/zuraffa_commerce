@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/agent/copywriter_service.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
 void main() {
+  final ctx = ZfaContext.root();
   StoreProduct product(String sku, String title) => StoreProduct.fromTrusted(
     sellerId: 'merchant-1',
     sku: sku,
@@ -21,7 +23,7 @@ void main() {
         final telemetry = Telemetry();
         final copywriter = CopywriterService(telemetry: telemetry);
 
-        await copywriter.draft(products: [product('s1', 'Trail Runner')]);
+        await copywriter.draft(products: [product('s1', 'Trail Runner')], context: ctx);
 
         final span = telemetry.spans.single;
         expect(span.name, 'agent.copywriter.draft');
@@ -34,7 +36,7 @@ void main() {
       final telemetry = Telemetry();
       final copywriter = CopywriterService(telemetry: telemetry);
 
-      await copywriter.draft(products: const <StoreProduct>[]);
+      await copywriter.draft(products: const <StoreProduct>[], context: ctx);
 
       expect(telemetry.spans.single.status, 'error');
     });

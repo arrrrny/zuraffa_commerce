@@ -104,7 +104,10 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   bool _vipUnlocked = false;
   bool _plusActive = false;
   GiftCardRedemption? _lastGiftCard;
-  late final MonetizationService _monetization = MonetizationService.demo();
+  final ZfaContext _ctx = ZfaContext.root();
+  late final MonetizationService _monetization = MonetizationService.demo(
+    context: _ctx,
+  ).valueOrNull!;
   late final CheckoutFlow _checkoutFlow = CheckoutFlow(
     journal: CheckoutJournal(
       journal: ZfaWalJournal(InMemoryJournalStorage()),
@@ -193,7 +196,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   void initState() {
     super.initState();
     _probe = ZfaXray()..attach(routeStack: _routes, tree: _tree, store: _store);
-    _snapshot = _dashboard.snapshot();
+    _snapshot = _dashboard.snapshot(_ctx).valueOrNull;
     _seedInspector();
     _refreshPlus();
   }
@@ -220,7 +223,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   @override
   void dispose() {
     _probe.dispose();
-    _profiles.dispose();
+    _profiles.dispose(_ctx);
     super.dispose();
   }
 
@@ -401,7 +404,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   }
 
   Future<void> _refreshPlus() async {
-    final status = await _monetization.plusStatus();
+    final status = await _monetization.plusStatus(_ctx);
     if (!mounted) return;
     // A store failure keeps the last known membership instead of downgrading
     // a paying member to "not subscribed".
@@ -550,8 +553,10 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
               title: Text(flag.key),
               value: flag.value,
               onChanged: (enabled) async {
-                await _dashboard.toggleFlag(flag.key);
-                setState(() => _snapshot = _dashboard.snapshot());
+                await _dashboard.toggleFlag(flag.key, _ctx);
+                setState(
+                  () => _snapshot = _dashboard.snapshot(_ctx).valueOrNull,
+                );
               },
             ),
           FutureBuilder<Result<List<String>, AppFailure>>(
@@ -723,7 +728,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     }
     if (_index == 4) {
       final market = ZfaMarketScope.maybeOf(context);
-      final session = _session.current;
+      final session = _session.current(_ctx).valueOrNull;
       return ListView(
         children: <Widget>[
           ListTile(
@@ -734,10 +739,11 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
             subtitle: Text('Tenant: ${_tenants.activeTenantId}'),
             trailing: FilledButton(
               onPressed: () async {
-                if (_session.current == null) {
+                if (_session.current(_ctx).valueOrNull == null) {
                   final signed = await _session.signIn(
                     customerId: 'cust-1',
                     restoreToken: 'demo',
+                    context: _ctx,
                   );
                   if (!mounted) return;
                   final failure = signed.errorOrNull;
@@ -746,7 +752,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                         .showSnackBar(SnackBar(content: Text(failure.message)));
                   }
                 } else {
-                  await _session.signOut();
+                  await _session.signOut(_ctx);
                 }
                 setState(() {});
               },
@@ -763,7 +769,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                     label: Text(tenant == 'admin' ? 'Store Admin' : 'Shopper'),
                     selected: _tenants.activeTenantId == tenant,
                     onSelected: (_) {
-                      final result = _profiles.switchTo(tenant);
+                      final result = _profiles.switchTo(tenant, _ctx);
                       final failure = result.errorOrNull;
                       if (failure != null) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -798,11 +804,12 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
           ListTile(
             leading: const Icon(Icons.card_giftcard),
             title: const Text('Gift card'),
-            subtitle: Text('Balance ${_monetization.balanceMinor} minor units'),
+            subtitle: Text('Balance ${_monetization.balanceMinor(_ctx).valueOrNull ?? 0} minor units'),
             trailing: FilledButton(
               onPressed: () async {
                 final redeemed = await _monetization.redeemGiftCard(
                   MonetizationService.giftCardProductId,
+                  context: _ctx,
                 );
                 if (!mounted) return;
                 final failure = redeemed.errorOrNull;
@@ -831,7 +838,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
               onPressed: _plusActive
                   ? null
                   : () async {
-                      await _monetization.subscribeZuraffaPlus();
+                      await _monetization.subscribeZuraffaPlus(_ctx);
                       await _refreshPlus();
                     },
               child: Text(_plusActive ? 'Member' : 'Subscribe'),
@@ -883,7 +890,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       selectedIndex: _index,
       onDestinationSelected: (index) => setState(() {
         _index = index;
-        if (_index == 3) _snapshot = _dashboard.snapshot();
+        if (_index == 3) _snapshot = _dashboard.snapshot(_ctx).valueOrNull;
         _probe.attach(routeStack: _routes, tree: _tree, store: _store);
       }),
       destinations: <Widget>[

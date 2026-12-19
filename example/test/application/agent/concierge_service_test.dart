@@ -6,6 +6,7 @@ import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
 void main() {
+  final ctx = ZfaContext.root();
   late InMemoryZfaStore<ToolCall> calls;
 
   setUp(() {
@@ -45,6 +46,7 @@ void main() {
         catalog: [product('s1', 'Trail Shoe')],
         query: 'trail',
         maxPriceMinor: 14000,
+        context: ctx,
       );
 
       expect(telemetry.spans.single.name, 'agent.concierge.search');
@@ -58,6 +60,7 @@ void main() {
         catalog: const <StoreProduct>[],
         query: 'trail',
         maxPriceMinor: -1,
+        context: ctx,
       );
 
       expect(telemetry.spans.single.status, 'error');
@@ -66,7 +69,7 @@ void main() {
     test('U44 a proposal emits a span with its status', () async {
       final telemetry = Telemetry();
 
-      await concierge(telemetry).proposeAdd(product('s1', 'Trail Shoe'));
+      await concierge(telemetry).proposeAdd(product('s1', 'Trail Shoe'), ZfaContext.root());
 
       expect(telemetry.spans.single.name, 'agent.concierge.propose_add');
       expect(telemetry.spans.single.status, 'ok');

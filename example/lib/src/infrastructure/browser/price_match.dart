@@ -7,7 +7,10 @@ final class PriceMatchService {
   final CommerceBrowserAgentPort agent;
 
   /// The competitor's price for [productUrl], or a typed failure.
-  Future<Result<ZfaMoney, AppFailure>> competitorPrice(Uri productUrl) async {
+  Future<Result<ZfaMoney, AppFailure>> competitorPrice(
+    Uri productUrl,
+    ZfaContext context,
+  ) async {
     final result = await agent.checkCompetitorPrice(productUrl);
     switch (result) {
       case Err(:final failure):

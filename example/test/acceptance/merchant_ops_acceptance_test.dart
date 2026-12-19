@@ -15,6 +15,7 @@ final class _GrantedDialogs implements PermissionRequestPort {
 }
 
 void main() {
+  final ctx = ZfaContext.root();
   ZfaStore rootStore() => registryStore([CustomerSession.descriptor]);
 
   ProfileTenant tenant(String id) => ProfileTenant.fromTrusted(
@@ -61,7 +62,9 @@ void main() {
         profiles: [tenant('shopper'), tenant('admin')],
       );
       final events = <String>[];
-      final sub = profiles.changes.listen((t) => events.add(t.tenantId));
+      final sub = profiles
+          .changes(ctx)
+          .listen((event) => events.add(event.valueOrNull!.tenantId));
       await sessionsOn(profiles.tenants.scopeFor('admin')).upsert(
         CustomerSession.fromTrusted(
           customerSessionId: 'admin-state',
@@ -70,9 +73,9 @@ void main() {
         ),
       );
 
-      profiles.switchTo('admin');
-      profiles.switchTo('shopper');
-      profiles.switchTo('admin');
+      profiles.switchTo('admin', ctx);
+      profiles.switchTo('shopper', ctx);
+      profiles.switchTo('admin', ctx);
       await Future<void>.delayed(Duration.zero);
 
       expect(events, ['admin', 'shopper', 'admin']);
@@ -98,7 +101,7 @@ void main() {
     );
 
     final denied = gateway.authorizeAdmin();
-    profiles.switchTo('admin');
+    profiles.switchTo('admin', ctx);
     final allowed = gateway.authorizeAdmin();
 
     expect(denied.errorOrNull, isA<AppFailure>());
@@ -119,7 +122,7 @@ void main() {
       clock: () => DateTime.utc(2026, 12, 18),
     );
 
-    final snapshot = dashboard.snapshot();
+    final snapshot = dashboard.snapshot(ctx).valueOrNull!;
 
     expect(snapshot.connectivity, 'offline');
     expect(snapshot.circuitBreakerState, 'open');
@@ -143,7 +146,7 @@ void main() {
       clock: () => DateTime.utc(2026, 12, 18),
     );
 
-    final snapshot = dashboard.snapshot();
+    final snapshot = dashboard.snapshot(ctx).valueOrNull!;
 
     expect(pending, 1);
     expect(snapshot.walPending, pending);

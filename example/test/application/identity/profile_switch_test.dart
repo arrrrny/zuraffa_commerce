@@ -5,6 +5,7 @@ import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/storage/tenant_store.dart';
 
 void main() {
+  final ctx = ZfaContext.root();
   ZfaStore rootStore() =>
       ZfaStore(registry: ZfaTypeRegistry([CustomerSession.descriptor]));
 
@@ -24,9 +25,11 @@ void main() {
     test('U19 a switch emits exactly one change event', () async {
       final service = serviceOn(rootStore());
       final changes = <ProfileTenant>[];
-      final sub = service.changes.listen(changes.add);
+      final sub = service
+          .changes(ctx)
+          .listen((event) => changes.add(event.valueOrNull!));
 
-      service.switchTo('admin');
+      service.switchTo('admin', ctx);
       await Future<void>.delayed(Duration.zero);
 
       expect(changes.map((p) => p.tenantId), ['admin']);
@@ -36,17 +39,19 @@ void main() {
     test('U19b dispose closes the change stream', () async {
       final service = serviceOn(rootStore());
 
-      service.dispose();
+      service.dispose(ctx);
 
-      await expectLater(service.changes, emitsDone);
+      await expectLater(service.changes(ctx), emitsDone);
     });
 
     test('U20 switching to the active tenant emits nothing', () async {
       final service = serviceOn(rootStore());
       final changes = <ProfileTenant>[];
-      final sub = service.changes.listen(changes.add);
+      final sub = service
+          .changes(ctx)
+          .listen((event) => changes.add(event.valueOrNull!));
 
-      service.switchTo('shopper');
+      service.switchTo('shopper', ctx);
       await Future<void>.delayed(Duration.zero);
 
       expect(changes, isEmpty);
@@ -68,9 +73,9 @@ void main() {
         ),
       );
 
-      service.switchTo('admin');
-      service.switchTo('shopper');
-      service.switchTo('admin');
+      service.switchTo('admin', ctx);
+      service.switchTo('shopper', ctx);
+      service.switchTo('admin', ctx);
 
       expect(
         (await adminStore.read('admin-state')).valueOrNull?.customerSessionId,
@@ -81,7 +86,7 @@ void main() {
     test('U22 an unknown tenant id fails with a typed validation failure', () {
       final service = serviceOn(rootStore());
 
-      final result = service.switchTo('ghost');
+      final result = service.switchTo('ghost', ctx);
 
       expect(result.errorOrNull, isA<AppFailure>());
       expect(service.tenants.activeTenantId, 'shopper');

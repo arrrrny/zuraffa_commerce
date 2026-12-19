@@ -267,19 +267,19 @@ void main() {
       expect(second.order.orderId, 'order-co-1');
       expect(harness.orders, hasLength(1));
       expect(harness.purchasePort.purchaseIntents, hasLength(1));
-      expect(harness.monetization.balanceMinor, 2500);
+      expect(harness.monetization.balanceMinor(ZfaContext.root()).valueOrNull, 2500);
     });
 
     test('A14f a resumed grant keeps the receipt fields', () async {
       final harness = _Harness(failOnCommit: 3);
-      await harness.monetization.subscribeZuraffaPlus();
+      await harness.monetization.subscribeZuraffaPlus(ZfaContext.root());
       final first = await harness.flow.run(
         request(giftCard: 'giftcard.25.usd', vip: true),
         threeDs: ScriptedThreeDsChallenge(),
         monetization: harness.monetization,
       );
       expect(first.isErr, isTrue);
-      expect(harness.monetization.balanceMinor, 2500);
+      expect(harness.monetization.balanceMinor(ZfaContext.root()).valueOrNull, 2500);
 
       final second = (await harness.flow.run(
         request(giftCard: 'giftcard.25.usd', vip: true),
@@ -290,7 +290,7 @@ void main() {
       expect(second.giftCard?.creditedMinor, 2500);
       expect(second.giftCard?.replayed, isFalse);
       expect(second.vipUnlocked, isTrue);
-      expect(harness.monetization.balanceMinor, 2500);
+      expect(harness.monetization.balanceMinor(ZfaContext.root()).valueOrNull, 2500);
     });
 
     test('A14c a declined 3DS restores the cart and stays resumable', () async {
@@ -337,7 +337,7 @@ void main() {
       );
 
       expect(harness.purchasePort.purchaseIntents, hasLength(1));
-      expect(harness.monetization.balanceMinor, 2500);
+      expect(harness.monetization.balanceMinor(ZfaContext.root()).valueOrNull, 2500);
     });
 
     test('A14d a 3DS failure is answered typed', () async {
@@ -411,9 +411,9 @@ void main() {
         monetization: harness.monetization,
       );
       expect(first.errorOrNull?.code, 'vip_required');
-      expect(harness.monetization.balanceMinor, 2500);
+      expect(harness.monetization.balanceMinor(ZfaContext.root()).valueOrNull, 2500);
 
-      await harness.monetization.subscribeZuraffaPlus();
+      await harness.monetization.subscribeZuraffaPlus(ZfaContext.root());
       final second = (await harness.flow.run(
         request(giftCard: 'giftcard.25.usd', vip: true),
         threeDs: ScriptedThreeDsChallenge(),
@@ -422,7 +422,7 @@ void main() {
 
       expect(second.vipUnlocked, isTrue);
       expect(harness.purchasePort.purchaseIntents, hasLength(1));
-      expect(harness.monetization.balanceMinor, 2500);
+      expect(harness.monetization.balanceMinor(ZfaContext.root()).valueOrNull, 2500);
     });
 
     test('A16 a VIP promo needs the membership to unlock', () async {
@@ -436,7 +436,7 @@ void main() {
       expect(locked.errorOrNull?.code, 'vip_required');
       expect(harness.orders, isEmpty);
 
-      await harness.monetization.subscribeZuraffaPlus();
+      await harness.monetization.subscribeZuraffaPlus(ZfaContext.root());
       final unlocked = (await harness.flow.run(
         request(vip: true),
         threeDs: ScriptedThreeDsChallenge(),

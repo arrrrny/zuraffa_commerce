@@ -308,6 +308,7 @@ final class CheckoutFlow {
         // The WAL record is the idempotency key: a retried grant step
         // redeems the same card instead of buying it again.
         idempotencyKey: record.recordId,
+        context: ZfaContext.root(),
       );
       switch (redeemed) {
         case Err(:final failure):
@@ -317,7 +318,7 @@ final class CheckoutFlow {
       }
     }
     if (record.wirePayload['applyVipPromo'] == true) {
-      final gate = await monetization.requireZuraffaPlus();
+      final gate = await monetization.requireZuraffaPlus(ZfaContext.root());
       switch (gate) {
         case Err(:final failure):
           return Err(failure);
@@ -405,7 +406,9 @@ final class _RunState {
         // record id (the grant step's idempotency key).
         if (record.wirePayload['applyVipPromo'] == true) vipUnlocked = true;
         if (record.wirePayload['giftCardProductId'] is String) {
-          giftCard = monetization?.redemptionFor(record.recordId);
+          giftCard = monetization
+              ?.redemptionFor(record.recordId, ZfaContext.root())
+              .valueOrNull;
         }
     }
   }

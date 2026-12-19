@@ -15,6 +15,7 @@ import 'package:zuraffa_commerce/plugins.dart'
 import 'package:zuraffa_commerce_example/src/application/checkout/monetization.dart';
 
 void main() {
+  final ctx = ZfaContext.root();
   const giftCardOutcome = PurchaseOutcome(
     transactionId: 'tx-gift-1',
     productId: 'giftcard.25.usd',
@@ -54,18 +55,22 @@ void main() {
     test('A15 a gift card credits its value once', () async {
       final service = monetization();
 
-      final first = (await service.redeemGiftCard('giftcard.25.usd'))
-          .valueOrNull;
+      final first = (await service.redeemGiftCard(
+        'giftcard.25.usd',
+        context: ctx,
+      )).valueOrNull;
       expect(first?.creditedMinor, 2500);
       expect(first?.replayed, isFalse);
-      expect(service.balanceMinor, 2500);
+      expect(service.balanceMinor(ctx).valueOrNull, 2500);
 
-      final second = (await service.redeemGiftCard('giftcard.25.usd'))
-          .valueOrNull;
+      final second = (await service.redeemGiftCard(
+        'giftcard.25.usd',
+        context: ctx,
+      )).valueOrNull;
       expect(second?.entitlementId, first?.entitlementId);
       expect(second?.creditedMinor, 0);
       expect(second?.replayed, isTrue);
-      expect(service.balanceMinor, 2500);
+      expect(service.balanceMinor(ctx).valueOrNull, 2500);
     });
 
     test('A15b a cancelled purchase credits nothing', () async {
@@ -73,10 +78,13 @@ void main() {
         port: ScriptedPurchasePort(failure: PurchaseException.cancelled()),
       );
 
-      final result = await service.redeemGiftCard('giftcard.25.usd');
+      final result = await service.redeemGiftCard(
+        'giftcard.25.usd',
+        context: ctx,
+      );
 
       expect(result.isErr, isTrue);
-      expect(service.balanceMinor, 0);
+      expect(service.balanceMinor(ctx).valueOrNull, 0);
     });
 
     test('A15c a pending purchase does not credit', () async {
@@ -91,11 +99,14 @@ void main() {
         ),
       );
 
-      final result = await service.redeemGiftCard('giftcard.25.usd');
+      final result = await service.redeemGiftCard(
+        'giftcard.25.usd',
+        context: ctx,
+      );
 
       expect(result.isErr, isTrue);
       expect(result.errorOrNull?.code, 'gift_card_not_purchased');
-      expect(service.balanceMinor, 0);
+      expect(service.balanceMinor(ctx).valueOrNull, 0);
     });
   });
 
@@ -103,8 +114,8 @@ void main() {
     test('A16 the VIP promo is locked without a subscription', () async {
       final service = monetization();
 
-      expect(await service.hasZuraffaPlus(), isFalse);
-      final gate = await service.requireZuraffaPlus();
+      expect((await service.hasZuraffaPlus(ctx)).valueOrNull, isFalse);
+      final gate = await service.requireZuraffaPlus(ctx);
 
       expect(gate.isErr, isTrue);
       expect(gate.errorOrNull?.code, 'vip_required');
@@ -115,10 +126,10 @@ void main() {
         ..setNextError(SubscriptionException.storeUnavailable('down'));
       final service = monetization(store: store);
 
-      final result = await service.subscribeZuraffaPlus();
+      final result = await service.subscribeZuraffaPlus(ctx);
 
       expect(result.isErr, isTrue);
-      expect(await service.hasZuraffaPlus(), isFalse);
+      expect((await service.hasZuraffaPlus(ctx)).valueOrNull, isFalse);
     });
 
     test('A16d a lookup failure is not a membership denial', () async {
@@ -131,15 +142,15 @@ void main() {
           now: () => 1700000000000,
         ),
         userId: 'cust-1',
-        // A context already past its deadline: the entitlement lookup aborts
-        // instead of answering a membership.
-        context: ZfaContext.root(
-          traceId: 'test',
-          deadline: DateTime.now().subtract(const Duration(minutes: 1)),
-        ),
+      );
+      // A context already past its deadline: the entitlement lookup aborts
+      // instead of answering a membership.
+      final deadlineCtx = ZfaContext.root(
+        traceId: 'test',
+        deadline: DateTime.now().subtract(const Duration(minutes: 1)),
       );
 
-      final gate = await service.requireZuraffaPlus();
+      final gate = await service.requireZuraffaPlus(deadlineCtx);
 
       expect(gate.isErr, isTrue);
       expect(gate.errorOrNull?.code, isNot('vip_required'));
@@ -149,11 +160,11 @@ void main() {
     test('A16b subscribing unlocks the VIP promo', () async {
       final service = monetization();
 
-      final subscribed = await service.subscribeZuraffaPlus();
+      final subscribed = await service.subscribeZuraffaPlus(ctx);
       expect(subscribed.isOk, isTrue);
 
-      expect(await service.hasZuraffaPlus(), isTrue);
-      expect((await service.requireZuraffaPlus()).isOk, isTrue);
+      expect((await service.hasZuraffaPlus(ctx)).valueOrNull, isTrue);
+      expect((await service.requireZuraffaPlus(ctx)).isOk, isTrue);
     });
   });
 }
