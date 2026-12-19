@@ -121,5 +121,67 @@ void main() {
         expect(service.current, isNull);
       },
     );
+
+    test('U44 a thrown store failure during restore is typed', () async {
+      final service = ShopperSessionService(
+        sessions: _ThrowingReadAdapter(),
+        tenants: TenantStore(rootStore()),
+      );
+
+      final restored = await service.restore();
+
+      expect(restored.errorOrNull, isA<AppFailure>());
+    });
+
+    test('U44 sign-in and sign-out surface store failures', () async {
+      final service = ShopperSessionService(
+        sessions: _FailingWriteAdapter(),
+        tenants: TenantStore(rootStore()),
+      );
+
+      final signedIn = await service.signIn(
+        customerId: 'cust-1',
+        restoreToken: 'tok-1',
+      );
+      final signedOut = await service.signOut();
+
+      expect(signedIn.errorOrNull, isA<AppFailure>());
+      expect(signedOut.errorOrNull, isA<AppFailure>());
+    });
   });
+}
+
+final class _ThrowingReadAdapter implements ZfaStoreAdapter<CustomerSession> {
+  @override
+  ZorphyEntityDescriptor<CustomerSession> get descriptor =>
+      CustomerSession.descriptor;
+
+  @override
+  Future<Result<CustomerSession?, AppFailure>> read(Object key) async =>
+      throw AppFailure.storage(message: 'thrown');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final class _FailingWriteAdapter implements ZfaStoreAdapter<CustomerSession> {
+  @override
+  ZorphyEntityDescriptor<CustomerSession> get descriptor =>
+      CustomerSession.descriptor;
+
+  @override
+  Future<Result<CustomerSession?, AppFailure>> read(Object key) async =>
+      const Ok(null);
+
+  @override
+  Future<Result<CustomerSession, AppFailure>> upsert(
+    CustomerSession entity,
+  ) async => Err(AppFailure.storage(message: 'write broke'));
+
+  @override
+  Future<Result<bool, AppFailure>> delete(Object key) async =>
+      Err(AppFailure.storage(message: 'delete broke'));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

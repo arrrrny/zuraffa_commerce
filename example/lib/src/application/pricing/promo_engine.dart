@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
 /// The WASM sandbox seam for merchant-authored rule scripts.
 abstract interface class RuleSandboxPort {
@@ -16,6 +17,7 @@ final class PromoEngine {
   PromoEngine({
     required this.sandbox,
     this.timeout = const Duration(seconds: 2),
+    this.telemetry,
   });
 
   /// VAT rates in basis points, by region; unknown regions fall back to 0.
@@ -29,6 +31,7 @@ final class PromoEngine {
 
   final RuleSandboxPort sandbox;
   final Duration timeout;
+  final Telemetry? telemetry;
 
   /// Evaluates [source] (`tier:<percent>`, `vat:<region>`, `wasm:<script>`)
   /// against [subtotalMinor] for [regionCode].
@@ -39,7 +42,7 @@ final class PromoEngine {
     required String source,
     required String regionCode,
     required int subtotalMinor,
-  }) async {
+  }) => tracedResult(telemetry, 'sandbox.evaluate', () async {
     if (source.startsWith('tier:')) {
       final percent = int.tryParse(source.substring('tier:'.length));
       if (percent == null || percent < 0 || percent > 100) {
@@ -97,5 +100,5 @@ final class PromoEngine {
         violations: const [],
       ),
     );
-  }
+  }, attributes: <String, String>{'sandbox.rule': source.split(':').first});
 }

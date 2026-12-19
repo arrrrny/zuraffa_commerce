@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 import 'package:zuraffa_commerce/native.dart';
 
 /// Converts supplier HTML to sanitized Markdown, the sanitizer running on the
@@ -11,17 +12,18 @@ final class SupplierImportService {
     required this.converter,
     required this.pool,
     DateTime Function()? clock,
+    this.telemetry,
   }) : _clock = clock ?? (() => DateTime.now().toUtc());
 
   final MarkdownConversionPort converter;
   final ZfaComputePool pool;
+  final Telemetry? telemetry;
   final DateTime Function() _clock;
 
   Future<Result<SupplierDocument, AppFailure>> import({
     required String documentId,
     required String html,
-    ZfaContext? context,
-  }) async {
+  }) => tracedResult(telemetry, 'ffi.supplier_import', () async {
     final converted = await converter.convert(
       id: documentId,
       html: html,
@@ -50,7 +52,7 @@ final class SupplierImportService {
             );
         }
     }
-  }
+  }, attributes: <String, String>{'ffi.document_id': documentId});
 
   static final RegExp _scriptOrStyleBlock = RegExp(
     r'<(script|style)\b[\s\S]*?</\1\s*>',

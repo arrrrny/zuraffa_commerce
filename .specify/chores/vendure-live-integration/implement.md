@@ -57,3 +57,14 @@ Built the Vendure conformance suite: a local fake Shop API server driving the re
 - `flutter test test/vendure/ --timeout 90s` -> **38 passed, 9 skipped** (the skips are the env-gated live tests).
 - Live with the key: **9 passed** against `https://commerce.zuraffa.com/shop-api`.
 - Open gaps tracked in GitHub: #20 (admin-api authorization) and #22 (facade cart mutations, with the session-continuity evidence).
+
+## Admin leg (issue #20)
+
+- Endpoint: `https://commerce.zuraffa.com/admin-api`; query `{ channels { totalItems } }`.
+- Last live result (2026-12-18, with `VENDURE_API_KEY`): **FORBIDDEN** -
+  `{"errors":[{"message":"You are not currently authorized to perform this action","extensions":{"code":"FORBIDDEN"}}],"data":null}`,
+  with `Authorization: Bearer <key>`, `vendure-api-key: <key>`, and both together. The same key answers real data on `/shop-api`, so it authenticates but carries no admin-API authorization. Filed as #20.
+- The admin side is proven live only for an admin **login token**: `VENDURE_ADMIN_USERNAME`/`VENDURE_ADMIN_PASSWORD` -> `vendure-auth-token` (the gated test at the bottom of `test/vendure/live_vendure_test.dart`).
+- Added 2026-12-19: the gated live test `the admin API authorizes the superadmin API key` (same query, `Authorization: Bearer`) pinning the expected behavior - red against the current server, green once the key's role carries admin permissions.
+- Re-run status 2026-12-19: **NOT run** - this dispatch environment carries no `VENDURE_API_KEY` or `VENDURE_ADMIN_*` (checked the ambient environment and the pool credential store), so the live leg cannot be executed here. The offline run of the file skips these tests by design.
+- The refusal is a server-side role/channel-permission decision on `commerce.zuraffa.com`, outside this repository; #20 stays the tracker.

@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
 /// The approval state machine for AI-proposed tool calls.
 ///
@@ -18,12 +19,14 @@ final class ToolApprovalService {
     required this.addToCart,
     required this.stockOf,
     required this.transcript,
+    this.telemetry,
   });
 
   final ZfaStoreAdapter<ToolCall> toolCalls;
   final Future<Result<void, AppFailure>> Function(String sku) addToCart;
   final int Function(String sku) stockOf;
   final void Function(String entry) transcript;
+  final Telemetry? telemetry;
 
   static int _sequence = 0;
 
@@ -48,115 +51,131 @@ final class ToolApprovalService {
     required String agentSessionId,
     required String toolName,
     required String argumentsJson,
-    required ZfaContext context,
-  }) => _serialized(() async {
-    final call = ToolCall.fromTrusted(
-      toolCallId: 'call-$_instanceId-${_sequence++}',
-      agentSessionId: agentSessionId,
-      toolName: toolName,
-      argumentsJson: argumentsJson,
-      state: 'proposed',
-    );
-    final written = await toolCalls.upsert(call);
-    switch (written) {
-      case Err(:final failure):
-        return Err(failure);
-      case Ok():
-    }
-    transcript('proposed $toolName $argumentsJson');
-    return Ok(call);
-  });
+  }) => tracedResult(
+    telemetry,
+    'agent.approval.propose',
+    () => _serialized(() async {
+      final call = ToolCall.fromTrusted(
+        toolCallId: 'call-$_instanceId-${_sequence++}',
+        agentSessionId: agentSessionId,
+        toolName: toolName,
+        argumentsJson: argumentsJson,
+        state: 'proposed',
+      );
+      final written = await toolCalls.upsert(call);
+      switch (written) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok():
+      }
+      transcript('proposed $toolName $argumentsJson');
+      return Ok(call);
+    }),
+    attributes: <String, String>{'agent.tool': toolName},
+  );
 
   /// Executes a proposed call once, re-checking stock.
-  Future<Result<ToolCall, AppFailure>> approve(
-    String toolCallId, {
-    required ZfaContext context,
-  }) => _serialized(() async {
-    final read = await toolCalls.read(toolCallId);
-    switch (read) {
-      case Err(:final failure):
-        return Err(failure);
-      case Ok(:final value):
-        if (value == null) {
-          return Err(AppFailure.notFound(message: 'no tool call $toolCallId'));
-        }
-        if (value.state != 'proposed') {
-          return Err(
-            AppFailure.policyDenied(
-              message: 'tool call $toolCallId is ${value.state}, not proposed',
-              code: 'agent.call_not_proposed',
-            ),
-          );
-        }
-        final sku = _skuOf(value.argumentsJson);
-        if (sku == null) {
-          return _fail(
-            value,
-            AppFailure.boundaryViolation(
-              message: 'tool call $toolCallId has no sku argument',
-              violations: const [],
-            ),
-          );
-        }
-        if (stockOf(sku) <= 0) {
-          return _fail(
-            value,
-            AppFailure.notFound(
-              message: 'out of stock: $sku',
-              code: 'cart.out_of_stock',
-            ),
-          );
-        }
-        final added = await addToCart(sku);
-        switch (added) {
-          case Err(:final failure):
-            return _fail(value, failure);
-          case Ok():
-        }
-        final executed = value.copyWith(state: 'executed');
-        final persisted = await toolCalls.upsert(executed);
-        switch (persisted) {
-          case Err(:final failure):
-            return Err(failure);
-          case Ok():
-        }
-        transcript('executed ${value.toolName} $sku');
-        return Ok(executed);
-    }
-  });
+  Future<Result<ToolCall, AppFailure>> approve(String toolCallId) =>
+      tracedResult(
+        telemetry,
+        'agent.approval.approve',
+        () => _serialized(() async {
+          final read = await toolCalls.read(toolCallId);
+          switch (read) {
+            case Err(:final failure):
+              return Err(failure);
+            case Ok(:final value):
+              if (value == null) {
+                return Err(
+                  AppFailure.notFound(message: 'no tool call $toolCallId'),
+                );
+              }
+              if (value.state != 'proposed') {
+                return Err(
+                  AppFailure.policyDenied(
+                    message:
+                        'tool call $toolCallId is ${value.state}, not proposed',
+                    code: 'agent.call_not_proposed',
+                  ),
+                );
+              }
+              final sku = _skuOf(value.argumentsJson);
+              if (sku == null) {
+                return _fail(
+                  value,
+                  AppFailure.boundaryViolation(
+                    message: 'tool call $toolCallId has no sku argument',
+                    violations: const [],
+                  ),
+                );
+              }
+              if (stockOf(sku) <= 0) {
+                return _fail(
+                  value,
+                  AppFailure.notFound(
+                    message: 'out of stock: $sku',
+                    code: 'cart.out_of_stock',
+                  ),
+                );
+              }
+              final added = await addToCart(sku);
+              switch (added) {
+                case Err(:final failure):
+                  return _fail(value, failure);
+                case Ok():
+              }
+              final executed = value.copyWith(state: 'executed');
+              final persisted = await toolCalls.upsert(executed);
+              switch (persisted) {
+                case Err(:final failure):
+                  return Err(failure);
+                case Ok():
+              }
+              transcript('executed ${value.toolName} $sku');
+              return Ok(executed);
+          }
+        }),
+        attributes: <String, String>{'agent.tool_call_id': toolCallId},
+      );
 
   /// Rejects a proposed call; the cart is untouched.
-  Future<Result<ToolCall, AppFailure>> reject(
-    String toolCallId, {
-    required ZfaContext context,
-  }) => _serialized(() async {
-    final read = await toolCalls.read(toolCallId);
-    switch (read) {
-      case Err(:final failure):
-        return Err(failure);
-      case Ok(:final value):
-        if (value == null) {
-          return Err(AppFailure.notFound(message: 'no tool call $toolCallId'));
-        }
-        if (value.state != 'proposed') {
-          return Err(
-            AppFailure.policyDenied(
-              message: 'tool call $toolCallId is ${value.state}, not proposed',
-              code: 'agent.call_not_proposed',
-            ),
-          );
-        }
-        final rejected = value.copyWith(state: 'rejected');
-        final persisted = await toolCalls.upsert(rejected);
-        switch (persisted) {
-          case Err(:final failure):
-            return Err(failure);
-          case Ok():
-        }
-        transcript('rejected ${value.toolName} ${value.toolCallId}');
-        return Ok(rejected);
-    }
-  });
+  Future<Result<ToolCall, AppFailure>> reject(String toolCallId) =>
+      tracedResult(
+        telemetry,
+        'agent.approval.reject',
+        () => _serialized(() async {
+          final read = await toolCalls.read(toolCallId);
+          switch (read) {
+            case Err(:final failure):
+              return Err(failure);
+            case Ok(:final value):
+              if (value == null) {
+                return Err(
+                  AppFailure.notFound(message: 'no tool call $toolCallId'),
+                );
+              }
+              if (value.state != 'proposed') {
+                return Err(
+                  AppFailure.policyDenied(
+                    message:
+                        'tool call $toolCallId is ${value.state}, not proposed',
+                    code: 'agent.call_not_proposed',
+                  ),
+                );
+              }
+              final rejected = value.copyWith(state: 'rejected');
+              final persisted = await toolCalls.upsert(rejected);
+              switch (persisted) {
+                case Err(:final failure):
+                  return Err(failure);
+                case Ok():
+              }
+              transcript('rejected ${value.toolName} ${value.toolCallId}');
+              return Ok(rejected);
+          }
+        }),
+        attributes: <String, String>{'agent.tool_call_id': toolCallId},
+      );
 
   Future<Result<ToolCall, AppFailure>> _fail(
     ToolCall call,

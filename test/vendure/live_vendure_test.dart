@@ -133,6 +133,8 @@ void main() {
                   ?.cast<Map<String, Object?>>()
                   .first['id']
               as String?;
+      expect(listing.errorOrNull, isNull, reason: '${listing.errorOrNull}');
+      expect(variantId, isNotNull);
       final result = await transport.send(
         GraphqlRequest(
           document: r'mutation($id: ID!) { addItemToOrder(productVariantId: $id, quantity: 1) { __typename ... on Order { id lines { quantity } } ... on ErrorResult { errorCode } } }',
@@ -142,12 +144,52 @@ void main() {
       );
       await transport.close();
 
-      expect(variantId, isNotNull);
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
       expect(
         result.valueOrNull?.data?['addItemToOrder'],
         isA<Map<String, Object?>>(),
       );
+    }, skip: skip);
+
+    // The same cart mutation through the commerce facade (issue #22): the
+    // facade owns the session and decodes the Order/ErrorResult union, so this
+    // covers the facade path against the live server. SIDE EFFECT: like the
+    // raw mutation above, it creates a real anonymous active order and cannot
+    // be cleaned up here.
+    test('the commerce facade adds a variant to the cart', () async {
+      final transport = HttpGraphqlTransport(
+        endpoint: Uri.parse(endpoint!),
+        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
+      );
+      final listing = await transport.send(
+        const GraphqlRequest(
+          document: '{ products(options: { take: 1 }) { items { variants { id } } } }',
+        ),
+        context: ZfaContext.root(),
+      );
+      final variantId =
+          (((listing.valueOrNull?.data?['products']
+                                  as Map<String, Object?>?)?['items']
+                              as List?)
+                          ?.cast<Map<String, Object?>>()
+                          .first['variants']
+                      as List?)
+                  ?.cast<Map<String, Object?>>()
+                  .first['id']
+              as String?;
+      expect(listing.errorOrNull, isNull, reason: '${listing.errorOrNull}');
+      expect(variantId, isNotNull);
+      final commerce = VendureCommerce.create(
+        port: GraphqlClient(transport: transport),
+      );
+      final outcome = await commerce.order.addVariant(
+        variantId!,
+        1,
+        context: ZfaContext.root(),
+      );
+      await transport.close();
+
+      expect(outcome, isA<VendureApplied<Order>>(), reason: '$outcome');
     }, skip: skip);
 
     // adjustOrderLine/removeOrderLine act on the session's active order. The
@@ -378,5 +420,37 @@ void main() {
     await shop.close();
 
     expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+  }, skip: skip);
+
+  // Issue #20: the superadmin API key authorizes the Shop API but the Admin
+  // API answers FORBIDDEN. This test pins the expected behavior - it is red
+  // while the server refuses the key and turns green once the key's role
+  // carries admin-API authorization.
+  test('the admin API authorizes the superadmin API key', () async {
+    final admin = HttpGraphqlTransport(
+      endpoint: Uri.parse(endpoint!).replace(path: '/admin-api'),
+      // Vendure's standard APIKeyStrategy reads the Bearer header (the
+      // vendure-api-key form is also accepted by the Shop API; the Admin API
+      // was refused with both - see issue #20).
+      defaultHeaders: <String, String>{'authorization': 'Bearer $apiKey!'},
+    );
+
+    final result = await retryOnFlake(
+      () => admin.send(
+        const GraphqlRequest(document: '{ channels { totalItems } }'),
+        context: ZfaContext.root(),
+      ),
+    );
+    await admin.close();
+
+    expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+    final channels = result.valueOrNull?.data?['channels'];
+    expect(
+      (channels as Map<String, Object?>?)?['totalItems'],
+      isA<int>(),
+      reason:
+          'the admin API refused the API key (issue #20): '
+          '${result.valueOrNull?.errors}',
+    );
   }, skip: skip);
 }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/agent/approval_service.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
 /// The shopper concierge: searches the catalog and proposes cart adds that
 /// only execute through [ToolApprovalService].
@@ -11,11 +12,13 @@ final class ConciergeService {
     required this.approvals,
     required this.priceOf,
     required this.stockOf,
+    this.telemetry,
   });
 
   final ToolApprovalService approvals;
   final int Function(String sku) priceOf;
   final int Function(String sku) stockOf;
+  final Telemetry? telemetry;
 
   /// Products whose title matches a [query] word, priced at or under
   /// [maxPriceMinor], and in stock.
@@ -23,8 +26,7 @@ final class ConciergeService {
     required List<StoreProduct> catalog,
     required String query,
     required int maxPriceMinor,
-    required ZfaContext context,
-  }) {
+  }) => tracedResultSync(telemetry, 'agent.concierge.search', () {
     if (maxPriceMinor < 0) {
       return Err(
         AppFailure.boundaryViolation(
@@ -48,16 +50,18 @@ final class ConciergeService {
           )
           .toList(),
     );
-  }
+  }, attributes: <String, String>{'agent.session': 'concierge'});
 
   /// Proposes adding [product] to the cart (no mutation before approval).
-  Future<Result<ToolCall, AppFailure>> proposeAdd(
-    StoreProduct product, {
-    required ZfaContext context,
-  }) => approvals.propose(
-        agentSessionId: 'concierge',
-        toolName: 'cart.add',
-        argumentsJson: jsonEncode(<String, Object?>{'sku': product.sku}),
-        context: context,
+  Future<Result<ToolCall, AppFailure>> proposeAdd(StoreProduct product) =>
+      tracedResult(
+        telemetry,
+        'agent.concierge.propose_add',
+        () => approvals.propose(
+          agentSessionId: 'concierge',
+          toolName: 'cart.add',
+          argumentsJson: jsonEncode(<String, Object?>{'sku': product.sku}),
+        ),
+        attributes: <String, String>{'cart.sku': product.sku},
       );
 }

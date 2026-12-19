@@ -49,5 +49,18 @@ void main() {
     test('U7 a guest session defaults to shopper', () {
       expect(TenantStore(rootStore()).activeTenantId, 'shopper');
     });
+
+    test('U44 the active scope follows the active tenant', () async {
+      final tenants = TenantStore(rootStore());
+      await adapterOn(tenants.activeScope).upsert(session('s1'));
+
+      tenants.activate('admin');
+
+      expect(tenants.activeTenantId, 'admin');
+      expect(
+        (await adapterOn(tenants.activeScope).read('s1')).valueOrNull,
+        isNull,
+      );
+    });
   });
 }

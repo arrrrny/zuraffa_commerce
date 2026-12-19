@@ -57,6 +57,22 @@ void main() {
       );
 
       expect(matches.valueOrNull?.map((p) => p.sku), ['s1', 's2']);
+
+      // At a price that admits every trail product, the out-of-stock s3 must
+      // still be excluded: the stock filter, not the price cap, is what pins
+      // this behavior.
+      final affordable = concierge().search(
+        catalog: [
+          product('s1', 'Trail Shoe'),
+          product('s2', 'Trail Boot'),
+          product('s3', 'Trail Runner'),
+          product('s4', 'Dress Shoe'),
+        ],
+        query: 'trail',
+        maxPriceMinor: 25000,
+      );
+
+      expect(affordable.valueOrNull?.map((p) => p.sku), ['s1', 's2']);
     });
 
     test('A2 an approved proposal adds exactly that product once', () async {

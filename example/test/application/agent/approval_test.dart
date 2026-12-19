@@ -165,6 +165,21 @@ void main() {
 
       expect(first.toolCallId, isNot(second.toolCallId));
     });
+
+    test(
+      'U7 a proposal is recorded but never executed before approval',
+      () async {
+        final s = service();
+
+        final call = await propose(s);
+
+        expect(cart, isEmpty);
+        expect(
+          (await calls.read(call.toolCallId)).valueOrNull?.state,
+          'proposed',
+        );
+      },
+    );
   });
 }
 

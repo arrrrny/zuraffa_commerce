@@ -3,6 +3,7 @@ import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/agent/copywriter_service.dart';
 import 'package:zuraffa_commerce_example/src/application/agent/inspector.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
 void main() {
   StoreProduct product(String sku, String title) => StoreProduct.fromTrusted(
@@ -109,5 +110,45 @@ void main() {
 
       expect(entries.valueOrNull!.single, contains('cost cap exceeded'));
     });
+
+    test('U44 a broken tool-call store is a typed failure', () async {
+      final telemetry = Telemetry();
+      final inspector = AgentInspector(
+        toolCalls: _BrokenCalls(),
+        telemetry: telemetry,
+      );
+
+      final entries = await inspector.entries();
+
+      expect(entries.errorOrNull, isA<AppFailure>());
+      expect(telemetry.spans.single.name, 'agent.inspector.entries');
+      expect(telemetry.spans.single.status, 'error');
+    });
+
+    test('U44 listing tool calls emits a span with its status', () async {
+      final telemetry = Telemetry();
+      final store = InMemoryZfaStore<ToolCall>(
+        store: ZfaStore(registry: ZfaTypeRegistry([ToolCall.descriptor])),
+        descriptor: ToolCall.descriptor,
+      );
+      final inspector = AgentInspector(toolCalls: store, telemetry: telemetry);
+
+      await inspector.entries();
+
+      expect(telemetry.spans.single.name, 'agent.inspector.entries');
+      expect(telemetry.spans.single.status, 'ok');
+    });
   });
+}
+
+final class _BrokenCalls implements ZfaStoreAdapter<ToolCall> {
+  @override
+  ZorphyEntityDescriptor<ToolCall> get descriptor => ToolCall.descriptor;
+
+  @override
+  Future<Result<List<ToolCall>, AppFailure>> readAll() async =>
+      Err(AppFailure.storage(message: 'calls broke'));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

@@ -164,5 +164,143 @@ void main() {
 
       expect(out.record.outcome, 'alreadyMerged');
     });
+
+    test('U44 a journal read error is a typed failure', () async {
+      final service = CartMergeService(
+        _ScriptedJournal(
+          journalOn(journalStore()),
+          mode: _JournalMode.readError,
+        ),
+      );
+
+      final result = await service.merge(
+        guestSessionId: 'guest-1',
+        customerId: 'cust-1',
+        now: at,
+        guestLines: const [],
+        customerLines: const [],
+        variantExists: (_) => true,
+      );
+
+      expect(result.errorOrNull, isA<AppFailure>());
+    });
+
+    test('U44 a journal write error is a typed failure', () async {
+      final service = CartMergeService(
+        _ScriptedJournal(
+          journalOn(journalStore()),
+          mode: _JournalMode.writeError,
+        ),
+      );
+
+      final result = await service.merge(
+        guestSessionId: 'guest-1',
+        customerId: 'cust-1',
+        now: at,
+        guestLines: [line('g', 'v1', 1)],
+        customerLines: const [],
+        variantExists: (_) => true,
+      );
+
+      expect(result.errorOrNull, isA<AppFailure>());
+    });
+
+    test('U44 a lost race reports a reread error or a lost journal', () async {
+      Future<Result<Object?, AppFailure>> run(_JournalMode mode) =>
+          CartMergeService(
+                _ScriptedJournal(journalOn(journalStore()), mode: mode),
+              )
+              .merge(
+                guestSessionId: 'guest-1',
+                customerId: 'cust-1',
+                now: at,
+                guestLines: [line('g', 'v1', 1)],
+                customerLines: const [],
+                variantExists: (_) => true,
+              )
+              .then(
+                (result) => result.errorOrNull == null
+                    ? Ok<Object?, AppFailure>(result.valueOrNull)
+                    : Err<Object?, AppFailure>(result.errorOrNull!),
+              );
+
+      expect(
+        (await run(_JournalMode.casLostThenReadError)).errorOrNull,
+        isA<AppFailure>(),
+      );
+      expect(
+        (await run(_JournalMode.casLostThenVanished)).errorOrNull,
+        isA<AppFailure>(),
+      );
+    });
+
+    test('U44 a throwing action surfaces as an async error', () async {
+      final service = CartMergeService(journalOn(journalStore()));
+
+      await expectLater(
+        service.merge(
+          guestSessionId: 'guest-1',
+          customerId: 'cust-1',
+          now: at,
+          guestLines: [line('g', 'v1', 1)],
+          customerLines: const [],
+          variantExists: (_) => throw StateError('catalog down'),
+        ),
+        throwsStateError,
+      );
+    });
   });
+}
+
+enum _JournalMode {
+  normal,
+  readError,
+  writeError,
+  casLostThenReadError,
+  casLostThenVanished,
+}
+
+final class _ScriptedJournal implements ZfaStoreAdapter<CartMergeRecord> {
+  _ScriptedJournal(this._reads, {this.mode = _JournalMode.normal});
+
+  final ZfaStoreAdapter<CartMergeRecord> _reads;
+  final _JournalMode mode;
+  int reads = 0;
+
+  @override
+  ZorphyEntityDescriptor<CartMergeRecord> get descriptor => _reads.descriptor;
+
+  @override
+  Future<Result<CartMergeRecord?, AppFailure>> read(Object key) async {
+    reads++;
+    if (mode == _JournalMode.readError) {
+      return Err(AppFailure.storage(message: 'read broke'));
+    }
+    if (reads > 1 && mode == _JournalMode.casLostThenReadError) {
+      return Err(AppFailure.storage(message: 'reread broke'));
+    }
+    if (reads > 1 && mode == _JournalMode.casLostThenVanished) {
+      return const Ok(null);
+    }
+    return _reads.read(key);
+  }
+
+  @override
+  Future<Result<CartMergeRecord?, AppFailure>> compareAndSet(
+    Object key,
+    bool Function(CartMergeRecord? current) predicate,
+    CartMergeRecord Function(CartMergeRecord? current) next,
+  ) async {
+    if (mode == _JournalMode.writeError) {
+      return Err(AppFailure.storage(message: 'write broke'));
+    }
+    if (mode == _JournalMode.casLostThenReadError ||
+        mode == _JournalMode.casLostThenVanished) {
+      return const Ok(null);
+    }
+    return _reads.compareAndSet(key, predicate, next);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
