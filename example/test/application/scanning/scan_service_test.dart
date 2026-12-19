@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/scanning/scan_service.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
 final class _FixtureOcr implements OcrEnginePort {
   _FixtureOcr(this.text);
@@ -95,6 +96,35 @@ void main() {
         first.valueOrNull?.scan.scanResultId,
         isNot(second.valueOrNull?.scan.scanResultId),
       );
+    });
+
+    test('U44 a scan emits a span carrying its kind and status', () async {
+      final telemetry = Telemetry();
+      final service = ScanService(
+        engine: _FixtureOcr('SKU-1'),
+        catalogBySku: (_) => null,
+        telemetry: telemetry,
+      );
+
+      await service.scan('barcode', <int>[1]);
+
+      final span = telemetry.spans.single;
+      expect(span.name, 'scan.scan');
+      expect(span.status, 'ok');
+      expect(span.attributes['scan.kind'], 'barcode');
+    });
+
+    test('U44 a failed scan ends its span error', () async {
+      final telemetry = Telemetry();
+      final service = ScanService(
+        engine: _BrokenOcr(),
+        catalogBySku: (_) => null,
+        telemetry: telemetry,
+      );
+
+      await service.scan('receipt', <int>[1]);
+
+      expect(telemetry.spans.single.status, 'error');
     });
   });
 }

@@ -3,6 +3,7 @@ import 'package:zuraffa_commerce/ai.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce/testing.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/agent/agent_gateway.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
 void main() {
   const sessionId = 's1';
@@ -59,4 +60,35 @@ void main() {
       expect(secondSession['outputTokens'], firstSession['outputTokens']);
     },
   );
+
+  test('U44 gateway operations emit spans with statuses', () async {
+    final telemetry = Telemetry();
+    AgentXray.attach(sessionId: sessionId);
+    final gateway = AgentGateway(
+      agent: Agent(
+        streamFn: (context, config) =>
+            turnLoop(context, config, streamFn: provider().call),
+        tools: const <AgentTool<dynamic, dynamic>>[],
+      ),
+      sessionId: sessionId,
+      uiStore: store(),
+      workerStore: store(),
+      telemetry: telemetry,
+    );
+
+    await gateway.ask('before start');
+    await gateway.start();
+    await gateway.close();
+
+    expect(telemetry.spans.map((span) => span.name), [
+      'agent.gateway.ask',
+      'agent.gateway.start',
+      'agent.gateway.close',
+    ]);
+    expect(telemetry.spans.first.status, 'error');
+    expect(
+      telemetry.spans.skip(1).every((span) => span.status == 'ok'),
+      isTrue,
+    );
+  });
 }

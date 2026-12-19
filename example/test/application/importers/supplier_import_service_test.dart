@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/importers/supplier_import_service.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 import 'package:zuraffa_commerce/native.dart';
 
 final class _RecordingPool implements ZfaComputePool {
@@ -81,6 +82,37 @@ void main() {
       );
 
       expect(imported.errorOrNull, isA<AppFailure>());
+    });
+
+    test('U44 an import emits a span naming the document and status', () async {
+      final telemetry = Telemetry();
+      final service = SupplierImportService(
+        converter: MockMarkdownConversionPort(),
+        pool: _RecordingPool(),
+        telemetry: telemetry,
+      );
+
+      await service.import(documentId: 'doc-1', html: supplierHtml);
+
+      final span = telemetry.spans.single;
+      expect(span.name, 'ffi.supplier_import');
+      expect(span.status, 'ok');
+      expect(span.attributes['ffi.document_id'], 'doc-1');
+    });
+
+    test('U44 a rejected import ends its span error', () async {
+      final telemetry = Telemetry();
+      final service = SupplierImportService(
+        converter: MockMarkdownConversionPort(
+          scenario: MockMarkdownScenario.corruptBoundary,
+        ),
+        pool: _RecordingPool(),
+        telemetry: telemetry,
+      );
+
+      await service.import(documentId: 'doc-2', html: supplierHtml);
+
+      expect(telemetry.spans.single.status, 'error');
     });
   });
 }

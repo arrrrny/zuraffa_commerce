@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/pricing/promo_engine.dart';
 import 'package:zuraffa_commerce_example/src/application/studio/studio_service.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 
 final class _EchoSandbox implements RuleSandboxPort {
@@ -172,6 +173,50 @@ void main() {
       );
 
       expect(edited.errorOrNull, isA<AppFailure>());
+    });
+
+    test('U44 an edit emits a span naming the draft and status', () async {
+      final telemetry = Telemetry();
+      final service = StudioService(
+        port: _ScriptedStudio(),
+        telemetry: telemetry,
+      );
+
+      await service.edit(
+        draftId: 'd1',
+        documentJson: treeA,
+        ruleSnippet: 'tier:10',
+      );
+
+      final span = telemetry.spans.single;
+      expect(span.name, 'studio.edit');
+      expect(span.status, 'ok');
+      expect(span.attributes['studio.draft_id'], 'd1');
+    });
+
+    test('U44 a diff emits a value span', () {
+      final telemetry = Telemetry();
+      final service = StudioService(
+        port: _ScriptedStudio(),
+        telemetry: telemetry,
+      );
+
+      service.diff(treeA, treeB);
+
+      expect(telemetry.spans.single.name, 'studio.diff');
+      expect(telemetry.spans.single.status, 'ok');
+    });
+
+    test('U44 loading without a draft store ends the span error', () async {
+      final telemetry = Telemetry();
+      final service = StudioService(
+        port: _ScriptedStudio(),
+        telemetry: telemetry,
+      );
+
+      await service.load('d1');
+
+      expect(telemetry.spans.single.status, 'error');
     });
   });
 }
