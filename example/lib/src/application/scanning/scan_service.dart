@@ -64,12 +64,38 @@ final class ScanService {
 
   int? _parseTotalMinor(String text) {
     final match = RegExp(
-      r'TOTAL\s*:?\s*[A-Z$\u20ac\u00a3\u20ba]*\s*([0-9]+(?:[.,][0-9]{2})?)',
+      r'TOTAL\s*:?\s*[A-Z$\u20ac\u00a3\u20ba]*\s*([0-9][0-9.,]*)',
       caseSensitive: false,
     ).firstMatch(text);
     if (match == null) return null;
-    final raw = match.group(1)!.replaceAll(',', '.');
-    return (double.parse(raw) * 100).round();
+    return _parseAmountMinor(match.group(1)!);
+  }
+
+  /// Parses a localized amount: the rightmost separator followed by exactly
+  /// two digits is the decimal one; every other separator is thousands.
+  int? _parseAmountMinor(String raw) {
+    var value = raw;
+    final lastComma = value.lastIndexOf(',');
+    final lastDot = value.lastIndexOf('.');
+    if (lastComma >= 0 && lastDot >= 0) {
+      value = lastComma > lastDot
+          ? value.replaceAll('.', '').replaceAll(',', '.')
+          : value.replaceAll(',', '');
+    } else if (lastComma >= 0) {
+      final decimals = value.length - lastComma - 1;
+      value = decimals == 2
+          ? value.substring(0, lastComma).replaceAll(',', '') +
+                '.' +
+                value.substring(lastComma + 1)
+          : value.replaceAll(',', '');
+    } else if (lastDot >= 0) {
+      final decimals = value.length - lastDot - 1;
+      if (decimals != 2 && decimals != 1) {
+        value = value.replaceAll('.', '');
+      }
+    }
+    final parsed = double.tryParse(value);
+    return parsed == null ? null : (parsed * 100).round();
   }
 
   String? _parseGiftCode(String text) {

@@ -67,5 +67,21 @@ void main() {
       expect(result.errorOrNull, isA<AppFailure>());
       expect(result.errorOrNull?.message, contains('receipt'));
     });
+  
+    test('U21b a thousands separator parses the full total', () async {
+      final result = await serviceWith(
+        'ACME STORE\nTOTAL 1,234.56\nTHANK YOU',
+      ).scan('receipt', <int>[1]);
+
+      expect(result.valueOrNull?.scan.parsedTotalMinor, 123456);
+    });
+
+    test('U21c a comma decimal still parses', () async {
+      final result = await serviceWith(
+        'TOTAL 129,99',
+      ).scan('receipt', <int>[1]);
+
+      expect(result.valueOrNull?.scan.parsedTotalMinor, 12999);
+    });
   });
 }
