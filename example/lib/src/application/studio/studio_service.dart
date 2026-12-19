@@ -34,26 +34,32 @@ final class StudioService {
   int? _previewTotalMinor;
 
   /// The total the promo engine last computed for the preview, if any.
-  int? get lastPreviewTotalMinor => _previewTotalMinor;
+  ///
+  /// [context] is optional until this in-memory read observes cancellation or
+  /// telemetry; a caller may still pass its context.
+  Result<int?, AppFailure> lastPreviewTotalMinor([ZfaContext? context]) =>
+      Ok(_previewTotalMinor);
 
   /// Reads a persisted draft back.
-  Future<Result<StudioDraft, AppFailure>> load(String draftId) =>
-      tracedResult(telemetry, 'studio.load', () async {
-        final store = drafts;
-        if (store == null) {
-          return Err(AppFailure.unexpected(message: 'no draft store wired'));
+  Future<Result<StudioDraft, AppFailure>> load(
+    String draftId,
+    ZfaContext context,
+  ) => tracedResult(telemetry, 'studio.load', () async {
+    final store = drafts;
+    if (store == null) {
+      return Err(AppFailure.unexpected(message: 'no draft store wired'));
+    }
+    final read = await store.read(draftId);
+    switch (read) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        if (value == null) {
+          return Err(AppFailure.notFound(message: 'no draft $draftId'));
         }
-        final read = await store.read(draftId);
-        switch (read) {
-          case Err(:final failure):
-            return Err(failure);
-          case Ok(:final value):
-            if (value == null) {
-              return Err(AppFailure.notFound(message: 'no draft $draftId'));
-            }
-            return Ok(value);
-        }
-      }, attributes: <String, String>{'studio.draft_id': draftId});
+        return Ok(value);
+    }
+  }, attributes: <String, String>{'studio.draft_id': draftId});
 
   /// Validates and stores [documentJson] as the draft's tree when it is valid;
   /// an invalid edit keeps the previous valid tree and records the path.
@@ -61,6 +67,7 @@ final class StudioService {
     required String draftId,
     required String documentJson,
     required String ruleSnippet,
+    required ZfaContext context,
   }) => tracedResult(telemetry, 'studio.edit', () async {
     final validated = await port.validate(documentJson);
     switch (validated) {
@@ -108,16 +115,24 @@ final class StudioService {
   ///
   /// A node's own scalar fields are compared (not its subtree), so editing a
   /// child implicates the child, never its ancestors.
-  List<String> diff(String beforeJson, String afterJson) =>
-      tracedValue(telemetry, 'studio.diff', () {
-        final before = _ownFields(beforeJson);
-        final after = _ownFields(afterJson);
-        final changed = <String>{
-          for (final id in {...before.keys, ...after.keys})
-            if (before[id] != after[id]) id,
-        };
-        return changed.toList()..sort();
-      });
+  ///
+  /// [context] is optional until this in-memory diff observes cancellation or
+  /// telemetry; a caller may still pass its context.
+  Result<List<String>, AppFailure> diff(
+    String beforeJson,
+    String afterJson, [
+    ZfaContext? context,
+  ]) => Ok(
+    tracedValue(telemetry, 'studio.diff', () {
+      final before = _ownFields(beforeJson);
+      final after = _ownFields(afterJson);
+      final changed = <String>{
+        for (final id in {...before.keys, ...after.keys})
+          if (before[id] != after[id]) id,
+      };
+      return changed.toList()..sort();
+    }),
+  );
 
   Map<String, String> _ownFields(String json) {
     final out = <String, String>{};

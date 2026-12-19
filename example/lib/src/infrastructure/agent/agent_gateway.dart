@@ -11,6 +11,32 @@ typedef AgentSpawner = Future<Isolate?> Function(
   AgentIsolateBootstrap bootstrap,
 );
 
+/// The host operations the gateway drives.
+///
+/// [AgentIsolateHost] is the real implementation; the port exists so a test
+/// can hand over a host whose prompt or close fails, which the real host's
+/// own error handling otherwise makes unreachable.
+abstract interface class AgentHostPort {
+  /// Sends one prompt and completes when the run settles.
+  Future<void> prompt(Object input);
+
+  /// Tears the host down.
+  Future<void> close();
+}
+
+/// Adapts the fleet [AgentIsolateHost] to [AgentHostPort].
+final class _IsolateHostPort implements AgentHostPort {
+  _IsolateHostPort(this._host);
+
+  final AgentIsolateHost _host;
+
+  @override
+  Future<void> prompt(Object input) => _host.prompt(input);
+
+  @override
+  Future<void> close() => _host.close();
+}
+
 /// Runs a pi [Agent] over the isolate host and exposes it as typed results.
 final class AgentGateway {
   AgentGateway({
@@ -22,7 +48,10 @@ final class AgentGateway {
     this.modelId = 'mock-model',
     this.providerId = 'mock',
     this.telemetry,
-  });
+    AgentHostPort? host,
+  }) {
+    _host = host;
+  }
 
   final Agent agent;
   final String sessionId;
@@ -36,7 +65,7 @@ final class AgentGateway {
   final String modelId;
   final String providerId;
 
-  AgentIsolateHost? _host;
+  AgentHostPort? _host;
 
   static Future<Isolate?> _inProcessSpawner(
     void Function(AgentIsolateBootstrap) entryPoint,
@@ -51,6 +80,7 @@ final class AgentGateway {
     ZfaContext? context,
     AgentSpawner? spawner,
   }) => tracedResult(telemetry, 'agent.gateway.start', () async {
+    if (_host != null) return const Ok<void, AppFailure>(null);
     try {
       final worker = AgentIsolateWorker(
         agent: agent,
@@ -60,15 +90,17 @@ final class AgentGateway {
         modelId: modelId,
         providerId: providerId,
       );
-      _host = await AgentIsolateHost.spawn(
-        store: uiStore,
-        context: context ?? ZfaContext.root(),
-        sessionId: sessionId,
-        workingDirectory: workingDirectory,
-        modelId: modelId,
-        providerId: providerId,
-        entryPoint: worker.start,
-        spawner: spawner ?? _inProcessSpawner,
+      _host = _IsolateHostPort(
+        await AgentIsolateHost.spawn(
+          store: uiStore,
+          context: context ?? ZfaContext.root(),
+          sessionId: sessionId,
+          workingDirectory: workingDirectory,
+          modelId: modelId,
+          providerId: providerId,
+          entryPoint: worker.start,
+          spawner: spawner ?? _inProcessSpawner,
+        ),
       );
       return const Ok<void, AppFailure>(null);
     } on Object catch (error) {

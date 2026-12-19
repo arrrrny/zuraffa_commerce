@@ -31,6 +31,7 @@ final class ScanService {
   scan(
     String kind,
     List<int> image,
+    ZfaContext context,
   ) => tracedResult(telemetry, 'scan.scan', () async {
     final extracted = await engine.extractText(image);
     switch (extracted) {

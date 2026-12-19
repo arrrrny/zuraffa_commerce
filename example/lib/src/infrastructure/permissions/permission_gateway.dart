@@ -44,9 +44,10 @@ final class PermissionGateway {
   /// Succeeds only under the store-admin profile.
   ///
   /// An active tenant with no registered profile is a typed failure, never a
-  /// bare `StateError` from a force-unwrap.
-  Result<void, AppFailure> authorizeAdmin() {
-    final active = profiles.active;
+  /// bare `StateError` from a force-unwrap. [context] is the caller's: its
+  /// trace id, deadline and cancellation reach the profile lookup.
+  Result<void, AppFailure> authorizeAdmin(ZfaContext context) {
+    final active = profiles.active(context).valueOrNull;
     if (active == null) {
       return Err(
         AppFailure.notFound(

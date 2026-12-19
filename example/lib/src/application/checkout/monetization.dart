@@ -42,10 +42,8 @@ final class MonetizationService {
     required this.purchases,
     required this.subscriptions,
     required this.userId,
-    ZfaContext? context,
     Map<String, int> giftCardValues = defaultGiftCardValues,
-  }) : _context = context ?? ZfaContext.root(traceId: 'monetization'),
-       _giftCardValues = Map<String, int>.of(giftCardValues);
+  }) : _giftCardValues = Map<String, int>.of(giftCardValues);
 
   /// The store id of the Zuraffa Plus membership.
   static const String zuraffaPlusProductId = 'zuraffa.plus.monthly';
@@ -100,7 +98,6 @@ final class MonetizationService {
   final PurchaseService purchases;
   final SubscriptionService subscriptions;
   final String userId;
-  final ZfaContext _context;
   final Map<String, int> _giftCardValues;
 
   /// The credit ledger, keyed by store transaction: the idempotency record
@@ -113,7 +110,11 @@ final class MonetizationService {
       <String, GiftCardRedemption>{};
 
   /// Total store credit granted so far, in minor units.
-  int get balanceMinor => _credited.values.fold(0, (sum, value) => sum + value);
+  ///
+  /// [context] is optional until this in-memory read observes cancellation or
+  /// telemetry; a caller may still pass its context.
+  Result<int, AppFailure> balanceMinor([ZfaContext? context]) =>
+      Ok(_credited.values.fold(0, (sum, value) => sum + value));
 
   /// Buys [productId] as a gift card and credits it once.
   ///
@@ -123,6 +124,7 @@ final class MonetizationService {
   Future<Result<GiftCardRedemption, AppFailure>> redeemGiftCard(
     String productId, {
     String? idempotencyKey,
+    required ZfaContext context,
   }) async {
     final previous = idempotencyKey == null
         ? null
@@ -138,7 +140,7 @@ final class MonetizationService {
     }
     final purchased = await purchases.purchase(
       PurchaseIntent(productId: productId, appAccountId: userId),
-      _context,
+      context,
     );
     switch (purchased) {
       case Err(:final failure):
@@ -155,7 +157,7 @@ final class MonetizationService {
             ),
           );
         }
-        await purchases.finish(value.transactionId, _context);
+        await purchases.finish(value.transactionId, context);
         final previous = _credited[value.transactionId];
         if (previous != null) {
           return Ok(
@@ -180,23 +182,30 @@ final class MonetizationService {
 
   /// The redemption this instance already granted for [idempotencyKey], or
   /// null: what a resumed grant restores into its receipt.
-  GiftCardRedemption? redemptionFor(String idempotencyKey) =>
-      _redeemedByKey[idempotencyKey];
+  ///
+  /// [context] is optional until this in-memory read observes cancellation or
+  /// telemetry; a caller may still pass its context.
+  Result<GiftCardRedemption?, AppFailure> redemptionFor(
+    String idempotencyKey, [
+    ZfaContext? context,
+  ]) => Ok(_redeemedByKey[idempotencyKey]);
 
   /// Buys (or restores) the Zuraffa Plus membership.
-  Future<Result<void, AppFailure>> subscribeZuraffaPlus() async {
+  Future<Result<void, AppFailure>> subscribeZuraffaPlus(
+    ZfaContext context,
+  ) async {
     final purchased = await subscriptions.purchase(
       PurchaseRequest(
         productId: zuraffaPlusProductId,
         appAccountUserId: userId,
       ),
-      _context,
+      context,
     );
     switch (purchased) {
       case Err(:final failure):
         return Err(failure);
       case Ok(:final value):
-        await subscriptions.finishPurchase(value, _context);
+        await subscriptions.finishPurchase(value, context);
         return const Ok<void, AppFailure>(null);
     }
   }
@@ -205,20 +214,22 @@ final class MonetizationService {
   ///
   /// The policy gate reads this answer, so a failing entitlement lookup is
   /// never mistaken for a missing membership.
-  Future<Result<bool, AppFailure>> plusStatus() =>
-      subscriptions.hasEntitlement(userId, zuraffaPlusProductId, _context);
+  Future<Result<bool, AppFailure>> plusStatus(ZfaContext context) =>
+      subscriptions.hasEntitlement(userId, zuraffaPlusProductId, context);
 
   /// Whether [userId] currently holds Zuraffa Plus, folded for display: a
   /// store failure reads as not active. Where the answer decides something
   /// (the VIP gate), use [plusStatus] instead.
-  Future<bool> hasZuraffaPlus() async =>
-      (await plusStatus()).valueOrNull ?? false;
+  Future<Result<bool, AppFailure>> hasZuraffaPlus(ZfaContext context) async =>
+      Ok((await plusStatus(context)).valueOrNull ?? false);
 
   /// The VIP policy gate: `Ok` when the promo is unlocked, the store's failure
   /// when the membership could not be read, and a typed `policyDenied` only
   /// when the membership is definitively missing.
-  Future<Result<void, AppFailure>> requireZuraffaPlus() async {
-    switch (await plusStatus()) {
+  Future<Result<void, AppFailure>> requireZuraffaPlus(
+    ZfaContext context,
+  ) async {
+    switch (await plusStatus(context)) {
       case Err(:final failure):
         return Err(failure);
       case Ok(value: true):

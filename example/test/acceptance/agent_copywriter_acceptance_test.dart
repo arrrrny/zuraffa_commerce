@@ -20,6 +20,7 @@ final class _FlakyStudio implements StudioPort {
 }
 
 void main() {
+  final ctx = ZfaContext.root();
   StoreProduct product(String sku, String title) => StoreProduct.fromTrusted(
     sellerId: 'merchant-1',
     sku: sku,
@@ -44,8 +45,8 @@ void main() {
         product('s2', 'City Walker'),
       ];
 
-      final first = await copywriter.draft(products: selected);
-      final second = await copywriter.draft(products: selected);
+      final first = await copywriter.draft(products: selected, context: ctx);
+      final second = await copywriter.draft(products: selected, context: ctx);
 
       expect(first.valueOrNull, contains('Trail Runner'));
       expect(first.valueOrNull, contains('City Walker'));
@@ -64,6 +65,7 @@ void main() {
         draftId: 'd1',
         documentJson: tree,
         ruleSnippet: 'tier:10',
+        context: ctx,
       );
       port.valid = false;
 
@@ -71,6 +73,7 @@ void main() {
         draftId: 'd1',
         documentJson: '{"id":"root","children":[',
         ruleSnippet: 'tier:10',
+        context: ctx,
       );
 
       expect(edited.valueOrNull?.valid, isFalse);

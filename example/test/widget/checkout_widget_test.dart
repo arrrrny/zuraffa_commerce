@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_commerce_example/app.dart';
+import '../support/pump_app.dart';
 
 Future<void> _addProduct(WidgetTester tester) async {
   final addButton = find.descendant(
@@ -20,8 +20,7 @@ void main() {
   testWidgets('a declined 3DS stays resumable and a retry places the order', (
     tester,
   ) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
     await _addProduct(tester);
     await _openCart(tester);
 
@@ -47,8 +46,7 @@ void main() {
   testWidgets(
     'the Zuraffa Plus promo is locked until the membership is bought',
     (tester) async {
-      await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-      await tester.pumpAndSettle();
+      await pumpExampleApp(tester);
       await _addProduct(tester);
       await _openCart(tester);
 
@@ -79,8 +77,7 @@ void main() {
   testWidgets('a cancelled checkout does not poison the next one', (
     tester,
   ) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
     await _addProduct(tester);
     await _openCart(tester);
 
@@ -102,8 +99,7 @@ void main() {
   testWidgets('Cancel checkout is disabled while the checkout runs', (
     tester,
   ) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
     await _addProduct(tester);
     await _openCart(tester);
 
@@ -127,8 +123,7 @@ void main() {
   testWidgets('a checkout redeems the gift card the shopper opted into', (
     tester,
   ) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
     await _addProduct(tester);
     await _openCart(tester);
 

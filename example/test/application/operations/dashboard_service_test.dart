@@ -3,6 +3,7 @@ import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/operations/dashboard_service.dart';
 
 void main() {
+  final ctx = ZfaContext.root();
   group('dashboard service', () {
     test('U54 counters match stores when empty', () {
       final service = DashboardService(
@@ -17,7 +18,7 @@ void main() {
         clock: () => DateTime.utc(2026, 12, 18),
       );
 
-      final snapshot = service.snapshot();
+      final snapshot = service.snapshot(ctx).valueOrNull!;
 
       expect(snapshot.walPending, 0);
       expect(snapshot.outboxPending, 0);
@@ -36,7 +37,7 @@ void main() {
         clock: () => DateTime.utc(2026, 12, 18),
       );
 
-      final snapshot = service.snapshot();
+      final snapshot = service.snapshot(ctx).valueOrNull!;
 
       expect(snapshot.walPending, 3);
       expect(snapshot.outboxPending, 2);
@@ -59,8 +60,8 @@ void main() {
         clock: () => DateTime.utc(2026, 12, 18),
       );
 
-      final toggled = await service.toggleFlag('checkout_v2');
-      final snapshot = service.snapshot();
+      final toggled = await service.toggleFlag('checkout_v2', ctx);
+      final snapshot = service.snapshot(ctx).valueOrNull!;
 
       expect(toggled.valueOrNull, isTrue);
       expect(snapshot.featureFlags, ['checkout_v2=true']);
@@ -79,18 +80,27 @@ void main() {
     );
 
     test('U57 an allowed version gate renders allowed', () {
-      expect(serviceWithGate('allowed').snapshot().appVersionGate, 'allowed');
+      expect(
+        serviceWithGate('allowed').snapshot(ctx).valueOrNull!.appVersionGate,
+        'allowed',
+      );
     });
 
     test('U57 an update-required version gate renders updateRequired', () {
       expect(
-        serviceWithGate('updateRequired').snapshot().appVersionGate,
+        serviceWithGate('updateRequired')
+            .snapshot(ctx)
+            .valueOrNull!
+            .appVersionGate,
         'updateRequired',
       );
     });
 
     test('U57 a blocked version gate renders blocked', () {
-      expect(serviceWithGate('blocked').snapshot().appVersionGate, 'blocked');
+      expect(
+        serviceWithGate('blocked').snapshot(ctx).valueOrNull!.appVersionGate,
+        'blocked',
+      );
     });
 
     test(
@@ -108,7 +118,7 @@ void main() {
           clock: () => DateTime.utc(2026, 12, 18),
         );
 
-        final snapshot = service.snapshot();
+        final snapshot = service.snapshot(ctx).valueOrNull!;
 
         expect(snapshot.circuitBreakerState, 'open');
         expect(snapshot.connectivity, 'offline');

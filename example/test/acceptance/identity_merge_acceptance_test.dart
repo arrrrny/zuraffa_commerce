@@ -28,6 +28,7 @@ import '../support/stores.dart';
 }
 
 void main() {
+  final ctx = ZfaContext.root();
   ZfaStore rootStore() => registryStore(<ZorphyEntityDescriptor>[
     CustomerSession.descriptor,
     CartMergeRecord.descriptor,
@@ -55,7 +56,11 @@ void main() {
       line('guest', 'v2', 1),
     ];
 
-    await app.session.signIn(customerId: 'cust-1', restoreToken: 'tok-1');
+    await app.session.signIn(
+      customerId: 'cust-1',
+      restoreToken: 'tok-1',
+      context: ctx,
+    );
     final first = await app.merge.merge(
       guestSessionId: 'guest-1',
       customerId: 'cust-1',
@@ -63,6 +68,7 @@ void main() {
       guestLines: guestCart,
       customerLines: const <CartLine>[],
       variantExists: (_) => true,
+      context: ctx,
     );
     for (final merged in first.valueOrNull!.merged) {
       await cartStore.upsert(merged);
@@ -83,6 +89,7 @@ void main() {
       guestLines: [line('guest', 'v1', 9)],
       customerLines: (await cartStore.readAll()).valueOrNull!,
       variantExists: (_) => true,
+      context: ctx,
     );
 
     expect(repeat.valueOrNull!.record.outcome, 'alreadyMerged');
@@ -96,12 +103,16 @@ void main() {
       store: TenantStore(root).scopeFor('shopper'),
       descriptor: CartLine.descriptor,
     );
-    await first.session.signIn(customerId: 'cust-1', restoreToken: 'tok-1');
+    await first.session.signIn(
+      customerId: 'cust-1',
+      restoreToken: 'tok-1',
+      context: ctx,
+    );
     await cart.upsert(line('shopper', 'v1', 3));
 
     // A fresh process over the same stores.
     final restarted = boot(root);
-    final restored = await restarted.session.restore();
+    final restored = await restarted.session.restore(ctx);
     final lines = await InMemoryZfaStore<CartLine>(
       store: TenantStore(root).scopeFor('shopper'),
       descriptor: CartLine.descriptor,

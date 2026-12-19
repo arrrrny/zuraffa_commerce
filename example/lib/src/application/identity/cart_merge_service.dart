@@ -19,8 +19,14 @@ final class CartMergeService {
   ///
   /// Cart mutations (merge, add-to-cart, ...) share one FIFO tail so a merge
   /// can never interleave with one and lose a line.
-  Future<T> serialized<T>(Future<T> Function() action) {
-    final completer = Completer<T>();
+  ///
+  /// [context] is optional until the queue observes cancellation or telemetry;
+  /// a caller may still pass its context.
+  Future<Result<T, AppFailure>> serialized<T>(
+    Future<Result<T, AppFailure>> Function() action, [
+    ZfaContext? context,
+  ]) {
+    final completer = Completer<Result<T, AppFailure>>();
     _tail = _tail.then((_) async {
       try {
         completer.complete(await action());
@@ -43,6 +49,7 @@ final class CartMergeService {
     required List<CartLine> guestLines,
     required List<CartLine> customerLines,
     required bool Function(String variantKey) variantExists,
+    required ZfaContext context,
   }) => serialized(() async {
     final existing = await _journal.read(guestSessionId);
     switch (existing) {
@@ -133,5 +140,5 @@ final class CartMergeService {
       case Ok():
     }
     return Ok((merged: byVariant.values.toList(), record: record));
-  });
+  }, context);
 }

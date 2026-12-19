@@ -27,6 +27,7 @@ final class _FixedPicker implements FilePickPort {
 }
 
 void main() {
+  final ctx = ZfaContext.root();
   ZfaStore rootStore(List<ZorphyEntityDescriptor> descriptors) =>
       registryStore(descriptors);
 
@@ -122,7 +123,11 @@ void main() {
         tenantId: 'shopper',
       );
 
-      final attached = await service.attach(orderId: 'o-1', claimId: 'c-1');
+      final attached = await service.attach(
+        orderId: 'o-1',
+        claimId: 'c-1',
+        context: ctx,
+      );
 
       final photo = attached.valueOrNull!.photo!;
       expect(photo.objectKey, 'o-1/c-1/claim.png');
