@@ -199,6 +199,8 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 | S8 | A notification taps through once and is dismissable | U41, U42 | example | DONE | `example/test/presentation/notifications/notification_center_view_test.dart::S8` |
 | S9 | Sending a message appends it and the support echo | U43, U44 | example | DONE | `example/test/presentation/support/support_chat_view_test.dart::S9` |
 | S10 | An empty message sends nothing | U43 | example | DONE | `example/test/presentation/support/support_chat_view_test.dart::S10` |
+| S11 | A reopened support thread reloads its persisted backlog | U43, U44 | example | DONE | `example/test/presentation/support/support_chat_view_test.dart::S11` |
+| S12 | A failed send keeps the draft, shows the failure and skips the echo | U43 | example | DONE | `example/test/presentation/support/support_chat_view_test.dart::S12` |
 
 ## Out of scope
 
