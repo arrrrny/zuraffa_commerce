@@ -390,7 +390,7 @@ void main() {
       // Vendure's standard APIKeyStrategy reads the Bearer header (the
       // vendure-api-key form is also accepted by the Shop API; the Admin API
       // was refused with both - see issue #20).
-      defaultHeaders: <String, String>{'authorization': 'Bearer $apiKey'},
+      defaultHeaders: <String, String>{'authorization': 'Bearer $apiKey!'},
     );
 
     final result = await retryOnFlake(
