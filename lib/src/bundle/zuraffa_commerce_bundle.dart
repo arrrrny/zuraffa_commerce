@@ -71,8 +71,7 @@ final class ZuraffaCommerceBundle extends ZfaModule {
     required this.config,
     required this._graphqlTransport,
     required List<ZfaModule> children,
-  }) : // ignore: prefer_initializing_formals
-       _children = List<ZfaModule>.unmodifiable(children);
+  }) : _children = List<ZfaModule>.unmodifiable(children);
 
   /// The configuration this bundle was built from.
   final ZuraffaCommerceConfig config;

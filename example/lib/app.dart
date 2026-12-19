@@ -1,16 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/ai.dart';
+import 'package:zuraffa_commerce/plugins.dart' as plugins;
 import 'package:zuraffa_commerce/commerce.dart'
     hide Collection, Order, ProductVariant;
 import 'package:zuraffa_commerce/ui.dart';
 
 import 'src/domain/domain.dart';
 import 'src/presentation/money_format.dart';
+import 'src/presentation/account/profile_switch_view.dart';
+import 'src/presentation/account/sign_in_view.dart';
+import 'src/presentation/dashboard/dashboard_view.dart';
+import 'src/presentation/dashboard/gallery_upload_view.dart';
+import 'src/presentation/notifications/notification_center_view.dart';
+import 'src/presentation/support/support_chat_view.dart';
 
 import 'src/application/agent/inspector.dart';
 import 'src/application/identity/profile_switch_service.dart';
 import 'src/application/identity/session_service.dart';
+import 'src/application/media/return_photo_service.dart';
 import 'src/application/operations/dashboard_service.dart';
+import 'src/infrastructure/media/media_bucket.dart';
+import 'src/infrastructure/notifications/notification_center.dart';
 import 'src/infrastructure/permissions/permission_gateway.dart';
 import 'src/infrastructure/storage/tenant_store.dart';
 import 'src/infrastructure/vendure/fake_catalog.dart';
@@ -118,22 +128,23 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     ),
     tenants: _tenants,
   );
+  final List<ProfileTenant> _profileTenants = <ProfileTenant>[
+    ProfileTenant.fromTrusted(
+      tenantId: 'shopper',
+      displayName: 'Shopper',
+      storeNamespace: 'shopper',
+      role: 'shopper',
+    ),
+    ProfileTenant.fromTrusted(
+      tenantId: 'admin',
+      displayName: 'Store Admin',
+      storeNamespace: 'admin',
+      role: 'storeAdmin',
+    ),
+  ];
   late final ProfileSwitchService _profiles = ProfileSwitchService(
     tenants: _tenants,
-    profiles: <ProfileTenant>[
-      ProfileTenant.fromTrusted(
-        tenantId: 'shopper',
-        displayName: 'Shopper',
-        storeNamespace: 'shopper',
-        role: 'shopper',
-      ),
-      ProfileTenant.fromTrusted(
-        tenantId: 'admin',
-        displayName: 'Store Admin',
-        storeNamespace: 'admin',
-        role: 'storeAdmin',
-      ),
-    ],
+    profiles: _profileTenants,
   );
   late final PermissionGateway _permissions = PermissionGateway(
     dialogs: widget.permissionDialogs,
@@ -155,19 +166,43 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     walPending: () => _walPending,
     outboxPending: () => _outboxPending,
   );
-  DashboardSnapshot? _snapshot;
   late final InMemoryZfaStore<ToolCall> _toolCalls = InMemoryZfaStore<ToolCall>(
     store: _tenantRoot,
     descriptor: ToolCall.descriptor,
   );
   late final AgentInspector _inspector = AgentInspector(toolCalls: _toolCalls);
+  late final InMemoryMediaBucket _galleryBucket = InMemoryMediaBucket();
+  late final _DemoGalleryPicker _galleryPicker = _DemoGalleryPicker();
+  late final NotificationCenter _notifications = NotificationCenter(
+    inbox: InMemoryZfaStore<NotificationItem>(
+      store: _tenantRoot,
+      descriptor: NotificationItem.descriptor,
+    ),
+    onNavigate: _openNotification,
+  );
+
+  void _openNotification(String location) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: const Text('Notification')),
+          body: Center(child: Text('Routed to $location')),
+        ),
+      ),
+    );
+  }
 
   @override
   void initState() {
     super.initState();
     _probe = ZfaXray()..attach(routeStack: _routes, tree: _tree, store: _store);
-    _snapshot = _dashboard.snapshot();
     _seedInspector();
+    _notifications
+        .queue(kind: 'shipment', targetRef: 'ord-1', title: 'Order shipped')
+        .ignore();
+    _notifications
+        .queue(kind: 'backInStock', targetRef: 'SKU-1', title: 'Back in stock')
+        .ignore();
   }
 
   void _seedInspector() {
@@ -438,70 +473,24 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     if (_index == 3) {
       return Column(
         children: <Widget>[
-          if (_snapshot case final snapshot?)
-            ListTile(
-              dense: true,
-              leading: const Icon(Icons.monitor_heart),
-              title: Text(
-                'gate ${snapshot.appVersionGate} · breaker '
-                '${snapshot.circuitBreakerState} · ${snapshot.connectivity}',
-              ),
-              subtitle: Text(
-                'WAL ${snapshot.walPending} · outbox '
-                '${snapshot.outboxPending} (demo data)',
-              ),
-            ),
-          for (final flag in _flags.entries)
-            SwitchListTile(
-              dense: true,
-              title: Text(flag.key),
-              value: flag.value,
-              onChanged: (enabled) async {
-                await _dashboard.toggleFlag(flag.key);
-                setState(() => _snapshot = _dashboard.snapshot());
-              },
-            ),
-          FutureBuilder<Result<List<String>, AppFailure>>(
-            future: _inspector.entries(),
-            builder: (context, snapshot) {
-              final entries = snapshot.data?.valueOrNull ?? const <String>[];
-              return Column(
-                children: <Widget>[
-                  for (final entry in entries)
-                    ListTile(
-                      dense: true,
-                      leading: const Icon(Icons.terminal),
-                      title: Text(entry),
-                    ),
-                ],
-              );
-            },
-          ),
-          const Divider(),
-          DropdownButton<CommerceScenarioState>(
-            value: _scenario,
-            onChanged: (state) => state == null ? null : _selectScenario(state),
-            items: <DropdownMenuItem<CommerceScenarioState>>[
-              for (final state in CommerceScenarioState.values)
-                DropdownMenuItem<CommerceScenarioState>(
-                  value: state,
-                  child: Text(state.name),
-                ),
-            ],
-          ),
           Expanded(
-            child: ListView(
-              children: <Widget>[
-                for (final entry in _stock.entries.take(6))
-                  ListTile(
-                    title: Text('${entry.key}: ${entry.value}'),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.add_box),
-                      onPressed: () =>
-                          setState(() => _stock[entry.key] = entry.value + 1),
-                    ),
-                  ),
-              ],
+            child: DashboardView(
+              dashboard: _dashboard,
+              inspector: _inspector,
+              scenario: _scenario,
+              onScenarioChanged: _selectScenario,
+              stock: _stock,
+              onRestock: (variantKey) => setState(
+                () => _stock[variantKey] = (_stock[variantKey] ?? 0) + 1,
+              ),
+            ),
+          ),
+          SizedBox(
+            height: 220,
+            child: GalleryUploadView(
+              bucket: _galleryBucket,
+              picker: _galleryPicker,
+              tenantId: _tenants.activeTenantId,
             ),
           ),
         ],
@@ -599,58 +588,17 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     }
     if (_index == 4) {
       final market = ZfaMarketScope.maybeOf(context);
-      final session = _session.current;
       return ListView(
         children: <Widget>[
-          ListTile(
-            leading: Icon(session == null ? Icons.person_off : Icons.person),
-            title: Text(
-              session == null ? 'Guest' : 'Signed in as ${session.customerId}',
-            ),
-            subtitle: Text('Tenant: ${_tenants.activeTenantId}'),
-            trailing: FilledButton(
-              onPressed: () async {
-                if (_session.current == null) {
-                  final signed = await _session.signIn(
-                    customerId: 'cust-1',
-                    restoreToken: 'demo',
-                  );
-                  if (!mounted) return;
-                  final failure = signed.errorOrNull;
-                  if (failure != null) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text(failure.message)));
-                  }
-                } else {
-                  await _session.signOut();
-                }
-                setState(() {});
-              },
-              child: Text(session == null ? 'Sign in' : 'Sign out'),
-            ),
+          SignInView(
+            session: _session,
+            tenants: _tenants,
+            onChanged: () => setState(() {}),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Wrap(
-              spacing: 8,
-              children: <Widget>[
-                for (final tenant in <String>['shopper', 'admin'])
-                  ChoiceChip(
-                    label: Text(tenant == 'admin' ? 'Store Admin' : 'Shopper'),
-                    selected: _tenants.activeTenantId == tenant,
-                    onSelected: (_) {
-                      final result = _profiles.switchTo(tenant);
-                      final failure = result.errorOrNull;
-                      if (failure != null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(failure.message)),
-                        );
-                      }
-                      setState(() {});
-                    },
-                  ),
-              ],
-            ),
+          ProfileSwitchView(
+            profiles: _profiles,
+            available: _profileTenants,
+            onChanged: () => setState(() {}),
           ),
           ListTile(
             leading: const Icon(Icons.qr_code_scanner),
@@ -705,9 +653,23 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       title: Text(_tabs[_index].label),
       actions: <Widget>[
         IconButton(
+          icon: const Icon(Icons.notifications_outlined),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => Scaffold(
+                appBar: AppBar(title: const Text('Notifications')),
+                body: NotificationCenterView(
+                  center: _notifications,
+                  inbox: _notifications.inbox,
+                ),
+              ),
+            ),
+          ),
+        ),
+        IconButton(
           icon: const Icon(Icons.support_agent),
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const SupportChatScreen()),
+            MaterialPageRoute<void>(builder: (_) => const SupportChatView()),
           ),
         ),
       ],
@@ -717,7 +679,6 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       selectedIndex: _index,
       onDestinationSelected: (index) => setState(() {
         _index = index;
-        if (_index == 3) _snapshot = _dashboard.snapshot();
         _probe.attach(routeStack: _routes, tree: _tree, store: _store);
       }),
       destinations: <Widget>[
@@ -766,102 +727,6 @@ class ProductDetailScreen extends StatelessWidget {
   }
 }
 
-/// Buyer <-> support conversation over the generated SupportMessage entity.
-class SupportChatScreen extends StatefulWidget {
-  const SupportChatScreen({super.key});
-
-  @override
-  State<SupportChatScreen> createState() => _SupportChatScreenState();
-}
-
-class _SupportChatScreenState extends State<SupportChatScreen> {
-  static final DateTime _at = DateTime.utc(2026, 12, 17, 12);
-
-  final List<SupportMessage> _messages = <SupportMessage>[
-    SupportMessage.fromTrusted(
-      threadId: 'thread-1',
-      messageId: 'msg-0',
-      sender: 'support',
-      body: 'Hi! How can we help with your order?',
-      sentAt: _at,
-      reactions: const <String>[],
-    ),
-  ];
-  final TextEditingController _input = TextEditingController();
-  int _next = 1;
-
-  @override
-  void dispose() {
-    _input.dispose();
-    super.dispose();
-  }
-
-  void _send() {
-    final body = _input.text.trim();
-    if (body.isEmpty) return;
-    setState(() {
-      _messages
-        ..add(
-          SupportMessage.fromTrusted(
-            threadId: 'thread-1',
-            messageId: 'msg-${_next++}',
-            sender: 'buyer',
-            body: body,
-            sentAt: _at,
-            reactions: const <String>[],
-          ),
-        )
-        ..add(
-          SupportMessage.fromTrusted(
-            threadId: 'thread-1',
-            messageId: 'msg-${_next++}',
-            sender: 'support',
-            body: 'Thanks - looking into it now.',
-            sentAt: _at,
-            reactions: const <String>[],
-          ),
-        );
-    });
-    _input.clear();
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Support')),
-    body: Column(
-      children: <Widget>[
-        Expanded(
-          child: ListView(
-            children: <Widget>[
-              for (final message in _messages)
-                ListTile(
-                  title: Text(message.body),
-                  subtitle: Text(message.sender),
-                ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(8),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: TextField(
-                  controller: _input,
-                  decoration: const InputDecoration(
-                    hintText: 'Message support',
-                  ),
-                ),
-              ),
-              IconButton(icon: const Icon(Icons.send), onPressed: _send),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 /// Demo permission dialogs: every capability is granted until a platform
 /// adapter (zuraffa_permissions) is wired.
 final class _AlwaysGrantedDialogs implements PermissionRequestPort {
@@ -869,4 +734,26 @@ final class _AlwaysGrantedDialogs implements PermissionRequestPort {
 
   @override
   Future<String> request(String capability) async => 'granted';
+}
+
+/// Demo file picker for the gallery upload surface: produces one small
+/// in-memory PNG per press until a platform adapter (zuraffa_file_picker) is
+/// wired into the shell.
+final class _DemoGalleryPicker implements FilePickPort {
+  int _next = 0;
+
+  @override
+  Future<Result<({plugins.PickedFile file, List<int> bytes})?, AppFailure>>
+  pick() async {
+    final name = 'demo-${_next++}.png';
+    return Ok((
+      file: plugins.PickedFile.fromTrusted(
+        path: '/tmp/$name',
+        name: name,
+        size: 4,
+        mimeType: 'image/png',
+      ),
+      bytes: const <int>[137, 80, 78, 71],
+    ));
+  }
 }
