@@ -11,16 +11,14 @@ import '../support/pump_app.dart';
 
 /// A session store whose write always fails, so the sign-in snackbar path is
 /// reachable from the shell.
-final class _FailingSessionStore
-    implements ZfaStoreAdapter<CustomerSession> {
+final class _FailingSessionStore implements ZfaStoreAdapter<CustomerSession> {
   @override
   Future<Result<CustomerSession, AppFailure>> upsert(
     CustomerSession entity,
   ) async => Err(AppFailure.storage(message: 'session store down'));
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {

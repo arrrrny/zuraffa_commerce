@@ -57,16 +57,15 @@ final class ConciergeService {
   Future<Result<ToolCall, AppFailure>> proposeAdd(
     StoreProduct product,
     ZfaContext context,
-  ) =>
-      tracedResult(
-        telemetry,
-        'agent.concierge.propose_add',
-        () => approvals.propose(
-          agentSessionId: 'concierge',
-          toolName: 'cart.add',
-          argumentsJson: jsonEncode(<String, Object?>{'sku': product.sku}),
-          context: context,
-        ),
-        attributes: <String, String>{'cart.sku': product.sku},
-      );
+  ) => tracedResult(
+    telemetry,
+    'agent.concierge.propose_add',
+    () => approvals.propose(
+      agentSessionId: 'concierge',
+      toolName: 'cart.add',
+      argumentsJson: jsonEncode(<String, Object?>{'sku': product.sku}),
+      context: context,
+    ),
+    attributes: <String, String>{'cart.sku': product.sku},
+  );
 }

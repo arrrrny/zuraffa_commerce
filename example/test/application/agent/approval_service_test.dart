@@ -95,8 +95,14 @@ void main() {
         transcript: transcript.add,
       );
 
-      expect((await s.approve('x', ZfaContext.root())).errorOrNull, isA<AppFailure>());
-      expect((await s.reject('x', ZfaContext.root())).errorOrNull, isA<AppFailure>());
+      expect(
+        (await s.approve('x', ZfaContext.root())).errorOrNull,
+        isA<AppFailure>(),
+      );
+      expect(
+        (await s.reject('x', ZfaContext.root())).errorOrNull,
+        isA<AppFailure>(),
+      );
     });
 
     test('U44 a broken store write is a typed failure', () async {
@@ -127,8 +133,14 @@ void main() {
         context: ZfaContext.root(),
       );
       expect(proposed.errorOrNull, isA<AppFailure>());
-      expect((await s.approve('c1', ZfaContext.root())).errorOrNull, isA<AppFailure>());
-      expect((await s.reject('c1', ZfaContext.root())).errorOrNull, isA<AppFailure>());
+      expect(
+        (await s.approve('c1', ZfaContext.root())).errorOrNull,
+        isA<AppFailure>(),
+      );
+      expect(
+        (await s.reject('c1', ZfaContext.root())).errorOrNull,
+        isA<AppFailure>(),
+      );
     });
 
     test('U44 a failed cart add fails the approval', () async {
@@ -166,7 +178,12 @@ void main() {
       );
 
       await expectLater(
-        s.propose(agentSessionId: 'a', toolName: 't', argumentsJson: '{}', context: ZfaContext.root()),
+        s.propose(
+          agentSessionId: 'a',
+          toolName: 't',
+          argumentsJson: '{}',
+          context: ZfaContext.root(),
+        ),
         throwsStateError,
       );
     });

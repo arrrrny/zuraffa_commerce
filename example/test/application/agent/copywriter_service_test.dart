@@ -23,7 +23,10 @@ void main() {
         final telemetry = Telemetry();
         final copywriter = CopywriterService(telemetry: telemetry);
 
-        await copywriter.draft(products: [product('s1', 'Trail Runner')], context: ctx);
+        await copywriter.draft(
+          products: [product('s1', 'Trail Runner')],
+          context: ctx,
+        );
 
         final span = telemetry.spans.single;
         expect(span.name, 'agent.copywriter.draft');

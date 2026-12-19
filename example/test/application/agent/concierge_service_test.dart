@@ -69,7 +69,8 @@ void main() {
     test('U44 a proposal emits a span with its status', () async {
       final telemetry = Telemetry();
 
-      await concierge(telemetry).proposeAdd(product('s1', 'Trail Shoe'), ZfaContext.root());
+      await concierge(telemetry)
+          .proposeAdd(product('s1', 'Trail Shoe'), ZfaContext.root());
 
       expect(telemetry.spans.single.name, 'agent.concierge.propose_add');
       expect(telemetry.spans.single.status, 'ok');

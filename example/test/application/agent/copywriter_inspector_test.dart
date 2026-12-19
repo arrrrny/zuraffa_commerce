@@ -48,7 +48,10 @@ void main() {
       await catalog.upsert(product('s1', 'Trail Runner'));
       final copywriter = CopywriterService();
 
-      await copywriter.draft(products: [product('s1', 'Trail Runner')], context: ctx);
+      await copywriter.draft(
+        products: [product('s1', 'Trail Runner')],
+        context: ctx,
+      );
 
       expect((await catalog.readAll()).valueOrNull, hasLength(1));
       expect(

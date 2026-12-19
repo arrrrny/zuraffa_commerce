@@ -33,8 +33,7 @@ final class _StubWebViewPort implements WebViewPlatformPort {
   }) async => Ok(WebViewHandle.fromTrusted(id: 'w1'));
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -104,20 +103,21 @@ void main() {
     expect(await verdict, ThreeDsVerdict.declined);
   });
 
-  testWidgets('the issuer page renders through the WebView when a port is given', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ThreeDsChallengeDialog(
-          challenge: challenge,
-          webViewPort: _StubWebViewPort(),
-          surfaceBuilder: (context, handle) => const Text('issuer surface'),
+  testWidgets(
+    'the issuer page renders through the WebView when a port is given',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ThreeDsChallengeDialog(
+            challenge: challenge,
+            webViewPort: _StubWebViewPort(),
+            surfaceBuilder: (context, handle) => const Text('issuer surface'),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('issuer surface'), findsOneWidget);
-  });
+      expect(find.text('issuer surface'), findsOneWidget);
+    },
+  );
 }
