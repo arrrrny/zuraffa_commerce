@@ -10,21 +10,18 @@ final class AgentInspector {
   final Telemetry? telemetry;
 
   /// One line per tool call: `toolName state arguments -> outcome`.
-  Future<Result<List<String>, AppFailure>> entries() => tracedResult(
-    telemetry,
-    'agent.inspector.entries',
-    () async {
-      final all = await toolCalls.readAll();
-      switch (all) {
-        case Err(:final failure):
-          return Err(failure);
-        case Ok(:final value):
-          return Ok(<String>[
-            for (final call in value)
-              '${call.toolName} ${call.state} ${call.argumentsJson} -> '
-                  '${call.outcomeJson ?? ''}',
-          ]);
-      }
-    },
-  );
+  Future<Result<List<String>, AppFailure>> entries() =>
+      tracedResult(telemetry, 'agent.inspector.entries', () async {
+        final all = await toolCalls.readAll();
+        switch (all) {
+          case Err(:final failure):
+            return Err(failure);
+          case Ok(:final value):
+            return Ok(<String>[
+              for (final call in value)
+                '${call.toolName} ${call.state} ${call.argumentsJson} -> '
+                    '${call.outcomeJson ?? ''}',
+            ]);
+        }
+      });
 }
