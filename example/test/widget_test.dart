@@ -4,13 +4,13 @@ import 'package:zuraffa_commerce/ai.dart';
 import 'package:zuraffa_commerce/ui.dart';
 import 'package:zuraffa_commerce_example/app.dart';
 import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
+import 'support/pump_app.dart';
 
 void main() {
   testWidgets('boots and mounts the home tab of the five-tab shell', (
     tester,
   ) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
 
     expect(find.byType(CommerceTabShell), findsOneWidget);
     expect(find.byType(NavigationDestination), findsNWidgets(5));
@@ -18,8 +18,7 @@ void main() {
   });
 
   testWidgets('selecting a destination mounts that surface', (tester) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
 
     await tester.tap(find.text('Cart'));
     await tester.pumpAndSettle();
@@ -30,8 +29,7 @@ void main() {
   testWidgets('the X-Ray probe reports the mounted route and unregisters', (
     tester,
   ) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
 
     expect(ZfaXray.current, isNotNull);
     expect(ZfaXray.current!.routeStack, <String>['/home']);
@@ -46,8 +44,7 @@ void main() {
   });
 
   testWidgets('the search tab filters the catalog live', (tester) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
 
     await tester.tap(find.text('Search'));
     await tester.pumpAndSettle();
@@ -60,8 +57,7 @@ void main() {
   });
 
   testWidgets('the account tab switches the market scope', (tester) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
 
     await tester.tap(find.text('Account'));
     await tester.pumpAndSettle();
@@ -81,8 +77,7 @@ void main() {
   testWidgets(
     'adding a product twice yields quantity 2 and the doubled total',
     (tester) async {
-      await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-      await tester.pumpAndSettle();
+      await pumpExampleApp(tester);
 
       final addButton = find.descendant(
         of: find.byKey(const ValueKey<String>('product-SKU-002')),
@@ -103,8 +98,7 @@ void main() {
   testWidgets('the dashboard scenario state drives the home tab', (
     tester,
   ) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
     expect(find.text('Trail Runner'), findsOneWidget);
 
     await tester.tap(find.text('Dashboard'));
@@ -122,8 +116,7 @@ void main() {
   });
 
   testWidgets('the market switch re-renders prices', (tester) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
     expect(find.textContaining('129.99 USD'), findsWidgets);
 
     await tester.tap(find.text('Account'));
@@ -143,8 +136,7 @@ void main() {
   testWidgets(
     'the market switch preserves cart lines and re-prices them in TRY',
     (tester) async {
-      await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-      await tester.pumpAndSettle();
+      await pumpExampleApp(tester);
 
       final addButton = find.descendant(
         of: find.byKey(const ValueKey<String>('product-SKU-002')),
@@ -177,8 +169,7 @@ void main() {
   testWidgets('the product detail lists variants with stock badges', (
     tester,
   ) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
 
     await tester.tap(find.text('Trail Runner'));
     await tester.pumpAndSettle();
@@ -190,8 +181,7 @@ void main() {
   });
 
   testWidgets('decrementing a cart line removes it at zero', (tester) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
 
     final addButton = find.descendant(
       of: find.byKey(const ValueKey<String>('product-SKU-002')),
@@ -215,8 +205,7 @@ void main() {
   });
 
   testWidgets('the wishlist heart toggles on a product', (tester) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
 
     final tile = find.byKey(const ValueKey<String>('product-SKU-001'));
     final outline = find.descendant(
@@ -237,8 +226,7 @@ void main() {
   testWidgets('the support chat sends a buyer message and gets a reply', (
     tester,
   ) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
 
     await tester.tap(find.byIcon(Icons.support_agent));
     await tester.pumpAndSettle();
@@ -254,8 +242,7 @@ void main() {
   testWidgets('checkout creates exactly one order and clears the cart', (
     tester,
   ) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
 
     final addButton = find.descendant(
       of: find.byKey(const ValueKey<String>('product-SKU-002')),
@@ -282,8 +269,7 @@ void main() {
   testWidgets('a stock mutation updates the ops view without refresh', (
     tester,
   ) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
 
     await tester.tap(find.text('Dashboard').last);
     await tester.pumpAndSettle();
@@ -301,8 +287,7 @@ void main() {
   });
 
   testWidgets('a return claim is submitted for the last order', (tester) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
 
     final addButton = find.descendant(
       of: find.byKey(const ValueKey<String>('product-SKU-002')),

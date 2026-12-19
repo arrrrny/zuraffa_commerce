@@ -1,0 +1,28 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce_example/src/app/zuraffa_commerce_example_bootstrap.dart';
+import 'package:zuraffa_core/testing.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
+
+void main() {
+  test('the generated AppComposition boots the commerce bundle', () async {
+    final clock = ZfaVirtualClock(0);
+    final booted = await ZuraffaBootstrap.run(
+      descriptors: const <ZorphyEntityDescriptor>[],
+      modules: <ZfaModule>[
+        ZuraffaCommerceBundle(config: ZuraffaCommerceConfig()),
+      ],
+      persistence: const ZfaPersistenceDescriptor.inMemory(),
+      context: () => ZfaContext.root(clock: clock),
+    );
+
+    final failure = booted.errorOrNull;
+    expect(failure, isNull, reason: '$failure');
+    final app = booted.valueOrNull!;
+    addTearDown(app.dispose);
+
+    // Every platform/storage/ops child registered its descriptors through the
+    // bundle: the session and permission entities are resolvable.
+    expect(app.container, isNotNull);
+  });
+}

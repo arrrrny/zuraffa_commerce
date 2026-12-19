@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce_example/app.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/permissions/permission_gateway.dart';
+import '../support/pump_app.dart';
 
 Future<void> _openTab(WidgetTester tester, String label) async {
-  await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-  await tester.pumpAndSettle();
+  await pumpExampleApp(tester);
   await tester.tap(find.text(label));
   await tester.pumpAndSettle();
 }
