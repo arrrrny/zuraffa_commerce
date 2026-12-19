@@ -133,6 +133,8 @@ void main() {
                   ?.cast<Map<String, Object?>>()
                   .first['id']
               as String?;
+      expect(listing.errorOrNull, isNull, reason: '${listing.errorOrNull}');
+      expect(variantId, isNotNull);
       final result = await transport.send(
         GraphqlRequest(
           document: r'mutation($id: ID!) { addItemToOrder(productVariantId: $id, quantity: 1) { __typename ... on Order { id lines { quantity } } ... on ErrorResult { errorCode } } }',
@@ -142,7 +144,6 @@ void main() {
       );
       await transport.close();
 
-      expect(variantId, isNotNull);
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
       expect(
         result.valueOrNull?.data?['addItemToOrder'],
@@ -176,6 +177,8 @@ void main() {
                   ?.cast<Map<String, Object?>>()
                   .first['id']
               as String?;
+      expect(listing.errorOrNull, isNull, reason: '${listing.errorOrNull}');
+      expect(variantId, isNotNull);
       final commerce = VendureCommerce.create(
         port: GraphqlClient(transport: transport),
       );
@@ -186,7 +189,6 @@ void main() {
       );
       await transport.close();
 
-      expect(variantId, isNotNull);
       expect(outcome, isA<VendureApplied<Order>>(), reason: '$outcome');
     }, skip: skip);
 
