@@ -4,6 +4,7 @@ import 'package:zuraffa_commerce/plugins.dart'
     show
         InMemorySubscriptionStore,
         Product,
+        PurchaseException,
         PurchaseOutcome,
         PurchaseService,
         PurchaseStatus,
@@ -54,7 +55,20 @@ final class _FailingStorage implements ZfaJournalStorage {
 /// One checkout world: a WAL, the placed-order upsert, the cart callbacks and
 /// the monetization services.
 final class _Harness {
-  _Harness({int? failOnCommit}) {
+  _Harness({
+    int? failOnCommit,
+    ScriptedPurchasePort? purchasePort,
+    this.failPlaceOrder = false,
+  }) : purchasePort =
+           purchasePort ??
+           ScriptedPurchasePort(
+             outcome: const PurchaseOutcome(
+               transactionId: 'tx-gift-1',
+               productId: 'giftcard.25.usd',
+               status: PurchaseStatus.purchased,
+               purchasedAt: 1700000000000,
+             ),
+           ) {
     storage = _FailingStorage(InMemoryJournalStorage())
       ..failOnCommit = failOnCommit;
     journal = CheckoutJournal(
@@ -69,7 +83,7 @@ final class _Harness {
       now: () => _at,
     );
     monetization = MonetizationService(
-      purchases: PurchaseService(port: purchasePort),
+      purchases: PurchaseService(port: this.purchasePort),
       subscriptions: SubscriptionService(
         store: subscriptionStore,
         now: () => 1700000000000,
@@ -86,14 +100,10 @@ final class _Harness {
   int locks = 0;
   int restores = 0;
 
-  final ScriptedPurchasePort purchasePort = ScriptedPurchasePort(
-    outcome: const PurchaseOutcome(
-      transactionId: 'tx-gift-1',
-      productId: 'giftcard.25.usd',
-      status: PurchaseStatus.purchased,
-      purchasedAt: 1700000000000,
-    ),
-  );
+  final ScriptedPurchasePort purchasePort;
+
+  /// Whether placing the order throws a typed [AppFailure].
+  final bool failPlaceOrder;
   final InMemorySubscriptionStore subscriptionStore = InMemorySubscriptionStore(
     products: <Product>[
       Product.fromTrusted(
@@ -120,6 +130,12 @@ final class _Harness {
     required DateTime placedAt,
   }) {
     placeCalls++;
+    if (failPlaceOrder) {
+      throw AppFailure.storage(
+        message: 'the order store is down',
+        code: 'order_store_down',
+      );
+    }
     return orders.putIfAbsent(
       orderId,
       () => Order.fromTrusted(
@@ -299,6 +315,69 @@ void main() {
 
       expect(harness.purchasePort.purchaseIntents, hasLength(1));
       expect(harness.monetization.balanceMinor, 2500);
+    });
+
+    test('A14d a 3DS failure is answered typed', () async {
+      final harness = _Harness();
+      final result = await harness.flow.run(
+        request(),
+        threeDs: ScriptedThreeDsChallenge(
+          failure: AppFailure.network(message: 'bank down'),
+        ),
+        monetization: harness.monetization,
+      );
+
+      expect(result.errorOrNull?.message, 'bank down');
+      expect(harness.orders, isEmpty);
+    });
+
+    test('A14e a resumed step that fails answers the failure', () async {
+      final harness = _Harness();
+      await harness.flow.run(
+        request(),
+        threeDs: ScriptedThreeDsChallenge(
+          verdicts: const <ThreeDsVerdict>[ThreeDsVerdict.declined],
+        ),
+        monetization: harness.monetization,
+      );
+
+      final resumed = await harness.flow.run(
+        request(),
+        threeDs: ScriptedThreeDsChallenge(
+          failure: AppFailure.network(message: 'bank down'),
+        ),
+        monetization: harness.monetization,
+      );
+
+      expect(resumed.errorOrNull?.message, 'bank down');
+      expect(harness.orders, isEmpty);
+    });
+
+    test('A15c a failed gift card purchase fails the grant', () async {
+      final harness = _Harness(
+        purchasePort: ScriptedPurchasePort(
+          failure: PurchaseException.cancelled(),
+        ),
+      );
+      final result = await harness.flow.run(
+        request(giftCard: 'giftcard.25.usd'),
+        threeDs: ScriptedThreeDsChallenge(),
+        monetization: harness.monetization,
+      );
+
+      expect(result.isErr, isTrue);
+      expect(harness.orders, isEmpty);
+    });
+
+    test('A13c a thrown typed failure is answered, not propagated', () async {
+      final harness = _Harness(failPlaceOrder: true);
+      final result = await harness.flow.run(
+        request(),
+        threeDs: ScriptedThreeDsChallenge(),
+        monetization: harness.monetization,
+      );
+
+      expect(result.errorOrNull?.code, 'order_store_down');
     });
 
     test('A15b a retried grant redeems the gift card once', () async {

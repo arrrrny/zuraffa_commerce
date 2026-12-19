@@ -157,7 +157,7 @@ final class CheckoutFlow {
         state.done.add(step);
         continue;
       }
-      final result = await _execute(record, state, threeDs, monetization);
+      final result = await _execute(record, step, state, threeDs, monetization);
       switch (result) {
         case Err(:final failure):
           return Err(failure);
@@ -173,7 +173,7 @@ final class CheckoutFlow {
         step.intentName,
         state.payloadFor(step),
       );
-      final result = await _execute(record, state, threeDs, monetization);
+      final result = await _execute(record, step, state, threeDs, monetization);
       switch (result) {
         case Err(:final failure):
           return Err(failure);
@@ -182,26 +182,17 @@ final class CheckoutFlow {
       }
     }
 
-    // A resumed grant already placed the order; placeOrder is idempotent by
-    // id, so rebuilding it here returns the same row instead of a second one.
+    // Every step succeeded to reach here, so a resumed grant that already
+    // placed the order is rebuilt: placeOrder is idempotent by id and returns
+    // the same row instead of a second one.
     final order =
         state.order ??
-        (state.done.contains(CheckoutStep.grant)
-            ? placeOrder(
-                orderId: request.orderId,
-                checkoutId: request.checkoutId,
-                total: request.total,
-                placedAt: now(),
-              )
-            : null);
-    if (order == null) {
-      return Err(
-        AppFailure.unexpected(
-          message: 'The checkout finished without an order.',
-          code: 'checkout_no_order',
-        ),
-      );
-    }
+        placeOrder(
+          orderId: request.orderId,
+          checkoutId: request.checkoutId,
+          total: request.total,
+          placedAt: now(),
+        );
     return Ok(
       CheckoutReceipt(
         session: state.session.copyWith(
@@ -234,19 +225,11 @@ final class CheckoutFlow {
 
   Future<Result<void, AppFailure>> _execute(
     ZfaWalRecord record,
+    CheckoutStep step,
     _RunState state,
     ThreeDsChallengePort threeDs,
     MonetizationService monetization,
   ) async {
-    final step = _stepOf(record.intentName);
-    if (step == null) {
-      return Err(
-        AppFailure.unexpected(
-          message: 'Unknown checkout step ${record.intentName}.',
-          code: 'checkout_unknown_step',
-        ),
-      );
-    }
     if (journal.completed.contains(record.recordId)) {
       // The side effect landed before the crash: commit the marker only.
       await journal.commit(record);

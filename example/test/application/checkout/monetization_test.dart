@@ -9,6 +9,7 @@ import 'package:zuraffa_commerce/plugins.dart'
         PurchaseService,
         PurchaseStatus,
         ScriptedPurchasePort,
+        SubscriptionException,
         SubscriptionService;
 import 'package:zuraffa_commerce_example/src/application/checkout/monetization.dart';
 
@@ -20,31 +21,33 @@ void main() {
     purchasedAt: 1700000000000,
   );
 
-  MonetizationService monetization({PurchasePort? port}) {
-    final store = InMemorySubscriptionStore(
-      products: <Product>[
-        Product.fromTrusted(
-          id: 'plus-entitlement',
-          storeId: MonetizationService.zuraffaPlusProductId,
-          title: 'Zuraffa Plus',
-          description: 'VIP membership',
-          priceMicros: 9990000,
-          currency: 'USD',
-          period: 'P1M',
-        ),
-      ],
-    );
-    return MonetizationService(
-      purchases: PurchaseService(
-        port: port ?? ScriptedPurchasePort(outcome: giftCardOutcome),
+  InMemorySubscriptionStore subscriptionStore() => InMemorySubscriptionStore(
+    products: <Product>[
+      Product.fromTrusted(
+        id: 'plus-entitlement',
+        storeId: MonetizationService.zuraffaPlusProductId,
+        title: 'Zuraffa Plus',
+        description: 'VIP membership',
+        priceMicros: 9990000,
+        currency: 'USD',
+        period: 'P1M',
       ),
-      subscriptions: SubscriptionService(
-        store: store,
-        now: () => 1700000000000,
-      ),
-      userId: 'cust-1',
-    );
-  }
+    ],
+  );
+
+  MonetizationService monetization({
+    PurchasePort? port,
+    InMemorySubscriptionStore? store,
+  }) => MonetizationService(
+    purchases: PurchaseService(
+      port: port ?? ScriptedPurchasePort(outcome: giftCardOutcome),
+    ),
+    subscriptions: SubscriptionService(
+      store: store ?? subscriptionStore(),
+      now: () => 1700000000000,
+    ),
+    userId: 'cust-1',
+  );
 
   group('gift cards', () {
     test('A15 a gift card credits its value once', () async {
@@ -104,6 +107,17 @@ void main() {
 
       expect(gate.isErr, isTrue);
       expect(gate.errorOrNull?.code, 'vip_required');
+    });
+
+    test('A16c a failed subscription purchase is answered typed', () async {
+      final store = subscriptionStore()
+        ..setNextError(SubscriptionException.storeUnavailable('down'));
+      final service = monetization(store: store);
+
+      final result = await service.subscribeZuraffaPlus();
+
+      expect(result.isErr, isTrue);
+      expect(await service.hasZuraffaPlus(), isFalse);
     });
 
     test('A16b subscribing unlocks the VIP promo', () async {
