@@ -77,9 +77,7 @@ final class ScanService {
     } else if (lastComma >= 0) {
       final decimals = value.length - lastComma - 1;
       value = decimals == 2
-          ? value.substring(0, lastComma).replaceAll(',', '') +
-                '.' +
-                value.substring(lastComma + 1)
+          ? '${value.substring(0, lastComma).replaceAll(',', '')}.${value.substring(lastComma + 1)}'
           : value.replaceAll(',', '');
     } else if (lastDot >= 0) {
       final decimals = value.length - lastDot - 1;
