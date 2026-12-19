@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/agent/agent_governance.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
 void main() {
   AgentSession session({required int spent, required int cap}) =>
@@ -68,6 +69,20 @@ void main() {
 
       expect(refused.errorOrNull, isA<AppFailure>());
       expect(refused.errorOrNull?.message, contains('negative cost'));
+    });
+
+    test('U44 charging a cost emits a span with its status', () {
+      final telemetry = Telemetry();
+      final governance = AgentGovernance(telemetry: telemetry);
+
+      governance.chargeCost(session(spent: 0, cap: 100), 10);
+      governance.chargeCost(session(spent: 100, cap: 100), 10);
+
+      expect(telemetry.spans.map((span) => span.name), [
+        'agent.governance.charge',
+        'agent.governance.charge',
+      ]);
+      expect(telemetry.spans.map((span) => span.status), ['ok', 'error']);
     });
   });
 }

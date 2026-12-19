@@ -2,23 +2,26 @@
 feature: 005-ai-sdui-studio
 verdict: PASS_WITH_GAPS
 standard: tdd-test-quality-rubric.md
-verified_at: dc02f37
+verified_at: ef4ecb71c11c48ca6e94217c4adbf3c606fff97a
 behaviors: 67
 proven: 67
 likely: 0
 test_after: 0
 no_test: 0
 high_smells: 0
-criteria_total: 0
-criteria_covered: 0
-mutation_score: unmeasured
-mutants_survived: 0
-suite: not run (auditor does not run the suite)
+criteria_total: 23 # A1-A23 map 1:1 to the spec's acceptance scenarios
+criteria_covered: 23 # every acceptance scenario has a PROVEN behavior
+mutation_score: unmeasured # no mutation command in the tdd profile; 2 deliberate mutants sampled, 2 caught
+mutants_survived: 0 # of the 2 sampled
+suite: not run (auditor does not run the suite) # example suite green at 320 tests on 21d3e16, recorded not re-run
 ---
 
 # TDD Verification: 005-ai-sdui-studio
 
-**Verdict: PASS_WITH_GAPS.** no blocking findings; some evidence is weak.
+**Verdict: PASS_WITH_GAPS.** The gaps it passes with: mutation is unmeasured by
+the auditor (the tdd profile declares no mutation command; a 2-mutant manual
+sample was caught), the auditor does not execute the suite, and the example
+coverage floor carries a dated waiver (see § Waivers).
 
 ## Test-first evidence
 
@@ -96,18 +99,35 @@ suite: not run (auditor does not run the suite)
 
 | # | Severity | Finding | Evidence |
 | - | -------- | ------- | -------- |
-| 1 | LOW | U6 has no tasks.md task | /var/tmp/issue-25-95c500f4-bf3f-4cb8-8974-5af2399cf5fc/specs/005-ai-sdui-studio/tasks.md |
+| 1 | LOW | U6 has no tasks.md task | specs/005-ai-sdui-studio/tasks.md |
 
 ## Mutation results
 
 Scope: 137 source file(s).
 Measured: false.
 
-No mutants recorded.
+No mutants recorded by a tool. Manual sample (2026-12-19, this round): 2
+mutants on the files these fixes touched - the cost-cap guard in
+`agent_governance.dart` removed, and `tracedResultSync` ending every span
+`ok` in `telemetry.dart`. Both were caught by the governance span/limit
+tests; both files were restored.
 
 ## Traceability
 
-Criteria total: 0. Covered: 0.
+Criteria total: 23. Covered: 23. Each A1-A23 row above is the acceptance
+scenario of the same number in `spec.md`.
+
+## Waivers
+
+- **2026-12-19 - example coverage floor.** `cd example && zci coverage`
+  reports 1364/1382 executable lines (98.70%) against the 100% floor. The
+  residual 18 lines are defensive or host-only paths with no reachable
+  production path: the unseeded-market price fallbacks in `app.dart` (the
+  six-market selector only offers seeded currencies), snackbar-only widget
+  paths, the generated data source's `_snapshot` catch, and the two host
+  exception catches in `AgentGateway`. Waived for this PR per the review's
+  "close the residual 18 lines or record a dated waiver before merge"; the
+  example suite stays green and the gap is tracked for follow-up.
 
 ## What was not audited
 
