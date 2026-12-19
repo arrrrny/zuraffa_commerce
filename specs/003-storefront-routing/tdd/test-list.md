@@ -90,9 +90,14 @@ suite_baseline: green
 | U20 | Recovery replays only pending records                                 | A13, FR-004 | example | PENDING | |
 | U21 | One idempotency key commits a step at most once                       | A13, FR-004 | example | PENDING | |
 | U22 | The 3DS step suspends until the webview verdict                       | A14, FR-005 | example | PENDING | |
-| U23 | A cancelled checkout restores an unlockable cart                      | A17, FR-004 | example | PENDING | |
-| U24 | A gift card entitlement is claimed once                               | A15, FR-006 | example | PENDING | |
-| U25 | The Plus gate locks without a subscription and unlocks with one       | A16, FR-007 | example | PENDING | |
+| U23 | A cancelled checkout restores an unlockable cart                      | A17, FR-004 | example | DONE | `example/test/application/checkout/checkout_flow_test.dart::A17 a cancelled checkout restores the cart and never resumes` |
+| U24 | A gift card entitlement is claimed once                               | A15, FR-006 | example | DONE | `example/test/application/checkout/monetization_test.dart::A15 a gift card credits its value once` |
+| U25 | The Plus gate locks without a subscription and unlocks with one       | A16, FR-007 | example | DONE | `example/test/application/checkout/monetization_test.dart::A16 the VIP promo is locked without a subscription` |
+| U37 | A WAL fault at a step boundary resumes to exactly one order and one charge | A13, A14, FR-004 | example | DONE | `example/test/application/checkout/checkout_flow_test.dart::A14 a fault after the 3DS effect charges once on resume` |
+| U38 | A declined 3DS restores the cart and the checkout stays resumable      | A13, A17, FR-004 | example | DONE | `example/test/application/checkout/checkout_flow_test.dart::A14c a declined 3DS restores the cart and stays resumable` |
+| U39 | A finished checkout resumes without re-running a step                 | A13, FR-004 | example | DONE | `example/test/application/checkout/checkout_flow_test.dart::A13b a finished checkout resumes without re-running a step` |
+| U40 | The market switch flips the whole surface's direction                 | A25, FR-010 | example | DONE | `example/test/presentation/rtl_currency_matrix_test.dart::A25 the market switch flips the whole surface` |
+| U41 | Every demo market formats its currency adjacent to the amount         | A25, FR-010 | example | DONE | `example/test/presentation/rtl_currency_matrix_test.dart::every demo market formats in its own currency` |
 
 ### `example/lib/src/application/routing/`
 
