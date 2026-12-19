@@ -180,6 +180,7 @@ void main() {
         guestLines: const [],
         customerLines: const [],
         variantExists: (_) => true,
+        context: ZfaContext.root(),
       );
 
       expect(result.errorOrNull, isA<AppFailure>());
@@ -200,6 +201,7 @@ void main() {
         guestLines: [line('g', 'v1', 1)],
         customerLines: const [],
         variantExists: (_) => true,
+        context: ZfaContext.root(),
       );
 
       expect(result.errorOrNull, isA<AppFailure>());
@@ -217,6 +219,7 @@ void main() {
                 guestLines: [line('g', 'v1', 1)],
                 customerLines: const [],
                 variantExists: (_) => true,
+                context: ZfaContext.root(),
               )
               .then(
                 (result) => result.errorOrNull == null
@@ -245,6 +248,7 @@ void main() {
           guestLines: [line('g', 'v1', 1)],
           customerLines: const [],
           variantExists: (_) => throw StateError('catalog down'),
+          context: ZfaContext.root(),
         ),
         throwsStateError,
       );
