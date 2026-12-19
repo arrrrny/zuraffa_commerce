@@ -61,3 +61,41 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
   through `commerce.dart` at 8.0.0-dev.49, so no upstream misfire remains.
 - test-after waiver: the guard files and their tests landed together in
   6d91e8b; the tests assert each verdict exactly.
+
+## Slice: WAL checkout, 3DS, gift cards and Zuraffa Plus (issue #14 follow-up)
+
+- `example/lib/src/application/checkout/checkout_flow.dart`: a checkout runs as
+  three WAL-journaled steps (reserve, payment, grant) over `CheckoutJournal`.
+  A committed step is skipped on resume; a pending step whose effect landed is
+  committed from the completion set without running again; a pending step that
+  never ran is executed. Orders are upserted by a deterministic id, so a fault
+  at any step boundary leaves exactly one order and one charge.
+- `example/lib/src/application/checkout/three_ds.dart`: the 3DS challenge port
+  plus the scriptable mock-first verifier; `example/lib/src/presentation/
+  checkout/three_ds_dialog.dart` is the challenge sheet (it embeds
+  `zuraffa_webview`'s `WebView` when a platform port is supplied).
+- `example/lib/src/application/checkout/monetization.dart`: gift-card
+  redemption through `zuraffa_purchase` entitlements (idempotent per store
+  transaction and per WAL record id) and the Zuraffa Plus policy gate over
+  `zuraffa_subscriptions`.
+- `example/lib/app.dart` wires the flow into the Cart tab with the 3DS sheet,
+  a retry/cancel pair, the gift-card and VIP toggles, and the Account tab's
+  gift-card and membership actions.
+- Pinned: A13/A14/A15/A16/A17 and U23-U25, U37-U39.
+- **test-after waiver**: the behavior files and their tests landed in the same
+  commit (`ee91c83`), so no red-first evidence exists for
+  `checkout_flow.dart`, `monetization.dart`, `three_ds.dart`,
+  `checkout_journal.dart`, `three_ds_dialog.dart` and `app.dart`. The tests
+  assert each behavior exactly; the waiver is recorded rather than a
+  manufactured red.
+
+## Slice: RTL and multi-currency matrix
+
+- `example/lib/app.dart`: the shell now runs under a `Directionality` derived
+  from the selected market, so an `ar`/`he` market flips the whole surface
+  (tab bar included), not only the money strings.
+- `example/test/presentation/rtl_currency_matrix_test.dart`: the RTL matrix
+  (AE, IL), the market-switch flip (A25), and the currency matrix over
+  USD/JPY/TRY/AED/ILS/EUR/GBP pinning each ISO exponent and the
+  currency-adjacent-to-amount order in RTL (U13's first half, U40-U41).
+- **test-after waiver**: same commit as the behavior (`d28b20f`).
