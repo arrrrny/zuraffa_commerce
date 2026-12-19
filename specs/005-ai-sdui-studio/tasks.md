@@ -56,7 +56,7 @@
 - [x] T019 [P] [US2] [U18] [U19] Failing tests for draft content and byte-identical repeats in `test/application/agent/copywriter_test.dart`
 - [x] T020 [P] [US2] [U20] Failing test that an unpublished draft leaves the catalog unchanged
 - [x] T021 [US2] [U18] [U19] [U20] Implement the copywriter persona in `lib/src/application/agent/copywriter_service.dart`
-- [ ] T022 [US2] [A5] [A6] [A7] Build the draft editing surface in `lib/src/presentation/concierge/copywriter_view.dart`
+- [x] T022 [US2] [A5] [A6] [A7] Build the draft editing surface in `lib/src/presentation/concierge/copywriter_view.dart`
 
 ---
 
@@ -66,11 +66,11 @@
 
 **Independent Test**: `flutter test test/application/scanning/scan_routing_test.dart`
 
-- [ ] T023 [P] [US3] [U21] [U22] [U23] Failing tests for receipt total parsing, gift-code parsing and barcode SKU extraction in `test/application/scanning/scan_parsing_test.dart`
-- [ ] T024 [P] [US3] [U25] Failing test that an unreadable fixture yields a typed failure in `test/application/scanning/scan_failure_test.dart`
+- [x] T023 [P] [US3] [U21] [U22] [U23] Failing tests for receipt total parsing, gift-code parsing and barcode SKU extraction in `test/application/scanning/scan_parsing_test.dart`
+- [x] T024 [P] [US3] [U25] Failing test that an unreadable fixture yields a typed failure in `test/application/scanning/scan_failure_test.dart`
 - [ ] T025 [US3] Implement the fixture OCR engine over the real port in `lib/src/infrastructure/ocr/fixture_ocr_engine.dart`
 - [x] T026 [US3] [U21] [U22] [U23] [U24] [U25] Implement the scan routing service in `lib/src/application/scanning/scan_service.dart`
-- [ ] T027 [US3] [A8] [A9] [A10] Build the scanner surface in `lib/src/presentation/scanner/scanner_view.dart`
+- [x] T027 [US3] [A8] [A9] [A10] Build the scanner surface in `lib/src/presentation/scanner/scanner_view.dart`
 
 ---
 
@@ -83,7 +83,7 @@
 - [x] T028 [P] [US4] [U26] [U27] Failing tests for script stripping and table preservation in `test/application/importers/supplier_import_test.dart`
 - [x] T029 [P] [US4] [U28] [U29] Failing test that conversion runs through the pool seam and a malformed doc is typed
 - [x] T030 [US4] [U26] [U27] [U28] [U29] Implement the converter + sanitizer over the compute pool in `lib/src/infrastructure/ffi/supplier_html_converter.dart`
-- [ ] T031 [US4] [A11] [A12] Implement the import orchestration in `lib/src/application/importers/supplier_import_service.dart`
+- [x] T031 [US4] [A11] [A12] Implement the import orchestration in `lib/src/application/importers/supplier_import_service.dart`
 
 ---
 
@@ -93,11 +93,11 @@
 
 **Independent Test**: `flutter test test/application/pricing/promo_engine_test.dart`
 
-- [ ] T032 [P] [US5] [U30] [U31] Failing tests for tier discount and regional VAT totals in `test/application/pricing/promo_engine_test.dart`
-- [ ] T033 [P] [US5] [U32] Failing test that a non-terminating rule returns a typed timeout within the bound
+- [x] T032 [P] [US5] [U30] [U31] Failing tests for tier discount and regional VAT totals in `test/application/pricing/promo_engine_test.dart`
+- [x] T033 [P] [US5] [U32] Failing test that a non-terminating rule returns a typed timeout within the bound
 - [x] T034 [US5] [U32] [U33] Implement the WASM sandbox runner with the time bound in `lib/src/infrastructure/wasm/wasm_sandbox.dart`
 - [x] T035 [US5] [U30] [U31] [U32] Implement the promo/VAT evaluation service in `lib/src/application/pricing/promo_engine.dart`
-- [ ] T036 [US5] [A13] [A14] [A15] Build the rule editor surface in `lib/src/presentation/studio/promo_rule_view.dart`
+- [x] T036 [US5] [A13] [A14] [A15] Build the rule editor surface in `lib/src/presentation/studio/promo_rule_view.dart`
 
 ---
 
@@ -113,7 +113,7 @@
 - [x] T038 [P] [US6] [U36] Failing tests for the node diff (exactly one node changed by stable id) in `test/application/studio/studio_diff_test.dart`
 - [x] T039 [US6] [U34] [U35] Implement the schema validation + last-valid-tree adapter in `lib/src/infrastructure/studio/studio_adapter.dart`
 - [x] T040 [US6] [U34] [U35] [U36] [U37] [U38] Implement the studio orchestration in `lib/src/application/studio/studio_service.dart`
-- [ ] T041 [US6] [U37] [A16] [A17] [A18] Build the live editor + preview in `lib/src/presentation/studio/studio_view.dart`
+- [x] T041 [US6] [U37] [A16] [A17] [A18] Build the live editor + preview in `lib/src/presentation/studio/studio_view.dart`
 
 ---
 
@@ -172,9 +172,9 @@ US1 (T011-T018) on top of Setup + Foundational.
 
 One task per story ensures its acceptance behaviors are green before the story counts as done (US1 is T018).
 
-- [ ] T053 [US2] [A5] [A6] [A7] Acceptance: the copywriter journeys are green in `test/acceptance/copywriter_acceptance_test.dart`
-- [ ] T054 [US3] [A8] [A9] [A10] Acceptance: the scan journeys are green in `test/acceptance/scan_acceptance_test.dart`
-- [ ] T055 [US4] [A11] [A12] Acceptance: the HTML import journeys are green in `test/acceptance/import_acceptance_test.dart`
+- [x] T053 [US2] [A5] [A6] [A7] Acceptance: the copywriter journeys are green in `test/acceptance/copywriter_acceptance_test.dart`
+- [x] T054 [US3] [A8] [A9] [A10] Acceptance: the scan journeys are green in `test/acceptance/scan_acceptance_test.dart`
+- [x] T055 [US4] [A11] [A12] Acceptance: the HTML import journeys are green in `test/acceptance/import_acceptance_test.dart`
 - [ ] T056 [US5] [A13] [A14] [A15] Acceptance: the promo/VAT journeys are green in `test/acceptance/promo_acceptance_test.dart`
 - [ ] T057 [US6] [A16] [A17] [A18] Acceptance: the studio journeys are green in `test/acceptance/studio_acceptance_test.dart`
 - [x] T058 [US7] [A19] [A20] [A21] Acceptance: the console journeys are green in `test/acceptance/console_acceptance_test.dart`
