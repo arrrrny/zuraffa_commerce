@@ -5,6 +5,8 @@ import 'package:zuraffa_commerce/commerce.dart';
 /// [completed] is the idempotency record shared with the executor: an entry
 /// whose side effect landed (and was recorded) is committed on replay, never
 /// executed twice. The executor records completion atomically with its effect.
+/// It must outlive the process for crash (restart) safety; an in-memory set
+/// gives in-process resume only.
 final class CheckoutJournal {
   CheckoutJournal({required this.journal, required this.completed});
 

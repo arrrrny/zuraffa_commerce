@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_commerce/commerce.dart' show ZfaContext;
 import 'package:zuraffa_commerce/plugins.dart'
     show
         InMemorySubscriptionStore,
@@ -118,6 +119,31 @@ void main() {
 
       expect(result.isErr, isTrue);
       expect(await service.hasZuraffaPlus(), isFalse);
+    });
+
+    test('A16d a lookup failure is not a membership denial', () async {
+      final service = MonetizationService(
+        purchases: PurchaseService(
+          port: ScriptedPurchasePort(outcome: giftCardOutcome),
+        ),
+        subscriptions: SubscriptionService(
+          store: subscriptionStore(),
+          now: () => 1700000000000,
+        ),
+        userId: 'cust-1',
+        // A context already past its deadline: the entitlement lookup aborts
+        // instead of answering a membership.
+        context: ZfaContext.root(
+          traceId: 'test',
+          deadline: DateTime.now().subtract(const Duration(minutes: 1)),
+        ),
+      );
+
+      final gate = await service.requireZuraffaPlus();
+
+      expect(gate.isErr, isTrue);
+      expect(gate.errorOrNull?.code, isNot('vip_required'));
+      expect(gate.errorOrNull?.message, 'Deadline exceeded');
     });
 
     test('A16b subscribing unlocks the VIP promo', () async {

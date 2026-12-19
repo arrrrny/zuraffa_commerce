@@ -76,6 +76,54 @@ void main() {
     },
   );
 
+  testWidgets('a cancelled checkout does not poison the next one', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+    await _addProduct(tester);
+    await _openCart(tester);
+
+    await tester.tap(find.text('Begin checkout'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Decline'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel checkout'));
+    await tester.pumpAndSettle();
+    expect(find.text('Begin checkout'), findsOneWidget);
+
+    await tester.tap(find.text('Begin checkout'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('3-D Secure'), findsOneWidget);
+    expect(find.text('This checkout was cancelled.'), findsNothing);
+  });
+
+  testWidgets('Cancel checkout is disabled while the checkout runs', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+    await tester.pumpAndSettle();
+    await _addProduct(tester);
+    await _openCart(tester);
+
+    await tester.tap(find.text('Begin checkout'));
+    await tester.pumpAndSettle();
+
+    final whileRunning = tester.widget<TextButton>(
+      find.widgetWithText(TextButton, 'Cancel checkout'),
+    );
+    expect(whileRunning.onPressed, isNull);
+
+    await tester.tap(find.text('Decline'));
+    await tester.pumpAndSettle();
+
+    final afterRun = tester.widget<TextButton>(
+      find.widgetWithText(TextButton, 'Cancel checkout'),
+    );
+    expect(afterRun.onPressed, isNotNull);
+  });
+
   testWidgets('a checkout redeems the gift card the shopper opted into', (
     tester,
   ) async {

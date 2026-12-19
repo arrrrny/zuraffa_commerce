@@ -178,6 +178,11 @@ final class MonetizationService {
     }
   }
 
+  /// The redemption this instance already granted for [idempotencyKey], or
+  /// null: what a resumed grant restores into its receipt.
+  GiftCardRedemption? redemptionFor(String idempotencyKey) =>
+      _redeemedByKey[idempotencyKey];
+
   /// Buys (or restores) the Zuraffa Plus membership.
   Future<Result<void, AppFailure>> subscribeZuraffaPlus() async {
     final purchased = await subscriptions.purchase(
@@ -196,25 +201,35 @@ final class MonetizationService {
     }
   }
 
-  /// Whether [userId] currently holds Zuraffa Plus.
-  Future<bool> hasZuraffaPlus() async {
-    final held = await subscriptions.hasEntitlement(
-      userId,
-      zuraffaPlusProductId,
-      _context,
-    );
-    return held.valueOrNull ?? false;
-  }
+  /// Whether [userId] currently holds Zuraffa Plus, or the store's failure.
+  ///
+  /// The policy gate reads this answer, so a failing entitlement lookup is
+  /// never mistaken for a missing membership.
+  Future<Result<bool, AppFailure>> plusStatus() =>
+      subscriptions.hasEntitlement(userId, zuraffaPlusProductId, _context);
 
-  /// The VIP policy gate: `Ok` when the promo is unlocked, a typed
-  /// `policyDenied` when the membership is missing.
+  /// Whether [userId] currently holds Zuraffa Plus, folded for display: a
+  /// store failure reads as not active. Where the answer decides something
+  /// (the VIP gate), use [plusStatus] instead.
+  Future<bool> hasZuraffaPlus() async =>
+      (await plusStatus()).valueOrNull ?? false;
+
+  /// The VIP policy gate: `Ok` when the promo is unlocked, the store's failure
+  /// when the membership could not be read, and a typed `policyDenied` only
+  /// when the membership is definitively missing.
   Future<Result<void, AppFailure>> requireZuraffaPlus() async {
-    if (await hasZuraffaPlus()) return const Ok<void, AppFailure>(null);
-    return Err(
-      AppFailure.policyDenied(
-        message: 'Zuraffa Plus members only.',
-        code: 'vip_required',
-      ),
-    );
+    switch (await plusStatus()) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(value: true):
+        return const Ok<void, AppFailure>(null);
+      case Ok():
+        return Err(
+          AppFailure.policyDenied(
+            message: 'Zuraffa Plus members only.',
+            code: 'vip_required',
+          ),
+        );
+    }
   }
 }

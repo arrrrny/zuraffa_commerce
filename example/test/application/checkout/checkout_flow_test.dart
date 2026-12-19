@@ -270,6 +270,29 @@ void main() {
       expect(harness.monetization.balanceMinor, 2500);
     });
 
+    test('A14f a resumed grant keeps the receipt fields', () async {
+      final harness = _Harness(failOnCommit: 3);
+      await harness.monetization.subscribeZuraffaPlus();
+      final first = await harness.flow.run(
+        request(giftCard: 'giftcard.25.usd', vip: true),
+        threeDs: ScriptedThreeDsChallenge(),
+        monetization: harness.monetization,
+      );
+      expect(first.isErr, isTrue);
+      expect(harness.monetization.balanceMinor, 2500);
+
+      final second = (await harness.flow.run(
+        request(giftCard: 'giftcard.25.usd', vip: true),
+        threeDs: ScriptedThreeDsChallenge(),
+        monetization: harness.monetization,
+      )).valueOrNull!;
+
+      expect(second.giftCard?.creditedMinor, 2500);
+      expect(second.giftCard?.replayed, isFalse);
+      expect(second.vipUnlocked, isTrue);
+      expect(harness.monetization.balanceMinor, 2500);
+    });
+
     test('A14c a declined 3DS restores the cart and stays resumable', () async {
       final harness = _Harness();
       final declined = await harness.flow.run(

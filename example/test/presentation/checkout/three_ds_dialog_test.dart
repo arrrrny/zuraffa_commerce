@@ -11,18 +11,17 @@ void main() {
     amount: const ZfaMoney(amountMinor: 12999, currencyCode: 'USD'),
   );
 
-  Future<ThreeDsVerdict?> open(WidgetTester tester) async {
-    ThreeDsVerdict? verdict;
+  /// Opens the dialog and returns the future its verdict completes.
+  Future<Future<ThreeDsVerdict?>> open(WidgetTester tester) async {
+    Future<ThreeDsVerdict?>? verdict;
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
           builder: (context) => TextButton(
-            onPressed: () async {
-              verdict = await showDialog<ThreeDsVerdict>(
-                context: context,
-                builder: (_) => ThreeDsChallengeDialog(challenge: challenge),
-              );
-            },
+            onPressed: () => verdict = showDialog<ThreeDsVerdict>(
+              context: context,
+              builder: (_) => ThreeDsChallengeDialog(challenge: challenge),
+            ),
             child: const Text('open'),
           ),
         ),
@@ -30,7 +29,7 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    return verdict;
+    return verdict!;
   }
 
   testWidgets('the mock surface shows the bank page and the amount', (
@@ -52,22 +51,23 @@ void main() {
     tester,
   ) async {
     final verdict = await open(tester);
-    expect(verdict, isNull);
 
     await tester.tap(find.text('Approve'));
     await tester.pumpAndSettle();
 
     expect(find.text('3-D Secure'), findsNothing);
+    expect(await verdict, ThreeDsVerdict.approved);
   });
 
   testWidgets('Decline closes the sheet with the declined verdict', (
     tester,
   ) async {
-    await open(tester);
+    final verdict = await open(tester);
 
     await tester.tap(find.text('Decline'));
     await tester.pumpAndSettle();
 
     expect(find.text('3-D Secure'), findsNothing);
+    expect(await verdict, ThreeDsVerdict.declined);
   });
 }

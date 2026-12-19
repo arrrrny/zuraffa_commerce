@@ -96,6 +96,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   final List<CartLine> _lines = <CartLine>[];
   final Set<String> _wishlist = <String>{};
   CheckoutSession? _checkout;
+  int _checkoutSeq = 0;
   bool _checkoutRunning = false;
   bool _cartLocked = false;
   bool _redeemGiftCard = false;
@@ -333,7 +334,10 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   Future<void> _beginCheckout() async {
     if (_lines.isEmpty || _checkoutRunning) return;
     _checkoutRunning = true;
-    final checkoutId = _checkout?.checkoutId ?? 'co-${_orders.length + 1}';
+    // A monotonic sequence, not the order count: a cancelled checkout places
+    // no order, but its committed cancel record must never be re-addressed by
+    // the next checkout. A retry of the in-flight checkout keeps its id.
+    final checkoutId = _checkout?.checkoutId ?? 'co-${++_checkoutSeq}';
     setState(() {
       _cartLocked = true;
       _checkout =
@@ -383,6 +387,9 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   }
 
   Future<void> _cancelCheckout() async {
+    // Cancel must not close the journal under an in-flight run: the run would
+    // still place its order and clear the cart after the cancel.
+    if (_checkoutRunning) return;
     final session = _checkout;
     if (session == null) return;
     await _checkoutFlow.cancel(session.checkoutId);
@@ -394,9 +401,11 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   }
 
   Future<void> _refreshPlus() async {
-    final active = await _monetization.hasZuraffaPlus();
+    final status = await _monetization.plusStatus();
     if (!mounted) return;
-    setState(() => _plusActive = active);
+    // A store failure keeps the last known membership instead of downgrading
+    // a paying member to "not subscribed".
+    setState(() => _plusActive = status.valueOrNull ?? _plusActive);
   }
 
   ZfaMoney get _total {
@@ -653,7 +662,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                         child: const Text('Retry checkout'),
                       ),
                       TextButton(
-                        onPressed: _cancelCheckout,
+                        onPressed: _checkoutRunning ? null : _cancelCheckout,
                         child: const Text('Cancel checkout'),
                       ),
                     ],

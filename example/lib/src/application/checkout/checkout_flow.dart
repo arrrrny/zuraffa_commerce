@@ -81,10 +81,18 @@ final class CheckoutReceipt {
 /// grant (gift card, VIP gate, order).
 ///
 /// Every step is appended to [journal] before its side effect and committed
-/// after it, so a crash at any point resumes from the WAL: committed steps are
+/// after it, so a fault at any point resumes from the WAL: committed steps are
 /// skipped, a pending step whose effect landed (the journal's completion set)
 /// is committed without running again, and a pending step that never ran is
-/// executed. Exactly one order and one charge result from any fault point.
+/// executed. Exactly one order and one charge result from any fault point in
+/// the life of the process.
+///
+/// The guarantee across a process restart needs the journal, the completion
+/// set and the monetization ledgers to outlive the process: [journal] backed
+/// by durable storage, [CheckoutJournal.completed] rebuilt from it, and the
+/// purchase port keyed by the WAL record id so the store dedupes a replayed
+/// charge. The example app composes all of them in memory, so it resumes
+/// in-process only.
 final class CheckoutFlow {
   CheckoutFlow({
     required this.journal,
@@ -153,7 +161,7 @@ final class CheckoutFlow {
       final step = _stepOf(record.intentName);
       if (step == null) continue;
       if (record.status == ZfaWalStatus.committed) {
-        state.apply(record);
+        state.apply(record, monetization: monetization);
         state.done.add(step);
         continue;
       }
@@ -233,7 +241,7 @@ final class CheckoutFlow {
     if (journal.completed.contains(record.recordId)) {
       // The side effect landed before the crash: commit the marker only.
       await journal.commit(record);
-      state.apply(record);
+      state.apply(record, monetization: monetization);
       state.done.add(step);
       return const Ok<void, AppFailure>(null);
     }
@@ -248,7 +256,7 @@ final class CheckoutFlow {
       case Ok():
         journal.completed.add(record.recordId);
         await journal.commit(record);
-        state.apply(record);
+        state.apply(record, monetization: monetization);
         state.done.add(step);
         return const Ok<void, AppFailure>(null);
     }
@@ -383,13 +391,21 @@ final class _RunState {
   };
 
   /// Restores the state a committed [record] recorded.
-  void apply(ZfaWalRecord record) {
+  void apply(ZfaWalRecord record, {MonetizationService? monetization}) {
     switch (record.intentName) {
       case 'checkout.payment':
         final ref = record.wirePayload['paymentRef'];
         if (ref is String) {
           paymentRef = ref;
           session = session.copyWith(step: 'grant', paymentRef: ref);
+        }
+      case 'checkout.grant':
+        // A committed grant proves its effects landed: the VIP gate passed,
+        // and the gift-card redemption is the ledger entry keyed by the WAL
+        // record id (the grant step's idempotency key).
+        if (record.wirePayload['applyVipPromo'] == true) vipUnlocked = true;
+        if (record.wirePayload['giftCardProductId'] is String) {
+          giftCard = monetization?.redemptionFor(record.recordId);
         }
     }
   }
