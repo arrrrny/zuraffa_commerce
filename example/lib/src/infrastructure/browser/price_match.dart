@@ -15,9 +15,7 @@ final class PriceMatchService {
       case Ok(:final value):
         if (value == null) {
           return Err(
-            AppFailure.notFound(
-              message: 'no competitor price for $productUrl',
-            ),
+            AppFailure.notFound(message: 'no competitor price for $productUrl'),
           );
         }
         return Ok(value.price);

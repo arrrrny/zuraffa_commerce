@@ -44,7 +44,5 @@ AppFailure studioInvalid(String path) => AppFailure.boundaryViolation(
   ],
 );
 
-AppFailure scanFailed(String kind) => AppFailure.unexpected(
-  message: 'scan $kind failed',
-  code: 'scan.failed',
-);
+AppFailure scanFailed(String kind) =>
+    AppFailure.unexpected(message: 'scan $kind failed', code: 'scan.failed');

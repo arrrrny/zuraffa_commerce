@@ -464,8 +464,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
           FutureBuilder<Result<List<String>, AppFailure>>(
             future: _inspector.entries(),
             builder: (context, snapshot) {
-              final entries =
-                  snapshot.data?.valueOrNull ?? const <String>[];
+              final entries = snapshot.data?.valueOrNull ?? const <String>[];
               return Column(
                 children: <Widget>[
                   for (final entry in entries)

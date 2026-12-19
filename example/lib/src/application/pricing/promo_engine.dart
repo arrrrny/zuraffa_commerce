@@ -76,11 +76,7 @@ final class PromoEngine {
           case Err(:final failure):
             return Err(failure);
           case Ok(:final value):
-            return Ok((
-              totalMinor: value,
-              discountMinor: 0,
-              taxMinor: 0,
-            ));
+            return Ok((totalMinor: value, discountMinor: 0, taxMinor: 0));
         }
       } on TimeoutException {
         return Err(

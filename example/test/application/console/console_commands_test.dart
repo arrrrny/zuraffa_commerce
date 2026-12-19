@@ -24,10 +24,8 @@ void main() {
       flags[flag] = enabled;
       return Ok(enabled);
     },
-    queueDepths: () async => (
-      wal: (await journal.readUncommitted()).length,
-      outbox: 0,
-    ),
+    queueDepths: () async =>
+        (wal: (await journal.readUncommitted()).length, outbox: 0),
   );
 
   Order order(String id, int amount, String currency) => Order.fromTrusted(
@@ -48,15 +46,17 @@ void main() {
       expect(listed.valueOrNull, ['o-1 1000 USD', 'o-2 2500 EUR']);
     });
 
-    test('U40 flipping a flag is visible to the shared service instance',
-        () async {
-      final console = commands();
+    test(
+      'U40 flipping a flag is visible to the shared service instance',
+      () async {
+        final console = commands();
 
-      await console.toggleFlag('checkout_v2');
+        await console.toggleFlag('checkout_v2');
 
-      expect(flags['checkout_v2'], isTrue);
-      expect(console.flagEnabled('checkout_v2'), isTrue);
-    });
+        expect(flags['checkout_v2'], isTrue);
+        expect(console.flagEnabled('checkout_v2'), isTrue);
+      },
+    );
 
     test('U41 queue depths printed equal the stores\' depths', () async {
       await journal.appendWire(

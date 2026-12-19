@@ -40,9 +40,7 @@ final class ConsoleCommands {
     try {
       return Ok(await queueDepths());
     } on Object catch (error) {
-      return Err(
-        AppFailure.storage(message: 'queue depths failed: $error'),
-      );
+      return Err(AppFailure.storage(message: 'queue depths failed: $error'));
     }
   }
 }

@@ -3,7 +3,9 @@ import 'package:zuraffa_commerce/zuraffa_commerce.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/browser/price_match.dart';
 
 void main() {
-  final productUrl = Uri.parse('https://competitor.example/products/trail-runner');
+  final productUrl = Uri.parse(
+    'https://competitor.example/products/trail-runner',
+  );
   final at = DateTime.utc(2026, 12, 18);
 
   group('price match', () {
