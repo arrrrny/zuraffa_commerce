@@ -1,8 +1,8 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_graphql/zuraffa_graphql.dart';
 
-import 'fake_graphql_transport.dart';
 import 'dedupe_key.dart';
+import 'fake_graphql_transport.dart';
 import 'zuraffa_commerce_config/zuraffa_commerce_config.dart';
 import 'zuraffa_commerce_config/zuraffa_commerce_config_x.dart';
 
@@ -56,7 +56,7 @@ final class ZuraffaCommerceBundle extends ZfaModule {
                       ),
                       DedupeMiddleware<GraphqlRequest, GraphqlWireResponse>(
                         digest: (request) =>
-                            commerceDedupeKey(request, uniqueKey++),
+                            commerceDedupeKey(request, () => uniqueKey++),
                       ),
                       RetryMiddleware<GraphqlRequest, GraphqlWireResponse>(
                         clock: clock ?? const ZfaSystemClock(),
