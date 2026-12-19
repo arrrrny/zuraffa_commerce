@@ -18,10 +18,8 @@ void main() {
   });
 
   test('map key order never changes an idempotent key', () {
-    GraphqlRequest request(Map<String, Object?> variables) => GraphqlRequest(
-      document: 'query { hero }',
-      variables: variables,
-    );
+    GraphqlRequest request(Map<String, Object?> variables) =>
+        GraphqlRequest(document: 'query { hero }', variables: variables);
 
     expect(
       commerceDedupeKey(request(const {'b': 2, 'a': 1}), () => 0),
@@ -42,10 +40,8 @@ void main() {
   });
 
   test('nested maps are sorted and lists keep their order', () {
-    GraphqlRequest request(Map<String, Object?> variables) => GraphqlRequest(
-      document: 'query { hero }',
-      variables: variables,
-    );
+    GraphqlRequest request(Map<String, Object?> variables) =>
+        GraphqlRequest(document: 'query { hero }', variables: variables);
 
     expect(
       commerceDedupeKey(
@@ -74,8 +70,20 @@ void main() {
       ),
     );
     expect(
-      commerceDedupeKey(request(const {'ids': [1, 2]}), () => 0),
-      isNot(commerceDedupeKey(request(const {'ids': [2, 1]}), () => 0)),
+      commerceDedupeKey(
+        request(const {
+          'ids': [1, 2],
+        }),
+        () => 0,
+      ),
+      isNot(
+        commerceDedupeKey(
+          request(const {
+            'ids': [2, 1],
+          }),
+          () => 0,
+        ),
+      ),
     );
   });
 
