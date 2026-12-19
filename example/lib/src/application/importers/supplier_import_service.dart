@@ -20,6 +20,7 @@ final class SupplierImportService {
   Future<Result<SupplierDocument, AppFailure>> import({
     required String documentId,
     required String html,
+    ZfaContext? context,
   }) async {
     final converted = await converter.convert(
       id: documentId,

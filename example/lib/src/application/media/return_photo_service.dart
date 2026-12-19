@@ -25,6 +25,7 @@ final class ReturnPhotoService {
   Future<Result<({MediaAsset? photo}), AppFailure>> attach({
     required String orderId,
     required String claimId,
+    ZfaContext? context,
   }) async {
     final picked = await picker.pick();
     switch (picked) {

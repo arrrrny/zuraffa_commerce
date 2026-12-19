@@ -34,7 +34,10 @@ final class StudioService {
   int? get lastPreviewTotalMinor => _previewTotalMinor;
 
   /// Reads a persisted draft back.
-  Future<Result<StudioDraft, AppFailure>> load(String draftId) async {
+  Future<Result<StudioDraft, AppFailure>> load(
+    String draftId, {
+    ZfaContext? context,
+  }) async {
     final store = drafts;
     if (store == null) {
       return Err(AppFailure.unexpected(message: 'no draft store wired'));
@@ -57,6 +60,7 @@ final class StudioService {
     required String draftId,
     required String documentJson,
     required String ruleSnippet,
+    ZfaContext? context,
   }) async {
     final validated = await port.validate(documentJson);
     switch (validated) {
@@ -104,7 +108,11 @@ final class StudioService {
   ///
   /// A node's own scalar fields are compared (not its subtree), so editing a
   /// child implicates the child, never its ancestors.
-  List<String> diff(String beforeJson, String afterJson) {
+  List<String> diff(
+    String beforeJson,
+    String afterJson, {
+    ZfaContext? context,
+  }) {
     final before = _ownFields(beforeJson);
     final after = _ownFields(afterJson);
     final changed = <String>{

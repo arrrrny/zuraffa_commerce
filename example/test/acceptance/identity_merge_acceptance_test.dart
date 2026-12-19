@@ -63,6 +63,7 @@ void main() {
       guestLines: guestCart,
       customerLines: const <CartLine>[],
       variantExists: (_) => true,
+      context: ZfaContext.root(),
     );
     for (final merged in first.valueOrNull!.merged) {
       await cartStore.upsert(merged);
@@ -83,6 +84,7 @@ void main() {
       guestLines: [line('guest', 'v1', 9)],
       customerLines: (await cartStore.readAll()).valueOrNull!,
       variantExists: (_) => true,
+      context: ZfaContext.root(),
     );
 
     expect(repeat.valueOrNull!.record.outcome, 'alreadyMerged');

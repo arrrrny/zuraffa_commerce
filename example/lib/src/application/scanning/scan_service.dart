@@ -25,7 +25,7 @@ final class ScanService {
 
   /// Scans [image] as [kind] (`receipt` | `giftCard` | `barcode`).
   Future<Result<({ScanResult scan, String? resolvedProductTitle}), AppFailure>>
-  scan(String kind, List<int> image) async {
+  scan(String kind, List<int> image, {ZfaContext? context}) async {
     final extracted = await engine.extractText(image);
     switch (extracted) {
       case Err(:final failure):
