@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 
 /// One span as captured by [Telemetry].
@@ -24,7 +23,8 @@ final class SpanHandle {
 
   final SpanRecord _record;
 
-  void setAttribute(String key, String value) => _record.attributes[key] = value;
+  void setAttribute(String key, String value) =>
+      _record.attributes[key] = value;
 
   void end({String status = 'ok'}) => _record.status = status;
 }

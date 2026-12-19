@@ -14,6 +14,10 @@ export 'commerce.dart';
 export 'ui.dart';
 export 'plugins.dart'
     hide
+        Asset,
+        $Asset,
+        AssetCopyWith,
+        AssetMockData,
         MockScenarioPolicy,
         SessionService,
         Permission,
@@ -32,11 +36,7 @@ export 'plugins.dart'
         ProductLenses,
         ProductMockData,
         ProductPatch,
-        ProductWireFixtures,
-        Asset,
-        $Asset,
-        AssetCopyWith,
-        AssetMockData;
+        ProductWireFixtures;
 export 'ai.dart';
 export 'native.dart' hide IsolateComputePool;
 export 'testing.dart';
