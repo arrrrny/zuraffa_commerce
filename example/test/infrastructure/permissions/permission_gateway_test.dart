@@ -44,18 +44,20 @@ void main() {
       expect(result.valueOrNull, 'granted');
     });
 
-    test('U24 a denied outcome returns permissionDenied naming camera',
-        () async {
-      final gateway = PermissionGateway(
-        dialogs: _ScriptedDialogs(['denied']),
-        profiles: profilesOn(),
-      );
+    test(
+      'U24 a denied outcome returns permissionDenied naming camera',
+      () async {
+        final gateway = PermissionGateway(
+          dialogs: _ScriptedDialogs(['denied']),
+          profiles: profilesOn(),
+        );
 
-      final result = await gateway.ensure('camera');
+        final result = await gateway.ensure('camera');
 
-      expect(result.errorOrNull?.message, contains('camera'));
-      expect(result.errorOrNull?.code, 'permission_denied');
-    });
+        expect(result.errorOrNull?.message, contains('camera'));
+        expect(result.errorOrNull?.code, 'permission_denied');
+      },
+    );
 
     test('U25 a blocked outcome returns permissionDenied with the blocked '
         'reason', () async {

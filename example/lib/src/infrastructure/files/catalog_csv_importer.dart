@@ -29,11 +29,7 @@ final class CatalogCsvImporter {
     final errors = <({int row, String reason})>[];
     final conflicts = <String>[];
     if (lines.isEmpty) {
-      return Ok((
-        imported: 0,
-        errors: errors,
-        conflicts: conflicts,
-      ));
+      return Ok((imported: 0, errors: errors, conflicts: conflicts));
     }
     final seen = <String>{};
     var imported = 0;

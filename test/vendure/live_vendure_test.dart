@@ -30,9 +30,7 @@ void main() {
         endpoint: Uri.parse(endpoint!),
         // The API key travels in the vendure-api-key header (the SDK's
         // default VendureConfig.apiKeyHeaderKey).
-        defaultHeaders: <String, String>{
-          'vendure-api-key': apiKey!,
-        },
+        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
       );
 
       final result = await transport.send(
@@ -44,21 +42,21 @@ void main() {
       await transport.close();
 
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-      expect(result.valueOrNull?.data?['activeChannel'], isA<Map<String, Object?>>());
+      expect(
+        result.valueOrNull?.data?['activeChannel'],
+        isA<Map<String, Object?>>(),
+      );
     }, skip: skip);
 
     test('products paginate through the shop API', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
-        defaultHeaders: <String, String>{
-          'vendure-api-key': apiKey!,
-        },
+        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
       );
 
       final result = await transport.send(
         const GraphqlRequest(
-          document:
-              '{ products(options: { take: 2 }) { totalItems items { name slug } } }',
+          document: '{ products(options: { take: 2 }) { totalItems items { name slug } } }',
         ),
         context: ZfaContext.root(),
       );
@@ -72,9 +70,7 @@ void main() {
     test('a variable-driven product lookup answers a product', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
-        defaultHeaders: <String, String>{
-          'vendure-api-key': apiKey!,
-        },
+        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
       );
       final listing = await transport.send(
         const GraphqlRequest(
@@ -83,15 +79,17 @@ void main() {
         context: ZfaContext.root(),
       );
       final slug =
-          ((listing.valueOrNull?.data?['products'] as Map<String, Object?>?)?['items']
-                  as List?)
-              ?.cast<Map<String, Object?>>()
-              .first['slug']
+          ((listing.valueOrNull?.data?['products']
+                          as Map<String, Object?>?)?['items']
+                      as List?)
+                  ?.cast<Map<String, Object?>>()
+                  .first['slug']
               as String?;
       final result = await retryOnFlake(
         () => transport.send(
           GraphqlRequest(
-            document: r'query($slug: String!) { product(slug: $slug) { name } }',
+            document:
+                r'query($slug: String!) { product(slug: $slug) { name } }',
             variables: <String, Object?>{'slug': slug},
           ),
           context: ZfaContext.root(),
@@ -113,25 +111,24 @@ void main() {
     test('a cart mutation creates an active order with a line', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
-        defaultHeaders: <String, String>{
-          'vendure-api-key': apiKey!,
-        },
+        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
       );
       final listing = await transport.send(
         const GraphqlRequest(
-          document:
-              '{ products(options: { take: 1 }) { items { variants { id } } } }',
+          document: '{ products(options: { take: 1 }) { items { variants { id } } } }',
         ),
         context: ZfaContext.root(),
       );
       final variantId =
-          (((listing.valueOrNull?.data?['products'] as Map<String, Object?>?)?['items']
-                          as List?)
-                      ?.cast<Map<String, Object?>>()
-                      .first['variants'] as List?)
-              ?.cast<Map<String, Object?>>()
-              .first['id']
-          as String?;
+          (((listing.valueOrNull?.data?['products']
+                                  as Map<String, Object?>?)?['items']
+                              as List?)
+                          ?.cast<Map<String, Object?>>()
+                          .first['variants']
+                      as List?)
+                  ?.cast<Map<String, Object?>>()
+                  .first['id']
+              as String?;
       final result = await transport.send(
         GraphqlRequest(
           document: r'mutation($id: ID!) { addItemToOrder(productVariantId: $id, quantity: 1) { __typename ... on Order { id lines { quantity } } ... on ErrorResult { errorCode } } }',
@@ -143,7 +140,10 @@ void main() {
 
       expect(variantId, isNotNull);
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-      expect(result.valueOrNull?.data?['addItemToOrder'], isA<Map<String, Object?>>());
+      expect(
+        result.valueOrNull?.data?['addItemToOrder'],
+        isA<Map<String, Object?>>(),
+      );
     }, skip: skip);
 
     // adjustOrderLine/removeOrderLine act on the session's active order. The
@@ -153,9 +153,7 @@ void main() {
     test('an invalid field answers an errors envelope, not a crash', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
-        defaultHeaders: <String, String>{
-          'vendure-api-key': apiKey!,
-        },
+        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
       );
 
       final result = await transport.send(
@@ -177,30 +175,28 @@ void main() {
     test('collections list through the shop API', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
-        defaultHeaders: <String, String>{
-          'vendure-api-key': apiKey!,
-        },
+        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
       );
 
       final result = await transport.send(
         const GraphqlRequest(
-          document:
-              '{ collections(options: { take: 2 }) { totalItems items { name slug } } }',
+          document: '{ collections(options: { take: 2 }) { totalItems items { name slug } } }',
         ),
         context: ZfaContext.root(),
       );
       await transport.close();
 
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-      expect(result.valueOrNull?.data?['collections'], isA<Map<String, Object?>>());
+      expect(
+        result.valueOrNull?.data?['collections'],
+        isA<Map<String, Object?>>(),
+      );
     }, skip: skip);
 
     test('the active channel exposes its currency codes', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
-        defaultHeaders: <String, String>{
-          'vendure-api-key': apiKey!,
-        },
+        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
       );
 
       final result = await transport.send(
@@ -213,9 +209,8 @@ void main() {
 
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
       expect(
-        (result.valueOrNull?.data?['activeChannel'] as Map<String, Object?>?)?[
-          'availableCurrencyCodes'
-        ],
+        (result.valueOrNull?.data?['activeChannel']
+            as Map<String, Object?>?)?['availableCurrencyCodes'],
         isA<List<Object?>>(),
       );
     }, skip: skip);
@@ -223,15 +218,12 @@ void main() {
     test('search answers products through the shop API', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
-        defaultHeaders: <String, String>{
-          'vendure-api-key': apiKey!,
-        },
+        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
       );
 
       final result = await transport.send(
         const GraphqlRequest(
-          document:
-              '{ search(input: { take: 2 }) { totalItems items { productName } } }',
+          document: '{ search(input: { take: 2 }) { totalItems items { productName } } }',
         ),
         context: ZfaContext.root(),
       );
@@ -244,9 +236,7 @@ void main() {
     test('facets list through the shop API', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
-        defaultHeaders: <String, String>{
-          'vendure-api-key': apiKey!,
-        },
+        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
       );
 
       final result = await transport.send(
@@ -264,21 +254,18 @@ void main() {
     test('countries list through the shop API', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
-        defaultHeaders: <String, String>{
-          'vendure-api-key': apiKey!,
-        },
+        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
       );
 
       final result = await transport.send(
-        const GraphqlRequest(
-          document: '{ availableCountries { code name } }',
-        ),
+        const GraphqlRequest(document: '{ availableCountries { code name } }'),
         context: ZfaContext.root(),
       );
       await transport.close();
 
       expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-      final countries = result.valueOrNull?.data?['availableCountries'] as List?;
+      final countries =
+          result.valueOrNull?.data?['availableCountries'] as List?;
       expect(countries, isNotEmpty);
       expect((countries!.first as Map)['code'], isA<String>());
     }, skip: skip);
@@ -286,30 +273,27 @@ void main() {
     test('search with a term variable answers live results', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
-        defaultHeaders: <String, String>{
-          'vendure-api-key': apiKey!,
-        },
+        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
       );
       final listing = await retryOnFlake(
         () => transport.send(
           const GraphqlRequest(
-            document:
-                '{ products(options: { take: 1 }) { items { name } } }',
+            document: '{ products(options: { take: 1 }) { items { name } } }',
           ),
           context: ZfaContext.root(),
         ),
       );
       final name =
-          ((listing.valueOrNull?.data?['products'] as Map<String, Object?>?)?['items']
-                  as List<Object?>?)
-              ?.cast<Map<String, Object?>>()
-              .first['name']
-          as String?;
+          ((listing.valueOrNull?.data?['products']
+                          as Map<String, Object?>?)?['items']
+                      as List<Object?>?)
+                  ?.cast<Map<String, Object?>>()
+                  .first['name']
+              as String?;
       final result = await retryOnFlake(
         () => transport.send(
           GraphqlRequest(
-            document:
-                r'query($term: String!) { search(input: { term: $term, take: 2 }) { totalItems } }',
+            document: r'query($term: String!) { search(input: { term: $term, take: 2 }) { totalItems } }',
             variables: <String, Object?>{'term': name},
           ),
           context: ZfaContext.root(),

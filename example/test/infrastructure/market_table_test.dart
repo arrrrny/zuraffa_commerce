@@ -13,9 +13,9 @@ void main() {
   });
 
   test('among the demo markets only AE and IL are RTL', () {
-    expect(
-      MarketTable.demo.keys.where(MarketTable.isRtl).toSet(),
-      <String>{'AE', 'IL'},
-    );
+    expect(MarketTable.demo.keys.where(MarketTable.isRtl).toSet(), <String>{
+      'AE',
+      'IL',
+    });
   });
 }

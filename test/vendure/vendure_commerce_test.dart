@@ -31,10 +31,7 @@ void main() {
     final listed = await commerce.catalog.products();
 
     expect(server.requests.single.path, '/shop-api');
-    expect(
-      server.requests.single.document,
-      contains('products'),
-    );
+    expect(server.requests.single.document, contains('products'));
     expect(listed.valueOrNull, isNotNull, reason: '${listed.errorOrNull}');
     await transport.close();
     await server.close();
@@ -162,28 +159,30 @@ void main() {
     await server.close();
   });
 
-  test('a GraphQL error envelope through the facade is a typed failure',
-      () async {
-    final server = await FakeVendureServer.start(
-      replies: <VendureReply>[
-        const VendureReply(body: '{"errors":[{"message":"denied"}]}'),
-      ],
-    );
-    final transport = HttpGraphqlTransport(
-      endpoint: server.endpoint,
-      defaultHeaders: <String, String>{'authorization': 'Bearer test-key'},
-    );
-    final commerce = VendureCommerce.create(
-      port: GraphqlClient(transport: transport),
-    );
+  test(
+    'a GraphQL error envelope through the facade is a typed failure',
+    () async {
+      final server = await FakeVendureServer.start(
+        replies: <VendureReply>[
+          const VendureReply(body: '{"errors":[{"message":"denied"}]}'),
+        ],
+      );
+      final transport = HttpGraphqlTransport(
+        endpoint: server.endpoint,
+        defaultHeaders: <String, String>{'authorization': 'Bearer test-key'},
+      );
+      final commerce = VendureCommerce.create(
+        port: GraphqlClient(transport: transport),
+      );
 
-    final listed = await commerce.catalog.products();
+      final listed = await commerce.catalog.products();
 
-    expect(listed.errorOrNull, isA<AppFailure>());
-    expect(listed.errorOrNull!.message, contains('denied'));
-    await transport.close();
-    await server.close();
-  });
+      expect(listed.errorOrNull, isA<AppFailure>());
+      expect(listed.errorOrNull!.message, contains('denied'));
+      await transport.close();
+      await server.close();
+    },
+  );
 
   test('activeChannel decodes the channel', () async {
     final server = await FakeVendureServer.start(

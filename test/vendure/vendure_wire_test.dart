@@ -33,35 +33,36 @@ void main() {
 
   test('W2 a GraphQL success decodes the payload', () async {
     server.enqueue(
-      const VendureReply(
-        body: '{"data":{"activeChannel":{"code":"default"}}}',
-      ),
+      const VendureReply(body: '{"data":{"activeChannel":{"code":"default"}}}'),
     );
 
     final result = await transport.send(query(), context: ZfaContext.root());
 
     expect(result.errorOrNull, isNull);
-    expect(result.valueOrNull?.data?['activeChannel'], isA<Map<String, Object?>>());
+    expect(
+      result.valueOrNull?.data?['activeChannel'],
+      isA<Map<String, Object?>>(),
+    );
   });
 
   test('W3 a top-level GraphQL error envelope reaches the caller', () async {
     server.enqueue(
       const VendureReply(
-        body:
-            '{"errors":[{"message":"Cannot query field","locations":[{"line":1,"column":3}]}]}',
+        body: '{"errors":[{"message":"Cannot query field","locations":[{"line":1,"column":3}]}]}',
       ),
     );
 
     final result = await transport.send(query(), context: ZfaContext.root());
 
     final errors = result.valueOrNull?.errors ?? const <GraphqlError>[];
-    expect(errors.map((error) => error.message), contains('Cannot query field'));
+    expect(
+      errors.map((error) => error.message),
+      contains('Cannot query field'),
+    );
   });
 
   test('W4 an HTTP 500 is a typed failure', () async {
-    server.enqueue(
-      const VendureReply(status: 500, body: '{"message":"boom"}'),
-    );
+    server.enqueue(const VendureReply(status: 500, body: '{"message":"boom"}'));
 
     final result = await transport.send(query(), context: ZfaContext.root());
 
@@ -94,18 +95,20 @@ void main() {
     expect(result.errorOrNull, isA<AppFailure>());
   });
 
-  test('W7 a cancelled context sends nothing and answers a typed failure',
-      () async {
-    final token = CancellationToken()..cancel();
+  test(
+    'W7 a cancelled context sends nothing and answers a typed failure',
+    () async {
+      final token = CancellationToken()..cancel();
 
-    final result = await transport.send(
-      query(),
-      context: ZfaContext.root(cancellation: token),
-    );
+      final result = await transport.send(
+        query(),
+        context: ZfaContext.root(cancellation: token),
+      );
 
-    expect(result.errorOrNull, isA<AppFailure>());
-    expect(server.requests, isEmpty);
-  });
+      expect(result.errorOrNull, isA<AppFailure>());
+      expect(server.requests, isEmpty);
+    },
+  );
 
   test('W8 variables reach the server in the request body', () async {
     await transport.send(
@@ -121,24 +124,31 @@ void main() {
     });
   });
 
-  test('W9 an HTTP subscription answers the documented unsupported failure',
-      () async {
-    final events = await transport
-        .subscribe(query(), context: ZfaContext.root())
-        .toList();
+  test(
+    'W9 an HTTP subscription answers the documented unsupported failure',
+    () async {
+      final events = await transport
+          .subscribe(query(), context: ZfaContext.root())
+          .toList();
 
-    expect(events, hasLength(1));
-    expect(events.single.errorOrNull, isA<AppFailure>());
-    expect(events.single.errorOrNull!.message, contains('WsGraphqlTransport'));
-  });
+      expect(events, hasLength(1));
+      expect(events.single.errorOrNull, isA<AppFailure>());
+      expect(
+        events.single.errorOrNull!.message,
+        contains('WsGraphqlTransport'),
+      );
+    },
+  );
 
-  test('W10 the request is recorded as a POST with a JSON content type',
-      () async {
-    await transport.send(query(), context: ZfaContext.root());
+  test(
+    'W10 the request is recorded as a POST with a JSON content type',
+    () async {
+      await transport.send(query(), context: ZfaContext.root());
 
-    expect(server.requests.single.method, 'POST');
-    expect(server.requests.single.headers['content-type'], contains('json'));
-  });
+      expect(server.requests.single.method, 'POST');
+      expect(server.requests.single.headers['content-type'], contains('json'));
+    },
+  );
 
   test('W11 an admin-api request is recorded on /admin-api', () async {
     final adminTransport = HttpGraphqlTransport(
@@ -152,10 +162,7 @@ void main() {
     );
 
     expect(server.requests.single.path, '/admin-api');
-    expect(
-      server.requests.single.document,
-      contains('channels'),
-    );
+    expect(server.requests.single.document, contains('channels'));
     await adminTransport.close();
   });
 
@@ -235,8 +242,7 @@ void main() {
   test('U17 partial data keeps both the payload and the errors', () async {
     server.enqueue(
       const VendureReply(
-        body:
-            '{"data":{"activeChannel":{"code":"default"}},"errors":[{"message":"some field failed"}]}',
+        body: '{"data":{"activeChannel":{"code":"default"}},"errors":[{"message":"some field failed"}]}',
       ),
     );
 

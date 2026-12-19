@@ -48,25 +48,27 @@ void main() {
       expect(routes, ['/product/trail-shoe']);
     });
 
-    test('U41 a second tap on a consumed notification does not navigate',
-        () async {
-      final routes = <String>[];
-      final center = NotificationCenter(
-        inbox: inboxOn(rootStore()),
-        onNavigate: routes.add,
-      );
-      final queued = await center.queue(
-        kind: 'shipment',
-        targetRef: 'order-1',
-        title: 'Shipped',
-      );
-      final id = queued.valueOrNull!.notificationId;
+    test(
+      'U41 a second tap on a consumed notification does not navigate',
+      () async {
+        final routes = <String>[];
+        final center = NotificationCenter(
+          inbox: inboxOn(rootStore()),
+          onNavigate: routes.add,
+        );
+        final queued = await center.queue(
+          kind: 'shipment',
+          targetRef: 'order-1',
+          title: 'Shipped',
+        );
+        final id = queued.valueOrNull!.notificationId;
 
-      await center.tap(id);
-      await center.tap(id);
+        await center.tap(id);
+        await center.tap(id);
 
-      expect(routes, hasLength(1));
-    });
+        expect(routes, hasLength(1));
+      },
+    );
 
     test('U42 dismissing marks read without navigating', () async {
       final routes = <String>[];

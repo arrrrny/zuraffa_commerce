@@ -27,59 +27,64 @@ void main() {
   InMemoryZfaStore<CustomerSession> sessionsOn(ZfaStore store) =>
       adapterOn<CustomerSession>(store, CustomerSession.descriptor);
 
-  test('A5 under the shopper profile only shopper records are visible',
-      () async {
-    final root = rootStore();
-    final tenants = TenantStore(root);
-    await sessionsOn(tenants.scopeFor('admin')).upsert(
-      CustomerSession.fromTrusted(
-        customerSessionId: 'admin-only',
-        activeTenantId: 'admin',
-        restoreToken: 'tok',
-      ),
-    );
+  test(
+    'A5 under the shopper profile only shopper records are visible',
+    () async {
+      final root = rootStore();
+      final tenants = TenantStore(root);
+      await sessionsOn(tenants.scopeFor('admin')).upsert(
+        CustomerSession.fromTrusted(
+          customerSessionId: 'admin-only',
+          activeTenantId: 'admin',
+          restoreToken: 'tok',
+        ),
+      );
 
-    final shopperView = sessionsOn(tenants.scopeFor(tenants.activeTenantId));
+      final shopperView = sessionsOn(tenants.scopeFor(tenants.activeTenantId));
 
-    expect((await shopperView.read('admin-only')).valueOrNull, isNull);
-    expect(
-      (await sessionsOn(tenants.scopeFor('admin')).read('admin-only'))
-          .valueOrNull
-          ?.customerSessionId,
-      'admin-only',
-    );
-  });
+      expect((await shopperView.read('admin-only')).valueOrNull, isNull);
+      expect(
+        (await sessionsOn(tenants.scopeFor('admin')).read('admin-only'))
+            .valueOrNull
+            ?.customerSessionId,
+        'admin-only',
+      );
+    },
+  );
 
-  test('A6 a switch emits exactly one event and restores the target state',
-      () async {
-    final root = rootStore();
-    final profiles = ProfileSwitchService(
-      tenants: TenantStore(root),
-      profiles: [tenant('shopper'), tenant('admin')],
-    );
-    final events = <String>[];
-    final sub = profiles.changes.listen((t) => events.add(t.tenantId));
-    await sessionsOn(profiles.tenants.scopeFor('admin')).upsert(
-      CustomerSession.fromTrusted(
-        customerSessionId: 'admin-state',
-        activeTenantId: 'admin',
-        restoreToken: 'tok',
-      ),
-    );
+  test(
+    'A6 a switch emits exactly one event and restores the target state',
+    () async {
+      final root = rootStore();
+      final profiles = ProfileSwitchService(
+        tenants: TenantStore(root),
+        profiles: [tenant('shopper'), tenant('admin')],
+      );
+      final events = <String>[];
+      final sub = profiles.changes.listen((t) => events.add(t.tenantId));
+      await sessionsOn(profiles.tenants.scopeFor('admin')).upsert(
+        CustomerSession.fromTrusted(
+          customerSessionId: 'admin-state',
+          activeTenantId: 'admin',
+          restoreToken: 'tok',
+        ),
+      );
 
-    profiles.switchTo('admin');
-    profiles.switchTo('shopper');
-    profiles.switchTo('admin');
-    await Future<void>.delayed(Duration.zero);
+      profiles.switchTo('admin');
+      profiles.switchTo('shopper');
+      profiles.switchTo('admin');
+      await Future<void>.delayed(Duration.zero);
 
-    expect(events, ['admin', 'shopper', 'admin']);
-    expect(
-      (await sessionsOn(profiles.tenants.scopeFor('admin')).read('admin-state'))
-          .valueOrNull,
-      isNotNull,
-    );
-    await sub.cancel();
-  });
+      expect(events, ['admin', 'shopper', 'admin']);
+      expect(
+        (await sessionsOn(profiles.tenants.scopeFor('admin'))
+                .read('admin-state'))
+            .valueOrNull,
+        isNotNull,
+      );
+      await sub.cancel();
+    },
+  );
 
   test('A7 an admin operation under shopper fails with a typed authorization '
       'failure', () async {
