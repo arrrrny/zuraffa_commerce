@@ -22,6 +22,7 @@ void main() {
 
       final draft = await copywriter.draft(
         products: [product('s1', 'Trail Runner'), product('s2', 'City Walker')],
+        context: ZfaContext.root(),
       );
 
       expect(draft.valueOrNull, contains('Trail Runner'));
@@ -32,8 +33,8 @@ void main() {
       final copywriter = CopywriterService();
       final products = [product('s1', 'Trail Runner')];
 
-      final first = await copywriter.draft(products: products);
-      final second = await copywriter.draft(products: products);
+      final first = await copywriter.draft(products: products, context: ZfaContext.root());
+      final second = await copywriter.draft(products: products, context: ZfaContext.root());
 
       expect(second.valueOrNull, first.valueOrNull);
     });
@@ -46,7 +47,10 @@ void main() {
       await catalog.upsert(product('s1', 'Trail Runner'));
       final copywriter = CopywriterService();
 
-      await copywriter.draft(products: [product('s1', 'Trail Runner')]);
+      await copywriter.draft(
+        products: [product('s1', 'Trail Runner')],
+        context: ZfaContext.root(),
+      );
 
       expect((await catalog.readAll()).valueOrNull, hasLength(1));
       expect(

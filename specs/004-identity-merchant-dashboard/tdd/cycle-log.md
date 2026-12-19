@@ -197,3 +197,84 @@ existed and failed before the implementation.
 - `merchant_ops_acceptance_test.dart`: A5-A7 (namespace isolation, single switch event with state restore, typed admin authorization) and A18-A19 (banner state, counters equal the WAL store) - pass.
 - widget journey (`identity_acceptance_test.dart`): A12 and A17 - pass.
 - result: every acceptance behavior A1-A21 is DONE with a named passing test.
+
+> Correction (2026-12-19, review round): cycles 16-24 originally carried
+> placeholder entries (a literal `<view>` and one shared `+17` block). They are
+> replaced below with re-captured per-behavior evidence: every red line is a
+> real run of that behavior's test file with the named view absent, and every
+> green line is a real run of that behavior alone (`--plain-name`). The
+> aggregate `flutter test --concurrency=2 test/presentation` run at the original
+> head was `+17: All tests passed!` across the 9 files.
+
+## Cycle 16: S1 sign-in view widget test (issue 17)
+
+- test: `example/test/presentation/account/sign_in_view_test.dart::S1 the sign-in view shows the guest, signs in and signs out` (new)
+- red: `flutter test --concurrency=2 test/presentation/account/sign_in_view_test.dart` (view absent) -> `test/presentation/account/sign_in_view_test.dart:7:8: Error: Error when reading 'lib/src/presentation/account/sign_in_view.dart': No such file or directory`; `+0 -1: Some tests failed.`
+- green: `flutter test --concurrency=2 --plain-name 'S1 the sign-in' test/presentation/account/sign_in_view_test.dart` -> `+1: All tests passed!`
+- note: the view was then registered in the shell; the acceptance widget journey (`identity_acceptance_test.dart`) and `widget_test.dart` stay green after the rewire.
+
+## Cycle 17: S3 profile switch view widget test (issue 17)
+
+- test: `example/test/presentation/account/profile_switch_view_test.dart::S3 the switcher activates a tenant and emits one event` (new)
+- red: `flutter test --concurrency=2 test/presentation/account/profile_switch_view_test.dart` (view absent) -> `test/presentation/account/profile_switch_view_test.dart:7:8: Error: Error when reading 'lib/src/presentation/account/profile_switch_view.dart': No such file or directory`; `+0 -1: Some tests failed.`
+- green: `flutter test --concurrency=2 --plain-name 'S3 the switcher' test/presentation/account/profile_switch_view_test.dart` -> `+1: All tests passed!`
+- note: same shell registration as cycle 16.
+
+## Cycle 18: S4 dashboard view widget test (issue 17)
+
+- test: `example/test/presentation/dashboard/dashboard_view_test.dart::S4 the dashboard renders the snapshot, toggles a flag and lists the inspector entries` (new)
+- red: `flutter test --concurrency=2 test/presentation/dashboard/dashboard_view_test.dart` (view absent) -> `test/presentation/dashboard/dashboard_view_test.dart:7:8: Error: Error when reading 'lib/src/presentation/dashboard/dashboard_view.dart': No such file or directory`; `+0 -1: Some tests failed.`
+- green: `flutter test --concurrency=2 --plain-name 'S4 the dashboard' test/presentation/dashboard/dashboard_view_test.dart` -> `+1: All tests passed!`
+- note: same shell registration as cycle 16.
+
+## Cycle 19: S5 gallery upload widget test (issue 17)
+
+- test: `example/test/presentation/dashboard/gallery_upload_view_test.dart::S5 an uploaded gallery image is listed from the bucket` (new)
+- red: `flutter test --concurrency=2 test/presentation/dashboard/gallery_upload_view_test.dart` (view absent) -> `test/presentation/dashboard/gallery_upload_view_test.dart:8:8: Error: Error when reading 'lib/src/presentation/dashboard/gallery_upload_view.dart': No such file or directory`; `+0 -1: Some tests failed.`
+- green: `flutter test --concurrency=2 --plain-name 'S5 an uploaded' test/presentation/dashboard/gallery_upload_view_test.dart` -> `+1: All tests passed!`
+- note: shared test file with cycles 20-21; each behavior was run alone for its green line.
+
+## Cycle 20: S6 gallery cancel widget test (issue 17)
+
+- test: `example/test/presentation/dashboard/gallery_upload_view_test.dart::S6 a cancelled pick uploads nothing` (new)
+- red: same file and view as cycle 19 -> the identical load error naming `lib/src/presentation/dashboard/gallery_upload_view.dart`; `+0 -1: Some tests failed.`
+- green: `flutter test --concurrency=2 --plain-name 'S6 a cancelled' test/presentation/dashboard/gallery_upload_view_test.dart` -> `+1: All tests passed!`
+- note: the red is file-level because a missing import fails the whole file; the behavior is named in the green run.
+
+## Cycle 21: S7 gallery typed failure widget test (issue 17)
+
+- test: `example/test/presentation/dashboard/gallery_upload_view_test.dart::S7 a bucket failure is shown as its typed message` (new)
+- red: same file and view as cycle 19 -> the identical load error naming `lib/src/presentation/dashboard/gallery_upload_view.dart`; `+0 -1: Some tests failed.`
+- green: `flutter test --concurrency=2 --plain-name 'S7 a bucket failure' test/presentation/dashboard/gallery_upload_view_test.dart` -> `+1: All tests passed!`
+- note: the red is file-level because a missing import fails the whole file; the behavior is named in the green run.
+
+## Cycle 22: S8 notification center view widget test (issue 17)
+
+- test: `example/test/presentation/notifications/notification_center_view_test.dart::S8 a notification taps through once and is dismissable` (new)
+- red: `flutter test --concurrency=2 test/presentation/notifications/notification_center_view_test.dart` (view absent) -> `test/presentation/notifications/notification_center_view_test.dart:6:8: Error: Error when reading 'lib/src/presentation/notifications/notification_center_view.dart': No such file or directory`; `+0 -1: Some tests failed.`
+- green: `flutter test --concurrency=2 --plain-name 'S8 a notification' test/presentation/notifications/notification_center_view_test.dart` -> `+1: All tests passed!`
+- note: same shell registration as cycle 16.
+
+## Cycle 23: S9 support chat view send widget test (issue 17)
+
+- test: `example/test/presentation/support/support_chat_view_test.dart::S9 sending a message appends it and the support echo` (new)
+- red: `flutter test --concurrency=2 test/presentation/support/support_chat_view_test.dart` (view absent) -> `test/presentation/support/support_chat_view_test.dart:6:8: Error: Error when reading 'lib/src/presentation/support/support_chat_view.dart': No such file or directory`; `+0 -1: Some tests failed.`
+- green: `flutter test --concurrency=2 --plain-name 'S9 sending' test/presentation/support/support_chat_view_test.dart` -> `+1: All tests passed!`
+- note: shared test file with cycle 24.
+
+## Cycle 24: S10 support chat view empty send widget test (issue 17)
+
+- test: `example/test/presentation/support/support_chat_view_test.dart::S10 an empty message sends nothing` (new)
+- red: same file and view as cycle 23 -> the identical load error naming `lib/src/presentation/support/support_chat_view.dart`; `+0 -1: Some tests failed.`
+- green: `flutter test --concurrency=2 --plain-name 'S10 an empty' test/presentation/support/support_chat_view_test.dart` -> `+1: All tests passed!`
+- note: the red is file-level because a missing import fails the whole file; the behavior is named in the green run.
+
+## Cycle 25: S11-S12 support chat review fixes (PR 34 review round)
+
+- test: `example/test/presentation/support/support_chat_view_test.dart::S11 a reopened thread reloads its persisted backlog`, `::S12 a failed send keeps the draft and skips the echo` (new)
+- red (against the pre-fix view at `732e347`):
+  - `flutter test --concurrency=2 --plain-name S11 test/presentation/support/support_chat_view_test.dart` -> `Expected: exactly one matching candidate / Actual: _TextWidgetFinder:<Found 0 widgets with text "Where is my order?": []>`; `+0 -1: Some tests failed.`
+  - `flutter test --concurrency=2 --plain-name S12 test/presentation/support/support_chat_view_test.dart` -> `Expected: exactly one matching candidate / Actual: _TextWidgetFinder:<Found 0 widgets with text "disk full": []>`; `+0 -1: Some tests failed.`
+- green (with the fix): `S11` -> `+1: All tests passed!`; `S12` -> `+1: All tests passed!`; the whole file -> `+4: All tests passed!`
+- refactor: the view reads the persisted backlog in `_openThread` and merges it by `messageId` with `initialMessages`, sorted by `sentAt`; `_send` keeps the draft and reports the typed failure when the first write fails.
+- note: test-after for the fix (the tests were written in the same review round); the red above is the pre-fix run, so the guards are meaningful.

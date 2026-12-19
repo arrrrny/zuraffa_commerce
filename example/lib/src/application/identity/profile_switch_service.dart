@@ -23,9 +23,12 @@ final class ProfileSwitchService {
   ProfileTenant? get active => _profiles[tenants.activeTenantId];
 
   /// Closes the change stream; call from the owner's lifecycle.
-  void dispose() => _changes.close();
+  void dispose({ZfaContext? context}) => _changes.close();
 
-  Result<ProfileTenant, AppFailure> switchTo(String tenantId) {
+  Result<ProfileTenant, AppFailure> switchTo(
+    String tenantId, {
+    ZfaContext? context,
+  }) {
     final target = _profiles[tenantId];
     if (target == null) {
       return Err(

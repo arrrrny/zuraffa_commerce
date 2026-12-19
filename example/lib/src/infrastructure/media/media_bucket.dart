@@ -22,12 +22,9 @@ abstract interface class MediaBucketPort {
 
 /// Mock-first [MediaBucketPort]: byte storage in memory, per tenant.
 final class InMemoryMediaBucket implements MediaBucketPort {
-  // `this._failWith` would make the named parameter library-private; callers
-  // in other libraries pass `failWith:`.
-  // ignore: prefer_initializing_formals
-  InMemoryMediaBucket({AppFailure Function()? failWith}) : _failWith = failWith;
+  InMemoryMediaBucket({AppFailure Function()? failWith}) : _failure = failWith;
 
-  final AppFailure Function()? _failWith;
+  final AppFailure Function()? _failure;
   final Map<String, List<int>> _objects = <String, List<int>>{};
 
   String _key(MediaAsset asset) =>
@@ -46,7 +43,7 @@ final class InMemoryMediaBucket implements MediaBucketPort {
     MediaAsset asset,
     List<int> bytes,
   ) async {
-    final failure = _failWith?.call();
+    final failure = _failure?.call();
     if (failure != null) return Err(failure);
     _objects[_key(asset)] = List<int>.of(bytes);
     return Ok(asset.copyWith(checksum: _checksum(bytes)));

@@ -32,7 +32,7 @@ final class DashboardService {
   int _next = 0;
 
   /// Captures the current state of every summarized service.
-  DashboardSnapshot snapshot() => DashboardSnapshot.fromTrusted(
+  DashboardSnapshot snapshot({ZfaContext? context}) => DashboardSnapshot.fromTrusted(
     snapshotId: 'snap-${_next++}',
     capturedAt: _clock(),
     featureFlags: [
@@ -46,6 +46,9 @@ final class DashboardService {
   );
 
   /// Flips [flag] through the flag service and reports its new value.
-  Future<Result<bool, AppFailure>> toggleFlag(String flag) =>
+  Future<Result<bool, AppFailure>> toggleFlag(
+    String flag, {
+    ZfaContext? context,
+  }) =>
       setFlag(flag, !flagEnabled(flag));
 }

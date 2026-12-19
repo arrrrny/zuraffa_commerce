@@ -16,13 +16,13 @@ final class MockCommerceBrowserAgentPort implements CommerceBrowserAgentPort {
     // Assigned here because the named parameter is public (`now`) while the
     // field is private: an initializing formal would make the public
     // constructor unusable.
-    _now = now;
+    _clock = now;
     _delay = delay ?? Future<void>.delayed;
   }
 
   final CommerceScenarioState state;
   final Duration timeoutDelay;
-  late final DateTime Function() _now;
+  late final DateTime Function() _clock;
   late final Future<void> Function(Duration) _delay;
 
   @override
@@ -33,7 +33,7 @@ final class MockCommerceBrowserAgentPort implements CommerceBrowserAgentPort {
       happyPath: () => (
         productUrl: productUrl,
         price: const ZfaMoney(amountMinor: 12999, currencyCode: 'USD'),
-        observedAt: _now(),
+        observedAt: _clock(),
       ),
     );
   }
@@ -44,7 +44,7 @@ final class MockCommerceBrowserAgentPort implements CommerceBrowserAgentPort {
   }) {
     return _play<SupplierStock>(
       happyPath: () =>
-          (sku: sku, available: 12, backordered: false, observedAt: _now()),
+          (sku: sku, available: 12, backordered: false, observedAt: _clock()),
     );
   }
 
