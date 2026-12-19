@@ -150,6 +150,46 @@ void main() {
       );
     }, skip: skip);
 
+    // The same cart mutation through the commerce facade (issue #22): the
+    // facade owns the session and decodes the Order/ErrorResult union, so this
+    // covers the facade path against the live server. SIDE EFFECT: like the
+    // raw mutation above, it creates a real anonymous active order and cannot
+    // be cleaned up here.
+    test('the commerce facade adds a variant to the cart', () async {
+      final transport = HttpGraphqlTransport(
+        endpoint: Uri.parse(endpoint!),
+        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
+      );
+      final listing = await transport.send(
+        const GraphqlRequest(
+          document: '{ products(options: { take: 1 }) { items { variants { id } } } }',
+        ),
+        context: ZfaContext.root(),
+      );
+      final variantId =
+          (((listing.valueOrNull?.data?['products']
+                                  as Map<String, Object?>?)?['items']
+                              as List?)
+                          ?.cast<Map<String, Object?>>()
+                          .first['variants']
+                      as List?)
+                  ?.cast<Map<String, Object?>>()
+                  .first['id']
+              as String?;
+      final commerce = VendureCommerce.create(
+        port: GraphqlClient(transport: transport),
+      );
+      final outcome = await commerce.order.addVariant(
+        variantId!,
+        1,
+        context: ZfaContext.root(),
+      );
+      await transport.close();
+
+      expect(variantId, isNotNull);
+      expect(outcome, isA<VendureApplied<Order>>(), reason: '$outcome');
+    }, skip: skip);
+
     // adjustOrderLine/removeOrderLine act on the session's active order. The
     // raw transport keeps no session (dart:io has no cookie jar), and replaying
     // the response token and Set-Cookie did not restore it - the session-aware
