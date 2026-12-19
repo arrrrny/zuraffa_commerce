@@ -18,6 +18,15 @@ final class _RecordingPool implements ZfaComputePool {
   }
 }
 
+final class _FailingPool implements ZfaComputePool {
+  @override
+  Future<Result<O, AppFailure>> run<I, O>(
+    I input,
+    O Function(I) work, {
+    ZfaContext? context,
+  }) async => Err(AppFailure.storage(message: 'pool down'));
+}
+
 final class _RawTagConverter extends MarkdownConversionPort {
   const _RawTagConverter();
 
@@ -129,6 +138,20 @@ void main() {
       await service.import(documentId: 'doc-2', html: supplierHtml);
 
       expect(telemetry.spans.single.status, 'error');
+    });
+
+    test('U44 a failing compute pool is a typed failure', () async {
+      final service = SupplierImportService(
+        converter: MockMarkdownConversionPort(),
+        pool: _FailingPool(),
+      );
+
+      final imported = await service.import(
+        documentId: 'doc-4',
+        html: supplierHtml,
+      );
+
+      expect(imported.errorOrNull, isA<AppFailure>());
     });
 
     test('U44 a raw HTML tag in the Markdown is escaped', () async {

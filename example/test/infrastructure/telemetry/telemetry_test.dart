@@ -144,6 +144,21 @@ void main() {
       expect(telemetry.spans.map((span) => span.status), ['ok', 'error']);
     });
 
+    test('U44g a traced sync result ends error and rethrows on a throw', () {
+      final telemetry = Telemetry();
+
+      expect(
+        () => tracedResultSync(
+          telemetry,
+          'studio.test',
+          () => throw StateError('boom'),
+        ),
+        throwsStateError,
+      );
+
+      expect(telemetry.spans.single.status, 'error');
+    });
+
     test('U44f a null telemetry still runs the body', () async {
       final result = await tracedResult(
         null,

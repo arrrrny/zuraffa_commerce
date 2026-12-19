@@ -149,8 +149,10 @@ void main() {
       await s.approve(call.toolCallId);
 
       final rejected = await s.reject(call.toolCallId);
+      final missing = await s.reject('missing');
 
       expect(rejected.errorOrNull, isA<AppFailure>());
+      expect(missing.errorOrNull, isA<AppFailure>());
     });
 
     test('U44 a throwing transcript surfaces as an async error', () async {
