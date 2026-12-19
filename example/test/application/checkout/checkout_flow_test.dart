@@ -301,6 +301,28 @@ void main() {
       expect(harness.monetization.balanceMinor, 2500);
     });
 
+    test('A15b a retried grant redeems the gift card once', () async {
+      final harness = _Harness();
+      final first = await harness.flow.run(
+        request(giftCard: 'giftcard.25.usd', vip: true),
+        threeDs: ScriptedThreeDsChallenge(),
+        monetization: harness.monetization,
+      );
+      expect(first.errorOrNull?.code, 'vip_required');
+      expect(harness.monetization.balanceMinor, 2500);
+
+      await harness.monetization.subscribeZuraffaPlus();
+      final second = (await harness.flow.run(
+        request(giftCard: 'giftcard.25.usd', vip: true),
+        threeDs: ScriptedThreeDsChallenge(),
+        monetization: harness.monetization,
+      )).valueOrNull!;
+
+      expect(second.vipUnlocked, isTrue);
+      expect(harness.purchasePort.purchaseIntents, hasLength(1));
+      expect(harness.monetization.balanceMinor, 2500);
+    });
+
     test('A16 a VIP promo needs the membership to unlock', () async {
       final harness = _Harness();
       final locked = await harness.flow.run(
