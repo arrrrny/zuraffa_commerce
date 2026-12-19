@@ -91,4 +91,32 @@ void main() {
       isTrue,
     );
   });
+
+  test('U6 a provider failure is absorbed by the loop, not thrown', () async {
+    AgentXray.attach(sessionId: sessionId);
+    final gateway = AgentGateway(
+      agent: Agent(
+        streamFn: (context, config) => turnLoop(
+          context,
+          config,
+          streamFn: MockPiProvider(
+            turns: const <MockTurn>[],
+            policy: const FailingScenario.fromTrusted(
+              message: 'cassette missing',
+            ),
+          ).call,
+        ),
+        tools: const <AgentTool<dynamic, dynamic>>[],
+      ),
+      sessionId: sessionId,
+      uiStore: store(),
+      workerStore: store(),
+    );
+
+    await gateway.start();
+    final asked = await gateway.ask('one');
+    await gateway.close();
+
+    expect(asked.errorOrNull, isNull);
+  });
 }

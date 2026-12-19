@@ -188,6 +188,7 @@ Findings from `tdd/verification.md` (verdict FAIL). The feature is not done unti
 - [x] T060 [HIGH] Finding 1: record red-first evidence for the acceptance layer (U5 and A1-A23) or record an explicit waiver in the PR body, one line per behavior
 - [x] T061 [MED] Finding 2: `_HangingSandbox` must not leave a day-long timer - hold a `Completer` and complete it at teardown in `example/test/application/pricing/promo_engine_test.dart:16`
 - [x] T062 [MED] Finding 3: reuse the fleet `InlineComputePool` and extract the acceptance store factories into `example/test/support/` instead of hand-rolled equivalents
+- [x] T063 [U44] FR-013 telemetry: every agent/scan/ffi/sandbox/studio operation emits a span with a status (`Telemetry` seam, span assertions per family; the fleet now ships `TelemetrySpan`/`TelemetrySpanExporter` in `zuraffa_observability`, so the deferral reason is stale)
 
 ## Notes
 
