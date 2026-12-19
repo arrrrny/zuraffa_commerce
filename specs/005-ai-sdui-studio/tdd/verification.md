@@ -2,7 +2,7 @@
 feature: 005-ai-sdui-studio
 verdict: PASS_WITH_GAPS
 standard: tdd-test-quality-rubric.md
-verified_at: ef4ecb71c11c48ca6e94217c4adbf3c606fff97a
+verified_at: deb5171ac2544be1daf44a804d9b8de5d9d87976
 behaviors: 67
 proven: 67
 likely: 0
