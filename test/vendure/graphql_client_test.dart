@@ -19,35 +19,37 @@ final class _RecordingInterceptor
 }
 
 void main() {
-  test('U21 the client runs its interceptor chain around the transport',
-      () async {
-    final server = await FakeVendureServer.start(
-      replies: <VendureReply>[
-        const VendureReply(
-          body: '{"data":{"activeChannel":{"code":"default"}}}',
+  test(
+    'U21 the client runs its interceptor chain around the transport',
+    () async {
+      final server = await FakeVendureServer.start(
+        replies: <VendureReply>[
+          const VendureReply(
+            body: '{"data":{"activeChannel":{"code":"default"}}}',
+          ),
+        ],
+      );
+      final transport = HttpGraphqlTransport(endpoint: server.endpoint);
+      final interceptor = _RecordingInterceptor();
+      final client = GraphqlClient(
+        transport: transport,
+        interceptors: <ZfaMiddleware<GraphqlRequest, GraphqlWireResponse>>[
+          interceptor,
+        ],
+      );
+
+      final result = await client.execute(
+        const GraphqlOperation<Map<String, Object?>, Map<String, Object?>>(
+          document: '{ activeChannel { code } }',
+          decodeData: BoundaryOk.new,
         ),
-      ],
-    );
-    final transport = HttpGraphqlTransport(endpoint: server.endpoint);
-    final interceptor = _RecordingInterceptor();
-    final client = GraphqlClient(
-      transport: transport,
-      interceptors: <ZfaMiddleware<GraphqlRequest, GraphqlWireResponse>>[
-        interceptor,
-      ],
-    );
+        context: ZfaContext.root(),
+      );
 
-    final result = await client.execute(
-      const GraphqlOperation<Map<String, Object?>, Map<String, Object?>>(
-        document: '{ activeChannel { code } }',
-        decodeData: BoundaryOk.new,
-      ),
-      context: ZfaContext.root(),
-    );
-
-    expect(interceptor.documents, ['{ activeChannel { code } }']);
-    expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-    await transport.close();
-    await server.close();
-  });
+      expect(interceptor.documents, ['{ activeChannel { code } }']);
+      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+      await transport.close();
+      await server.close();
+    },
+  );
 }

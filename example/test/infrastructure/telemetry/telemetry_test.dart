@@ -50,17 +50,19 @@ void main() {
       expect(export.preservedFields, containsAll(['orderId', 'sku']));
     });
 
-    test('U63 an export while a span is open captures a consistent snapshot',
-        () {
-      final telemetry = Telemetry();
-      final open = telemetry.span('catalog.fetch');
+    test(
+      'U63 an export while a span is open captures a consistent snapshot',
+      () {
+        final telemetry = Telemetry();
+        final open = telemetry.span('catalog.fetch');
 
-      final export = telemetry.exportDiagnostics();
-      open.end(status: 'error');
+        final export = telemetry.exportDiagnostics();
+        open.end(status: 'error');
 
-      expect(export.spanCount, 1);
-      expect(export.bundleJson, contains('inProgress'));
-      expect(export.bundleJson, isNot(contains('"error"')));
-    });
+        expect(export.spanCount, 1);
+        expect(export.bundleJson, contains('inProgress'));
+        expect(export.bundleJson, isNot(contains('"error"')));
+      },
+    );
   });
 }

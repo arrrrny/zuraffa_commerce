@@ -68,19 +68,21 @@ void main() {
       expect(out.merged.single.quantity, 3);
     });
 
-    test('U10 a variant missing from the catalog is dropped and reported',
-        () async {
-      final service = CartMergeService(journalOn(journalStore()));
+    test(
+      'U10 a variant missing from the catalog is dropped and reported',
+      () async {
+        final service = CartMergeService(journalOn(journalStore()));
 
-      final out = await merge(
-        service,
-        guest: [line('g', 'gone', 1), line('g', 'v1', 1)],
-        variantExists: (variant) => variant != 'gone',
-      );
+        final out = await merge(
+          service,
+          guest: [line('g', 'gone', 1), line('g', 'v1', 1)],
+          variantExists: (variant) => variant != 'gone',
+        );
 
-      expect(out.merged.map((l) => l.variantKey), ['v1']);
-      expect(out.record.droppedVariantKeys, ['gone']);
-    });
+        expect(out.merged.map((l) => l.variantKey), ['v1']);
+        expect(out.record.droppedVariantKeys, ['gone']);
+      },
+    );
 
     test('U11 a repeat merge for one guest session reports alreadyMerged '
         'and writes nothing', () async {
@@ -95,58 +97,66 @@ void main() {
       expect((await journal.read('guest-1')).valueOrNull, isNotNull);
     });
 
-    test('U11b two services sharing the journal merge a guest session once',
-        () async {
-      final journal = journalOn(journalStore());
-      final first = CartMergeService(journal);
-      final second = CartMergeService(journal);
+    test(
+      'U11b two services sharing the journal merge a guest session once',
+      () async {
+        final journal = journalOn(journalStore());
+        final first = CartMergeService(journal);
+        final second = CartMergeService(journal);
 
-      final outcomes = await Future.wait([
-        merge(first, guest: [line('g', 'v1', 1)]),
-        merge(second, guest: [line('g', 'v1', 1)]),
-      ]);
+        final outcomes = await Future.wait([
+          merge(first, guest: [line('g', 'v1', 1)]),
+          merge(second, guest: [line('g', 'v1', 1)]),
+        ]);
 
-      expect(
-        outcomes.map((out) => out.record.outcome),
-        unorderedEquals(['merged', 'alreadyMerged']),
-      );
-    });
+        expect(
+          outcomes.map((out) => out.record.outcome),
+          unorderedEquals(['merged', 'alreadyMerged']),
+        );
+      },
+    );
 
-    test('U12 an empty guest cart reports noGuestCart and writes no record',
-        () async {
-      final journal = journalOn(journalStore());
-      final service = CartMergeService(journal);
+    test(
+      'U12 an empty guest cart reports noGuestCart and writes no record',
+      () async {
+        final journal = journalOn(journalStore());
+        final service = CartMergeService(journal);
 
-      final out = await merge(service);
+        final out = await merge(service);
 
-      expect(out.record.outcome, 'noGuestCart');
-      expect((await journal.read('guest-1')).valueOrNull, isNull);
-    });
+        expect(out.record.outcome, 'noGuestCart');
+        expect((await journal.read('guest-1')).valueOrNull, isNull);
+      },
+    );
 
-    test('U13 a merge cannot interleave with an add-to-cart mutation',
-        () async {
-      final service = CartMergeService(journalOn(journalStore()));
-      final events = <String>[];
-      final gate = Completer<void>();
+    test(
+      'U13 a merge cannot interleave with an add-to-cart mutation',
+      () async {
+        final service = CartMergeService(journalOn(journalStore()));
+        final events = <String>[];
+        final gate = Completer<void>();
 
-      final merging = service.serialized(() async {
-        events.add('merge:start');
-        await gate.future;
-        events.add('merge:end');
-      });
-      final adding = service.serialized(() async {
-        events.add('add');
-      });
-      gate.complete();
-      await Future.wait([merging, adding]);
+        final merging = service.serialized(() async {
+          events.add('merge:start');
+          await gate.future;
+          events.add('merge:end');
+        });
+        final adding = service.serialized(() async {
+          events.add('add');
+        });
+        gate.complete();
+        await Future.wait([merging, adding]);
 
-      expect(events, ['merge:start', 'merge:end', 'add']);
-    });
+        expect(events, ['merge:start', 'merge:end', 'add']);
+      },
+    );
 
     test('U14 the merge record survives a restart', () async {
       final store = journalStore();
-      await merge(CartMergeService(journalOn(store)),
-          guest: [line('g', 'v1', 1)]);
+      await merge(
+        CartMergeService(journalOn(store)),
+        guest: [line('g', 'v1', 1)],
+      );
 
       final restarted = CartMergeService(journalOn(store));
       final out = await merge(restarted, guest: [line('g', 'v1', 9)]);
