@@ -1,0 +1,12 @@
+{
+  "app": {
+    "name": "zuraffa_commerce_example",
+    "persistence": "inMemory",
+    "capabilities": [],
+    "syncTransport": "none",
+    "cachePolicy": "none",
+    "tasks": [],
+    "routes": [],
+    "plugins": []
+  }
+}

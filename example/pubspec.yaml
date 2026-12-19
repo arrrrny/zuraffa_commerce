@@ -10,6 +10,8 @@ dependencies:
   material_ui: ^1.14.0
   zuraffa_commerce:
     path: ../
+  zuraffa: ^8.0.0-dev.51
+  sqlite3: ^3.0.0
   zuraffa_tui: ^8.0.0-dev.51
   zuraffa_flutter: ^8.0.0-dev.51
   zuraffa_core: ^8.0.0-dev.51
