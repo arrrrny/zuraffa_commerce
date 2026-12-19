@@ -22,6 +22,7 @@ that should remove it. Upstream issues are linked where one exists.
 | M14 | `zfa make repository:<Entity>` emits a relative import for an entity hosted by a dependency package (compile error), and `--check` cannot resolve path overrides in its sandbox | `zuraffa_codegen` ([#944](https://github.com/arrrrny/zuraffa_codegen/issues/944)) | The two generated imports were repointed at `package:zuraffa_commerce` and redundant imports removed; `dart analyze` is clean | When #944 lands, regenerate the files and drop the manual import fix |
 | M15 | `zorphy create` writes `part '<name>.g.dart'` while the builder emits `<name>.zorphy.dart` | `zorphy` ([#1171](https://github.com/arrrrny/zorphy/issues/1171)) | The part directive is corrected in each spec before `zorphy build` | When #1171 lands |
 | M16 | The plan names `UiScreenDocument` and a `UiNode` tree/diff, which do not exist in the current fleet API (`zuraffa_ui` 8.0.0-dev.45 exports `ZfaSlotNode` only) | `zuraffa_ui` / plan vocabulary | 003 SDUI behaviors (A1-A4, U1-U5) recorded blocked; no hand-written SDUI subsystem invented | When the SDUI document model ships |
+| M17 | `zmutation_gate --auto-scope --measure-weights <table>` deletes the `auto-scope.xml` it just materialized (the stale-report cleanup clears every `*.xml` in the out dir) and dies with `PathNotFoundException` | `zuraffa_mutation_gate` ([#50](https://github.com/arrrrny/zuraffa_mutation_gate/issues/50)) | Emit the changed scope with `--emit-changed-config` and run `dart run mutation_test -f all -o <out> <scope>.xml` directly | When #50 lands |
 
 ## Notes
 
@@ -34,3 +35,10 @@ that should remove it. Upstream issues are linked where one exists.
 
 - **M7** resolved by `zuraffa_ci` 1.2.0: `zci manifest-check --profile ecosystem-flutter` now reports `OK` with the machine-local `pubspec_overrides.yaml` present, so the pre-commit hook is usable locally again.
 - **M11** resolved by `zuraffa_ci` 1.2.0: `local_ci --dry-run` builds the full plan (ci + mutation jobs); the pre-push hook no longer stops at "the plan is empty".
+- **M13** resolved by `zuraffa_ci` 1.4.0: `local_ci --dry-run` now expands the SHA-pinned reusable workflows into `ci.yml` (3 jobs) and `mutation.yml` (3 jobs + the mutation-only shards), so the pre-push hook no longer needs `--no-verify`.
+
+## Resolved (2026-12-19)
+
+- **M2** resolved by `zuraffa_vendure#35`: `lib/commerce.dart` exports `package:vendure/vendure.dart hide GraphqlOperation`, and `test/commerce_barrel_test.dart` pins the package in the resolved graph (`U37` DONE).
+- **M9** resolved by `zuraffa_ci` 1.4.0: `zci coverage --min 100` now reads the lcov it writes - `92 / 92 executable lines covered (100.00%)`, exit 0.
+- **M10** resolved by `zuraffa_codegen` 8.0.0-dev.51: `zfa audit` ships and reports `audit: OK` (the two `prefer_initializing_formals` suppressions it flagged were removed).

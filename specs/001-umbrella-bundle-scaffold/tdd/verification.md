@@ -72,3 +72,17 @@ Untested: A12, A14, A15, A17, A19.
 - Performance and device rendering.
 - The vendure export (blocked upstream).
 - Independence of the auditor.
+
+## Refresh (2026-12-19)
+
+Re-measured on a clean checkout of `feat/issue-9`; the audit above is kept as the record it was.
+
+| Gate | This audit | Re-measured |
+| --- | --- | --- |
+| coverage | vacuous (M9) | `zci coverage --min 100` → `92 / 92 executable lines covered (100.00%)`, exit 0 |
+| mutation | `null` (no tool) | `mutation_test` 1.8.1 sweep of the changed scope: 11 mutants, 11 killed; `zmutation_gate` → `pass — 100% of 11 mutants killed` |
+| architecture | `zfa audit` absent (M10) | `zfa doctor` → `doctor: OK`; `zfa audit` → `audit: OK` |
+| TDD | no branch audit | `zfa tdd verify --branch` → PASS_WITH_GAPS (0/3 test-first, 3 same-commit) |
+| U37 vendure | BLOCKED | DONE: M2 resolved, `lib/commerce.dart` exports vendure, `test/commerce_barrel_test.dart` pins it |
+
+Still open from this audit: the test-after behaviors (finding 2), A12/A14/A15/A17/A19 (finding 3), the FR-013 chain (finding 4), and `T070` in `tasks.md`. The Day-1 gate list the issue names is green.
