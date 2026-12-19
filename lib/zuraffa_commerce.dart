@@ -14,6 +14,10 @@ export 'commerce.dart';
 export 'ui.dart';
 export 'plugins.dart'
     hide
+        Asset,
+        $Asset,
+        AssetCopyWith,
+        AssetMockData,
         MockScenarioPolicy,
         SessionService,
         Permission,
