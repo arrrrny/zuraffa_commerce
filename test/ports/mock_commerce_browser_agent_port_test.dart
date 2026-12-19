@@ -22,8 +22,34 @@ void main() {
     expect(result, isA<Ok<CompetitorPrice?, AppFailure>>());
     final price = (result as Ok<CompetitorPrice?, AppFailure>).value;
     expect(price?.productUrl, productUrl);
+    expect(price?.price.amountMinor, 12999);
     expect(price?.price.currencyCode, 'USD');
     expect(price?.observedAt, at);
+  });
+
+  test('the timeout delay defaults to ten milliseconds', () {
+    final port = MockCommerceBrowserAgentPort(
+      state: CommerceScenarioState.happyPath,
+      now: () => at,
+    );
+
+    expect(port.timeoutDelay, const Duration(milliseconds: 10));
+  });
+
+  test('probeSupplierStock returns stock on happyPath', () async {
+    final port = MockCommerceBrowserAgentPort(
+      state: CommerceScenarioState.happyPath,
+      now: () => at,
+    );
+
+    final result = await port.probeSupplierStock(sku: 'SKU-1');
+
+    expect(result, isA<Ok<SupplierStock?, AppFailure>>());
+    final stock = (result as Ok<SupplierStock?, AppFailure>).value;
+    expect(stock?.sku, 'SKU-1');
+    expect(stock?.available, 12);
+    expect(stock?.backordered, isFalse);
+    expect(stock?.observedAt, at);
   });
 
   test(
