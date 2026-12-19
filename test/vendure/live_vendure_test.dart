@@ -379,4 +379,36 @@ void main() {
 
     expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
   }, skip: skip);
+
+  // Issue #20: the superadmin API key authorizes the Shop API but the Admin
+  // API answers FORBIDDEN. This test pins the expected behavior - it is red
+  // while the server refuses the key and turns green once the key's role
+  // carries admin-API authorization.
+  test('the admin API authorizes the superadmin API key', () async {
+    final admin = HttpGraphqlTransport(
+      endpoint: Uri.parse(endpoint!).replace(path: '/admin-api'),
+      // Vendure's standard APIKeyStrategy reads the Bearer header (the
+      // vendure-api-key form is also accepted by the Shop API; the Admin API
+      // was refused with both - see issue #20).
+      defaultHeaders: <String, String>{'authorization': 'Bearer $apiKey!'},
+    );
+
+    final result = await retryOnFlake(
+      () => admin.send(
+        const GraphqlRequest(document: '{ channels { totalItems } }'),
+        context: ZfaContext.root(),
+      ),
+    );
+    await admin.close();
+
+    expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+    final channels = result.valueOrNull?.data?['channels'];
+    expect(
+      (channels as Map<String, Object?>?)?['totalItems'],
+      isA<int>(),
+      reason:
+          'the admin API refused the API key (issue #20): '
+          '${result.valueOrNull?.errors}',
+    );
+  }, skip: skip);
 }
