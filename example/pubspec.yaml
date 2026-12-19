@@ -25,6 +25,7 @@ dev_dependencies:
   test: ^1.32.0
   mutation_test: ^1.8.1
   zuraffa_ci: ^1.4.0
+  zuraffa_webview: ^8.0.0-dev.51
   zuraffa_mutation_gate: ^0.12.2
 
 flutter:
