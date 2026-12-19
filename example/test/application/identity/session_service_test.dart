@@ -55,65 +55,71 @@ void main() {
       expect(restarted.current?.customerId, 'cust-1');
     });
 
-    test('U16 sign-out clears the active session but keeps the customer cart',
-        () async {
-      final root = rootStore();
-      final tenants = TenantStore(root);
-      final service = ShopperSessionService(
-        sessions: sessionsOn(root),
-        tenants: tenants,
-      );
-      await service.signIn(customerId: 'cust-1', restoreToken: 'tok-1');
-      final cart = InMemoryZfaStore<CartLine>(
-        store: tenants.scopeFor('shopper'),
-        descriptor: CartLine.descriptor,
-      );
-      await cart.upsert(
-        CartLine.fromTrusted(
-          cartId: 'cart-1',
-          variantKey: 'v1',
-          quantity: 1,
-          unitPrice: const ZfaMoney(amountMinor: 1000, currencyCode: 'USD'),
-        ),
-      );
+    test(
+      'U16 sign-out clears the active session but keeps the customer cart',
+      () async {
+        final root = rootStore();
+        final tenants = TenantStore(root);
+        final service = ShopperSessionService(
+          sessions: sessionsOn(root),
+          tenants: tenants,
+        );
+        await service.signIn(customerId: 'cust-1', restoreToken: 'tok-1');
+        final cart = InMemoryZfaStore<CartLine>(
+          store: tenants.scopeFor('shopper'),
+          descriptor: CartLine.descriptor,
+        );
+        await cart.upsert(
+          CartLine.fromTrusted(
+            cartId: 'cart-1',
+            variantKey: 'v1',
+            quantity: 1,
+            unitPrice: const ZfaMoney(amountMinor: 1000, currencyCode: 'USD'),
+          ),
+        );
 
-      await service.signOut();
+        await service.signOut();
 
-      final kept = await cart.readAll();
-      expect(kept.valueOrNull, hasLength(1));
-      expect(service.current, isNull);
-      final restarted = ShopperSessionService(
-        sessions: sessionsOn(root),
-        tenants: TenantStore(root),
-      );
-      expect((await restarted.restore()).valueOrNull, isNull);
-    });
+        final kept = await cart.readAll();
+        expect(kept.valueOrNull, hasLength(1));
+        expect(service.current, isNull);
+        final restarted = ShopperSessionService(
+          sessions: sessionsOn(root),
+          tenants: TenantStore(root),
+        );
+        expect((await restarted.restore()).valueOrNull, isNull);
+      },
+    );
 
-    test('U17 restore with no stored session returns empty, not an error',
-        () async {
-      final root = rootStore();
-      final service = ShopperSessionService(
-        sessions: sessionsOn(root),
-        tenants: TenantStore(root),
-      );
+    test(
+      'U17 restore with no stored session returns empty, not an error',
+      () async {
+        final root = rootStore();
+        final service = ShopperSessionService(
+          sessions: sessionsOn(root),
+          tenants: TenantStore(root),
+        );
 
-      final restored = await service.restore();
+        final restored = await service.restore();
 
-      expect(restored.valueOrNull, isNull);
-      expect(restored.errorOrNull, isNull);
-    });
+        expect(restored.valueOrNull, isNull);
+        expect(restored.errorOrNull, isNull);
+      },
+    );
 
-    test('U18 a corrupted stored session yields a typed failure, not a crash',
-        () async {
-      final service = ShopperSessionService(
-        sessions: _FailingReadAdapter(),
-        tenants: TenantStore(rootStore()),
-      );
+    test(
+      'U18 a corrupted stored session yields a typed failure, not a crash',
+      () async {
+        final service = ShopperSessionService(
+          sessions: _FailingReadAdapter(),
+          tenants: TenantStore(rootStore()),
+        );
 
-      final restored = await service.restore();
+        final restored = await service.restore();
 
-      expect(restored.errorOrNull, isA<AppFailure>());
-      expect(service.current, isNull);
-    });
+        expect(restored.errorOrNull, isA<AppFailure>());
+        expect(service.current, isNull);
+      },
+    );
   });
 }

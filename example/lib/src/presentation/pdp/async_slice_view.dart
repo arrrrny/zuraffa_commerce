@@ -30,9 +30,10 @@ class AsyncSliceView<T> extends StatelessWidget {
         'async-loading',
         onLoading ?? const Center(child: CircularProgressIndicator()),
       ),
-      AsyncSliceReady<T>(:final data, :final isRefreshing) => isRefreshing
-          ? ('async-refreshing', onReady(data))
-          : ('async-ready', onReady(data)),
+      AsyncSliceReady<T>(:final data, :final isRefreshing) =>
+        isRefreshing
+            ? ('async-refreshing', onReady(data))
+            : ('async-ready', onReady(data)),
       AsyncSliceFailed<T>(:final failure, :final staleData) => (
         'async-failed',
         onFailed?.call(failure, staleData) ?? Text(failure.message),

@@ -6,7 +6,10 @@ void main() {
     var calls = 0;
     final retry = RetryMiddleware<int, int>(maxAttempts: 3);
 
-    final result = await retry.intercept(1, ZfaContext.root(), (input, _) async {
+    final result = await retry.intercept(1, ZfaContext.root(), (
+      input,
+      _,
+    ) async {
       calls++;
       if (calls < 3) return Err(AppFailure.network(message: 'boom'));
       return Ok<int, AppFailure>(42);
@@ -20,7 +23,10 @@ void main() {
     var calls = 0;
     final retry = RetryMiddleware<int, int>(maxAttempts: 2);
 
-    final result = await retry.intercept(1, ZfaContext.root(), (input, _) async {
+    final result = await retry.intercept(1, ZfaContext.root(), (
+      input,
+      _,
+    ) async {
       calls++;
       return Err(AppFailure.network(message: 'boom'));
     });
@@ -33,7 +39,10 @@ void main() {
     var calls = 0;
     final retry = RetryMiddleware<int, int>(maxAttempts: 3);
 
-    final result = await retry.intercept(1, ZfaContext.root(), (input, _) async {
+    final result = await retry.intercept(1, ZfaContext.root(), (
+      input,
+      _,
+    ) async {
       calls++;
       return Err(AppFailure.policyDenied(message: 'not allowed'));
     });

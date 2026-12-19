@@ -19,8 +19,7 @@ void main() {
   );
 
   group('checkout journal', () {
-    test('U28 committed WAL entries replay exactly once on restart',
-        () async {
+    test('U28 committed WAL entries replay exactly once on restart', () async {
       await enqueue('a');
       await enqueue('b');
       final completed = <String>{};
@@ -46,27 +45,29 @@ void main() {
       expect(rerun, 0);
     });
 
-    test('U29 a crash mid-WAL leaves the entry pending and it completes once',
-        () async {
-      await enqueue('a');
-      final completed = <String>{};
-      final service = CheckoutJournal(journal: journal, completed: completed);
+    test(
+      'U29 a crash mid-WAL leaves the entry pending and it completes once',
+      () async {
+        await enqueue('a');
+        final completed = <String>{};
+        final service = CheckoutJournal(journal: journal, completed: completed);
 
-      await expectLater(
-        service.replay((record) async {
-          completed.add(record.recordId);
-          throw StateError('crash before markCommitted');
-        }),
-        throwsStateError,
-      );
-      expect(await journal.readUncommitted(), hasLength(1));
+        await expectLater(
+          service.replay((record) async {
+            completed.add(record.recordId);
+            throw StateError('crash before markCommitted');
+          }),
+          throwsStateError,
+        );
+        expect(await journal.readUncommitted(), hasLength(1));
 
-      var reruns = 0;
-      await service.replay((_) async => reruns++);
+        var reruns = 0;
+        await service.replay((_) async => reruns++);
 
-      expect(reruns, 0);
-      expect(await journal.readUncommitted(), isEmpty);
-    });
+        expect(reruns, 0);
+        expect(await journal.readUncommitted(), isEmpty);
+      },
+    );
 
     test('U30 completed entries are never re-executed', () async {
       // The U29 crash shape: the side effect landed and was recorded, but the
@@ -85,23 +86,25 @@ void main() {
   });
 
   group('media outbox', () {
-    test('U31 the outbox retains a failed media op and drains it on success',
-        () async {
-      final outbox = MediaOutbox(journal);
-      await outbox.enqueue('upload-gallery', {'key': 'k1'});
+    test(
+      'U31 the outbox retains a failed media op and drains it on success',
+      () async {
+        final outbox = MediaOutbox(journal);
+        await outbox.enqueue('upload-gallery', {'key': 'k1'});
 
-      final failed = await outbox.drain(
-        (_) async => throw StateError('bucket down'),
-      );
-      expect(failed.sent, 0);
-      expect(failed.lastFailure, isA<AppFailure>());
-      expect(failed.lastFailure?.message, contains('bucket down'));
-      expect(await journal.readUncommitted(), hasLength(1));
+        final failed = await outbox.drain(
+          (_) async => throw StateError('bucket down'),
+        );
+        expect(failed.sent, 0);
+        expect(failed.lastFailure, isA<AppFailure>());
+        expect(failed.lastFailure?.message, contains('bucket down'));
+        expect(await journal.readUncommitted(), hasLength(1));
 
-      final drained = await outbox.drain((_) async {});
-      expect(drained.sent, 1);
-      expect(drained.lastFailure, isNull);
-      expect(await journal.readUncommitted(), isEmpty);
-    });
+        final drained = await outbox.drain((_) async {});
+        expect(drained.sent, 1);
+        expect(drained.lastFailure, isNull);
+        expect(await journal.readUncommitted(), isEmpty);
+      },
+    );
   });
 }

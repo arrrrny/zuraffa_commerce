@@ -9,17 +9,19 @@ void main() {
     owner: Object(),
   );
 
-  test('S15 a captured rotated token is published in the session state',
-      () async {
-    final session = interceptor();
+  test(
+    'S15 a captured rotated token is published in the session state',
+    () async {
+      final session = interceptor();
 
-    final captured = await session.capture(<String, String>{
-      'vendure-auth-token': 'tok-1',
-    });
+      final captured = await session.capture(<String, String>{
+        'vendure-auth-token': 'tok-1',
+      });
 
-    expect(captured.errorOrNull, isNull);
-    expect(session.authToken, 'tok-1');
-  });
+      expect(captured.errorOrNull, isNull);
+      expect(session.authToken, 'tok-1');
+    },
+  );
 
   test('S16 restore loads the persisted token', () async {
     final store = VendureMemoryCredentialStore(<String, String>{
@@ -45,8 +47,7 @@ void main() {
     expect((await store.read('vendure.authToken')).valueOrNull, isNull);
   });
 
-  test('S18 a header without the token leaves the session unchanged',
-      () async {
+  test('S18 a header without the token leaves the session unchanged', () async {
     final session = interceptor();
 
     await session.capture(<String, String>{'x-other': 'value'});
@@ -54,33 +55,35 @@ void main() {
     expect(session.authToken, isNull);
   });
 
-  test('U19 intercept attaches the session token and captures its rotation',
-      () async {
-    final session = interceptor();
-    await session.capture(<String, String>{'vendure-auth-token': 'tok-1'});
-    Map<String, String>? seen;
+  test(
+    'U19 intercept attaches the session token and captures its rotation',
+    () async {
+      final session = interceptor();
+      await session.capture(<String, String>{'vendure-auth-token': 'tok-1'});
+      Map<String, String>? seen;
 
-    final result = await session.intercept(
-      const VendureRequest(
-        kind: VendureOperationKind.query,
-        document: '{ ping }',
-      ),
-      ZfaContext.root(),
-      (input, context) async {
-        seen = input.headers;
-        return const Ok<VendureResponse, AppFailure>(
-          VendureResponse(
-            data: <String, Object?>{},
-            errors: <VendureGraphqlError>[],
-            headers: <String, String>{'vendure-auth-token': 'tok-2'},
-            statusCode: 200,
-          ),
-        );
-      },
-    );
+      final result = await session.intercept(
+        const VendureRequest(
+          kind: VendureOperationKind.query,
+          document: '{ ping }',
+        ),
+        ZfaContext.root(),
+        (input, context) async {
+          seen = input.headers;
+          return const Ok<VendureResponse, AppFailure>(
+            VendureResponse(
+              data: <String, Object?>{},
+              errors: <VendureGraphqlError>[],
+              headers: <String, String>{'vendure-auth-token': 'tok-2'},
+              statusCode: 200,
+            ),
+          );
+        },
+      );
 
-    expect(seen?['Authorization'], 'Bearer tok-1');
-    expect(result.errorOrNull, isNull);
-    expect(session.authToken, 'tok-2');
-  });
+      expect(seen?['Authorization'], 'Bearer tok-1');
+      expect(result.errorOrNull, isNull);
+      expect(session.authToken, 'tok-2');
+    },
+  );
 }

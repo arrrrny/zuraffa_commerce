@@ -35,7 +35,9 @@ final class DashboardService {
   DashboardSnapshot snapshot() => DashboardSnapshot.fromTrusted(
     snapshotId: 'snap-${_next++}',
     capturedAt: _clock(),
-    featureFlags: [for (final flag in trackedFlags) '$flag=${flagEnabled(flag)}'],
+    featureFlags: [
+      for (final flag in trackedFlags) '$flag=${flagEnabled(flag)}',
+    ],
     appVersionGate: versionGate(),
     circuitBreakerState: breakerState(),
     connectivity: connectivity(),

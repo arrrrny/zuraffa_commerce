@@ -93,24 +93,26 @@ void main() {
       expect(serviceWithGate('blocked').snapshot().appVersionGate, 'blocked');
     });
 
-    test('U58 the breaker/connectivity banner reflects the services\' state',
-        () {
-      final service = DashboardService(
-        trackedFlags: const [],
-        flagEnabled: (_) => false,
-        setFlag: (_, _) async => const Ok(true),
-        versionGate: () => 'allowed',
-        breakerState: () => 'open',
-        connectivity: () => 'offline',
-        walPending: () => 0,
-        outboxPending: () => 0,
-        clock: () => DateTime.utc(2026, 12, 18),
-      );
+    test(
+      'U58 the breaker/connectivity banner reflects the services\' state',
+      () {
+        final service = DashboardService(
+          trackedFlags: const [],
+          flagEnabled: (_) => false,
+          setFlag: (_, _) async => const Ok(true),
+          versionGate: () => 'allowed',
+          breakerState: () => 'open',
+          connectivity: () => 'offline',
+          walPending: () => 0,
+          outboxPending: () => 0,
+          clock: () => DateTime.utc(2026, 12, 18),
+        );
 
-      final snapshot = service.snapshot();
+        final snapshot = service.snapshot();
 
-      expect(snapshot.circuitBreakerState, 'open');
-      expect(snapshot.connectivity, 'offline');
-    });
+        expect(snapshot.circuitBreakerState, 'open');
+        expect(snapshot.connectivity, 'offline');
+      },
+    );
   });
 }

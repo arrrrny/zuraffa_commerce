@@ -6,9 +6,7 @@ import 'package:zuraffa_commerce/testing.dart';
 
 void main() {
   test('E19 dedupe collapses concurrent identical calls', () async {
-    final dedupe = DedupeMiddleware<int, int>(
-      digest: (input) => 'key-$input',
-    );
+    final dedupe = DedupeMiddleware<int, int>(digest: (input) => 'key-$input');
     final gate = Completer<void>();
     var runs = 0;
 
@@ -36,7 +34,10 @@ void main() {
     );
     var calls = 0;
 
-    Future<Result<int, AppFailure>> failing(int input, ZfaContext context) async {
+    Future<Result<int, AppFailure>> failing(
+      int input,
+      ZfaContext context,
+    ) async {
       calls++;
       return Err(AppFailure.network(message: 'down'));
     }
@@ -50,7 +51,10 @@ void main() {
 
     clock.advance(const Duration(seconds: 31));
     var succeeded = 0;
-    final half = await breaker.intercept(4, ZfaContext.root(), (input, _) async {
+    final half = await breaker.intercept(4, ZfaContext.root(), (
+      input,
+      _,
+    ) async {
       succeeded++;
       return Ok<int, AppFailure>(42);
     });
