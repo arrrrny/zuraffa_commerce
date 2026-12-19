@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -55,8 +54,7 @@ void main() {
     await server.close(force: true);
   });
 
-  test('WS19 a subscription streams each server event and completes',
-      () async {
+  test('WS19 a subscription streams each server event and completes', () async {
     final transport = WsGraphqlTransport(
       endpoint: Uri.parse('ws://127.0.0.1:${server.port}/graphql'),
     );

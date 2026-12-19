@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/plugins.dart';
@@ -19,7 +19,7 @@ void main() {
   });
 
   test('the pinned ownership set is explicit in the barrel', () {
-    final barrel = File('lib/plugins.dart').readAsStringSync();
+    final barrel = io.File('lib/plugins.dart').readAsStringSync();
 
     for (final hidden in <String>[
       'hide EntityQuery',
@@ -32,7 +32,7 @@ void main() {
   });
 
   test('the root barrel ownership set is pinned', () {
-    final root = File('lib/zuraffa_commerce.dart').readAsStringSync();
+    final root = io.File('lib/zuraffa_commerce.dart').readAsStringSync();
 
     for (final hidden in <String>[
       'MockScenarioPolicy,',
