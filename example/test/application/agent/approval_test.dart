@@ -91,4 +91,87 @@ void main() {
       expect(transcript.last, contains('rejected'));
     });
   });
+
+  group('hardening', () {
+    test('two concurrent approvals execute the add once', () async {
+      final s = service();
+      final call = await propose(s);
+
+      await Future.wait([
+        s.approve(call.toolCallId),
+        s.approve(call.toolCallId),
+      ]);
+
+      expect(cart, ['SKU-1']);
+    });
+
+    test('a failed persistence answers a typed failure', () async {
+      final broken = InMemoryZfaStore<ToolCall>(
+        store: ZfaStore(registry: ZfaTypeRegistry([ToolCall.descriptor])),
+        descriptor: ToolCall.descriptor,
+      );
+      final s = ToolApprovalService(
+        toolCalls: _FailingUpsertAdapter(broken),
+        addToCart: (sku) async {
+          cart.add(sku);
+          return const Ok<void, AppFailure>(null);
+        },
+        stockOf: (_) => 3,
+        transcript: transcript.add,
+      );
+      final call = await propose(s);
+
+      final result = await s.approve(call.toolCallId);
+
+      expect(result.errorOrNull, isA<AppFailure>());
+    });
+
+    test('a non-string sku argument is a typed failure, not a crash',
+        () async {
+      final s = service();
+      final call = (await s.propose(
+        agentSessionId: 'agent-1',
+        toolName: 'cart.add',
+        argumentsJson: '{"sku": 5}',
+      )).valueOrNull!;
+
+      final result = await s.approve(call.toolCallId);
+
+      expect(result.errorOrNull, isA<AppFailure>());
+      expect(cart, isEmpty);
+    });
+
+    test('ids do not collide across instances', () async {
+      final first = await propose(service());
+      final second = await propose(service());
+
+      expect(first.toolCallId, isNot(second.toolCallId));
+    });
+  });
 }
+
+final class _FailingUpsertAdapter implements ZfaStoreAdapter<ToolCall> {
+  _FailingUpsertAdapter(this._reads);
+
+  final ZfaStoreAdapter<ToolCall> _reads;
+  int _writes = 0;
+
+  @override
+  ZorphyEntityDescriptor<ToolCall> get descriptor => _reads.descriptor;
+
+  @override
+  Future<Result<ToolCall?, AppFailure>> read(Object key) => _reads.read(key);
+
+  @override
+  Future<Result<ToolCall, AppFailure>> upsert(ToolCall entity) async {
+    _writes++;
+    if (_writes > 1) {
+      return Err(AppFailure.storage(message: 'disk full'));
+    }
+    return _reads.upsert(entity);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:zuraffa_commerce/commerce.dart';
@@ -8,6 +9,9 @@ import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 /// A call is `proposed` until the user approves or rejects it; approval
 /// executes it at most once, after a stock re-check. This is the safety gate
 /// between the agent's proposal and any real state change.
+///
+/// Every operation runs on one FIFO tail, so a double approval cannot pass the
+/// `proposed` check twice before either write lands.
 final class ToolApprovalService {
   ToolApprovalService({
     required this.toolCalls,
@@ -21,16 +25,33 @@ final class ToolApprovalService {
   final int Function(String sku) stockOf;
   final void Function(String entry) transcript;
 
-  int _next = 0;
+  static int _sequence = 0;
+
+  final String _instanceId = DateTime.now().microsecondsSinceEpoch.toRadixString(
+    36,
+  );
+  Future<void> _tail = Future<void>.value();
+
+  Future<T> _serialized<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _tail = _tail.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+    return completer.future;
+  }
 
   /// Records a proposed call without executing it.
   Future<Result<ToolCall, AppFailure>> propose({
     required String agentSessionId,
     required String toolName,
     required String argumentsJson,
-  }) async {
+  }) => _serialized(() async {
     final call = ToolCall.fromTrusted(
-      toolCallId: 'call-${_next++}',
+      toolCallId: 'call-$_instanceId-${_sequence++}',
       agentSessionId: agentSessionId,
       toolName: toolName,
       argumentsJson: argumentsJson,
@@ -44,72 +65,84 @@ final class ToolApprovalService {
     }
     transcript('proposed $toolName $argumentsJson');
     return Ok(call);
-  }
+  });
 
   /// Executes a proposed call once, re-checking stock.
-  Future<Result<ToolCall, AppFailure>> approve(String toolCallId) async {
-    final read = await toolCalls.read(toolCallId);
-    switch (read) {
-      case Err(:final failure):
-        return Err(failure);
-      case Ok(:final value):
-        if (value == null) {
-          return Err(
-            AppFailure.notFound(message: 'no tool call $toolCallId'),
-          );
-        }
-        if (value.state != 'proposed') return Ok(value);
-        final sku = _skuOf(value.argumentsJson);
-        if (sku == null) {
-          return _fail(
-            value,
-            AppFailure.boundaryViolation(
-              message: 'tool call $toolCallId has no sku argument',
-              violations: const [],
-            ),
-          );
-        }
-        if (stockOf(sku) <= 0) {
-          return _fail(
-            value,
-            AppFailure.notFound(
-              message: 'out of stock: $sku',
-              code: 'cart.out_of_stock',
-            ),
-          );
-        }
-        final added = await addToCart(sku);
-        switch (added) {
+  Future<Result<ToolCall, AppFailure>> approve(String toolCallId) =>
+      _serialized(() async {
+        final read = await toolCalls.read(toolCallId);
+        switch (read) {
           case Err(:final failure):
-            return _fail(value, failure);
-          case Ok():
+            return Err(failure);
+          case Ok(:final value):
+            if (value == null) {
+              return Err(
+                AppFailure.notFound(message: 'no tool call $toolCallId'),
+              );
+            }
+            if (value.state != 'proposed') return Ok(value);
+            final sku = _skuOf(value.argumentsJson);
+            if (sku == null) {
+              return _fail(
+                value,
+                AppFailure.boundaryViolation(
+                  message: 'tool call $toolCallId has no sku argument',
+                  violations: const [],
+                ),
+              );
+            }
+            if (stockOf(sku) <= 0) {
+              return _fail(
+                value,
+                AppFailure.notFound(
+                  message: 'out of stock: $sku',
+                  code: 'cart.out_of_stock',
+                ),
+              );
+            }
+            final added = await addToCart(sku);
+            switch (added) {
+              case Err(:final failure):
+                return _fail(value, failure);
+              case Ok():
+            }
+            final executed = value.copyWith(state: 'executed');
+            final persisted = await toolCalls.upsert(executed);
+            switch (persisted) {
+              case Err(:final failure):
+                return Err(failure);
+              case Ok():
+            }
+            transcript('executed ${value.toolName} $sku');
+            return Ok(executed);
         }
-        final executed = value.copyWith(state: 'executed');
-        await toolCalls.upsert(executed);
-        transcript('executed ${value.toolName} $sku');
-        return Ok(executed);
-    }
-  }
+      });
 
   /// Rejects a proposed call; the cart is untouched.
-  Future<Result<ToolCall, AppFailure>> reject(String toolCallId) async {
-    final read = await toolCalls.read(toolCallId);
-    switch (read) {
-      case Err(:final failure):
-        return Err(failure);
-      case Ok(:final value):
-        if (value == null) {
-          return Err(
-            AppFailure.notFound(message: 'no tool call $toolCallId'),
-          );
+  Future<Result<ToolCall, AppFailure>> reject(String toolCallId) =>
+      _serialized(() async {
+        final read = await toolCalls.read(toolCallId);
+        switch (read) {
+          case Err(:final failure):
+            return Err(failure);
+          case Ok(:final value):
+            if (value == null) {
+              return Err(
+                AppFailure.notFound(message: 'no tool call $toolCallId'),
+              );
+            }
+            if (value.state != 'proposed') return Ok(value);
+            final rejected = value.copyWith(state: 'rejected');
+            final persisted = await toolCalls.upsert(rejected);
+            switch (persisted) {
+              case Err(:final failure):
+                return Err(failure);
+              case Ok():
+            }
+            transcript('rejected ${value.toolName} ${value.toolCallId}');
+            return Ok(rejected);
         }
-        if (value.state != 'proposed') return Ok(value);
-        final rejected = value.copyWith(state: 'rejected');
-        await toolCalls.upsert(rejected);
-        transcript('rejected ${value.toolName} ${value.toolCallId}');
-        return Ok(rejected);
-    }
-  }
+      });
 
   Future<Result<ToolCall, AppFailure>> _fail(
     ToolCall call,
@@ -127,8 +160,11 @@ final class ToolApprovalService {
   String? _skuOf(String argumentsJson) {
     try {
       final decoded = jsonDecode(argumentsJson);
-      if (decoded is Map<String, Object?>) return decoded['sku'] as String?;
-    } on FormatException {
+      if (decoded is Map<String, Object?>) {
+        final sku = decoded['sku'];
+        return sku is String ? sku : null;
+      }
+    } on Object {
       return null;
     }
     return null;
