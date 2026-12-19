@@ -37,6 +37,7 @@ void main() {
       guestLines: guest,
       customerLines: customer,
       variantExists: variantExists ?? (_) => true,
+      context: ZfaContext.root(),
     );
     return result.valueOrNull!;
   }
