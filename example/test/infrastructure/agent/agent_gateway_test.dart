@@ -1,0 +1,62 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_commerce/ai.dart';
+import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce/testing.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/agent/agent_gateway.dart';
+
+void main() {
+  const sessionId = 's1';
+
+  ZfaStore store() => ZfaStore(
+    registry: ZfaTypeRegistry([
+      AgentSessionDocument.descriptor,
+      ToolExecutionRecord.descriptor,
+    ]),
+  );
+
+  MockPiProvider provider() => MockPiProvider(
+    turns: [
+      MockTurn.text(
+        'hello shopper',
+        usage: const Usage(inputTokens: 3, outputTokens: 1),
+      ),
+    ],
+  );
+
+  AgentGateway gatewayWith(MockPiProvider provider) => AgentGateway(
+    agent: Agent(
+      streamFn: (context, config) =>
+          turnLoop(context, config, streamFn: provider.call),
+      tools: const <AgentTool<dynamic, dynamic>>[],
+    ),
+    sessionId: sessionId,
+    uiStore: store(),
+    workerStore: store(),
+  );
+
+  tearDown(AgentXray.detach);
+
+  test(
+    'U5 the same prompt on the same cassette yields the same turn',
+    () async {
+      AgentXray.attach(sessionId: sessionId);
+      final first = gatewayWith(provider());
+      await first.start();
+      await first.ask('one');
+      final firstSession = XrayTestClient.inProcess().sessions().single;
+      await first.close();
+      AgentXray.detach();
+
+      AgentXray.attach(sessionId: sessionId);
+      final second = gatewayWith(provider());
+      await second.start();
+      await second.ask('one');
+      final secondSession = XrayTestClient.inProcess().sessions().single;
+      await second.close();
+
+      expect(secondSession['turnCount'], firstSession['turnCount']);
+      expect(secondSession['inputTokens'], firstSession['inputTokens']);
+      expect(secondSession['outputTokens'], firstSession['outputTokens']);
+    },
+  );
+}

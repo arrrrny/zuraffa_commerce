@@ -26,3 +26,23 @@ AppFailure invalidRow(int row, String reason) => AppFailure.boundaryViolation(
     FieldViolation(path: '/row/$row', expected: reason, actual: 'invalid'),
   ],
 );
+
+AppFailure agentFailed(String cassetteOrTool) => AppFailure.unexpected(
+  message: 'agent failed: $cassetteOrTool',
+  code: 'agent.failed',
+);
+
+AppFailure sandboxTimeout(String rule) => AppFailure.timeout(
+  message: 'sandbox timeout: rule $rule',
+  code: 'sandbox.timeout',
+);
+
+AppFailure studioInvalid(String path) => AppFailure.boundaryViolation(
+  message: 'invalid document at $path',
+  violations: [
+    FieldViolation(path: path, expected: 'valid node', actual: 'invalid'),
+  ],
+);
+
+AppFailure scanFailed(String kind) =>
+    AppFailure.unexpected(message: 'scan $kind failed', code: 'scan.failed');
