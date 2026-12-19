@@ -66,7 +66,7 @@ void main() {
       customerId: 'cust-1',
       now: at,
       guestLines: guestCart,
-      customerLines: const <CartLine>[],
+      customerLines: <CartLine>[line('shopper', 'v1', 5)],
       variantExists: (_) => true,
       context: ctx,
     );
@@ -80,6 +80,15 @@ void main() {
       'v1',
       'v2',
     ]);
+    // The overlapping v1 line is one summed line, and the record counts it.
+    expect(
+      (await cartStore.readAll()).valueOrNull!
+          .singleWhere((l) => l.variantKey == 'v1')
+          .quantity,
+      7,
+    );
+    expect(first.valueOrNull!.record.outcome, 'merged');
+    expect(first.valueOrNull!.record.mergedLineCount, 2);
 
     // A repeat sign-in retries the same merge: nothing changes.
     final repeat = await app.merge.merge(

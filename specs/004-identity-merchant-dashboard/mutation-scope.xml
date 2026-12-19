@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  mutation-scope.xml - the mutation evidence for spec 004 (ZC-004).
+
+  The feature's highest-risk behaviors, one file each from the three layers the
+  acceptance tests compose: the journaled cart merge (A1-A3), the exactly-once
+  checkout WAL (A8) and the dashboard summarizer (A18-A19). The command is the
+  three mirror unit suites, so every mutant is graded by the tests that pin its
+  behavior - not by the whole app suite.
+-->
+<mutations version="1.2">
+  <files>
+    <file>example/lib/src/application/identity/cart_merge_service.dart</file>
+    <file>example/lib/src/infrastructure/storage/checkout_journal.dart</file>
+    <file>example/lib/src/application/operations/dashboard_service.dart</file>
+  </files>
+  <commands>
+    <command group="test" expected-return="0" working-directory="example" timeout="600">flutter test --concurrency=2 test/application/identity/cart_merge_test.dart test/infrastructure/storage/checkout_journal_test.dart test/application/operations/dashboard_service_test.dart</command>
+  </commands>
+</mutations>
