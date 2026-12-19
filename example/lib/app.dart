@@ -113,7 +113,11 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   bool _plusActive = false;
   GiftCardRedemption? _lastGiftCard;
   final ZfaContext _ctx = ZfaContext.root();
-  late final MonetizationService _monetization = MonetizationService.demo();
+  late final MonetizationService _monetization =
+      switch (MonetizationService.demo(context: _ctx)) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw StateError('demo() failed: $failure'),
+      };
   late final CheckoutFlow _checkoutFlow = CheckoutFlow(
     journal: CheckoutJournal(
       journal: ZfaWalJournal(InMemoryJournalStorage()),

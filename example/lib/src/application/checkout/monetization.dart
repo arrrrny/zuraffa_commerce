@@ -54,40 +54,44 @@ final class MonetizationService {
   /// The mock-first composition the example app runs: the purchase and
   /// subscription packages' scriptable stores, so every flow is offline and
   /// deterministic. A device swaps the stores, not this API.
-  static MonetizationService demo({String userId = 'cust-1'}) =>
-      MonetizationService(
-        purchases: PurchaseService(
-          port: StoreApiPurchasePort(
-            store: MockPurchaseStore(
-              catalog: const <StoreProduct>[
-                StoreProduct(
-                  id: giftCardProductId,
-                  title: 'Gift card \$25',
-                  description: 'Store credit',
-                  priceMicros: 2500000,
-                  currency: 'USD',
-                ),
-              ],
-            ),
-          ),
-        ),
-        subscriptions: SubscriptionService(
-          store: InMemorySubscriptionStore(
-            products: <Product>[
-              Product.fromTrusted(
-                id: 'plus-entitlement',
-                storeId: zuraffaPlusProductId,
-                title: 'Zuraffa Plus',
-                description: 'VIP membership',
-                priceMicros: 9990000,
+  static Result<MonetizationService, AppFailure> demo({
+    String userId = 'cust-1',
+    required ZfaContext context,
+  }) => Ok(
+    MonetizationService(
+      purchases: PurchaseService(
+        port: StoreApiPurchasePort(
+          store: MockPurchaseStore(
+            catalog: const <StoreProduct>[
+              StoreProduct(
+                id: giftCardProductId,
+                title: 'Gift card \$25',
+                description: 'Store credit',
+                priceMicros: 2500000,
                 currency: 'USD',
-                period: 'P1M',
               ),
             ],
           ),
         ),
-        userId: userId,
-      );
+      ),
+      subscriptions: SubscriptionService(
+        store: InMemorySubscriptionStore(
+          products: <Product>[
+            Product.fromTrusted(
+              id: 'plus-entitlement',
+              storeId: zuraffaPlusProductId,
+              title: 'Zuraffa Plus',
+              description: 'VIP membership',
+              priceMicros: 9990000,
+              currency: 'USD',
+              period: 'P1M',
+            ),
+          ],
+        ),
+      ),
+      userId: userId,
+    ),
+  );
 
   /// The store credit each demo gift card is worth, in minor units.
   static const Map<String, int> defaultGiftCardValues = <String, int>{

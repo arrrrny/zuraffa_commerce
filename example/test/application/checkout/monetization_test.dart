@@ -110,6 +110,15 @@ void main() {
     });
   });
 
+  group('demo composition', () {
+    test('demo composes the mock-first service under a context', () {
+      final result = MonetizationService.demo(context: ZfaContext.root());
+
+      expect(result.isOk, isTrue);
+      expect(result.valueOrNull?.userId, 'cust-1');
+    });
+  });
+
   group('Zuraffa Plus', () {
     test('A16 the VIP promo is locked without a subscription', () async {
       final service = monetization();
