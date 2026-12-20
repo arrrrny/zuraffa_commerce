@@ -54,15 +54,17 @@ final class ConciergeService {
   }, attributes: <String, String>{'agent.session': 'concierge'});
 
   /// Proposes adding [product] to the cart (no mutation before approval).
-  Future<Result<ToolCall, AppFailure>> proposeAdd(StoreProduct product, {ZfaContext? context}) =>
-      tracedResult(
-        telemetry,
-        'agent.concierge.propose_add',
-        () => approvals.propose(
-          agentSessionId: 'concierge',
-          toolName: 'cart.add',
-          argumentsJson: jsonEncode(<String, Object?>{'sku': product.sku}),
-        ),
-        attributes: <String, String>{'cart.sku': product.sku},
-      );
+  Future<Result<ToolCall, AppFailure>> proposeAdd(
+    StoreProduct product, {
+    ZfaContext? context,
+  }) => tracedResult(
+    telemetry,
+    'agent.concierge.propose_add',
+    () => approvals.propose(
+      agentSessionId: 'concierge',
+      toolName: 'cart.add',
+      argumentsJson: jsonEncode(<String, Object?>{'sku': product.sku}),
+    ),
+    attributes: <String, String>{'cart.sku': product.sku},
+  );
 }

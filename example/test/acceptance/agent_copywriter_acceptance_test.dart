@@ -44,8 +44,14 @@ void main() {
         product('s2', 'City Walker'),
       ];
 
-      final first = await copywriter.draft(products: selected, context: ZfaContext.root());
-      final second = await copywriter.draft(products: selected, context: ZfaContext.root());
+      final first = await copywriter.draft(
+        products: selected,
+        context: ZfaContext.root(),
+      );
+      final second = await copywriter.draft(
+        products: selected,
+        context: ZfaContext.root(),
+      );
 
       expect(first.valueOrNull, contains('Trail Runner'));
       expect(first.valueOrNull, contains('City Walker'));

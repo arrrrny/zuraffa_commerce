@@ -33,8 +33,14 @@ void main() {
       final copywriter = CopywriterService();
       final products = [product('s1', 'Trail Runner')];
 
-      final first = await copywriter.draft(products: products, context: ZfaContext.root());
-      final second = await copywriter.draft(products: products, context: ZfaContext.root());
+      final first = await copywriter.draft(
+        products: products,
+        context: ZfaContext.root(),
+      );
+      final second = await copywriter.draft(
+        products: products,
+        context: ZfaContext.root(),
+      );
 
       expect(second.valueOrNull, first.valueOrNull);
     });

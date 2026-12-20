@@ -109,7 +109,9 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(home: SupportChatView(chat: chat, threadId: 'thread-1')),
+      MaterialApp(
+        home: SupportChatView(chat: chat, threadId: 'thread-1'),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -149,10 +151,9 @@ final class _FailingUpsertStore<T extends ZorphyEntityBase<Object?>>
   }) => _inner.decode(raw, computePool: computePool);
 
   @override
-  Future<Result<T, AppFailure>> upsert(T entity) async =>
-      Err<T, AppFailure>(
-        AppFailure.storage(message: 'disk full', code: 'test.diskFull'),
-      );
+  Future<Result<T, AppFailure>> upsert(T entity) async => Err<T, AppFailure>(
+    AppFailure.storage(message: 'disk full', code: 'test.diskFull'),
+  );
 
   @override
   Future<Result<T, AppFailure>> patch(Object key, ZorphyPatch<T> patch) =>

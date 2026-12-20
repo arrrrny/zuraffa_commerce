@@ -77,9 +77,15 @@ void main() {
 
     test('A2 an approved proposal adds exactly that product once', () async {
       final service = concierge();
-      final proposed = await service.proposeAdd(product('s1', 'Trail Shoe'), context: ZfaContext.root());
+      final proposed = await service.proposeAdd(
+        product('s1', 'Trail Shoe'),
+        context: ZfaContext.root(),
+      );
 
-      await service.approvals.approve(proposed.valueOrNull!.toolCallId, context: ZfaContext.root());
+      await service.approvals.approve(
+        proposed.valueOrNull!.toolCallId,
+        context: ZfaContext.root(),
+      );
 
       expect(cart, ['s1']);
     });
@@ -88,9 +94,15 @@ void main() {
       'A3 a rejected proposal leaves the cart unchanged and is recorded',
       () async {
         final service = concierge();
-        final proposed = await service.proposeAdd(product('s1', 'Trail Shoe'), context: ZfaContext.root());
+        final proposed = await service.proposeAdd(
+          product('s1', 'Trail Shoe'),
+          context: ZfaContext.root(),
+        );
 
-        await service.approvals.reject(proposed.valueOrNull!.toolCallId, context: ZfaContext.root());
+        await service.approvals.reject(
+          proposed.valueOrNull!.toolCallId,
+          context: ZfaContext.root(),
+        );
 
         expect(cart, isEmpty);
         expect(transcript.last, contains('rejected'));

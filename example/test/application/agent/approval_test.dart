@@ -81,7 +81,10 @@ void main() {
       final call = await propose(s);
       stock = 0;
 
-      final result = await s.approve(call.toolCallId, context: ZfaContext.root());
+      final result = await s.approve(
+        call.toolCallId,
+        context: ZfaContext.root(),
+      );
 
       expect(result.errorOrNull, isA<AppFailure>());
       expect(cart, isEmpty);
@@ -128,7 +131,10 @@ void main() {
       );
       final call = await propose(s);
 
-      final result = await s.approve(call.toolCallId, context: ZfaContext.root());
+      final result = await s.approve(
+        call.toolCallId,
+        context: ZfaContext.root(),
+      );
 
       expect(result.errorOrNull, isA<AppFailure>());
     });
@@ -138,7 +144,10 @@ void main() {
       final call = await propose(s);
       await s.approve(call.toolCallId, context: ZfaContext.root());
 
-      final second = await s.approve(call.toolCallId, context: ZfaContext.root());
+      final second = await s.approve(
+        call.toolCallId,
+        context: ZfaContext.root(),
+      );
 
       expect(second.errorOrNull, isA<AppFailure>());
       expect(cart, ['SKU-1']);
@@ -153,7 +162,10 @@ void main() {
         context: ZfaContext.root(),
       )).valueOrNull!;
 
-      final result = await s.approve(call.toolCallId, context: ZfaContext.root());
+      final result = await s.approve(
+        call.toolCallId,
+        context: ZfaContext.root(),
+      );
 
       expect(result.errorOrNull, isA<AppFailure>());
       expect(cart, isEmpty);

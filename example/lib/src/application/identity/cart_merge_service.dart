@@ -19,10 +19,7 @@ final class CartMergeService {
   ///
   /// Cart mutations (merge, add-to-cart, ...) share one FIFO tail so a merge
   /// can never interleave with one and lose a line.
-  Future<T> serialized<T>(
-    Future<T> Function() action, {
-    ZfaContext? context,
-  }) {
+  Future<T> serialized<T>(Future<T> Function() action, {ZfaContext? context}) {
     final completer = Completer<T>();
     _tail = _tail.then((_) async {
       try {

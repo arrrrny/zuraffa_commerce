@@ -76,9 +76,7 @@ final class ShopperSessionService {
   /// The persisted session (including its restore token) is deleted first, so
   /// a later [restore] cannot sign the customer back in. A store failure is
   /// returned typed and leaves the session in place.
-  Future<Result<void, AppFailure>> signOut({
-    ZfaContext? context,
-  }) async {
+  Future<Result<void, AppFailure>> signOut({ZfaContext? context}) async {
     final removed = await sessions.delete(sessionKey);
     switch (removed) {
       case Err(:final failure):
