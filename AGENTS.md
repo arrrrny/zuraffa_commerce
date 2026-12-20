@@ -52,6 +52,7 @@ MORE restrictive for this repo.
 6. **100% TDD, 100% Coverage, 100% Mutation Gate & 100% X-Ray E2E:**
    - Enforce `zfa tdd verify` (red-green-refactor cycle logs) on every PR.
    - Enforce `zci coverage` (**100%** executable line coverage), `zuraffa_ci` (`zci app-gate`, `scripts/local_ci.sh`, SHA-pinned `reusable-flutter.yml` / `reusable-zuraffa-app.yml`), `zuraffa_mutation_gate` (`reusable-mutation.yml` + `--auto-scope --auto-workspace`, **100%** kill floor), and `api.txt` public-surface goldens.
+   - Recorded exception, `example/` only: `example/coverage-floor.txt` carries the measured floor (99.94) as a ratchet, enforced by `scripts/check_coverage.sh` from the example CI job. The one uncovered line is the `Err` arm of the `MonetizationService.demo()` switch in `example/lib/app.dart`: `demo()` always answers `Ok`, but ZFA006 requires the Service boundary method to return a `Result`, and `zci coverage` exempts top-level declarations only, not a class member. Raise the floor when the line is covered or dropped upstream.
    - Enforce **100% X-Ray E2E** via `example/lib/src/xray/zfa_xray.dart` (`XrayTestClient`, `ext.zuraffa.*`, `UiNode` tree/diff, `ext.zuraffa.agent.*`) and release-mode tree-shaking (`ZFA020`).
 7. **Typed Failures & Zero `StringBuffer` Codegen:**
    Zero bare `catch (e)` without an `on` clause; boundaries return `Result<T, AppFailure>` cleanly.
