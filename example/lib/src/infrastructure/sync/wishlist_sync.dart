@@ -99,7 +99,10 @@ final class WishlistSyncService {
   /// Drains the queue once: settle tombstones, then pull-merge-push-retire.
   Future<Result<WishlistDrainReport, AppFailure>> drain() async {
     final skipped = <WishlistKey>[];
-    if (_deleted.isNotEmpty) {
+    // A snapshot: a key tombstoned mid-drain keeps its tombstone for the next
+    // drain instead of being cleared by this one.
+    final tombstones = <WishlistKey>{..._deleted};
+    if (tombstones.isNotEmpty) {
       final purge = await _outbox.resolve(
         const <WishlistKey, ZorphyPatch<StoreProduct>>{},
       );
@@ -114,7 +117,7 @@ final class WishlistSyncService {
           final entries = <ZfaOutboxEntry>[];
           for (final entry in value.entries) {
             final key = _codec.decodeKey(entry.entityKeyWire).valueOrNull;
-            if (key != null && _deleted.contains(key)) {
+            if (key != null && tombstones.contains(key)) {
               entries.add(entry);
               skipped.add(key);
             }
@@ -127,6 +130,9 @@ final class WishlistSyncService {
               ),
             );
           }
+          // The tombstone settled the writes queued before the delete; a
+          // later toggle for the same key is a new write and must sync.
+          _deleted.removeAll(tombstones);
       }
     }
     final tick = await _worker.tick();

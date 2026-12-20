@@ -186,4 +186,21 @@ void main() {
     await service.drain();
     expect(remote.pushes, isEmpty);
   });
+
+  test('U17 a re-wishlisted key syncs once its tombstone settled', () async {
+    await service.toggle(product);
+    service.markDeleted(key);
+    await service.drain();
+    expect(remote.pushes, isEmpty);
+
+    // The tombstone settled the writes queued before the delete; this is a
+    // new write and must reach the remote.
+    await service.toggle(product);
+    final second = await service.drain();
+
+    expect(second.valueOrNull?.skipped, isEmpty);
+    expect(remote.pushes, hasLength(1));
+    expect(remote.pushes.single.keys, contains(key));
+    expect(remote.replica[key]?.isWishlisted, isTrue);
+  });
 }

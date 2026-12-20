@@ -2,6 +2,14 @@
 
 Append-only evidence. One entry per red->green cycle, written by the loop.
 
+## Reading the waiver lines
+
+A **test-after debt** line is not a granted waiver. The slice's tests and its
+behavior landed in the same commit, so no red phase exists to record; the line
+is dated with that commit and stands as debt against the constitution's 100%
+TDD rule. `zfa tdd verify` must read them as unverified, never as red-green
+evidence. (Recorded by the fixes round for PR #49's review.)
+
 ## Baseline
 
 - date: 2026-12-17
@@ -19,8 +27,9 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
   `zuraffacommerce://product/<slug>` link to a `ProductRoute` when the slug is known,
   otherwise `NotFoundRoute`; `productShareUri` builds the shareable link.
 - `example/test/routing/route_mapper_test.dart` pins U32, U33 and U35.
-- test-after waiver: the implementation landed before the test; the behaviors are
-  pure functions with exact assertions, so the tests are meaningful guards.
+- test-after debt (2026-12-17, 2d46ee9): the implementation landed before the
+  test; the behaviors are pure functions with exact assertions, so the tests
+  are meaningful guards.
 
 ## Slice: AsyncSliceView maps the five surfaces
 
@@ -29,7 +38,7 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
   surfaced) to keyed subtrees.
 - `example/test/presentation/async_slice_view_test.dart` pins all five plus the
   refreshing-keeps-data and failure-surfaces-stale rules (U6, U7).
-- test-after waiver: the widget landed before the test.
+- test-after debt (2026-12-17, 28c54ff): the widget landed before the test.
 
 ## Blocked: SDUI document model (A1-A4, U1-U5)
 
@@ -59,8 +68,8 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
 - The earlier "blocked" entry was a wrong diagnosis: `ZfaRouteGuard` lives in
   `zuraffa_core` (`lib/src/runtime/route/zfa_route_guard.dart`) and is exported
   through `commerce.dart` at 8.0.0-dev.49, so no upstream misfire remains.
-- test-after waiver: the guard files and their tests landed together in
-  6d91e8b; the tests assert each verdict exactly.
+- test-after debt (2026-12-18, 6d91e8b): the guard files and their tests
+  landed together; the tests assert each verdict exactly.
 
 ## Slice: WAL checkout, 3DS, gift cards and Zuraffa Plus (issue #14 follow-up)
 
@@ -82,11 +91,11 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
   a retry/cancel pair, the gift-card and VIP toggles, and the Account tab's
   gift-card and membership actions.
 - Pinned: A13/A14/A15/A16/A17 and U23-U25, U37-U39.
-- **test-after waiver**: the behavior files and their tests landed in the same
-  commit (`ee91c83`), so no red-first evidence exists for
+- **test-after debt** (2026-12-19, `ee91c83`): the behavior files and their
+  tests landed in the same commit, so no red-first evidence exists for
   `checkout_flow.dart`, `monetization.dart`, `three_ds.dart`,
   `checkout_journal.dart`, `three_ds_dialog.dart` and `app.dart`. The tests
-  assert each behavior exactly; the waiver is recorded rather than a
+  assert each behavior exactly; the debt is recorded rather than a
   manufactured red.
 
 ## Slice: RTL and multi-currency matrix
@@ -98,7 +107,7 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
   (AE, IL), the market-switch flip (A25), and the currency matrix over
   USD/JPY/TRY/AED/ILS/EUR/GBP pinning each ISO exponent and the
   currency-adjacent-to-amount order in RTL (U13's first half, U40-U41).
-- **test-after waiver**: same commit as the behavior (`d28b20f`).
+- **test-after debt** (2026-12-19, `d28b20f`): same commit as the behavior.
 
 ## Slice: offline wishlist sync over the fleet outbox
 
@@ -123,7 +132,8 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
   and terminates a cycle (or the redirect cap) at the documented fallback.
 - `example/test/routing/guards_test.dart` pins A19's return-to-checkout, A23's
   checkout -> login -> checkout cycle, the cap, and the typed refusal.
-- test-after waiver: the resolver and its tests landed in the same change.
+- test-after debt (2026-12-20, 0182703): the resolver and its tests landed in
+  the same change.
 
 ## Slice: PDP states, markdown guide and market re-pricing
 
@@ -132,7 +142,8 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
   (formatted for its direction) and renders the size guide through
   `MarkdownBody`.
 - `example/test/presentation/pdp_test.dart` pins A5/A6/A8 and U8.
-- test-after waiver: same change; the tests assert each surface exactly.
+- test-after debt (2026-12-20, 0182703): same change; the tests assert each
+  surface exactly.
 
 ## Slice: tab shortcuts and the six-locale matrix
 
@@ -144,7 +155,7 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
 - `example/test/presentation/shortcuts_test.dart` pins A27/U36;
   `example/test/presentation/market_matrix_test.dart` pins A24 (strings and
   direction flip live, no restart) plus the catalog invariants.
-- test-after waiver: same change.
+- test-after debt (2026-12-20, 0182703): same change.
 
 ## Slice: WAL replay units
 
@@ -159,7 +170,8 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
   switch to search (whose stack stays empty) and is still there on return.
 - Pins A18/U31. The router reports its state back into the information
   provider, so the test pumps fixed frames instead of `pumpAndSettle`.
-- test-after waiver: no production change; the behavior is the fleet delegate's.
+- test-after debt (2026-12-20, 0182703): no production change; the behavior is
+  the fleet delegate's.
 
 ## Slice: SDUI storefront through the real renderer
 
@@ -177,4 +189,5 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
   contractId in place (U1/U4).
 - The engine types are the `zfa.dart` barrel, so the example now declares
   `zuraffa_ui` directly; the AST types are not in the umbrella's skin barrel.
-- test-after waiver: the document builder and its tests landed together.
+- test-after debt (2026-12-20, 536ad6b): the document builder and its tests
+  landed together.

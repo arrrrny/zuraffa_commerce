@@ -21,23 +21,35 @@ UiScreenDocument buildStorefrontDocument({
   required String screenId,
   required String title,
   required List<StorefrontSlot> slots,
-}) => UiScreenDocument.fromTrusted(
-  screenId: screenId,
-  title: title,
-  schemaVersion: 1,
-  root: ZfaColumnNode.fromTrusted(
-    contractId: '$screenId.root',
-    children: <UiNode>[
-      for (final slot in slots)
-        SlotUiNode.fromTrusted(
-          contractId: '$screenId.${slot.name}',
-          slotName: slot.name,
-          slotParams: slot.params,
-        ),
-    ],
-  ),
-  initialLocalParams: const <String, Object?>{},
-);
+}) {
+  final names = <String>{};
+  for (final slot in slots) {
+    if (slot.name == 'root' || !names.add(slot.name)) {
+      throw ArgumentError.value(
+        slot.name,
+        'slots',
+        'storefront slot names must be unique and must not be "root"',
+      );
+    }
+  }
+  return UiScreenDocument.fromTrusted(
+    screenId: screenId,
+    title: title,
+    schemaVersion: 1,
+    root: ZfaColumnNode.fromTrusted(
+      contractId: '$screenId.root',
+      children: <UiNode>[
+        for (final slot in slots)
+          SlotUiNode.fromTrusted(
+            contractId: '$screenId.${slot.name}',
+            slotName: slot.name,
+            slotParams: slot.params,
+          ),
+      ],
+    ),
+    initialLocalParams: const <String, Object?>{},
+  );
+}
 
 /// The storefront's native slot allowlist over the engine's default registry.
 ///

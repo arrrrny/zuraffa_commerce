@@ -540,7 +540,9 @@ void main() {
       );
 
       threeDs.approve();
-      final receipt = (await run).valueOrNull!;
+      final result = await run;
+      expect(result.errorOrNull, isNull);
+      final receipt = result.valueOrNull!;
 
       expect(receipt.session.step, 'done');
       expect(await harness.journal.pending(), isEmpty);

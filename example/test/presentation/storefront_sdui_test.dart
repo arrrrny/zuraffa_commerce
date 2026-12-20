@@ -159,4 +159,27 @@ void main() {
     expect(_renderedContractIds(tester), before);
     expect(find.text('Hero: After'), findsOneWidget);
   });
+
+  test('a duplicate or root slot name is rejected', () {
+    UiScreenDocument build(List<StorefrontSlot> slots) =>
+        buildStorefrontDocument(
+          screenId: 'home',
+          title: 'Storefront',
+          slots: slots,
+        );
+
+    expect(
+      () => build(const <StorefrontSlot>[
+        StorefrontSlot('hero'),
+        StorefrontSlot('hero'),
+      ]),
+      throwsArgumentError,
+      reason: 'duplicate names would collide their contractIds',
+    );
+    expect(
+      () => build(const <StorefrontSlot>[StorefrontSlot('root')]),
+      throwsArgumentError,
+      reason: 'the root slot node is already home.root',
+    );
+  });
 }

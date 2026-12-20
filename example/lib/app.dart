@@ -924,11 +924,28 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     LogicalKeyboardKey.digit5,
   ];
 
+  /// Selects [index] from a digit shortcut unless an editable field owns the
+  /// focus: a plain digit is text there, and `EditableText` declares no
+  /// shortcut for character keys, so the shell would otherwise switch tabs
+  /// while the shopper types.
+  void _selectTabFromShortcut(int index) {
+    final focusContext = FocusManager.instance.primaryFocus?.context;
+    if (focusContext?.findAncestorWidgetOfExactType<EditableText>() != null) {
+      return;
+    }
+    _selectTab(index);
+  }
+
   @override
-  Widget build(BuildContext context) => CallbackShortcuts(
+  Widget build(BuildContext context) {
+    assert(_tabs.length == _tabKeys.length, 'every tab has a digit shortcut');
+    return _buildShell(context);
+  }
+
+  Widget _buildShell(BuildContext context) => CallbackShortcuts(
     bindings: <ShortcutActivator, VoidCallback>{
       for (var index = 0; index < _tabs.length; index++)
-        SingleActivator(_tabKeys[index]): () => _selectTab(index),
+        SingleActivator(_tabKeys[index]): () => _selectTabFromShortcut(index),
     },
     child: Focus(
       autofocus: true,

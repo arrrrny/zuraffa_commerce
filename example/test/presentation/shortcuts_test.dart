@@ -28,4 +28,23 @@ void main() {
       reason: 'the digit-2 shortcut lands where the Search tab tap did',
     );
   });
+
+  testWidgets('A27/U36 a digit typed into the search field stays text', (
+    tester,
+  ) async {
+    await pumpExampleApp(tester);
+    await tester.tap(find.text('Search').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit2);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.widgetWithText(AppBar, 'Search'),
+      findsOneWidget,
+      reason: 'an editable field owns the digit, so no tab switch fires',
+    );
+  });
 }
