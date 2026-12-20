@@ -2,6 +2,7 @@
 
 import 'package:test/test.dart';
 import 'package:zuraffa_commerce_example/src/app/zuraffa_commerce_example.dart';
+// ignore: unnecessary_import - the testing surface is separate in the hosted resolution
 import 'package:zuraffa_core/testing.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
