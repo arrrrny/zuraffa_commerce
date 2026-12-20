@@ -28,18 +28,18 @@ suite_baseline: green
 | A12 | A crash mid-drain applies nothing twice                                 | US3.4, FR-003 | example | DONE | `example/test/application/sync_outbox_test.dart::A12/U18 a crash mid-drain applies nothing twice` |
 | A13 | Every checkout step is journaled and resumable                          | US4.1, FR-004 | example | DONE | `example/test/application/checkout/checkout_flow_test.dart::A13 every checkout step is journaled and committed in order` |
 | A14 | The 3DS webview verdict confirms the payment once                       | US4.2, FR-005 | example | DONE | `example/test/application/checkout/checkout_flow_test.dart::A14 a fault after the 3DS effect charges once on resume` |
-| A15 | A gift card redeems its entitlement once                                | US4.3, FR-006 | example | PENDING | |
-| A16 | The VIP promo is locked without a subscription and unlocked with one    | US4.4, FR-007 | example | PENDING | |
-| A17 | A cancelled checkout restores the cart                                 | US4.5, FR-004 | example | PENDING | |
+| A15 | A gift card redeems its entitlement once                                | US4.3, FR-006 | example | DONE | `example/test/application/checkout/monetization_test.dart::A15 a gift card credits its value once` |
+| A16 | The VIP promo is locked without a subscription and unlocked with one    | US4.4, FR-007 | example | DONE | `example/test/application/checkout/monetization_test.dart::A16 the VIP promo is locked without a subscription` |
+| A17 | A cancelled checkout restores the cart                                 | US4.5, FR-004 | example | DONE | `example/test/application/checkout/checkout_flow_test.dart::A17 a cancelled checkout restores the cart and never resumes` |
 | A18 | Each tab keeps its nested back stack                                    | US5.1, FR-008 | example | DONE | `example/test/routing/delegate_test.dart::A18/U31 each tab keeps its nested back stack` |
-| A19 | `/checkout` redirects unauthenticated users and returns afterwards     | US5.2, FR-008 | example | PENDING | |
-| A20 | `/admin/*` refuses non-admins with a typed verdict                      | US5.3, FR-008 | example | PENDING | |
-| A21 | A cold-start product link opens the PDP                                | US5.4, FR-009 | example | PENDING | |
-| A22 | Share invokes the OS sheet with the product URL                        | US5.5, FR-009 | example | PENDING | |
+| A19 | `/checkout` redirects unauthenticated users and returns afterwards     | US5.2, FR-008 | example | DONE | `example/test/routing/guards_test.dart::a checkout redirect returns to the checkout afterwards` |
+| A20 | `/admin/*` refuses non-admins with a typed verdict                      | US5.3, FR-008 | example | DONE | `example/test/routing/guards_test.dart::a non-admin is refused without a redirect` |
+| A21 | A cold-start product link opens the PDP                                | US5.4, FR-009 | example | DONE | `example/test/routing/route_mapper_test.dart::a known product link resolves to its route` |
+| A22 | Share invokes the OS sheet with the product URL                        | US5.5, FR-009 | example | DONE | `example/test/routing/route_mapper_test.dart::the share payload is the product URL` |
 | A23 | A redirect loop terminates in the documented fallback                  | FR-008 | example | DONE | `example/test/routing/guards_test.dart::a redirect cycle terminates in the documented fallback` |
 | A24 | Each of the six locales updates strings and direction without restart  | US6.1, FR-010 | example | DONE | `example/test/presentation/market_matrix_test.dart::A24 a locale switch re-renders strings and direction live` |
-| A25 | `ar`/`he` render the whole surface RTL                                 | US6.2, FR-010 | example | PENDING | |
-| A26 | An unsupported country falls back to the documented market             | US6.3, FR-010 | example | PENDING | |
+| A25 | `ar`/`he` render the whole surface RTL                                 | US6.2, FR-010 | example | DONE | `example/test/presentation/rtl_currency_matrix_test.dart::A25 the market switch flips the whole surface` |
+| A26 | An unsupported country falls back to the documented market             | US6.3, FR-010 | example | DONE | `example/test/infrastructure/market_table_test.dart::an unsupported country answers the documented fallback` |
 | A27 | A shortcut dispatches the same intent as its on-screen action          | US6.4, FR-011 | example | DONE | `example/test/presentation/shortcuts_test.dart::A27/U36 a tab shortcut dispatches its on-screen action` |
 
 ## Inner loop: unit behaviors
