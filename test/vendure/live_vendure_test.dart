@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 
+import '../support/vendure_live_auth.dart';
+
 void main() {
   final endpoint = Platform.environment['VENDURE_ENDPOINT'];
   final apiKey = Platform.environment['VENDURE_API_KEY'];
@@ -427,13 +429,10 @@ void main() {
   // while the server refuses the key and turns green once the key's role
   // carries admin-API authorization.
   test('the admin API authorizes the superadmin API key', () async {
-    final admin = HttpGraphqlTransport(
-      endpoint: Uri.parse(endpoint!).replace(path: '/admin-api'),
-      // Vendure's standard APIKeyStrategy reads the Bearer header (the
-      // vendure-api-key form is also accepted by the Shop API; the Admin API
-      // was refused with both - see issue #20).
-      defaultHeaders: <String, String>{'authorization': 'Bearer $apiKey!'},
-    );
+    // Vendure's standard APIKeyStrategy reads the Bearer header (the
+    // vendure-api-key form is also accepted by the Shop API; the Admin API
+    // was refused with both - see issue #20).
+    final admin = adminApiKeyTransport(Uri.parse(endpoint!), apiKey!);
 
     final result = await retryOnFlake(
       () => admin.send(
