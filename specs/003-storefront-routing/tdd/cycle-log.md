@@ -160,3 +160,21 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
 - Pins A18/U31. The router reports its state back into the information
   provider, so the test pumps fixed frames instead of `pumpAndSettle`.
 - test-after waiver: no production change; the behavior is the fleet delegate's.
+
+## Slice: SDUI storefront through the real renderer
+
+- `example/lib/src/presentation/storefront/storefront_document.dart` builds a
+  `UiScreenDocument` from the server's slot list: each slot is a `SlotUiNode`
+  whose contractId is path-derived (`<screenId>.<slot>`), the root is a
+  `ZfaColumnNode`, and the native allowlist (`storefrontRegistry`) registers
+  hero, flash-collection and a lazy promo-grid over the engine defaults.
+- `example/test/presentation/storefront_sdui_test.dart` mounts the real
+  `UiScreenRenderer.fromDocument` (minimal preview controller, engine store) and
+  asserts by `ZfaContractMarker`: one marker per slot with unique ids (A1/U1/U5),
+  identical AST and rendered ids across two builds (A2), an unknown slot falling
+  back to `ZfaUnknownSlot` while the rest renders (A3/U2), a 500-item promo grid
+  materializing only its window (A4/U3) and a slot-title edit leaving every
+  contractId in place (U1/U4).
+- The engine types are the `zfa.dart` barrel, so the example now declares
+  `zuraffa_ui` directly; the AST types are not in the umbrella's skin barrel.
+- test-after waiver: the document builder and its tests landed together.

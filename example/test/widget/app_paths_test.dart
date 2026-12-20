@@ -48,7 +48,12 @@ void main() {
       await tester.tap(addButton);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Cart'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.byIcon(Icons.shopping_cart),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('x1'), findsOneWidget);

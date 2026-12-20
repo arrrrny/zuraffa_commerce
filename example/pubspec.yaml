@@ -13,6 +13,7 @@ dependencies:
   sqlite3: ^3.0.0
   zuraffa_tui: ^8.0.0-dev.51
   zuraffa_flutter: ^8.0.0-dev.51
+  zuraffa_ui: ^8.0.0-dev.51
   zuraffa_core: ^8.0.0-dev.51
   zorphy_annotation: ^3.9.5
 dev_dependencies:

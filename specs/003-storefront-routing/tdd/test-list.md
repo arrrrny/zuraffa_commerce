@@ -14,10 +14,10 @@ suite_baseline: green
 
 | id  | behavior                                                                | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| A1  | A home document renders one node per slot with stable contract ids      | US1.1, FR-001 | example | PENDING | |
-| A2  | Two renders of one document are identical                               | US1.2, FR-001 | example | PENDING | |
-| A3  | An unknown slot type degrades to the fallback and the rest renders      | US1.3, FR-001 | example | PENDING | |
-| A4  | A 500-item grid builds only the visible window                          | US1.4, FR-001 | example | PENDING | |
+| A1  | A home document renders one node per slot with stable contract ids      | US1.1, FR-001 | example | DONE | `example/test/presentation/storefront_sdui_test.dart::A1/U1/U5 one rendered node per slot with unique stable ids` |
+| A2  | Two renders of one document are identical                               | US1.2, FR-001 | example | DONE | `example/test/presentation/storefront_sdui_test.dart::A2 two renders of one document are identical` |
+| A3  | An unknown slot type degrades to the fallback and the rest renders      | US1.3, FR-001 | example | DONE | `example/test/presentation/storefront_sdui_test.dart::A3/U2 an unknown slot degrades to the fallback` |
+| A4  | A 500-item grid builds only the visible window                          | US1.4, FR-001 | example | DONE | `example/test/presentation/storefront_sdui_test.dart::A4/U3 a 500-item promo grid builds only the visible window` |
 | A5  | Every variant is a swatch with a badge; out-of-stock is not addable     | US2.1, FR-002 | example | DONE | `example/test/presentation/pdp_test.dart::A5/U8 an out-of-stock variant exposes no add action` |
 | A6  | Markdown size-guide blocks appear in the tree                           | US2.2, FR-002 | example | DONE | `example/test/presentation/pdp_test.dart::A6 markdown size-guide blocks appear in the tree` |
 | A7  | Each of the five async states has a distinct surface                    | US2.3, FR-002 | example | DONE | `example/test/presentation/async_slice_view_test.dart::the five AsyncSlice variants map to distinct widgets` |
@@ -48,11 +48,11 @@ suite_baseline: green
 
 | id  | behavior                                                                | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U1  | `contractId` is path-derived and stable across a reorder-free edit     | A1, FR-001 | example | PENDING | |
-| U2  | An unknown slot type yields the fallback node                          | A3, FR-001 | example | PENDING | |
-| U3  | Only the visible window builds for a long list                         | A4, FR-001 | example | PENDING | |
-| U4  | A one-node edit diffs exactly one node                                 | A1, FR-001 | example | PENDING | |
-| U5  | `contractId`s are unique within a tree                                 | A1, FR-001 | example | PENDING | |
+| U1  | `contractId` is path-derived and stable across a reorder-free edit     | A1, FR-001 | example | DONE | `example/test/presentation/storefront_sdui_test.dart::U1 an edit to one slot leaves every contractId in place` |
+| U2  | An unknown slot type yields the fallback node                          | A3, FR-001 | example | DONE | `example/test/presentation/storefront_sdui_test.dart::A3/U2 an unknown slot degrades to the fallback` |
+| U3  | Only the visible window builds for a long list                         | A4, FR-001 | example | DONE | `example/test/presentation/storefront_sdui_test.dart::A4/U3 a 500-item promo grid builds only the visible window` |
+| U4  | A one-node edit diffs exactly one node                                 | A1, FR-001 | example | DONE | `example/test/presentation/storefront_sdui_test.dart::U1 an edit to one slot leaves every contractId in place` |
+| U5  | `contractId`s are unique within a tree                                 | A1, FR-001 | example | DONE | `example/test/presentation/storefront_sdui_test.dart::A1/U1/U5 one rendered node per slot with unique stable ids` |
 
 ### `example/lib/src/presentation/pdp/` (AsyncSlice)
 
