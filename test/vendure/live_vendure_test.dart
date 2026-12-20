@@ -189,7 +189,13 @@ void main() {
       );
       await transport.close();
 
-      expect(outcome, isA<VendureApplied<Order>>(), reason: '$outcome');
+      expect(
+        outcome,
+        isA<VendureApplied<Order>>(),
+        reason: outcome is VendureRejected<Order>
+            ? '${outcome.failure}'
+            : '$outcome',
+      );
     }, skip: skip);
 
     // adjustOrderLine/removeOrderLine act on the session's active order. The
@@ -422,10 +428,10 @@ void main() {
     expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
   }, skip: skip);
 
-  // Issue #20: the superadmin API key authorizes the Shop API but the Admin
-  // API answers FORBIDDEN. This test pins the expected behavior - it is red
-  // while the server refuses the key and turns green once the key's role
-  // carries admin-API authorization.
+  // Issue #20: the superadmin API key is shop-scoped - it authorizes the Shop
+  // API but the Admin API answers FORBIDDEN. The test is skipped (see below)
+  // until the key's role carries admin-API authorization; the admin
+  // login-session test covers the admin leg meanwhile.
   test('the admin API authorizes the superadmin API key', () async {
     final admin = HttpGraphqlTransport(
       endpoint: Uri.parse(endpoint!).replace(path: '/admin-api'),
@@ -452,5 +458,60 @@ void main() {
           'the admin API refused the API key (issue #20): '
           '${result.valueOrNull?.errors}',
     );
+  },
+      skip:
+          'the API key is shop-scoped on the admin API (issue #20); '
+          'the login-session test covers the admin leg');
+
+  test('an admin login token reaches the admin API', () async {
+    final username = Platform.environment['VENDURE_ADMIN_USERNAME'];
+    final password = Platform.environment['VENDURE_ADMIN_PASSWORD'];
+    if (username == null || password == null) {
+      markTestSkipped(
+        'set VENDURE_ADMIN_USERNAME and VENDURE_ADMIN_PASSWORD to run the admin login check',
+      );
+      return;
+    }
+
+    final adminEndpoint = Uri.parse(endpoint!).replace(path: '/admin-api');
+    final loginTransport = HttpGraphqlTransport(endpoint: adminEndpoint);
+    final login = await retryOnFlake(
+      () => loginTransport.send(
+        GraphqlRequest(
+          document:
+              r'mutation($u: String!, $p: String!) { login(username: $u, password: $p) { __typename ... on ErrorResult { errorCode } } }',
+          variables: <String, Object?>{'u': username, 'p': password},
+        ),
+        context: ZfaContext.root(),
+      ),
+    );
+    await loginTransport.close();
+    final token = login.valueOrNull?.headers.entries
+        .where((entry) => entry.key.toLowerCase() == 'vendure-auth-token')
+        .map((entry) => entry.value)
+        .firstOrNull;
+    expect(
+      token,
+      isNotNull,
+      reason:
+          'login returned no vendure-auth-token header: '
+          '${login.valueOrNull?.data?['login']}',
+    );
+
+    final sessionTransport = HttpGraphqlTransport(
+      endpoint: adminEndpoint,
+      defaultHeaders: <String, String>{'authorization': 'Bearer $token'},
+    );
+    final channels = await retryOnFlake(
+      () => sessionTransport.send(
+        const GraphqlRequest(document: '{ channels { totalItems } }'),
+        context: ZfaContext.root(),
+      ),
+    );
+    await sessionTransport.close();
+
+    expect(channels.errorOrNull, isNull, reason: '${channels.errorOrNull}');
+    expect(channels.valueOrNull?.data?['channels'], isA<Map<String, Object?>>());
   }, skip: skip);
 }
+
