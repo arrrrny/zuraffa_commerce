@@ -7,6 +7,7 @@ import 'package:zuraffa_commerce_example/src/infrastructure/storage/checkout_jou
 import 'package:zuraffa_commerce_example/src/infrastructure/storage/media_outbox.dart';
 
 void main() {
+  final ctx = ZfaContext.root();
   MediaAsset asset(String key, {String tenant = 'merchant-1'}) =>
       MediaAsset.fromTrusted(
         bucket: 'gallery',
@@ -75,7 +76,8 @@ void main() {
       pdf,
     );
 
-    final invoice = await InvoiceService(bucket).invoiceFor('o-1');
+    final invoice = await InvoiceService(bucket)
+        .invoiceFor('o-1', context: ctx);
 
     expect(invoice.valueOrNull, pdf);
   });

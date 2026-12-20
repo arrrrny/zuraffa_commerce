@@ -5,6 +5,14 @@ import 'package:zuraffa_commerce/testing.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/agent/agent_gateway.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
+final class _ThrowingHost implements AgentHostPort {
+  @override
+  Future<void> prompt(Object input) async => throw StateError('prompt boom');
+
+  @override
+  Future<void> close() async => throw StateError('close boom');
+}
+
 void main() {
   const sessionId = 's1';
 
@@ -129,5 +137,75 @@ void main() {
     );
 
     expect(started.errorOrNull, isA<AppFailure>());
+  });
+
+  test('a host prompt failure is a typed ask failure', () async {
+    final gateway = AgentGateway(
+      agent: Agent(
+        streamFn: (context, config) =>
+            turnLoop(context, config, streamFn: provider().call),
+        tools: const <AgentTool<dynamic, dynamic>>[],
+      ),
+      sessionId: sessionId,
+      uiStore: store(),
+      workerStore: store(),
+      host: _ThrowingHost(),
+    );
+
+    final asked = await gateway.ask('one');
+
+    expect(asked.errorOrNull, isA<AppFailure>());
+  });
+
+  test('a host close failure does not poison the gateway', () async {
+    var spawns = 0;
+    final gateway = AgentGateway(
+      agent: Agent(
+        streamFn: (context, config) =>
+            turnLoop(context, config, streamFn: provider().call),
+        tools: const <AgentTool<dynamic, dynamic>>[],
+      ),
+      sessionId: sessionId,
+      uiStore: store(),
+      workerStore: store(),
+      host: _ThrowingHost(),
+    );
+
+    await expectLater(gateway.close(), throwsStateError);
+
+    // The failed close released the host: ask reports a fresh gateway, and a
+    // later start spawns a new host instead of short-circuiting on the dead one.
+    final asked = await gateway.ask('one');
+    expect(asked.errorOrNull?.message, contains('not started'));
+
+    final started = await gateway.start(
+      spawner: (entryPoint, bootstrap) async {
+        spawns++;
+        entryPoint(bootstrap);
+        return null;
+      },
+    );
+
+    expect(started.errorOrNull, isNull);
+    expect(spawns, 1);
+  });
+
+  test('a host close failure ends the span error and rethrows', () async {
+    final telemetry = Telemetry();
+    final gateway = AgentGateway(
+      agent: Agent(
+        streamFn: (context, config) =>
+            turnLoop(context, config, streamFn: provider().call),
+        tools: const <AgentTool<dynamic, dynamic>>[],
+      ),
+      sessionId: sessionId,
+      uiStore: store(),
+      workerStore: store(),
+      telemetry: telemetry,
+      host: _ThrowingHost(),
+    );
+
+    await expectLater(gateway.close(), throwsStateError);
+    expect(telemetry.spans.single.status, 'error');
   });
 }

@@ -16,16 +16,24 @@ final class ProfileSwitchService {
   final StreamController<ProfileTenant> _changes =
       StreamController<ProfileTenant>.broadcast();
 
-  Stream<ProfileTenant> get changes => _changes.stream;
+  Stream<Result<ProfileTenant, AppFailure>> changes(ZfaContext context) =>
+      _changes.stream.map((tenant) => Ok<ProfileTenant, AppFailure>(tenant));
 
   /// The profile of the active tenant, or null when the active tenant id has
   /// no profile (it can come from persisted data or [TenantStore.activate]).
-  ProfileTenant? get active => _profiles[tenants.activeTenantId];
+  Result<ProfileTenant?, AppFailure> active(ZfaContext context) =>
+      Ok(_profiles[tenants.activeTenantId]);
 
   /// Closes the change stream; call from the owner's lifecycle.
-  void dispose() => _changes.close();
+  Result<void, AppFailure> dispose(ZfaContext context) {
+    _changes.close();
+    return const Ok<void, AppFailure>(null);
+  }
 
-  Result<ProfileTenant, AppFailure> switchTo(String tenantId) {
+  Result<ProfileTenant, AppFailure> switchTo(
+    String tenantId,
+    ZfaContext context,
+  ) {
     final target = _profiles[tenantId];
     if (target == null) {
       return Err(

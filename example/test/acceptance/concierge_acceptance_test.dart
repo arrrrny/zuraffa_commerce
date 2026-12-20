@@ -5,6 +5,7 @@ import 'package:zuraffa_commerce_example/src/application/agent/concierge_service
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 
 void main() {
+  final ctx = ZfaContext.root();
   late List<String> cart;
   late List<String> transcript;
   late InMemoryZfaStore<ToolCall> calls;
@@ -53,6 +54,7 @@ void main() {
         ],
         query: 'trail',
         maxPriceMinor: 14000,
+        context: ctx,
       );
 
       expect(matches.valueOrNull?.map((p) => p.sku), ['s1', 's2']);
@@ -69,6 +71,7 @@ void main() {
         ],
         query: 'trail',
         maxPriceMinor: 25000,
+        context: ctx,
       );
 
       expect(affordable.valueOrNull?.map((p) => p.sku), ['s1', 's2']);
@@ -76,9 +79,15 @@ void main() {
 
     test('A2 an approved proposal adds exactly that product once', () async {
       final service = concierge();
-      final proposed = await service.proposeAdd(product('s1', 'Trail Shoe'));
+      final proposed = await service.proposeAdd(
+        product('s1', 'Trail Shoe'),
+        ZfaContext.root(),
+      );
 
-      await service.approvals.approve(proposed.valueOrNull!.toolCallId);
+      await service.approvals.approve(
+        proposed.valueOrNull!.toolCallId,
+        ZfaContext.root(),
+      );
 
       expect(cart, ['s1']);
     });
@@ -87,9 +96,15 @@ void main() {
       'A3 a rejected proposal leaves the cart unchanged and is recorded',
       () async {
         final service = concierge();
-        final proposed = await service.proposeAdd(product('s1', 'Trail Shoe'));
+        final proposed = await service.proposeAdd(
+          product('s1', 'Trail Shoe'),
+          ZfaContext.root(),
+        );
 
-        await service.approvals.reject(proposed.valueOrNull!.toolCallId);
+        await service.approvals.reject(
+          proposed.valueOrNull!.toolCallId,
+          ZfaContext.root(),
+        );
 
         expect(cart, isEmpty);
         expect(transcript.last, contains('rejected'));

@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_commerce_example/app.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/vendure/fake_catalog.dart';
+
+import '../support/pump_app.dart';
 
 void main() {
   testWidgets('every tab opens without an error', (tester) async {
-    await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-    await tester.pumpAndSettle();
+    await pumpExampleApp(tester);
 
     for (final label in <String>[
       'Home',

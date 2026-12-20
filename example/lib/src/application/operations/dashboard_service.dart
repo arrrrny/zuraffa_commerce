@@ -32,20 +32,30 @@ final class DashboardService {
   int _next = 0;
 
   /// Captures the current state of every summarized service.
-  DashboardSnapshot snapshot() => DashboardSnapshot.fromTrusted(
-    snapshotId: 'snap-${_next++}',
-    capturedAt: _clock(),
-    featureFlags: [
-      for (final flag in trackedFlags) '$flag=${flagEnabled(flag)}',
-    ],
-    appVersionGate: versionGate(),
-    circuitBreakerState: breakerState(),
-    connectivity: connectivity(),
-    walPending: walPending(),
-    outboxPending: outboxPending(),
+  ///
+  /// [context] is optional until this in-memory summary observes cancellation
+  /// or telemetry; a caller may still pass its context.
+  Result<DashboardSnapshot, AppFailure> snapshot([ZfaContext? context]) => Ok(
+    DashboardSnapshot.fromTrusted(
+      snapshotId: 'snap-${_next++}',
+      capturedAt: _clock(),
+      featureFlags: [
+        for (final flag in trackedFlags) '$flag=${flagEnabled(flag)}',
+      ],
+      appVersionGate: versionGate(),
+      circuitBreakerState: breakerState(),
+      connectivity: connectivity(),
+      walPending: walPending(),
+      outboxPending: outboxPending(),
+    ),
   );
 
   /// Flips [flag] through the flag service and reports its new value.
-  Future<Result<bool, AppFailure>> toggleFlag(String flag) =>
-      setFlag(flag, !flagEnabled(flag));
+  ///
+  /// [context] is optional until this in-memory write observes cancellation or
+  /// telemetry; a caller may still pass its context.
+  Future<Result<bool, AppFailure>> toggleFlag(
+    String flag, [
+    ZfaContext? context,
+  ]) => setFlag(flag, !flagEnabled(flag));
 }

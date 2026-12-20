@@ -13,6 +13,7 @@ final class _NoObservationAgent implements CommerceBrowserAgentPort {
 }
 
 void main() {
+  final ctx = ZfaContext.root();
   final productUrl = Uri.parse(
     'https://competitor.example/products/trail-runner',
   );
@@ -27,8 +28,8 @@ void main() {
         ),
       );
 
-      final first = await service.competitorPrice(productUrl);
-      final second = await service.competitorPrice(productUrl);
+      final first = await service.competitorPrice(productUrl, ctx);
+      final second = await service.competitorPrice(productUrl, ctx);
 
       expect(first.valueOrNull, isNotNull);
       expect(second.valueOrNull, first.valueOrNull);
@@ -42,7 +43,7 @@ void main() {
         ),
       );
 
-      final result = await service.competitorPrice(productUrl);
+      final result = await service.competitorPrice(productUrl, ctx);
 
       expect(result.errorOrNull, isA<AppFailure>());
     });
@@ -50,7 +51,7 @@ void main() {
     test('U44 a missing observation is a typed notFound', () async {
       final service = PriceMatchService(agent: _NoObservationAgent());
 
-      final result = await service.competitorPrice(productUrl);
+      final result = await service.competitorPrice(productUrl, ctx);
 
       expect(result.errorOrNull, isA<AppFailure>());
       expect(result.errorOrNull?.message, contains('no competitor price'));

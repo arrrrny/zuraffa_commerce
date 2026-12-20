@@ -60,6 +60,7 @@ void main() {
     agentSessionId: 'agent-1',
     toolName: 'cart.add',
     argumentsJson: '{"sku":"SKU-1"}',
+    context: ZfaContext.root(),
   )).valueOrNull!;
 
   group('approval service spans', () {
@@ -68,7 +69,7 @@ void main() {
       final s = service(telemetry);
 
       final call = await propose(s);
-      await s.approve(call.toolCallId);
+      await s.approve(call.toolCallId, ZfaContext.root());
 
       expect(telemetry.spans.map((span) => span.name), [
         'agent.approval.propose',
@@ -81,7 +82,7 @@ void main() {
       final telemetry = Telemetry();
       final s = service(telemetry);
 
-      await s.approve('missing');
+      await s.approve('missing', ZfaContext.root());
 
       expect(telemetry.spans.single.status, 'error');
     });
@@ -94,8 +95,14 @@ void main() {
         transcript: transcript.add,
       );
 
-      expect((await s.approve('x')).errorOrNull, isA<AppFailure>());
-      expect((await s.reject('x')).errorOrNull, isA<AppFailure>());
+      expect(
+        (await s.approve('x', ZfaContext.root())).errorOrNull,
+        isA<AppFailure>(),
+      );
+      expect(
+        (await s.reject('x', ZfaContext.root())).errorOrNull,
+        isA<AppFailure>(),
+      );
     });
 
     test('U44 a broken store write is a typed failure', () async {
@@ -123,10 +130,17 @@ void main() {
         agentSessionId: 'a',
         toolName: 't',
         argumentsJson: '{}',
+        context: ZfaContext.root(),
       );
       expect(proposed.errorOrNull, isA<AppFailure>());
-      expect((await s.approve('c1')).errorOrNull, isA<AppFailure>());
-      expect((await s.reject('c1')).errorOrNull, isA<AppFailure>());
+      expect(
+        (await s.approve('c1', ZfaContext.root())).errorOrNull,
+        isA<AppFailure>(),
+      );
+      expect(
+        (await s.reject('c1', ZfaContext.root())).errorOrNull,
+        isA<AppFailure>(),
+      );
     });
 
     test('U44 a failed cart add fails the approval', () async {
@@ -138,7 +152,7 @@ void main() {
       );
       final call = await propose(s);
 
-      final approved = await s.approve(call.toolCallId);
+      final approved = await s.approve(call.toolCallId, ZfaContext.root());
 
       expect(approved.errorOrNull, isA<AppFailure>());
     });
@@ -146,10 +160,10 @@ void main() {
     test('U44 rejecting an executed call is a typed failure', () async {
       final s = service(Telemetry());
       final call = await propose(s);
-      await s.approve(call.toolCallId);
+      await s.approve(call.toolCallId, ZfaContext.root());
 
-      final rejected = await s.reject(call.toolCallId);
-      final missing = await s.reject('missing');
+      final rejected = await s.reject(call.toolCallId, ZfaContext.root());
+      final missing = await s.reject('missing', ZfaContext.root());
 
       expect(rejected.errorOrNull, isA<AppFailure>());
       expect(missing.errorOrNull, isA<AppFailure>());
@@ -164,7 +178,12 @@ void main() {
       );
 
       await expectLater(
-        s.propose(agentSessionId: 'a', toolName: 't', argumentsJson: '{}'),
+        s.propose(
+          agentSessionId: 'a',
+          toolName: 't',
+          argumentsJson: '{}',
+          context: ZfaContext.root(),
+        ),
         throwsStateError,
       );
     });

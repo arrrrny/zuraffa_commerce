@@ -5,6 +5,7 @@ import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/media/media_bucket.dart';
 
 void main() {
+  final ctx = ZfaContext.root();
   MediaAsset invoice(String orderId) => MediaAsset.fromTrusted(
     bucket: 'invoices',
     objectKey: '$orderId.pdf',
@@ -23,7 +24,7 @@ void main() {
       await bucket.upload(invoice('order-1'), pdfMagic);
       final service = InvoiceService(bucket);
 
-      final result = await service.invoiceFor('order-1');
+      final result = await service.invoiceFor('order-1', context: ctx);
 
       expect(result.valueOrNull, pdfMagic);
     });
@@ -31,7 +32,7 @@ void main() {
     test('U38 a missing invoice is a typed failure', () async {
       final service = InvoiceService(InMemoryMediaBucket());
 
-      final result = await service.invoiceFor('order-404');
+      final result = await service.invoiceFor('order-404', context: ctx);
 
       expect(result.errorOrNull, isA<AppFailure>());
     });

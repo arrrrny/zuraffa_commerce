@@ -5,6 +5,8 @@ import 'package:zuraffa_commerce_example/app.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/market/market_table.dart';
 import 'package:zuraffa_commerce_example/src/presentation/money_format.dart';
 
+import '../support/pump_app.dart';
+
 void main() {
   group('RTL (ar/he) matrix', () {
     for (final country in const <String>['AE', 'IL']) {
@@ -32,8 +34,7 @@ void main() {
     testWidgets('A25 the market switch flips the whole surface', (
       tester,
     ) async {
-      await tester.pumpWidget(const ZuraffaCommerceExampleApp());
-      await tester.pumpAndSettle();
+      await pumpExampleApp(tester);
       expect(
         Directionality.of(tester.element(find.byType(CommerceTabShell))),
         TextDirection.ltr,

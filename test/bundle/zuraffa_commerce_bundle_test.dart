@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/src/bundle/fake_graphql_transport.dart';
+import 'package:zuraffa_commerce/plugins.dart';
 import 'package:zuraffa_commerce/src/bundle/zuraffa_commerce_bundle.dart';
 import 'package:zuraffa_commerce/src/bundle/zuraffa_commerce_config/zuraffa_commerce_config.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
@@ -48,6 +51,14 @@ final class _RecordingModule extends ZfaModule {
   Future<void> stop() async => events?.add('stop:$name');
 }
 
+final class _FakeObjectStorage implements ObjectStoragePort {
+  @override
+  String get id => 'fake';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   final context = ZfaContext.root();
 
@@ -61,8 +72,113 @@ void main() {
       reason: 'aggregated children are internal, not separately registered',
     );
     expect(bundle.modules.map((module) => module.id), <String>[
+      'zuraffa_session',
+      'zuraffa_subscriptions',
+      'zuraffa_purchase',
+      'zuraffa_auth',
+      'zuraffa_permissions',
+      'zuraffa_notifications',
+      'zuraffa_storage',
+      'zuraffa_messaging',
+      'zuraffa_file_picker',
       'zuraffa_graphql',
     ]);
+  });
+
+  test('the ten platform/storage/ops packages are wired as children', () {
+    final bundle = ZuraffaCommerceBundle(config: ZuraffaCommerceConfig());
+
+    expect(
+      bundle.modules.map((module) => module.id),
+      containsAll(<String>[
+        'zuraffa_auth',
+        'zuraffa_session',
+        'zuraffa_purchase',
+        'zuraffa_subscriptions',
+        'zuraffa_storage',
+        'zuraffa_permissions',
+        'zuraffa_notifications',
+        'zuraffa_messaging',
+        'zuraffa_file_picker',
+      ]),
+    );
+    // The MinIO seam is the storage module's ObjectStoragePort.
+    expect(
+      bundle.modules.whereType<StorageModule>().single.objectStorage,
+      isNull,
+    );
+    final port = _FakeObjectStorage();
+    final withPort = ZuraffaCommerceBundle(
+      config: ZuraffaCommerceConfig(),
+      objectStorage: port,
+    );
+    expect(
+      withPort.modules.whereType<StorageModule>().single.objectStorage,
+      same(port),
+    );
+  });
+
+  test('an injected capability module is part of the default composition', () {
+    final auth = AuthModule();
+    final bundle = ZuraffaCommerceBundle(
+      config: ZuraffaCommerceConfig(),
+      auth: auth,
+    );
+
+    expect(bundle.modules, contains(same(auth)));
+  });
+
+  test('children replaces the default composition', () {
+    final auth = AuthModule();
+    final custom = _RecordingModule('custom');
+    final bundle = ZuraffaCommerceBundle(
+      config: ZuraffaCommerceConfig(),
+      children: <ZfaModule>[custom],
+      auth: auth,
+    );
+
+    expect(bundle.modules, <ZfaModule>[custom]);
+  });
+
+  test('stop removes the default session store directory', () async {
+    final bundle = ZuraffaCommerceBundle(config: ZuraffaCommerceConfig());
+    final storeDir = bundle.modules.whereType<SessionModule>().single.storeDir;
+
+    expect(storeDir.existsSync(), isTrue);
+
+    await bundle.stop();
+
+    expect(storeDir.existsSync(), isFalse);
+  });
+
+  test('stop keeps a caller-supplied session store directory', () async {
+    final supplied = Directory.systemTemp.createTempSync('sessions_test_');
+    addTearDown(() async {
+      if (supplied.existsSync()) await supplied.delete(recursive: true);
+    });
+    final bundle = ZuraffaCommerceBundle(
+      config: ZuraffaCommerceConfig(),
+      sessionStoreDir: supplied,
+    );
+
+    expect(
+      bundle.modules.whereType<SessionModule>().single.storeDir,
+      same(supplied),
+    );
+
+    await bundle.stop();
+
+    expect(supplied.existsSync(), isTrue);
+  });
+
+  test('a sibling dependency is internal, never in the bundle dependsOn', () {
+    final bundle = ZuraffaCommerceBundle(config: ZuraffaCommerceConfig());
+
+    // auth depends on session and notifications on permissions; both modules
+    // are composed inside the bundle.
+    expect(bundle.dependsOn, isNot(contains('zuraffa_session')));
+    expect(bundle.dependsOn, isNot(contains('zuraffa_permissions')));
+    expect(bundle.dependsOn, isNot(contains('zuraffa_subscriptions')));
   });
 
   test('registerDescriptors forwards to every child in start order', () {

@@ -65025,7 +65025,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     startSyncWorker (method: Result@1<ZfaSyncWorker<T, K>, AppFailure> Function<T extends ZorphyEntityBase<K>, K>(ZfaSyncOutbox<T, K>, ClockService, {ZfaSyncDrainPolicy policy = ZfaSyncDrainPolicy.manual()}))
     supervise (method: Future<void> Function())
   ZuraffaCommerceBundle (class extends ZfaModule, final):
-    new (constructor: ZuraffaCommerceBundle Function({List<ZfaModule>? children, ZfaClock? clock, required ZuraffaCommerceConfig config, GraphqlTransport? graphqlTransport}))
+    new (constructor: ZuraffaCommerceBundle Function({AuthModule? auth, List<ZfaModule>? children, ZfaClock? clock, required ZuraffaCommerceConfig config, FilePickerModule? filePicker, GraphqlTransport? graphqlTransport, MessagingModule? messaging, NotificationsModule? notifications, ObjectStoragePort? objectStorage, PermissionsModule? permissions, PurchaseModule? purchase, SessionModule? session, SecureStoragePort? sessionSecrets, Directory? sessionStoreDir, StorageModule? storage, SubscriptionsModule? subscriptions}))
     config (getter: ZuraffaCommerceConfig)
     dependsOn (getter: Set<String>)
     graphqlTransport (getter: GraphqlTransport)

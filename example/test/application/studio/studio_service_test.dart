@@ -50,6 +50,7 @@ final class _FailingDraftStore implements ZfaStoreAdapter<StudioDraft> {
 }
 
 void main() {
+  final ctx = ZfaContext.root();
   const treeA =
       '{"id":"root","children":[{"id":"node-1","text":"A"},{"id":"node-2","text":"B"}]}';
   const treeB =
@@ -63,6 +64,7 @@ void main() {
         draftId: 'd1',
         documentJson: treeA,
         ruleSnippet: 'tier:10',
+        context: ctx,
       );
 
       expect(edited.valueOrNull?.lastValidTreeJson, treeA);
@@ -78,6 +80,7 @@ void main() {
           draftId: 'd1',
           documentJson: treeA,
           ruleSnippet: 'tier:10',
+          context: ctx,
         );
         port.valid = false;
 
@@ -85,6 +88,7 @@ void main() {
           draftId: 'd1',
           documentJson: '{"id":"root","children":[',
           ruleSnippet: 'tier:10',
+          context: ctx,
         );
 
         expect(edited.valueOrNull?.valid, isFalse);
@@ -99,7 +103,7 @@ void main() {
     test('U36 a one-node edit diffs exactly that node by stable id', () {
       final service = StudioService(port: _ScriptedStudio());
 
-      final changed = service.diff(treeA, treeB);
+      final changed = service.diff(treeA, treeB, ctx).valueOrNull;
 
       expect(changed, ['node-2']);
     });
@@ -114,16 +118,18 @@ void main() {
         draftId: 'd1',
         documentJson: treeA,
         ruleSnippet: 'tier:10',
+        context: ctx,
       );
-      final first = service.lastPreviewTotalMinor;
+      final first = service.lastPreviewTotalMinor(ctx).valueOrNull;
       await service.edit(
         draftId: 'd1',
         documentJson: treeA,
         ruleSnippet: 'tier:20',
+        context: ctx,
       );
 
       expect(first, 9000);
-      expect(service.lastPreviewTotalMinor, 8000);
+      expect(service.lastPreviewTotalMinor(ctx).valueOrNull, 8000);
     });
 
     test('U38 the draft survives a restart', () async {
@@ -139,6 +145,7 @@ void main() {
         draftId: 'd1',
         documentJson: treeA,
         ruleSnippet: 'tier:10',
+        context: ctx,
       );
 
       final restarted = StudioService(
@@ -148,7 +155,7 @@ void main() {
           descriptor: StudioDraft.descriptor,
         ),
       );
-      final loaded = await restarted.load('d1');
+      final loaded = await restarted.load('d1', ctx);
 
       expect(loaded.valueOrNull?.lastValidTreeJson, treeA);
     });
@@ -170,6 +177,7 @@ void main() {
         draftId: 'd1',
         documentJson: treeA,
         ruleSnippet: 'tier:10',
+        context: ctx,
       );
 
       expect(edited.errorOrNull, isA<AppFailure>());
@@ -186,6 +194,7 @@ void main() {
         draftId: 'd1',
         documentJson: treeA,
         ruleSnippet: 'tier:10',
+        context: ctx,
       );
 
       final span = telemetry.spans.single;
@@ -201,7 +210,7 @@ void main() {
         telemetry: telemetry,
       );
 
-      service.diff(treeA, treeB);
+      service.diff(treeA, treeB, ctx).valueOrNull;
 
       expect(telemetry.spans.single.name, 'studio.diff');
       expect(telemetry.spans.single.status, 'ok');
@@ -214,7 +223,7 @@ void main() {
         telemetry: telemetry,
       );
 
-      await service.load('d1');
+      await service.load('d1', ctx);
 
       expect(telemetry.spans.single.status, 'error');
     });
@@ -226,7 +235,7 @@ void main() {
       );
       final service = StudioService(port: _ScriptedStudio(), drafts: drafts);
 
-      final loaded = await service.load('missing');
+      final loaded = await service.load('missing', ctx);
 
       expect(loaded.errorOrNull, isA<AppFailure>());
     });
@@ -241,7 +250,7 @@ void main() {
         drafts: _ReadFailingDraftStore(backing),
       );
 
-      final loaded = await service.load('d1');
+      final loaded = await service.load('d1', ctx);
 
       expect(loaded.errorOrNull, isA<AppFailure>());
     });

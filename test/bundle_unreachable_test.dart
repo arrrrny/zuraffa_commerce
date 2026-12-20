@@ -24,7 +24,7 @@ void main() {
       final context = ZfaContext.root();
       expect(await bundle.start(context), isA<Ok<void, AppFailure>>());
 
-      final module = bundle.modules.single as GraphqlModule;
+      final module = bundle.modules.whereType<GraphqlModule>().single;
       final port = module.port;
       final operation =
           GraphqlOperation<Map<String, Object?>, Map<String, Object?>>(

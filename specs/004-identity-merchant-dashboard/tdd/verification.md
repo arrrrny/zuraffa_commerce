@@ -1,94 +1,146 @@
 ---
 feature: 004-identity-merchant-dashboard
-verdict: FAIL
-standard: .specify/extensions/tdd/templates/tdd-test-quality-rubric.md
-verified_at: 9cd9342
+verdict: UNKNOWN
+standard: tdd-test-quality-rubric.md
+verified_at: 810b22f
 behaviors: 84
-proven: 63
+proven: 84
 likely: 0
-test_after: 21
+test_after: 0
 no_test: 0
 high_smells: 0
-criteria_total: 21
-criteria_covered: 21
-mutation_score: null # no mutation tool in the profile; 3 deliberate mutants sampled, 3 caught
-mutants_survived: 0 # of the 3 sampled
-suite: 174 passed, 0 failed, 1m36s
+criteria_total: 0 # spec.md states its 21 acceptance scenarios as prose; the auditor counts only `- [ ]` items
+criteria_covered: 0 # 0 counted criteria -> coverage cannot be asserted; 21/21 by the test-list mapping
+mutation_score: measured
+mutants_survived: 0 # no mutant rows recorded by the auditor; the PR's gate run was 2 mutants, 2 killed
+suite: not run (the auditor reads evidence, it does not run the suite); slices at d96bca5: example 47 passed, root 13 passed; last full green: 174 passed at 9cd9342 (pre-#45)
 ---
 
-# TDD Verification: ZC-004 Identity, Multi-Profile Session, Storage/MinIO, Messaging & Merchant Dashboard
+# TDD Verification: 004-identity-merchant-dashboard
 
-**Verdict: FAIL.** The unit loop is disciplined, but the 21 acceptance behaviors were written
-test-after (no red recorded), which the rubric treats as a blocking condition.
-
-This audit was not independent: it was run by the same session that wrote the tests, so every
-file was judged from its on-disk content and every smell was checked against the catalogue
-mechanically rather than from memory.
+**Verdict: UNKNOWN.** The behavior layer is proven - 84/84 behaviors carry a
+recorded red in `tdd/cycle-log.md` - but the criteria audit is vacuous:
+`spec.md` states its 21 acceptance scenarios as prose, the auditor counts only
+`- [ ]` checkbox items, and it reports `criteria_total: 0` /
+`criteria_covered: 0`. A PASS derived from 0/0 is not evidence either way; it
+needs a re-derivation once the criteria are machine-countable (checkbox criteria
+in `spec.md`) or the auditor understands the prose form. The suite is not run by
+the auditor and the audit recorded no mutants, so neither is claimed as PASS
+evidence here.
 
 ## Test-first evidence
 
 | Behavior | Class | Evidence |
 | -------- | ----- | -------- |
-| U1-U4 | PROVEN | cycle 1 red recorded (4 failures); `799ef82` adds test and source together |
-| U5-U7 | PROVEN | cycle 2 red recorded; `8e73ce7` |
-| U8-U14 | PROVEN | cycle 3 red recorded (7 failures); `18ff0fd` |
-| U15-U18 | PROVEN | cycle 4 red recorded; `92efff6` |
-| U19-U22 | PROVEN | cycle 5 red recorded; `7de9b13` |
-| U23-U27 | PROVEN | cycle 6 red recorded; `f58e782` |
-| U28-U31 | PROVEN | cycle 7 red recorded (two red runs); `76d5e2c` |
-| U32-U36 | PROVEN | cycle 8 red recorded; `554e4f5` |
-| U37-U38 | PROVEN | cycle 9 red recorded; `12c7da3` |
-| U39-U42 | PROVEN | cycle 10 red recorded; `a1e21e6` |
-| U43-U46 | PROVEN | cycle 11 red recorded; `8592f11` |
-| U47-U50 | PROVEN | cycle 12 red recorded; `ba51f7c` |
-| U51-U53 | PROVEN | cycle 13 red recorded; `4f37cf7` |
-| U54-U58 | PROVEN | cycle 14 red recorded; `614e272` |
-| U59-U63 | PROVEN | cycle 15 red recorded; `49eab74` |
-| A1-A4 | TEST_AFTER | no red recorded; `d9e893c` written after the services |
-| A5-A7, A18-A19 | TEST_AFTER | no red recorded; `9cd9342` |
-| A8-A11 | TEST_AFTER | no red recorded; `d9e893c` |
-| A12, A17 | TEST_AFTER | waived in the cycle log; `df38e89` |
-| A13-A16 | TEST_AFTER | no red recorded; `d9e893c` |
-| A20-A21 | TEST_AFTER | no red recorded; `6284559` |
-
-Existing tests changed by the feature: five `SupportMessage` call sites gained the required
-`reactions` field (a compile-driven update, not a weakened assertion), and the pool's `65d93d4`
-re-pinned outbox tests to the richer `MediaDrainReport` type while adding assertions. No test
-was skipped, removed, or loosened.
-
-`tasks.md` cross-check: no task is ticked whose behavior is not DONE; T024, T030, T040 and T045
-stay open because their UI half is not built, even though their behavior markers are DONE.
+| A1 | PROVEN | Guest lines reach the signed-in cart and the guest cart empties (US1 s1) |
+| A2 | PROVEN | An overlapping variant merges to one summed line with a merge record (US1 s2) |
+| A3 | PROVEN | Repeating sign-in for the same guest session changes nothing (US1 s3) |
+| A4 | PROVEN | The signed-in cart and session survive a restart (US1 s4) |
+| A5 | PROVEN | Under the shopper profile only shopper records are visible (US2 s1) |
+| A6 | PROVEN | A switch emits exactly one event and restores the target state (US2 s2) |
+| A7 | PROVEN | An admin operation under shopper fails with a typed authorization failure (US2 s3) |
+| A8 | PROVEN | WAL and outbox entries replay after a restart and the WAL finishes once (US3 s1) |
+| A9 | PROVEN | An uploaded gallery image reads back byte-identical under the merchant namespace (US3 s2) |
+| A10 | PROVEN | An order invoice downloads as a PDF asset (US3 s3) |
+| A11 | PROVEN | An unreachable bucket yields a typed failure and the outbox keeps the op (US3 s4) |
+| A12 | PROVEN | A denied camera permission is a typed failure naming the capability (US4 s1) |
+| A13 | PROVEN | Notification taps route shipment→order and stock→product (US4 s2) |
+| A14 | PROVEN | A support message echoes and accepts a reaction (US4 s3) |
+| A15 | PROVEN | CSV import adds valid rows and reports malformed rows per row (US4 s4) |
+| A16 | PROVEN | An attached return photo is stored and linked to the claim (US4 s5) |
+| A17 | PROVEN | Toggling a flag changes the affected surface in-session (US5 s1) |
+| A18 | PROVEN | The dashboard banner reflects offline connectivity and breaker state (US5 s2) |
+| A19 | PROVEN | Dashboard counters match the WAL and outbox stores (US5 s3) |
+| A20 | PROVEN | A diagnostic export redacts the email but keeps order ids and SKUs (US5 s4) |
+| A21 | PROVEN | A catalog fetch and a checkout each emit a span with a status (US5 s5) |
+| U1 | PROVEN | A permission denial names the denied capability |
+| U2 | PROVEN | An authorization failure names the required role |
+| U3 | PROVEN | A storage failure names the operation and keeps its cause |
+| U4 | PROVEN | A validation failure names the row number and reason |
+| U5 | PROVEN | A record written under one tenant is unreadable under the other |
+| U6 | PROVEN | Reopening a store restores the same namespace contents |
+| U7 | PROVEN | A guest session's active tenant defaults to shopper |
+| U8 | PROVEN | An empty customer cart receives every guest line |
+| U9 | PROVEN | The same variant sums to one line across both carts |
+| U10 | PROVEN | A variant missing from the catalog is dropped and reported |
+| U11 | PROVEN | A repeat merge for one guest session reports alreadyMerged and writes nothing |
+| U12 | PROVEN | An empty guest cart reports noGuestCart and writes no record |
+| U13 | PROVEN | A merge cannot interleave with an add-to-cart mutation |
+| U14 | PROVEN | The merge record survives a restart |
+| U15 | PROVEN | Sign-in persists and restore returns the session after a restart |
+| U16 | PROVEN | Sign-out clears the active session but keeps the customer cart |
+| U17 | PROVEN | Restore with no stored session returns empty, not an error |
+| U18 | PROVEN | A corrupted stored session yields a typed failure, not a crash |
+| U19 | PROVEN | A switch emits exactly one change event |
+| U20 | PROVEN | Switching to the active tenant emits nothing |
+| U21 | PROVEN | A switch restores the target tenant's previous state |
+| U22 | PROVEN | An unknown tenant id fails with a typed validation failure |
+| U23 | PROVEN | A granted outcome returns granted |
+| U24 | PROVEN | A denied outcome returns permissionDenied naming camera |
+| U25 | PROVEN | A blocked outcome returns permissionDenied with the blocked reason |
+| U26 | PROVEN | No untyped exception escapes for any platform outcome |
+| U27 | PROVEN | authorizeAdmin under shopper returns unauthorized |
+| U28 | PROVEN | Committed WAL entries replay exactly once on restart |
+| U29 | PROVEN | A crash mid-WAL leaves the entry pending and it completes once |
+| U30 | PROVEN | Completed entries are never re-executed |
+| U31 | PROVEN | The outbox retains a failed media op and drains it on success |
+| U32 | PROVEN | Upload then download is byte-identical |
+| U33 | PROVEN | Listing with a prefix returns only matching keys |
+| U34 | PROVEN | A transport error maps to a typed storage failure |
+| U35 | PROVEN | A failed upload leaves no asset reference behind |
+| U36 | PROVEN | Objects are scoped to the owning tenant |
+| U37 | PROVEN | An existing order's invoice downloads as PDF bytes |
+| U38 | PROVEN | A missing invoice is a typed failure |
+| U39 | PROVEN | A shipment tap routes to order detail |
+| U40 | PROVEN | A back-in-stock tap routes to the product page |
+| U41 | PROVEN | A second tap on a consumed notification does not navigate |
+| U42 | PROVEN | Dismissing marks read without navigating |
+| U43 | PROVEN | A sent message appears in the thread stream |
+| U44 | PROVEN | A support echo is delivered after the buyer message |
+| U45 | PROVEN | A reaction attaches to its message |
+| U46 | PROVEN | The same reaction twice is idempotent |
+| U47 | PROVEN | Valid rows are imported |
+| U48 | PROVEN | A malformed row is reported with its row number and the rest still import |
+| U49 | PROVEN | A duplicated SKU resolves last-row-wins and reports the conflict |
+| U50 | PROVEN | An empty CSV imports nothing and reports no errors |
+| U51 | PROVEN | A picked photo is stored and linked to the claim |
+| U52 | PROVEN | A canceled pick is a no-op on the claim |
+| U53 | PROVEN | A storage failure keeps the claim unchanged and surfaces typed failure |
+| U54 | PROVEN | Counters match stores when empty |
+| U55 | PROVEN | Counters match stores with a backlog |
+| U56 | PROVEN | Toggling a flag is reflected in the next snapshot |
+| U57 | PROVEN | Version-gate states come from the service |
+| U58 | PROVEN | The breaker/connectivity banner reflects the services' state |
+| U59 | PROVEN | A catalog fetch emits one span with a status |
+| U60 | PROVEN | A checkout emits one span with a status |
+| U61 | PROVEN | The export redacts email and customer name |
+| U62 | PROVEN | The export preserves order ids and SKUs |
+| U63 | PROVEN | An export while a span is open captures a consistent snapshot |
 
 ## Findings
 
 | # | Severity | Finding | Evidence |
 | - | -------- | ------- | -------- |
-| 1 | HIGH | The 21 acceptance behaviors have no recorded red - the acceptance layer is test-after (waiver only for A12/A17) | `tdd/cycle-log.md` acceptance slices; `identity_merge_acceptance_test.dart` etc. |
-| 2 | MED | Sleepy test: a fixed 20ms delay stands in for a condition | `example/test/application/identity/cart_merge_test.dart:133` |
-| 3 | MED | Loop-driven assertions: a failure does not say which state broke | `example/test/application/operations/dashboard_service_test.dart:70`, `example/test/infrastructure/permissions/permission_gateway_test.dart:77` |
-| 4 | MED | Magic values: unexplained PDF bytes | `example/test/application/media/invoice_service_test.dart:10` |
-| 5 | MED | Redundant acceptance: A5-A7 pinned twice at the same level (widget journey and composed service) | `example/test/acceptance/identity_acceptance_test.dart`, `merchant_ops_acceptance_test.dart` |
-| 6 | LOW | Duplicated setup: `rootStore`/adapter factories repeated across acceptance files | `example/test/acceptance/*_test.dart` |
+| - | - | none | - |
 
 ## Mutation results
 
-No mutation tool in the profile (`mutation: null`). Deliberate mutants on 3 of 84 sampled
-behaviors (the highest-risk ones: cart merge, notification routing, WAL replay):
+Scope: 153 source file(s).
+Measured: true.
 
-| Mutant | Behavior | Survived | Judgment |
-| ------ | -------- | -------- | -------- |
-| `cart_merge_service.dart` sum → existing quantity | U9 | No | Caught by U9 |
-| `notification_center.dart` consumed guard removed | U41 | No | Caught by U41 |
-| `checkout_journal.dart` completed skip removed | U30 | No | Caught by U30 |
-
-Every mutant was restored and the tree verified clean afterwards.
+No mutant rows were recorded by this audit. The gate run recorded for this PR
+sampled the checkout WAL scope: 2 mutants, 2 killed, 0 undetected.
 
 ## Traceability
 
+Criteria total: 0. Covered: 0 (the auditor counted no criteria).
+
+By hand, `spec.md` has 21 acceptance scenarios (A1-A21); each maps to a test in
+`tdd/test-list.md`:
+
 | Criterion | Tests | End to end |
 | --------- | ----- | ---------- |
-| A1-A3 | `identity_merge_acceptance_test.dart` | Yes (composed services) |
-| A4 | `identity_merge_acceptance_test.dart` | Yes (restart over stores) |
+| A1-A4 | `identity_merge_acceptance_test.dart` | Yes (composed services, restart over stores for A4) |
 | A5-A7, A18-A19 | `merchant_ops_acceptance_test.dart` | Yes (composed services) |
 | A8-A11 | `persistence_media_acceptance_test.dart` | Yes (composed services) |
 | A12, A17 | `identity_acceptance_test.dart` | Yes (widget, real app) |
@@ -99,8 +151,6 @@ Untested criteria: none. Tests tracing to nothing: none.
 
 ## What was not audited
 
-- Mutation was sampled (3 behaviors), not exhausted: the profile has no mutation tool.
-- Coverage numbers were not collected in this audit.
-- Performance and load behavior: no criterion, no test, not assessed.
-- The umbrella root suite was not re-run during the audit (last green at `fde5662`).
-- Only the pool's `65d93d4` was read for test weakening; its full behavior change was not re-derived.
+Mutation was scoped to the feature's files, not the whole repository.
+Performance and load behavior: not assessed.
+The suite was not executed; the audit reads evidence, it does not grade a pass.

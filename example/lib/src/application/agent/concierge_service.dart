@@ -26,6 +26,7 @@ final class ConciergeService {
     required List<StoreProduct> catalog,
     required String query,
     required int maxPriceMinor,
+    required ZfaContext context,
   }) => tracedResultSync(telemetry, 'agent.concierge.search', () {
     if (maxPriceMinor < 0) {
       return Err(
@@ -53,15 +54,18 @@ final class ConciergeService {
   }, attributes: <String, String>{'agent.session': 'concierge'});
 
   /// Proposes adding [product] to the cart (no mutation before approval).
-  Future<Result<ToolCall, AppFailure>> proposeAdd(StoreProduct product) =>
-      tracedResult(
-        telemetry,
-        'agent.concierge.propose_add',
-        () => approvals.propose(
-          agentSessionId: 'concierge',
-          toolName: 'cart.add',
-          argumentsJson: jsonEncode(<String, Object?>{'sku': product.sku}),
-        ),
-        attributes: <String, String>{'cart.sku': product.sku},
-      );
+  Future<Result<ToolCall, AppFailure>> proposeAdd(
+    StoreProduct product,
+    ZfaContext context,
+  ) => tracedResult(
+    telemetry,
+    'agent.concierge.propose_add',
+    () => approvals.propose(
+      agentSessionId: 'concierge',
+      toolName: 'cart.add',
+      argumentsJson: jsonEncode(<String, Object?>{'sku': product.sku}),
+      context: context,
+    ),
+    attributes: <String, String>{'cart.sku': product.sku},
+  );
 }

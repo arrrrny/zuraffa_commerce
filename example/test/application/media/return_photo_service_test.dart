@@ -22,6 +22,7 @@ final class _ScriptedPicker implements FilePickPort {
 }
 
 void main() {
+  final ctx = ZfaContext.root();
   PickedFile photo() => PickedFile.fromTrusted(
     path: '/tmp/claim.png',
     name: 'claim.png',
@@ -46,7 +47,11 @@ void main() {
         pick: Ok((file: photo(), bytes: [1, 2, 3])),
       );
 
-      final attached = await service.attach(orderId: 'o-1', claimId: 'c-1');
+      final attached = await service.attach(
+        orderId: 'o-1',
+        claimId: 'c-1',
+        context: ctx,
+      );
 
       final stored = attached.valueOrNull;
       expect(stored?.photo?.objectKey, startsWith('o-1/c-1/'));
@@ -57,7 +62,11 @@ void main() {
     test('U52 a canceled pick is a no-op on the claim', () async {
       final service = serviceOn();
 
-      final attached = await service.attach(orderId: 'o-1', claimId: 'c-1');
+      final attached = await service.attach(
+        orderId: 'o-1',
+        claimId: 'c-1',
+        context: ctx,
+      );
 
       expect(attached.valueOrNull?.photo, isNull);
       expect(attached.errorOrNull, isNull);
@@ -73,7 +82,11 @@ void main() {
         pick: Ok((file: photo(), bytes: [1, 2, 3])),
       );
 
-      final attached = await service.attach(orderId: 'o-1', claimId: 'c-1');
+      final attached = await service.attach(
+        orderId: 'o-1',
+        claimId: 'c-1',
+        context: ctx,
+      );
 
       expect(attached.errorOrNull, isA<AppFailure>());
       expect(
@@ -87,7 +100,11 @@ void main() {
         pick: Err(AppFailure.storage(message: 'picker broke')),
       );
 
-      final attached = await service.attach(orderId: 'o-1', claimId: 'c-1');
+      final attached = await service.attach(
+        orderId: 'o-1',
+        claimId: 'c-1',
+        context: ctx,
+      );
 
       expect(attached.errorOrNull, isA<AppFailure>());
     });

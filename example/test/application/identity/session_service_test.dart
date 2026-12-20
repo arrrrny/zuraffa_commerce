@@ -22,6 +22,7 @@ final class _FailingReadAdapter implements ZfaStoreAdapter<CustomerSession> {
 }
 
 void main() {
+  final ctx = ZfaContext.root();
   ZfaStore rootStore() => ZfaStore(
     registry: ZfaTypeRegistry([
       CustomerSession.descriptor,
@@ -43,16 +44,20 @@ void main() {
         sessions: sessionsOn(root),
         tenants: TenantStore(root),
       );
-      await service.signIn(customerId: 'cust-1', restoreToken: 'tok-1');
+      await service.signIn(
+        customerId: 'cust-1',
+        restoreToken: 'tok-1',
+        context: ctx,
+      );
 
       final restarted = ShopperSessionService(
         sessions: sessionsOn(root),
         tenants: TenantStore(root),
       );
-      final restored = await restarted.restore();
+      final restored = await restarted.restore(ctx);
 
       expect(restored.valueOrNull?.customerId, 'cust-1');
-      expect(restarted.current?.customerId, 'cust-1');
+      expect(restarted.current(ctx).valueOrNull?.customerId, 'cust-1');
     });
 
     test(
@@ -64,7 +69,11 @@ void main() {
           sessions: sessionsOn(root),
           tenants: tenants,
         );
-        await service.signIn(customerId: 'cust-1', restoreToken: 'tok-1');
+        await service.signIn(
+          customerId: 'cust-1',
+          restoreToken: 'tok-1',
+          context: ctx,
+        );
         final cart = InMemoryZfaStore<CartLine>(
           store: tenants.scopeFor('shopper'),
           descriptor: CartLine.descriptor,
@@ -78,16 +87,16 @@ void main() {
           ),
         );
 
-        await service.signOut();
+        await service.signOut(ctx);
 
         final kept = await cart.readAll();
         expect(kept.valueOrNull, hasLength(1));
-        expect(service.current, isNull);
+        expect(service.current(ctx).valueOrNull, isNull);
         final restarted = ShopperSessionService(
           sessions: sessionsOn(root),
           tenants: TenantStore(root),
         );
-        expect((await restarted.restore()).valueOrNull, isNull);
+        expect((await restarted.restore(ctx)).valueOrNull, isNull);
       },
     );
 
@@ -100,7 +109,7 @@ void main() {
           tenants: TenantStore(root),
         );
 
-        final restored = await service.restore();
+        final restored = await service.restore(ctx);
 
         expect(restored.valueOrNull, isNull);
         expect(restored.errorOrNull, isNull);
@@ -115,10 +124,10 @@ void main() {
           tenants: TenantStore(rootStore()),
         );
 
-        final restored = await service.restore();
+        final restored = await service.restore(ctx);
 
         expect(restored.errorOrNull, isA<AppFailure>());
-        expect(service.current, isNull);
+        expect(service.current(ctx).valueOrNull, isNull);
       },
     );
 
@@ -128,7 +137,7 @@ void main() {
         tenants: TenantStore(rootStore()),
       );
 
-      final restored = await service.restore();
+      final restored = await service.restore(ctx);
 
       expect(restored.errorOrNull, isA<AppFailure>());
     });
@@ -142,8 +151,9 @@ void main() {
       final signedIn = await service.signIn(
         customerId: 'cust-1',
         restoreToken: 'tok-1',
+        context: ctx,
       );
-      final signedOut = await service.signOut();
+      final signedOut = await service.signOut(ctx);
 
       expect(signedIn.errorOrNull, isA<AppFailure>());
       expect(signedOut.errorOrNull, isA<AppFailure>());
