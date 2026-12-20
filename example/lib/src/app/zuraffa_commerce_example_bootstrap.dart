@@ -35,7 +35,9 @@ final class ZuraffaBootstrap {
     required this.syncTransport,
     required this.cachePolicy,
     required this.failureClassifier,
-    required this.backgroundScheduler,
+    // WORKAROUND(arrrrny/zuraffa#2538): the resolved zuraffa_core
+    // 8.0.0-dev.51 train has no ZfaBackgroundSchedulerPort; restore this arm
+    // when the zuraffa facade ships against core >= 8.0.0-dev.52.
   }) : _container = container,
        _registry = registry;
 
@@ -83,8 +85,6 @@ final class ZuraffaBootstrap {
 
   final ZfaFailureClassifier<AppFailure>? failureClassifier;
 
-  final ZfaBackgroundSchedulerPort? backgroundScheduler;
-
   /// Composes the application root and resumes interrupted durable work.
   ///
   /// Recovery durations are read from `ZfaContext.clock`, so passing a
@@ -120,7 +120,6 @@ final class ZuraffaBootstrap {
     ZfaConnectivityService? connectivity,
     TelemetryInstrumentation? telemetry,
     ZfaTaskRetryPolicy retryPolicy = const ZfaTaskRetryPolicy.noRetry(),
-    ZfaBackgroundSchedulerPort? backgroundScheduler,
     Duration idempotencyTtl = const Duration(milliseconds: 86400000),
   }) async {
     final effectiveContext = context?.call() ?? ZfaContext.root();
@@ -423,7 +422,6 @@ final class ZuraffaBootstrap {
           syncTransport: sync,
           cachePolicy: cache,
           failureClassifier: failureClassifier,
-          backgroundScheduler: backgroundScheduler,
         ),
       );
     } on Object catch (error, stackTrace) {
