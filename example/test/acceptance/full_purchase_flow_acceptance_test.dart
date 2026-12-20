@@ -83,6 +83,9 @@ void main() {
       expect(find.text('Zuraffa Plus promo unlocked'), findsOneWidget);
       // The grant's gift-card entitlement is the same one, credited once.
       expect(find.textContaining('2500 credited'), findsOneWidget);
+      await tester.tap(find.text('Account').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Balance 2500 minor units'), findsOneWidget);
     },
   );
 }
