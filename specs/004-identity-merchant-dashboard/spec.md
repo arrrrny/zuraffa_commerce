@@ -10,6 +10,8 @@
 
 ## User Scenarios & Testing *(mandatory)*
 
+> **The `AC-<n>` lines are criterion declarations, not status**: the TDD auditor counts only `- [ ]` items, so never check one off - a checked criterion silently drops out of `criteria_total` and revives the vacuous 0/0 audit.
+
 ### User Story 1 - Sign in and keep the guest cart (Priority: P1)
 
 A shopper fills a cart anonymously, then signs in (or creates an account). Their guest cart is merged into the authenticated customer cart exactly once - no items lost, no items duplicated - and the merged cart survives an app restart.
