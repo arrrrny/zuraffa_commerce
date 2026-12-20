@@ -13,7 +13,10 @@ dependencies:
   sqlite3: ^3.0.0
   zuraffa_tui: ^8.0.0-dev.51
   zuraffa_flutter: ^8.0.0-dev.51
-  zuraffa_core: ^8.0.0-dev.51
+  # Same hold as the root: core 8.0.0-dev.52 removed
+  # HiveCePersistenceDescriptor (#427) while the zuraffa facade still
+  # references it (arrrrny/zuraffa#2507).
+  zuraffa_core: ">=8.0.0-dev.51 <8.0.0-dev.52"
   zorphy_annotation: ^3.9.5
 dev_dependencies:
   zorphy: ^3.9.5
