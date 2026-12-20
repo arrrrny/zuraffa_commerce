@@ -99,3 +99,64 @@ Append-only evidence. One entry per red->green cycle, written by the loop.
   USD/JPY/TRY/AED/ILS/EUR/GBP pinning each ISO exponent and the
   currency-adjacent-to-amount order in RTL (U13's first half, U40-U41).
 - **test-after waiver**: same commit as the behavior (`d28b20f`).
+
+## Slice: offline wishlist sync over the fleet outbox
+
+- `example/lib/src/infrastructure/sync/wishlist_sync.dart`: a toggle commits to the
+  local replica, then queues a patch in `ZfaSyncOutbox` (in-memory storage, a
+  bespoke codec because the kernel's canonical encoder rejects the record-typed
+  composite principal key). The drain runs through `ZfaSyncWorker`: pull,
+  three-way merge with `ZfaConflictStrategy.localWins`, push under the worker's
+  stable idempotency key, retire only after the push. Tombstoned entities are
+  resolved out and retired as a typed skip before the drain.
+- `example/test/application/sync_outbox_test.dart` pins A9-A12 and U14-U18,
+  including a crash after the remote applied the batch: the replay reuses the
+  idempotency key and the server answers its stored result (applyCount stays 1).
+- Red first: the test failed to compile against the missing service, then the
+  kernel codec answered `key.unsupported` for the record key; the bespoke codec
+  is the fix.
+
+## Slice: guard chains terminate
+
+- `example/lib/src/application/routing/guards.dart`: `followGuards` resolves the
+  guards per location, follows redirects, returns `returnTo` for a later resume
+  and terminates a cycle (or the redirect cap) at the documented fallback.
+- `example/test/routing/guards_test.dart` pins A19's return-to-checkout, A23's
+  checkout -> login -> checkout cycle, the cap, and the typed refusal.
+- test-after waiver: the resolver and its tests landed in the same change.
+
+## Slice: PDP states, markdown guide and market re-pricing
+
+- `example/lib/app.dart`: the PDP lists every variant with a stock badge, hides
+  the add action on sold-out variants, prices each variant in the active market
+  (formatted for its direction) and renders the size guide through
+  `MarkdownBody`.
+- `example/test/presentation/pdp_test.dart` pins A5/A6/A8 and U8.
+- test-after waiver: same change; the tests assert each surface exactly.
+
+## Slice: tab shortcuts and the six-locale matrix
+
+- `example/lib/app.dart`: the shell's tab selection is one `_selectTab` action
+  shared by the NavigationBar and the digit shortcuts, and every shell label
+  reads `ZcMessages` for the active market's locale.
+- `example/lib/src/presentation/localization/zc_messages.dart`: six locales
+  (en, tr, de, ar, he, ja) with RTL for ar/he.
+- `example/test/presentation/shortcuts_test.dart` pins A27/U36;
+  `example/test/presentation/market_matrix_test.dart` pins A24 (strings and
+  direction flip live, no restart) plus the catalog invariants.
+- test-after waiver: same change.
+
+## Slice: WAL replay units
+
+- `example/test/infrastructure/storage/checkout_journal_replay_test.dart` pins
+  U19-U21 against `CheckoutJournal`; `checkout_flow_test.dart` gained U22 (the
+  payment step suspends on a deferred 3DS verdict, then commits exactly once).
+
+## Slice: tab shells keep isolated stacks
+
+- `example/test/routing/delegate_test.dart` drives the real `ZfaRouterDelegate` through a
+  two-tab shell: a page pushed on the home tab's nested navigator survives a
+  switch to search (whose stack stays empty) and is still there on return.
+- Pins A18/U31. The router reports its state back into the information
+  provider, so the test pumps fixed frames instead of `pumpAndSettle`.
+- test-after waiver: no production change; the behavior is the fleet delegate's.

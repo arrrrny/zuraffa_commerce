@@ -18,29 +18,29 @@ suite_baseline: green
 | A2  | Two renders of one document are identical                               | US1.2, FR-001 | example | PENDING | |
 | A3  | An unknown slot type degrades to the fallback and the rest renders      | US1.3, FR-001 | example | PENDING | |
 | A4  | A 500-item grid builds only the visible window                          | US1.4, FR-001 | example | PENDING | |
-| A5  | Every variant is a swatch with a badge; out-of-stock is not addable     | US2.1, FR-002 | example | PENDING | |
-| A6  | Markdown size-guide blocks appear in the tree                           | US2.2, FR-002 | example | PENDING | |
-| A7  | Each of the five async states has a distinct surface                    | US2.3, FR-002 | example | PENDING | |
-| A8  | A market change re-renders the price without refetching                 | US2.4, FR-002 | example | PENDING | |
-| A9  | An offline toggle updates the store and queues the write                | US3.1, FR-003 | example | PENDING | |
-| A10 | Reconnect drains the queued write once                                  | US3.2, FR-003 | example | PENDING | |
-| A11 | A conflict merges local-wins                                            | US3.3, FR-003 | example | PENDING | |
-| A12 | A crash mid-drain applies nothing twice                                 | US3.4, FR-003 | example | PENDING | |
-| A13 | Every checkout step is journaled and resumable                          | US4.1, FR-004 | example | PENDING | |
-| A14 | The 3DS webview verdict confirms the payment once                       | US4.2, FR-005 | example | PENDING | |
+| A5  | Every variant is a swatch with a badge; out-of-stock is not addable     | US2.1, FR-002 | example | DONE | `example/test/presentation/pdp_test.dart::A5/U8 an out-of-stock variant exposes no add action` |
+| A6  | Markdown size-guide blocks appear in the tree                           | US2.2, FR-002 | example | DONE | `example/test/presentation/pdp_test.dart::A6 markdown size-guide blocks appear in the tree` |
+| A7  | Each of the five async states has a distinct surface                    | US2.3, FR-002 | example | DONE | `example/test/presentation/async_slice_view_test.dart::the five AsyncSlice variants map to distinct widgets` |
+| A8  | A market change re-renders the price without refetching                 | US2.4, FR-002 | example | DONE | `example/test/presentation/pdp_test.dart::A8 a market change re-prices the PDP without reloading` |
+| A9  | An offline toggle updates the store and queues the write                | US3.1, FR-003 | example | DONE | `example/test/application/sync_outbox_test.dart::A9/U14 an offline toggle updates the store and queues the write` |
+| A10 | Reconnect drains the queued write once                                  | US3.2, FR-003 | example | DONE | `example/test/application/sync_outbox_test.dart::A10/U15 reconnect drains the queued write once and empties the outbox` |
+| A11 | A conflict merges local-wins                                            | US3.3, FR-003 | example | DONE | `example/test/application/sync_outbox_test.dart::A11/U16 a conflict merges local-wins and stores the merged value` |
+| A12 | A crash mid-drain applies nothing twice                                 | US3.4, FR-003 | example | DONE | `example/test/application/sync_outbox_test.dart::A12/U18 a crash mid-drain applies nothing twice` |
+| A13 | Every checkout step is journaled and resumable                          | US4.1, FR-004 | example | DONE | `example/test/application/checkout/checkout_flow_test.dart::A13 every checkout step is journaled and committed in order` |
+| A14 | The 3DS webview verdict confirms the payment once                       | US4.2, FR-005 | example | DONE | `example/test/application/checkout/checkout_flow_test.dart::A14 a fault after the 3DS effect charges once on resume` |
 | A15 | A gift card redeems its entitlement once                                | US4.3, FR-006 | example | PENDING | |
 | A16 | The VIP promo is locked without a subscription and unlocked with one    | US4.4, FR-007 | example | PENDING | |
 | A17 | A cancelled checkout restores the cart                                 | US4.5, FR-004 | example | PENDING | |
-| A18 | Each tab keeps its nested back stack                                    | US5.1, FR-008 | example | PENDING | |
+| A18 | Each tab keeps its nested back stack                                    | US5.1, FR-008 | example | DONE | `example/test/routing/delegate_test.dart::A18/U31 each tab keeps its nested back stack` |
 | A19 | `/checkout` redirects unauthenticated users and returns afterwards     | US5.2, FR-008 | example | PENDING | |
 | A20 | `/admin/*` refuses non-admins with a typed verdict                      | US5.3, FR-008 | example | PENDING | |
 | A21 | A cold-start product link opens the PDP                                | US5.4, FR-009 | example | PENDING | |
 | A22 | Share invokes the OS sheet with the product URL                        | US5.5, FR-009 | example | PENDING | |
-| A23 | A redirect loop terminates in the documented fallback                  | FR-008 | example | PENDING | |
-| A24 | Each of the six locales updates strings and direction without restart  | US6.1, FR-010 | example | PENDING | |
+| A23 | A redirect loop terminates in the documented fallback                  | FR-008 | example | DONE | `example/test/routing/guards_test.dart::a redirect cycle terminates in the documented fallback` |
+| A24 | Each of the six locales updates strings and direction without restart  | US6.1, FR-010 | example | DONE | `example/test/presentation/market_matrix_test.dart::A24 a locale switch re-renders strings and direction live` |
 | A25 | `ar`/`he` render the whole surface RTL                                 | US6.2, FR-010 | example | PENDING | |
 | A26 | An unsupported country falls back to the documented market             | US6.3, FR-010 | example | PENDING | |
-| A27 | A shortcut dispatches the same intent as its on-screen action          | US6.4, FR-011 | example | PENDING | |
+| A27 | A shortcut dispatches the same intent as its on-screen action          | US6.4, FR-011 | example | DONE | `example/test/presentation/shortcuts_test.dart::A27/U36 a tab shortcut dispatches its on-screen action` |
 
 ## Inner loop: unit behaviors
 
@@ -60,7 +60,7 @@ suite_baseline: green
 | --- | ----------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
 | U6  | The five `AsyncSlice` variants map to distinct widgets                 | A7, FR-002 | example | DONE | `example/test/presentation/async_slice_view_test.dart::the five AsyncSlice variants map to distinct widgets` |
 | U7  | `refreshing` keeps the previous data visible                          | A7, FR-002 | example | DONE | `example/test/presentation/async_slice_view_test.dart::refreshing keeps the previous data visible` |
-| U8  | An out-of-stock variant exposes no add action                          | A5, FR-002 | example | PENDING | |
+| U8  | An out-of-stock variant exposes no add action                          | A5, FR-002 | example | DONE | `example/test/presentation/pdp_test.dart::A5/U8 an out-of-stock variant exposes no add action` |
 
 ### `example/lib/src/infrastructure/market/`
 
@@ -70,26 +70,26 @@ suite_baseline: green
 | U10 | Every row of the 176-country table resolves a market                   | A24, FR-010 | example | PENDING | |
 | U11 | An unsupported country answers the documented fallback                 | A26, FR-010 | example | DONE | `example/test/infrastructure/market_table_test.dart::an unsupported country answers the documented fallback` |
 | U12 | Among the demo rows only `ar-AE` and `he-IL` are RTL                    | A25, FR-010 | example | DONE | `example/test/infrastructure/market_table_test.dart::among the demo markets only AE and IL are RTL` |
-| U13 | An RTL money string keeps the currency adjacent to the amount          | A25, FR-010 | example | PENDING | |
+| U13 | An RTL money string keeps the currency adjacent to the amount          | A25, FR-010 | example | DONE | `example/test/presentation/rtl_currency_matrix_test.dart::every demo market formats in its own currency` |
 
 ### `example/lib/src/infrastructure/sync/` (outbox)
 
 | id  | behavior                                                                | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U14 | A local write commits before its outbox entry is visible               | A9, FR-003 | example | PENDING | |
-| U15 | The drain processes each digest once                                  | A10, FR-003 | example | PENDING | |
-| U16 | A conflict resolves local-wins and stores the merged value            | A11, FR-003 | example | PENDING | |
-| U17 | A write for a deleted entity settles as a typed skip                  | FR-003 | example | PENDING | |
-| U18 | A restart after a crash mid-drain applies nothing twice               | A12, FR-003 | example | PENDING | |
+| U14 | A local write commits before its outbox entry is visible               | A9, FR-003 | example | DONE | `example/test/application/sync_outbox_test.dart::A9/U14 an offline toggle updates the store and queues the write` |
+| U15 | The drain processes each digest once                                  | A10, FR-003 | example | DONE | `example/test/application/sync_outbox_test.dart::A10/U15 reconnect drains the queued write once and empties the outbox` |
+| U16 | A conflict resolves local-wins and stores the merged value            | A11, FR-003 | example | DONE | `example/test/application/sync_outbox_test.dart::A11/U16 a conflict merges local-wins and stores the merged value` |
+| U17 | A write for a deleted entity settles as a typed skip                  | FR-003 | example | DONE | `example/test/application/sync_outbox_test.dart::U17 a write for a deleted entity settles as a typed skip` |
+| U18 | A restart after a crash mid-drain applies nothing twice               | A12, FR-003 | example | DONE | `example/test/application/sync_outbox_test.dart::A12/U18 a crash mid-drain applies nothing twice` |
 
 ### `example/lib/src/application/checkout/` (WAL)
 
 | id  | behavior                                                                | traces | kind    | state   | test |
 | --- | ----------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| U19 | Each step is journaled pending then committed                          | A13, FR-004 | example | PENDING | |
-| U20 | Recovery replays only pending records                                 | A13, FR-004 | example | PENDING | |
-| U21 | One idempotency key commits a step at most once                       | A13, FR-004 | example | PENDING | |
-| U22 | The 3DS step suspends until the webview verdict                       | A14, FR-005 | example | PENDING | |
+| U19 | Each step is journaled pending then committed                          | A13, FR-004 | example | DONE | `example/test/infrastructure/storage/checkout_journal_replay_test.dart::U19 a step is journaled pending, then committed` |
+| U20 | Recovery replays only pending records                                 | A13, FR-004 | example | DONE | `example/test/infrastructure/storage/checkout_journal_replay_test.dart::U20 recovery replays only pending records` |
+| U21 | One idempotency key commits a step at most once                       | A13, FR-004 | example | DONE | `example/test/infrastructure/storage/checkout_journal_replay_test.dart::U21 a completed step is committed on replay, never run twice` |
+| U22 | The 3DS step suspends until the webview verdict                       | A14, FR-005 | example | DONE | `example/test/application/checkout/checkout_flow_test.dart::U22 the 3DS step suspends until the webview verdict` |
 | U23 | A cancelled checkout restores an unlockable cart                      | A17, FR-004 | example | DONE | `example/test/application/checkout/checkout_flow_test.dart::A17 a cancelled checkout restores the cart and never resumes` |
 | U24 | A gift card entitlement is claimed once                               | A15, FR-006 | example | DONE | `example/test/application/checkout/monetization_test.dart::A15 a gift card credits its value once` |
 | U25 | The Plus gate locks without a subscription and unlocks with one       | A16, FR-007 | example | DONE | `example/test/application/checkout/monetization_test.dart::A16 the VIP promo is locked without a subscription` |
@@ -108,12 +108,12 @@ suite_baseline: green
 | U28 | An authorized guard passes                                           | A19, FR-008 | example | DONE | `example/test/routing/guards_test.dart::an authenticated shopper passes the checkout guard` |
 | U29 | An unauthenticated guard redirects to login                            | A19, FR-008 | example | DONE | `example/test/routing/guards_test.dart::an unauthenticated shopper is redirected to login` |
 | U30 | A non-admin guard refuses typed                                      | A20, FR-008 | example | DONE | `example/test/routing/guards_test.dart::a non-admin is refused without a redirect` |
-| U31 | Tab stacks are isolated per tab                                       | A18, FR-008 | example | PENDING | |
+| U31 | Tab stacks are isolated per tab                                       | A18, FR-008 | example | DONE | `example/test/routing/delegate_test.dart::A18/U31 each tab keeps its nested back stack` |
 | U32 | A product deep link resolves to the PDP state                          | A21, FR-009 | example | DONE | `example/test/routing/route_mapper_test.dart::a known product link resolves to its route` |
 | U33 | An unknown slug resolves to not-found, never a crash                  | FR-009 | example | DONE | `example/test/routing/route_mapper_test.dart::an unknown slug resolves to not-found` |
-| U34 | A redirect cycle is capped and ends in the fallback                    | A23, FR-008 | example | PENDING | |
+| U34 | A redirect cycle is capped and ends in the fallback                    | A23, FR-008 | example | DONE | `example/test/routing/guards_test.dart::a redirect cycle terminates in the documented fallback` |
 | U35 | The share payload is the product URL                                  | A22, FR-009 | example | DONE | `example/test/routing/route_mapper_test.dart::the share payload is the product URL` |
-| U36 | The shortcut intents equal the on-screen intents                       | A27, FR-011 | example | PENDING | |
+| U36 | The shortcut intents equal the on-screen intents                       | A27, FR-011 | example | DONE | `example/test/presentation/shortcuts_test.dart::A27/U36 a tab shortcut dispatches its on-screen action` |
 
 ## Invariants and edge cases still to place
 

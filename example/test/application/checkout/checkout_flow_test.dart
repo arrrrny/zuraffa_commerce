@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart' hide Collection, Order, Product;
 import 'package:zuraffa_commerce/plugins.dart'
@@ -517,5 +519,46 @@ void main() {
         expect(harness.orders, isEmpty);
       },
     );
+
+    test('U22 the 3DS step suspends until the webview verdict', () async {
+      final harness = _Harness();
+      final threeDs = _DeferredThreeDs();
+
+      final run = harness.flow.run(
+        request(),
+        threeDs: threeDs,
+        monetization: harness.monetization,
+        context: harness.context,
+      );
+      await pumpEventQueue();
+
+      final suspended = await harness.journal.pending();
+      expect(
+        suspended.map((record) => record.intentName),
+        contains('checkout.payment'),
+        reason: 'the payment step waits, journaled, for the verdict',
+      );
+
+      threeDs.approve();
+      final receipt = (await run).valueOrNull!;
+
+      expect(receipt.session.step, 'done');
+      expect(await harness.journal.pending(), isEmpty);
+    });
   });
+}
+
+/// A 3DS port whose verdict the test completes: the webview is still open.
+final class _DeferredThreeDs implements ThreeDsChallengePort {
+  final Completer<Result<ThreeDsVerdict, AppFailure>> _verdict =
+      Completer<Result<ThreeDsVerdict, AppFailure>>();
+
+  @override
+  Future<Result<ThreeDsVerdict, AppFailure>> verify(
+    ThreeDsChallenge challenge,
+  ) => _verdict.future;
+
+  void approve() => _verdict.complete(
+    Ok<ThreeDsVerdict, AppFailure>(ThreeDsVerdict.approved),
+  );
 }

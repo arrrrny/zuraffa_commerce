@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/ai.dart';
 import 'package:zuraffa_commerce/commerce.dart'
@@ -6,6 +7,7 @@ import 'package:zuraffa_commerce/ui.dart';
 
 import 'src/domain/domain.dart';
 import 'src/presentation/money_format.dart';
+import 'src/presentation/localization/zc_messages.dart';
 
 import 'src/application/agent/inspector.dart';
 import 'src/application/checkout/checkout_flow.dart';
@@ -654,7 +656,9 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
         children: <Widget>[
           Expanded(
             child: _lines.isEmpty
-                ? const Center(child: Text('Your cart is empty'))
+                ? Center(
+                    child: Text(ZcMessages.of(_locale, ZcMessage.emptyCart)),
+                  )
                 : ListView(
                     children: <Widget>[
                       for (final line in _lines)
@@ -692,7 +696,9 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                 ] else
                   TextButton(
                     onPressed: _lines.isEmpty ? null : _beginCheckout,
-                    child: const Text('Begin checkout'),
+                    child: Text(
+                      ZcMessages.of(_locale, ZcMessage.beginCheckout),
+                    ),
                   ),
                 SwitchListTile(
                   dense: true,
@@ -887,70 +893,168 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     );
   }
 
+  /// The locale of the active market, English for an unsupported language.
+  ZcLocale get _locale => ZcMessages.forLanguageTag(
+    ZfaMarketScope.maybeOf(context)?.languageTag ?? 'en-US',
+  );
+
+  /// The tab labels in the active locale, in tab order.
+  List<String> get _tabLabels => <String>[
+    ZcMessages.of(_locale, ZcMessage.home),
+    ZcMessages.of(_locale, ZcMessage.search),
+    ZcMessages.of(_locale, ZcMessage.cart),
+    ZcMessages.of(_locale, ZcMessage.dashboard),
+    ZcMessages.of(_locale, ZcMessage.account),
+  ];
+
+  void _selectTab(int index) {
+    setState(() {
+      _index = index;
+      if (_index == 3) _snapshot = _dashboard.snapshot(_ctx).valueOrNull;
+      _probe.attach(routeStack: _routes, tree: _tree, store: _store);
+    });
+  }
+
+  /// The digit shortcuts for the five tabs, in tab order.
+  static const List<LogicalKeyboardKey> _tabKeys = <LogicalKeyboardKey>[
+    LogicalKeyboardKey.digit1,
+    LogicalKeyboardKey.digit2,
+    LogicalKeyboardKey.digit3,
+    LogicalKeyboardKey.digit4,
+    LogicalKeyboardKey.digit5,
+  ];
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(_tabs[_index].label),
-      actions: <Widget>[
-        IconButton(
-          icon: const Icon(Icons.support_agent),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const SupportChatScreen()),
-          ),
+  Widget build(BuildContext context) => CallbackShortcuts(
+    bindings: <ShortcutActivator, VoidCallback>{
+      for (var index = 0; index < _tabs.length; index++)
+        SingleActivator(_tabKeys[index]): () => _selectTab(index),
+    },
+    child: Focus(
+      autofocus: true,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_tabLabels[_index]),
+          actions: <Widget>[
+            IconButton(
+              icon: const Icon(Icons.support_agent),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const SupportChatScreen(),
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-    body: _body(),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: _index,
-      onDestinationSelected: (index) => setState(() {
-        _index = index;
-        if (_index == 3) _snapshot = _dashboard.snapshot(_ctx).valueOrNull;
-        _probe.attach(routeStack: _routes, tree: _tree, store: _store);
-      }),
-      destinations: <Widget>[
-        for (final tab in _tabs)
-          NavigationDestination(icon: Icon(tab.icon), label: tab.label),
-      ],
+        body: _body(),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: _selectTab,
+          destinations: <Widget>[
+            for (var index = 0; index < _tabs.length; index++)
+              NavigationDestination(
+                icon: Icon(_tabs[index].icon),
+                label: _tabLabels[index],
+              ),
+          ],
+        ),
+      ),
     ),
   );
 }
 
-/// Product detail: every variant with its stock badge. Out-of-stock variants
-/// are listed but cannot be added (US1.5).
+/// Product detail: every variant as a swatch with its stock badge.
+/// Out-of-stock variants are listed but cannot be added (US2.1); prices follow
+/// the active market without reloading the catalog (US2.4), and the size guide
+/// renders markdown (US2.2).
 class ProductDetailScreen extends StatelessWidget {
   const ProductDetailScreen({
     super.key,
     required this.product,
     required this.onAdd,
+    this.variants,
+    this.sizeGuideMarkdown = defaultSizeGuide,
   });
+
+  /// The shipped size guide: a heading, a table and a note, the three markdown
+  /// block shapes the PDP renders.
+  static const String defaultSizeGuide = '''
+## Size guide
+
+| US | EU | CM |
+|----|----|----|
+| 8  | 41 | 26 |
+| 9  | 42 | 27 |
+| 10 | 43 | 28 |
+
+Measure your foot at the end of the day; between sizes, go up.
+''';
 
   final StoreProduct product;
   final void Function(StoreProduct) onAdd;
 
+  /// The variants to show; defaults to the seeded catalog's for [product].
+  final List<ProductVariant>? variants;
+
+  /// The markdown size guide.
+  final String sizeGuideMarkdown;
+
   @override
   Widget build(BuildContext context) {
-    final variants = FakeCatalog.variants()
-        .where((variant) => variant.sku == product.sku)
-        .toList();
+    final market = ZfaMarketScope.maybeOf(context);
+    final shown =
+        variants ??
+        FakeCatalog.variants()
+            .where((variant) => variant.sku == product.sku)
+            .toList();
     return Scaffold(
       appBar: AppBar(title: Text(product.title)),
       body: ListView(
         children: <Widget>[
-          for (final variant in variants)
+          for (final variant in shown)
             ListTile(
+              key: ValueKey<String>('variant-${variant.variantId}'),
               title: Text(variant.name),
-              subtitle: Text(formatMoney(variant.price)),
-              trailing: variant.stock > 0
-                  ? IconButton(
+              subtitle: Text(_marketPrice(variant, market)),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Chip(
+                    label: Text(
+                      variant.stock > 0
+                          ? '${variant.stock} in stock'
+                          : 'Out of stock',
+                    ),
+                  ),
+                  if (variant.stock > 0)
+                    IconButton(
                       icon: const Icon(Icons.add_shopping_cart),
                       onPressed: () => onAdd(product),
-                    )
-                  : const Chip(label: Text('Out of stock')),
+                    ),
+                ],
+              ),
             ),
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: MarkdownBody(data: sizeGuideMarkdown),
+          ),
         ],
       ),
     );
+  }
+
+  /// [variant]'s price in the market currency when the seed covers it,
+  /// formatted for the market's direction.
+  static String _marketPrice(ProductVariant variant, ZfaMarketContext? market) {
+    final code = market?.currencyCode;
+    final minor = code == null ? null : FakeCatalog.priceMinorByCurrency[code];
+    final money = minor == null
+        ? variant.price
+        : ZfaMoney(amountMinor: minor, currencyCode: code!);
+    return market == null
+        ? formatMoney(money)
+        : formatMoneyForMarket(money, market);
   }
 }
 
