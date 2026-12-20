@@ -20,10 +20,10 @@ A shopper fills a cart anonymously, then signs in (or creates an account). Their
 
 **Acceptance Scenarios**:
 
-1. **Given** a guest cart with lines A and B, **When** the shopper signs in as a customer with an empty cart, **Then** the customer cart has A and B and the guest cart is empty.
-2. **Given** a guest cart with line A (qty 2) and a customer cart already holding A (qty 1), **When** the shopper signs in, **Then** A has qty 3 in a single line and a merge record exists for that guest session.
-3. **Given** a guest cart already merged for a session, **When** sign-in completes again (retry/duplicate event), **Then** the cart is unchanged and no second merge record is written.
-4. **Given** a signed-in shopper with a cart, **When** the app restarts, **Then** the cart and session are restored from local persistence.
+- [ ] AC-1: **Given** a guest cart with lines A and B, **When** the shopper signs in as a customer with an empty cart, **Then** the customer cart has A and B and the guest cart is empty. _(traces SC-001, FR-001)_
+- [ ] AC-2: **Given** a guest cart with line A (qty 2) and a customer cart already holding A (qty 1), **When** the shopper signs in, **Then** A has qty 3 in a single line and a merge record exists for that guest session. _(traces SC-001, FR-002)_
+- [ ] AC-3: **Given** a guest cart already merged for a session, **When** sign-in completes again (retry/duplicate event), **Then** the cart is unchanged and no second merge record is written. _(traces SC-001, FR-001)_
+- [ ] AC-4: **Given** a signed-in shopper with a cart, **When** the app restarts, **Then** the cart and session are restored from local persistence. _(traces FR-003)_
 
 ---
 
@@ -37,9 +37,9 @@ The same device holds a shopper profile and a store-admin profile. Switching pro
 
 **Acceptance Scenarios**:
 
-1. **Given** a shopper profile and an admin profile on one device, **When** the active profile is the shopper, **Then** cart/wishlist queries return only shopper records and dashboard queries are denied or empty.
-2. **Given** the admin profile is active, **When** the user switches to shopper, **Then** exactly one active-profile change event is emitted and the shopper's prior session state is restored.
-3. **Given** an admin-only operation, **When** it runs under the shopper profile, **Then** it fails with a typed authorization failure rather than silently reading admin data.
+- [ ] AC-5: **Given** a shopper profile and an admin profile on one device, **When** the active profile is the shopper, **Then** cart/wishlist queries return only shopper records and dashboard queries are denied or empty. _(traces SC-003, FR-004)_
+- [ ] AC-6: **Given** the admin profile is active, **When** the user switches to shopper, **Then** exactly one active-profile change event is emitted and the shopper's prior session state is restored. _(traces SC-003, FR-005)_
+- [ ] AC-7: **Given** an admin-only operation, **When** it runs under the shopper profile, **Then** it fails with a typed authorization failure rather than silently reading admin data. _(traces FR-005, FR-015)_
 
 ---
 
@@ -53,10 +53,10 @@ All commerce entities, the checkout WAL and the sync outbox survive restarts on 
 
 **Acceptance Scenarios**:
 
-1. **Given** a pending checkout WAL entry and three outbox entries, **When** the process restarts, **Then** all four are replayed and the WAL finishes exactly once (idempotent).
-2. **Given** a merchant gallery image, **When** it is uploaded, **Then** the bucket holds it under the merchant's namespace and the returned asset reference can be read back byte-identical.
-3. **Given** an order with an invoice, **When** the shopper requests the invoice, **Then** a PDF asset is fetched and handed to the presentation layer.
-4. **Given** the bucket endpoint is unreachable, **When** an upload is attempted, **Then** the failure is a typed storage failure and the outbox keeps the operation for retry.
+- [ ] AC-8: **Given** a pending checkout WAL entry and three outbox entries, **When** the process restarts, **Then** all four are replayed and the WAL finishes exactly once (idempotent). _(traces SC-002, FR-006)_
+- [ ] AC-9: **Given** a merchant gallery image, **When** it is uploaded, **Then** the bucket holds it under the merchant's namespace and the returned asset reference can be read back byte-identical. _(traces FR-007)_
+- [ ] AC-10: **Given** an order with an invoice, **When** the shopper requests the invoice, **Then** a PDF asset is fetched and handed to the presentation layer. _(traces FR-007)_
+- [ ] AC-11: **Given** the bucket endpoint is unreachable, **When** an upload is attempted, **Then** the failure is a typed storage failure and the outbox keeps the operation for retry. _(traces FR-007, FR-015)_
 
 ---
 
@@ -70,11 +70,11 @@ Camera/photos/notification permission requests surface typed outcomes. The notif
 
 **Acceptance Scenarios**:
 
-1. **Given** the OS denies camera access, **When** a QR scan is requested, **Then** the result is a typed permission-denied failure with the denied capability named, and no crash or silent no-op.
-2. **Given** a shipment notification, **When** it is tapped, **Then** the router lands on the order detail for that order; a back-in-stock tap lands on the product page.
-3. **Given** an open support thread, **When** the buyer sends a message, **Then** it appears in the thread, is echoed to the support side, and a reaction can be attached to it.
-4. **Given** a merchant CSV file, **When** it is picked and imported, **Then** new products appear in the catalog and malformed rows are reported per row without aborting the valid rows.
-5. **Given** a return claim in progress, **When** the shopper attaches a photo, **Then** the photo is stored and linked to the claim.
+- [ ] AC-12: **Given** the OS denies camera access, **When** a QR scan is requested, **Then** the result is a typed permission-denied failure with the denied capability named, and no crash or silent no-op. _(traces SC-004, FR-008)_
+- [ ] AC-13: **Given** a shipment notification, **When** it is tapped, **Then** the router lands on the order detail for that order; a back-in-stock tap lands on the product page. _(traces FR-009)_
+- [ ] AC-14: **Given** an open support thread, **When** the buyer sends a message, **Then** it appears in the thread, is echoed to the support side, and a reaction can be attached to it. _(traces FR-010)_
+- [ ] AC-15: **Given** a merchant CSV file, **When** it is picked and imported, **Then** new products appear in the catalog and malformed rows are reported per row without aborting the valid rows. _(traces FR-011)_
+- [ ] AC-16: **Given** a return claim in progress, **When** the shopper attaches a photo, **Then** the photo is stored and linked to the claim. _(traces FR-012)_
 
 ---
 
@@ -88,11 +88,11 @@ A dashboard tab shows live feature-flag toggles, an app-version gate, circuit-br
 
 **Acceptance Scenarios**:
 
-1. **Given** the dashboard tab, **When** a feature flag is toggled, **Then** the flag service reports the new value and the affected UI reacts within the same session.
-2. **Given** the connectivity service reports offline, **When** the dashboard renders, **Then** the status banner shows offline and the breaker state.
-3. **Given** a pending WAL and a non-empty outbox, **When** the dashboard renders, **Then** the counters match the underlying stores.
-4. **Given** a checkout with a customer email in context, **When** a diagnostic export is produced, **Then** the email is redacted but order IDs and SKUs are preserved.
-5. **Given** a catalog fetch and a checkout, **When** they complete, **Then** each produced at least one telemetry span with a status.
+- [ ] AC-17: **Given** the dashboard tab, **When** a feature flag is toggled, **Then** the flag service reports the new value and the affected UI reacts within the same session. _(traces SC-005, FR-013)_
+- [ ] AC-18: **Given** the connectivity service reports offline, **When** the dashboard renders, **Then** the status banner shows offline and the breaker state. _(traces SC-005, FR-013)_
+- [ ] AC-19: **Given** a pending WAL and a non-empty outbox, **When** the dashboard renders, **Then** the counters match the underlying stores. _(traces SC-005, FR-013)_
+- [ ] AC-20: **Given** a checkout with a customer email in context, **When** a diagnostic export is produced, **Then** the email is redacted but order IDs and SKUs are preserved. _(traces SC-006, FR-014)_
+- [ ] AC-21: **Given** a catalog fetch and a checkout, **When** they complete, **Then** each produced at least one telemetry span with a status. _(traces FR-014)_
 
 ### Edge Cases
 
