@@ -248,3 +248,16 @@ final class MonetizationService {
     }
   }
 }
+
+/// Unwraps the demo composition where a widget builds it.
+///
+/// [MonetizationService.demo] answers `Ok` by construction, but the Service
+/// boundary returns a [Result]: an `Err` at this root is a programming error,
+/// so it becomes a [StateError] instead of a silent null. Both arms are pinned
+/// by `monetization_test.dart`.
+MonetizationService monetizationFrom(
+  Result<MonetizationService, AppFailure> result,
+) => switch (result) {
+  Ok(:final value) => value,
+  Err(:final failure) => throw StateError('demo() failed: $failure'),
+};
