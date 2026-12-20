@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_commerce/commerce.dart';
 
 import '../../application/identity/session_service.dart';
 import '../../infrastructure/storage/tenant_store.dart';
@@ -23,10 +24,12 @@ class SignInView extends StatelessWidget {
 
   Future<void> _toggle(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    if (session.current == null) {
+    final ctx = ZfaContext.root();
+    if (session.current(ctx).valueOrNull == null) {
       final signed = await session.signIn(
         customerId: 'cust-1',
         restoreToken: 'demo',
+        context: ctx,
       );
       final failure = signed.errorOrNull;
       if (failure != null) {
@@ -34,7 +37,7 @@ class SignInView extends StatelessWidget {
         return;
       }
     } else {
-      final signedOut = await session.signOut();
+      final signedOut = await session.signOut(ctx);
       final failure = signedOut.errorOrNull;
       if (failure != null) {
         messenger.showSnackBar(SnackBar(content: Text(failure.message)));
@@ -46,7 +49,7 @@ class SignInView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final signedIn = session.current;
+    final signedIn = session.current(ZfaContext.root()).valueOrNull;
     return ListTile(
       leading: Icon(signedIn == null ? Icons.person_off : Icons.person),
       title: Text(

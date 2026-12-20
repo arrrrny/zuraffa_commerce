@@ -25,8 +25,10 @@ void main() {
       profiles: <ProfileTenant>[tenant('shopper'), tenant('admin')],
     );
     final events = <String>[];
-    final sub = profiles.changes.listen((t) => events.add(t.tenantId));
-    addTearDown(profiles.dispose);
+    final sub = profiles
+        .changes(ZfaContext.root())
+        .listen((t) => events.add(t.valueOrNull!.tenantId));
+    addTearDown(() => profiles.dispose(ZfaContext.root()));
     addTearDown(sub.cancel);
 
     await tester.pumpWidget(

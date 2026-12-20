@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_commerce/commerce.dart';
 
 import '../../application/identity/profile_switch_service.dart';
 import '../../domain/domain.dart';
@@ -23,7 +24,7 @@ class ProfileSwitchView extends StatelessWidget {
   final VoidCallback onChanged;
 
   void _select(BuildContext context, ProfileTenant tenant) {
-    final result = profiles.switchTo(tenant.tenantId);
+    final result = profiles.switchTo(tenant.tenantId, ZfaContext.root());
     final failure = result.errorOrNull;
     if (failure != null) {
       ScaffoldMessenger.of(context)

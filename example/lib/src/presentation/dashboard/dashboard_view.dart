@@ -38,7 +38,8 @@ class DashboardView extends StatefulWidget {
 }
 
 class _DashboardViewState extends State<DashboardView> {
-  late DashboardSnapshot _snapshot = widget.dashboard.snapshot();
+  late DashboardSnapshot _snapshot =
+      widget.dashboard.snapshot().valueOrNull!;
 
   Map<String, bool> get _flags => <String, bool>{
     for (final entry in _snapshot.featureFlags)
@@ -48,7 +49,7 @@ class _DashboardViewState extends State<DashboardView> {
   Future<void> _toggle(String flag) async {
     await widget.dashboard.toggleFlag(flag);
     if (!mounted) return;
-    setState(() => _snapshot = widget.dashboard.snapshot());
+    setState(() => _snapshot = widget.dashboard.snapshot().valueOrNull!);
   }
 
   @override
