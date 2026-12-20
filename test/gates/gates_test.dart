@@ -56,4 +56,18 @@ void main() {
       );
     }
   });
+
+  test('CI gates coverage for both packages', () {
+    final ci = File('.github/workflows/ci.yml').readAsStringSync();
+    expect(
+      ci,
+      contains('sh scripts/check_coverage.sh root'),
+      reason: 'the root package coverage gate must run in CI',
+    );
+    expect(
+      ci,
+      contains('sh ../scripts/check_coverage.sh example'),
+      reason: 'the example coverage gate must run in CI',
+    );
+  });
 }
