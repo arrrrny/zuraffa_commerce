@@ -5,10 +5,10 @@ import 'dart:io';
 
 import 'package:sqlite3/sqlite3.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
-import 'package:zuraffa/zuraffa.dart'
-    show ProcessIdempotencyOwnerProvider, ZfaContainer;
 import 'package:zuraffa_core/durable.dart';
 import 'package:zuraffa_core/runtime.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart'
+    show ProcessIdempotencyOwnerProvider, ZfaContainer;
 
 import 'jsonl_durable_storage.dart';
 import 'sqlite_durable_storage.dart';
@@ -19,7 +19,6 @@ final class ZuraffaBootstrap {
     ZfaTypeRegistry registry,
     this._closeStorage,
     this._closeSyncTransport,
-    this._storeAdapters,
     this._startedModules, {
     required this.taskStorage,
     required this.idempotencyStorage,
@@ -36,6 +35,7 @@ final class ZuraffaBootstrap {
     required this.syncTransport,
     required this.cachePolicy,
     required this.failureClassifier,
+    required this.backgroundScheduler,
   }) : _container = container,
        _registry = registry;
 
@@ -71,19 +71,19 @@ final class ZuraffaBootstrap {
 
   final Future<void> Function()? _closeSyncTransport;
 
-  final List<ZfaStoreAdapter> _storeAdapters;
-
   bool _disposed = false;
 
   final List<ZfaTaskResumeOutcome> startupTaskRecoveryResults;
 
   final ZfaStartupReport startupReport;
 
-  final ZfaSyncTransport<ZorphyEntityBase<dynamic>, dynamic>? syncTransport;
+  final ZfaSyncTransport<ZorphyEntityBase<Object?>, Object?>? syncTransport;
 
   final CachePolicy? cachePolicy;
 
   final ZfaFailureClassifier<AppFailure>? failureClassifier;
+
+  final ZfaBackgroundSchedulerPort? backgroundScheduler;
 
   /// Composes the application root and resumes interrupted durable work.
   ///
@@ -101,7 +101,7 @@ final class ZuraffaBootstrap {
     int resumeConcurrency = 4,
     Duration perTaskDeadline = const Duration(minutes: 5),
     ZfaContext Function()? context,
-    ZfaSyncTransport<ZorphyEntityBase<dynamic>, dynamic>? sync,
+    ZfaSyncTransport<ZorphyEntityBase<Object?>, Object?>? sync,
     Future<void> Function()? closeSyncTransport,
     CachePolicy? cache,
     List<ZfaStoreAdapter> storeAdapters = const <ZfaStoreAdapter>[],
@@ -111,11 +111,16 @@ final class ZuraffaBootstrap {
       ZfaContainer container,
       ZfaTaskRegistry registry,
       ZfaTaskRunner runner,
+      Set<String> registeredTaskNames,
     )?
     registerTasks,
     String sqliteDatabasePath = 'zuraffa_durable.db',
     Database? sqliteDatabase,
     String? ownerId,
+    ZfaConnectivityService? connectivity,
+    TelemetryInstrumentation? telemetry,
+    ZfaTaskRetryPolicy retryPolicy = const ZfaTaskRetryPolicy.noRetry(),
+    ZfaBackgroundSchedulerPort? backgroundScheduler,
     Duration idempotencyTtl = const Duration(milliseconds: 86400000),
   }) async {
     final effectiveContext = context?.call() ?? ZfaContext.root();
@@ -194,6 +199,7 @@ final class ZuraffaBootstrap {
       );
     }
     final startedModules = <ZfaModule>[];
+    final hydratedAdapters = <ZfaStoreAdapter>[];
     try {
       final owner = _ProcessOwner(
         ownerId ?? ProcessIdempotencyOwnerProvider().ownerId,
@@ -203,6 +209,9 @@ final class ZuraffaBootstrap {
         storage: taskStorage,
         registry: taskRegistry,
         ownerId: owner.ownerId,
+        connectivity: connectivity,
+        telemetry: telemetry,
+        retryPolicy: retryPolicy,
       );
       final idempotencyStore = ZfaIdempotencyStore(
         storage: idempotencyStorage,
@@ -216,10 +225,8 @@ final class ZuraffaBootstrap {
         journal: walJournal,
       );
       final registeredTaskNames = <String>{};
-      verifyTaskRegistryCompleteness(registeredTaskNames);
       registerUseCases?.call(supervisor);
       var hydratedEntities = 0;
-      final hydratedAdapters = <ZfaStoreAdapter>[];
       for (final adapter in <ZfaStoreAdapter>[
         ...storeAdapters,
         ...moduleBuilder.storeAdapters,
@@ -257,11 +264,21 @@ final class ZuraffaBootstrap {
           }
         } on Object catch (error, stackTrace) {
           final failure = AppFailure.from(error, stackTrace, failureClassifier);
-          await _teardownModules(startedModules, closeStorage);
+          await _teardownModules(
+            startedModules,
+            hydratedAdapters,
+            closeStorage,
+          );
           return Err<ZuraffaBootstrap, AppFailure>(failure);
         }
       }
-      registerTasks?.call(container, taskRegistry, taskRunner);
+      registerTasks?.call(
+        container,
+        taskRegistry,
+        taskRunner,
+        registeredTaskNames,
+      );
+      verifyTaskRegistryCompleteness(registeredTaskNames);
       switch (recovery) {
         case RecoverOnStartupPolicy():
           final walRecovery = await supervisor.recover(effectiveContext);
@@ -390,7 +407,6 @@ final class ZuraffaBootstrap {
           registry,
           closeStorage,
           closeSyncTransport,
-          hydratedAdapters,
           startedModules,
           taskStorage: taskStorage,
           idempotencyStorage: idempotencyStorage,
@@ -407,10 +423,11 @@ final class ZuraffaBootstrap {
           syncTransport: sync,
           cachePolicy: cache,
           failureClassifier: failureClassifier,
+          backgroundScheduler: backgroundScheduler,
         ),
       );
     } on Object catch (error, stackTrace) {
-      await _teardownModules(startedModules, closeStorage);
+      await _teardownModules(startedModules, hydratedAdapters, closeStorage);
       return Err<ZuraffaBootstrap, AppFailure>(
         AppFailure.from(error, stackTrace, failureClassifier),
       );
@@ -574,9 +591,11 @@ final class ZuraffaBootstrap {
   }
 
   /// Stops every started module in reverse order, isolating a failing
-  /// stop, then releases the single-owner storage lock.
+  /// stop, disposes the hydrated adapters in reverse order, then
+  /// releases the single-owner storage lock.
   static Future<void> _teardownModules(
     List<ZfaModule> startedModules,
+    List<ZfaStoreAdapter> hydratedAdapters,
     Future<void> Function() closeStorage,
   ) async {
     for (final startedModule in startedModules.reversed) {
@@ -584,6 +603,13 @@ final class ZuraffaBootstrap {
         await startedModule.stop();
       } on Object {
         // Isolated: one failing stop must not skip the rest.
+      }
+    }
+    for (final hydratedAdapter in hydratedAdapters.reversed) {
+      try {
+        await hydratedAdapter.dispose();
+      } on Object {
+        // Isolated: one failing adapter must not skip the rest.
       }
     }
     await closeStorage();
@@ -607,16 +633,16 @@ final class ZuraffaBootstrap {
         await closeSyncTransport();
       } on Object {
         // Isolated: a transport that fails to close must not skip
-        // the container adapters or the storage lock.
+        // the container or the storage lock.
       }
     }
-    for (final adapter in _storeAdapters) {
-      try {
-        await adapter.dispose();
-      } on Object {
-        // Isolated: one failing adapter must not skip the rest.
-      }
+    try {
+      await _container.dispose();
+    } on Object {
+      // Isolated: a failing container must not skip the task runner
+      // or the storage lock.
     }
+    taskRunner.dispose();
     await _closeStorage();
   }
 }

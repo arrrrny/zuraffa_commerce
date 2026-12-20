@@ -7,7 +7,7 @@
 /// composes them into the running application.
 library;
 
-import 'package:zuraffa/zuraffa.dart' hide ZuraffaBootstrap;
+import 'package:zuraffa_flutter/zuraffa_flutter.dart' hide ZuraffaBootstrap;
 
 import 'zuraffa_commerce_example_bootstrap.dart';
 
@@ -26,7 +26,7 @@ const CachePolicy appCachePolicy = CachePolicy.noCache();
 /// sync transport and cache policy.
 Future<Result<ZuraffaBootstrap, AppFailure>> boot({
   List<ZorphyEntityDescriptor> descriptors = const <ZorphyEntityDescriptor>[],
-  ZfaSyncTransport<ZorphyEntityBase<dynamic>, dynamic>? sync,
+  ZfaSyncTransport<ZorphyEntityBase<Object?>, Object?>? sync,
   Future<void> Function()? closeSyncTransport,
   ZfaPersistenceDescriptor? persistence,
   CachePolicy? cache,
