@@ -23,12 +23,12 @@ final class SupplierImportService {
   Future<Result<SupplierDocument, AppFailure>> import({
     required String documentId,
     required String html,
-    ZfaContext? context,
+    required ZfaContext context,
   }) => tracedResult(telemetry, 'ffi.supplier_import', () async {
     final converted = await converter.convert(
       id: documentId,
       html: html,
-      context: ZfaContext.root(),
+      context: context,
     );
     switch (converted) {
       case Err(:final failure):

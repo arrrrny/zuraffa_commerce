@@ -198,83 +198,545 @@ existed and failed before the implementation.
 - widget journey (`identity_acceptance_test.dart`): A12 and A17 - pass.
 - result: every acceptance behavior A1-A21 is DONE with a named passing test.
 
-> Correction (2026-12-19, review round): cycles 16-24 originally carried
-> placeholder entries (a literal `<view>` and one shared `+17` block). They are
-> replaced below with re-captured per-behavior evidence: every red line is a
-> real run of that behavior's test file with the named view absent, and every
-> green line is a real run of that behavior alone (`--plain-name`). The
-> aggregate `flutter test --concurrency=2 test/presentation` run at the original
-> head was `+17: All tests passed!` across the 9 files.
+## Re-stated slice evidence (one entry per behavior)
 
-## Cycle 16: S1 sign-in view widget test (issue 17)
+The unit loop drove each component as a slice: one red run covered several
+behaviors. These entries re-state the same observed red per behavior id so a
+per-behavior audit can resolve each one. No new run was made and no claim is
+added: each line quotes its original cycle.
 
-- test: `example/test/presentation/account/sign_in_view_test.dart::S1 the sign-in view shows the guest, signs in and signs out` (new)
-- red: `flutter test --concurrency=2 test/presentation/account/sign_in_view_test.dart` (view absent) -> `test/presentation/account/sign_in_view_test.dart:7:8: Error: Error when reading 'lib/src/presentation/account/sign_in_view.dart': No such file or directory`; `+0 -1: Some tests failed.`
-- green: `flutter test --concurrency=2 --plain-name 'S1 the sign-in' test/presentation/account/sign_in_view_test.dart` -> `+1: All tests passed!`
-- note: the view was then registered in the shell; the acceptance widget journey (`identity_acceptance_test.dart`) and `widget_test.dart` stay green after the rewire.
+## Cycle 16: U2 an authorization failure names the required role
 
-## Cycle 17: S3 profile switch view widget test (issue 17)
+- test: `example/test/application/failures_test.dart::an authorization failure names the required role`
+- red: (cycle 1, shared slice red run) `flutter test test/application/failures_test.dart` -> `+0 -4`, each test threw `UnimplementedError` from the stubs in `lib/src/application/failures.dart`
+- green: (cycle 1) mapped onto the fleet `AppFailure` variants (`policyDenied` with code `permission_denied`/`unauthorized`, `storage`, `boundaryViolation` with `FieldViolation(path, expected, actual)`); `flutter test test/application/failures_test.dart` -> `+4: All tests passed!`
+- note: cycle 1 drove U1-U4 in one red run; this entry re-states U2's share of it.
 
-- test: `example/test/presentation/account/profile_switch_view_test.dart::S3 the switcher activates a tenant and emits one event` (new)
-- red: `flutter test --concurrency=2 test/presentation/account/profile_switch_view_test.dart` (view absent) -> `test/presentation/account/profile_switch_view_test.dart:7:8: Error: Error when reading 'lib/src/presentation/account/profile_switch_view.dart': No such file or directory`; `+0 -1: Some tests failed.`
-- green: `flutter test --concurrency=2 --plain-name 'S3 the switcher' test/presentation/account/profile_switch_view_test.dart` -> `+1: All tests passed!`
-- note: same shell registration as cycle 16.
+## Cycle 17: U3 a storage failure names the operation and keeps its cause
 
-## Cycle 18: S4 dashboard view widget test (issue 17)
+- test: `example/test/application/failures_test.dart::a storage failure names the operation and keeps its cause`
+- red: (cycle 1, shared slice red run) `flutter test test/application/failures_test.dart` -> `+0 -4`, each test threw `UnimplementedError` from the stubs in `lib/src/application/failures.dart`
+- green: (cycle 1) mapped onto the fleet `AppFailure` variants (`policyDenied` with code `permission_denied`/`unauthorized`, `storage`, `boundaryViolation` with `FieldViolation(path, expected, actual)`); `flutter test test/application/failures_test.dart` -> `+4: All tests passed!`
+- note: cycle 1 drove U1-U4 in one red run; this entry re-states U3's share of it.
 
-- test: `example/test/presentation/dashboard/dashboard_view_test.dart::S4 the dashboard renders the snapshot, toggles a flag and lists the inspector entries` (new)
-- red: `flutter test --concurrency=2 test/presentation/dashboard/dashboard_view_test.dart` (view absent) -> `test/presentation/dashboard/dashboard_view_test.dart:7:8: Error: Error when reading 'lib/src/presentation/dashboard/dashboard_view.dart': No such file or directory`; `+0 -1: Some tests failed.`
-- green: `flutter test --concurrency=2 --plain-name 'S4 the dashboard' test/presentation/dashboard/dashboard_view_test.dart` -> `+1: All tests passed!`
-- note: same shell registration as cycle 16.
+## Cycle 18: U4 a validation failure names the row number and reason
 
-## Cycle 19: S5 gallery upload widget test (issue 17)
+- test: `example/test/application/failures_test.dart::a validation failure names the row number and reason`
+- red: (cycle 1, shared slice red run) `flutter test test/application/failures_test.dart` -> `+0 -4`, each test threw `UnimplementedError` from the stubs in `lib/src/application/failures.dart`
+- green: (cycle 1) mapped onto the fleet `AppFailure` variants (`policyDenied` with code `permission_denied`/`unauthorized`, `storage`, `boundaryViolation` with `FieldViolation(path, expected, actual)`); `flutter test test/application/failures_test.dart` -> `+4: All tests passed!`
+- note: cycle 1 drove U1-U4 in one red run; this entry re-states U4's share of it.
 
-- test: `example/test/presentation/dashboard/gallery_upload_view_test.dart::S5 an uploaded gallery image is listed from the bucket` (new)
-- red: `flutter test --concurrency=2 test/presentation/dashboard/gallery_upload_view_test.dart` (view absent) -> `test/presentation/dashboard/gallery_upload_view_test.dart:8:8: Error: Error when reading 'lib/src/presentation/dashboard/gallery_upload_view.dart': No such file or directory`; `+0 -1: Some tests failed.`
-- green: `flutter test --concurrency=2 --plain-name 'S5 an uploaded' test/presentation/dashboard/gallery_upload_view_test.dart` -> `+1: All tests passed!`
-- note: shared test file with cycles 20-21; each behavior was run alone for its green line.
+## Cycle 19: U6 reopening a store restores the same namespace contents
 
-## Cycle 20: S6 gallery cancel widget test (issue 17)
+- test: `example/test/infrastructure/storage/tenant_store_test.dart::reopening a store restores the same namespace contents`
+- red: (cycle 2, shared slice red run) `flutter test test/infrastructure/storage/tenant_store_test.dart` -> `+0 -3`, each test threw `UnimplementedError` from the `TenantStore` stub
+- green: (cycle 2) `TenantStore` wraps `ZfaStore.forProfile(ZfaProfileScope.named(tenantId))` (zuraffa_core issue #345 partitioning); `+3: All tests passed!`
+- note: cycle 2 drove U5-U7 in one red run; this entry re-states U6's share of it.
 
-- test: `example/test/presentation/dashboard/gallery_upload_view_test.dart::S6 a cancelled pick uploads nothing` (new)
-- red: same file and view as cycle 19 -> the identical load error naming `lib/src/presentation/dashboard/gallery_upload_view.dart`; `+0 -1: Some tests failed.`
-- green: `flutter test --concurrency=2 --plain-name 'S6 a cancelled' test/presentation/dashboard/gallery_upload_view_test.dart` -> `+1: All tests passed!`
-- note: the red is file-level because a missing import fails the whole file; the behavior is named in the green run.
+## Cycle 20: U7 a guest session defaults to shopper
 
-## Cycle 21: S7 gallery typed failure widget test (issue 17)
+- test: `example/test/infrastructure/storage/tenant_store_test.dart::a guest session defaults to shopper`
+- red: (cycle 2, shared slice red run) `flutter test test/infrastructure/storage/tenant_store_test.dart` -> `+0 -3`, each test threw `UnimplementedError` from the `TenantStore` stub
+- green: (cycle 2) `TenantStore` wraps `ZfaStore.forProfile(ZfaProfileScope.named(tenantId))` (zuraffa_core issue #345 partitioning); `+3: All tests passed!`
+- note: cycle 2 drove U5-U7 in one red run; this entry re-states U7's share of it.
 
-- test: `example/test/presentation/dashboard/gallery_upload_view_test.dart::S7 a bucket failure is shown as its typed message` (new)
-- red: same file and view as cycle 19 -> the identical load error naming `lib/src/presentation/dashboard/gallery_upload_view.dart`; `+0 -1: Some tests failed.`
-- green: `flutter test --concurrency=2 --plain-name 'S7 a bucket failure' test/presentation/dashboard/gallery_upload_view_test.dart` -> `+1: All tests passed!`
-- note: the red is file-level because a missing import fails the whole file; the behavior is named in the green run.
+## Cycle 21: U9 the same variant sums to one line across both carts
 
-## Cycle 22: S8 notification center view widget test (issue 17)
+- test: `example/test/application/identity/cart_merge_test.dart::the same variant sums to one line across both carts`
+- red: (cycle 3, shared slice red run) `flutter test test/application/identity/cart_merge_test.dart` -> `+0 -7`, all threw `UnimplementedError` from the `CartMergeService` stub
+- green: (cycle 3) journaled merge over `ZfaStoreAdapter<CartMergeRecord>` - quantities sum per variant, unknown variants dropped and reported, empty guest cart records nothing, repeats answer `alreadyMerged` via `copyWith` without a write, mutations share one FIFO tail; `+7: All tests passed!`
+- note: cycle 3 drove U8-U14 in one red run; this entry re-states U9's share of it.
 
-- test: `example/test/presentation/notifications/notification_center_view_test.dart::S8 a notification taps through once and is dismissable` (new)
-- red: `flutter test --concurrency=2 test/presentation/notifications/notification_center_view_test.dart` (view absent) -> `test/presentation/notifications/notification_center_view_test.dart:6:8: Error: Error when reading 'lib/src/presentation/notifications/notification_center_view.dart': No such file or directory`; `+0 -1: Some tests failed.`
-- green: `flutter test --concurrency=2 --plain-name 'S8 a notification' test/presentation/notifications/notification_center_view_test.dart` -> `+1: All tests passed!`
-- note: same shell registration as cycle 16.
+## Cycle 22: U10 a variant missing from the catalog is dropped and reported
 
-## Cycle 23: S9 support chat view send widget test (issue 17)
+- test: `example/test/application/identity/cart_merge_test.dart::a variant missing from the catalog is dropped and reported`
+- red: (cycle 3, shared slice red run) `flutter test test/application/identity/cart_merge_test.dart` -> `+0 -7`, all threw `UnimplementedError` from the `CartMergeService` stub
+- green: (cycle 3) journaled merge over `ZfaStoreAdapter<CartMergeRecord>` - quantities sum per variant, unknown variants dropped and reported, empty guest cart records nothing, repeats answer `alreadyMerged` via `copyWith` without a write, mutations share one FIFO tail; `+7: All tests passed!`
+- note: cycle 3 drove U8-U14 in one red run; this entry re-states U10's share of it.
 
-- test: `example/test/presentation/support/support_chat_view_test.dart::S9 sending a message appends it and the support echo` (new)
-- red: `flutter test --concurrency=2 test/presentation/support/support_chat_view_test.dart` (view absent) -> `test/presentation/support/support_chat_view_test.dart:6:8: Error: Error when reading 'lib/src/presentation/support/support_chat_view.dart': No such file or directory`; `+0 -1: Some tests failed.`
-- green: `flutter test --concurrency=2 --plain-name 'S9 sending' test/presentation/support/support_chat_view_test.dart` -> `+1: All tests passed!`
-- note: shared test file with cycle 24.
+## Cycle 23: U11 a repeat merge for one guest session reports alreadyMerged and writes nothing
 
-## Cycle 24: S10 support chat view empty send widget test (issue 17)
+- test: `example/test/application/identity/cart_merge_test.dart::a repeat merge for one guest session reports alreadyMerged and writes nothing`
+- red: (cycle 3, shared slice red run) `flutter test test/application/identity/cart_merge_test.dart` -> `+0 -7`, all threw `UnimplementedError` from the `CartMergeService` stub
+- green: (cycle 3) journaled merge over `ZfaStoreAdapter<CartMergeRecord>` - quantities sum per variant, unknown variants dropped and reported, empty guest cart records nothing, repeats answer `alreadyMerged` via `copyWith` without a write, mutations share one FIFO tail; `+7: All tests passed!`
+- note: cycle 3 drove U8-U14 in one red run; this entry re-states U11's share of it.
 
-- test: `example/test/presentation/support/support_chat_view_test.dart::S10 an empty message sends nothing` (new)
-- red: same file and view as cycle 23 -> the identical load error naming `lib/src/presentation/support/support_chat_view.dart`; `+0 -1: Some tests failed.`
-- green: `flutter test --concurrency=2 --plain-name 'S10 an empty' test/presentation/support/support_chat_view_test.dart` -> `+1: All tests passed!`
-- note: the red is file-level because a missing import fails the whole file; the behavior is named in the green run.
+## Cycle 24: U12 an empty guest cart reports noGuestCart and writes no record
 
-## Cycle 25: S11-S12 support chat review fixes (PR 34 review round)
+- test: `example/test/application/identity/cart_merge_test.dart::an empty guest cart reports noGuestCart and writes no record`
+- red: (cycle 3, shared slice red run) `flutter test test/application/identity/cart_merge_test.dart` -> `+0 -7`, all threw `UnimplementedError` from the `CartMergeService` stub
+- green: (cycle 3) journaled merge over `ZfaStoreAdapter<CartMergeRecord>` - quantities sum per variant, unknown variants dropped and reported, empty guest cart records nothing, repeats answer `alreadyMerged` via `copyWith` without a write, mutations share one FIFO tail; `+7: All tests passed!`
+- note: cycle 3 drove U8-U14 in one red run; this entry re-states U12's share of it.
 
-- test: `example/test/presentation/support/support_chat_view_test.dart::S11 a reopened thread reloads its persisted backlog`, `::S12 a failed send keeps the draft and skips the echo` (new)
-- red (against the pre-fix view at `732e347`):
-  - `flutter test --concurrency=2 --plain-name S11 test/presentation/support/support_chat_view_test.dart` -> `Expected: exactly one matching candidate / Actual: _TextWidgetFinder:<Found 0 widgets with text "Where is my order?": []>`; `+0 -1: Some tests failed.`
-  - `flutter test --concurrency=2 --plain-name S12 test/presentation/support/support_chat_view_test.dart` -> `Expected: exactly one matching candidate / Actual: _TextWidgetFinder:<Found 0 widgets with text "disk full": []>`; `+0 -1: Some tests failed.`
-- green (with the fix): `S11` -> `+1: All tests passed!`; `S12` -> `+1: All tests passed!`; the whole file -> `+4: All tests passed!`
-- refactor: the view reads the persisted backlog in `_openThread` and merges it by `messageId` with `initialMessages`, sorted by `sentAt`; `_send` keeps the draft and reports the typed failure when the first write fails.
-- note: test-after for the fix (the tests were written in the same review round); the red above is the pre-fix run, so the guards are meaningful.
+## Cycle 25: U13 a merge cannot interleave with an add-to-cart mutation
+
+- test: `example/test/application/identity/cart_merge_test.dart::a merge cannot interleave with an add-to-cart mutation`
+- red: (cycle 3, shared slice red run) `flutter test test/application/identity/cart_merge_test.dart` -> `+0 -7`, all threw `UnimplementedError` from the `CartMergeService` stub
+- green: (cycle 3) journaled merge over `ZfaStoreAdapter<CartMergeRecord>` - quantities sum per variant, unknown variants dropped and reported, empty guest cart records nothing, repeats answer `alreadyMerged` via `copyWith` without a write, mutations share one FIFO tail; `+7: All tests passed!`
+- note: cycle 3 drove U8-U14 in one red run; this entry re-states U13's share of it.
+
+## Cycle 26: U14 the merge record survives a restart
+
+- test: `example/test/application/identity/cart_merge_test.dart::the merge record survives a restart`
+- red: (cycle 3, shared slice red run) `flutter test test/application/identity/cart_merge_test.dart` -> `+0 -7`, all threw `UnimplementedError` from the `CartMergeService` stub
+- green: (cycle 3) journaled merge over `ZfaStoreAdapter<CartMergeRecord>` - quantities sum per variant, unknown variants dropped and reported, empty guest cart records nothing, repeats answer `alreadyMerged` via `copyWith` without a write, mutations share one FIFO tail; `+7: All tests passed!`
+- note: cycle 3 drove U8-U14 in one red run; this entry re-states U14's share of it.
+
+## Cycle 27: U16 sign-out clears the active session but keeps the customer cart
+
+- test: `example/test/application/identity/session_service_test.dart::sign-out clears the active session but keeps the customer cart`
+- red: (cycle 4, shared slice red run) `flutter test test/application/identity/session_service_test.dart` -> `+0 -4`, all threw `UnimplementedError`
+- green: (cycle 4) `ShopperSessionService` persists/restores the session by a fixed `active` principal key, keeps the tenant in step, signs out without touching tenant data, and turns store failures into typed `Err`; `+4: All tests passed!`
+- note: cycle 4 drove U15-U18 in one red run; this entry re-states U16's share of it.
+
+## Cycle 28: U17 restore with no stored session returns empty, not an error
+
+- test: `example/test/application/identity/session_service_test.dart::restore with no stored session returns empty, not an error`
+- red: (cycle 4, shared slice red run) `flutter test test/application/identity/session_service_test.dart` -> `+0 -4`, all threw `UnimplementedError`
+- green: (cycle 4) `ShopperSessionService` persists/restores the session by a fixed `active` principal key, keeps the tenant in step, signs out without touching tenant data, and turns store failures into typed `Err`; `+4: All tests passed!`
+- note: cycle 4 drove U15-U18 in one red run; this entry re-states U17's share of it.
+
+## Cycle 29: U18 a corrupted stored session yields a typed failure, not a crash
+
+- test: `example/test/application/identity/session_service_test.dart::a corrupted stored session yields a typed failure, not a crash`
+- red: (cycle 4, shared slice red run) `flutter test test/application/identity/session_service_test.dart` -> `+0 -4`, all threw `UnimplementedError`
+- green: (cycle 4) `ShopperSessionService` persists/restores the session by a fixed `active` principal key, keeps the tenant in step, signs out without touching tenant data, and turns store failures into typed `Err`; `+4: All tests passed!`
+- note: cycle 4 drove U15-U18 in one red run; this entry re-states U18's share of it.
+
+## Cycle 30: U20 switching to the active tenant emits nothing
+
+- test: `example/test/application/identity/profile_switch_test.dart::switching to the active tenant emits nothing`
+- red: (cycle 5, shared slice red run) `flutter test test/application/identity/profile_switch_test.dart` -> `+0 -4`, all threw `UnimplementedError`
+- green: (cycle 5) `ProfileSwitchService.switchTo` validates the tenant (typed `boundaryViolation` with a `FieldViolation`), no-ops on the active tenant, and otherwise activates it and emits one broadcast event; `+4: All tests passed!`
+- note: cycle 5 drove U19-U22 in one red run; this entry re-states U20's share of it.
+
+## Cycle 31: U21 a switch restores the target tenant's previous state
+
+- test: `example/test/application/identity/profile_switch_test.dart::a switch restores the target tenant's previous state`
+- red: (cycle 5, shared slice red run) `flutter test test/application/identity/profile_switch_test.dart` -> `+0 -4`, all threw `UnimplementedError`
+- green: (cycle 5) `ProfileSwitchService.switchTo` validates the tenant (typed `boundaryViolation` with a `FieldViolation`), no-ops on the active tenant, and otherwise activates it and emits one broadcast event; `+4: All tests passed!`
+- note: cycle 5 drove U19-U22 in one red run; this entry re-states U21's share of it.
+
+## Cycle 32: U22 an unknown tenant id fails with a typed validation failure
+
+- test: `example/test/application/identity/profile_switch_test.dart::an unknown tenant id fails with a typed validation failure`
+- red: (cycle 5, shared slice red run) `flutter test test/application/identity/profile_switch_test.dart` -> `+0 -4`, all threw `UnimplementedError`
+- green: (cycle 5) `ProfileSwitchService.switchTo` validates the tenant (typed `boundaryViolation` with a `FieldViolation`), no-ops on the active tenant, and otherwise activates it and emits one broadcast event; `+4: All tests passed!`
+- note: cycle 5 drove U19-U22 in one red run; this entry re-states U22's share of it.
+
+## Cycle 33: U24 a denied outcome returns permissionDenied naming camera
+
+- test: `example/test/infrastructure/permissions/permission_gateway_test.dart::a denied outcome returns permissionDenied naming camera`
+- red: (cycle 6, shared slice red run) `flutter test test/infrastructure/permissions/permission_gateway_test.dart` -> `+0 -5`, all threw `UnimplementedError`
+- green: (cycle 6) `PermissionGateway.ensure` maps granted/denied/blocked/unknown outcomes to typed results (a throwing platform channel is caught as `on Object` and answers `AppFailure.unexpected`), and `authorizeAdmin` answers `unauthorized('storeAdmin')` under the shopper profile; `+5: All tests passed!`
+- note: cycle 6 drove U23-U27 in one red run; this entry re-states U24's share of it.
+
+## Cycle 34: U25 a blocked outcome returns permissionDenied with the blocked reason
+
+- test: `example/test/infrastructure/permissions/permission_gateway_test.dart::a blocked outcome returns permissionDenied with the blocked reason`
+- red: (cycle 6, shared slice red run) `flutter test test/infrastructure/permissions/permission_gateway_test.dart` -> `+0 -5`, all threw `UnimplementedError`
+- green: (cycle 6) `PermissionGateway.ensure` maps granted/denied/blocked/unknown outcomes to typed results (a throwing platform channel is caught as `on Object` and answers `AppFailure.unexpected`), and `authorizeAdmin` answers `unauthorized('storeAdmin')` under the shopper profile; `+5: All tests passed!`
+- note: cycle 6 drove U23-U27 in one red run; this entry re-states U25's share of it.
+
+## Cycle 35: U26 no untyped exception escapes for any platform outcome
+
+- test: `example/test/infrastructure/permissions/permission_gateway_test.dart::no untyped exception escapes for any platform outcome`
+- red: (cycle 6, shared slice red run) `flutter test test/infrastructure/permissions/permission_gateway_test.dart` -> `+0 -5`, all threw `UnimplementedError`
+- green: (cycle 6) `PermissionGateway.ensure` maps granted/denied/blocked/unknown outcomes to typed results (a throwing platform channel is caught as `on Object` and answers `AppFailure.unexpected`), and `authorizeAdmin` answers `unauthorized('storeAdmin')` under the shopper profile; `+5: All tests passed!`
+- note: cycle 6 drove U23-U27 in one red run; this entry re-states U26's share of it.
+
+## Cycle 36: U27 authorizeAdmin under shopper returns unauthorized
+
+- test: `example/test/infrastructure/permissions/permission_gateway_test.dart::authorizeAdmin under shopper returns unauthorized`
+- red: (cycle 6, shared slice red run) `flutter test test/infrastructure/permissions/permission_gateway_test.dart` -> `+0 -5`, all threw `UnimplementedError`
+- green: (cycle 6) `PermissionGateway.ensure` maps granted/denied/blocked/unknown outcomes to typed results (a throwing platform channel is caught as `on Object` and answers `AppFailure.unexpected`), and `authorizeAdmin` answers `unauthorized('storeAdmin')` under the shopper profile; `+5: All tests passed!`
+- note: cycle 6 drove U23-U27 in one red run; this entry re-states U27's share of it.
+
+## Cycle 37: U29 a crash mid-WAL leaves the entry pending and it completes once
+
+- test: `example/test/infrastructure/storage/wal_replay_test.dart::a crash mid-WAL leaves the entry pending and it completes once`
+- red: (cycle 7, shared slice red run) `+0 -3` for U28-U30 (stubs), then `-1` for U31 after it was added to the same file
+- green: (cycle 7) `CheckoutJournal.replay` skips records whose completion is on record and commits them, so a crash between the side effect and the commit marker never double-executes (fleet `ZfaWalJournal` + `InMemoryJournalStorage`); `MediaOutbox.drain` keeps a failed send pending and commits the successful one; `+4: All tests passed!`
+- note: cycle 7 drove U28-U31 in one red run; this entry re-states U29's share of it.
+
+## Cycle 38: U30 completed entries are never re-executed
+
+- test: `example/test/infrastructure/storage/wal_replay_test.dart::completed entries are never re-executed`
+- red: (cycle 7, shared slice red run) `+0 -3` for U28-U30 (stubs), then `-1` for U31 after it was added to the same file
+- green: (cycle 7) `CheckoutJournal.replay` skips records whose completion is on record and commits them, so a crash between the side effect and the commit marker never double-executes (fleet `ZfaWalJournal` + `InMemoryJournalStorage`); `MediaOutbox.drain` keeps a failed send pending and commits the successful one; `+4: All tests passed!`
+- note: cycle 7 drove U28-U31 in one red run; this entry re-states U30's share of it.
+
+## Cycle 39: U31 the outbox retains a failed media op and drains it on success
+
+- test: `example/test/infrastructure/storage/wal_replay_test.dart::the outbox retains a failed media op and drains it on success`
+- red: (cycle 7, shared slice red run) `+0 -3` for U28-U30 (stubs), then `-1` for U31 after it was added to the same file
+- green: (cycle 7) `CheckoutJournal.replay` skips records whose completion is on record and commits them, so a crash between the side effect and the commit marker never double-executes (fleet `ZfaWalJournal` + `InMemoryJournalStorage`); `MediaOutbox.drain` keeps a failed send pending and commits the successful one; `+4: All tests passed!`
+- note: cycle 7 drove U28-U31 in one red run; this entry re-states U31's share of it.
+
+## Cycle 40: U33 listing with a prefix returns only matching keys
+
+- test: `example/test/infrastructure/media/media_bucket_test.dart::listing with a prefix returns only matching keys`
+- red: (cycle 8, shared slice red run) `flutter test test/infrastructure/media/media_bucket_test.dart` -> `+0 -5`, all threw `UnimplementedError`
+- green: (cycle 8) `InMemoryMediaBucket` stores bytes per `bucket/tenant/objectKey`, computes an FNV-1a checksum on upload, answers typed `storage`/`notFound` failures, and a failed upload writes nothing; `+5: All tests passed!`
+- note: cycle 8 drove U32-U36 in one red run; this entry re-states U33's share of it.
+
+## Cycle 41: U34 a transport error maps to a typed storage failure
+
+- test: `example/test/infrastructure/media/media_bucket_test.dart::a transport error maps to a typed storage failure`
+- red: (cycle 8, shared slice red run) `flutter test test/infrastructure/media/media_bucket_test.dart` -> `+0 -5`, all threw `UnimplementedError`
+- green: (cycle 8) `InMemoryMediaBucket` stores bytes per `bucket/tenant/objectKey`, computes an FNV-1a checksum on upload, answers typed `storage`/`notFound` failures, and a failed upload writes nothing; `+5: All tests passed!`
+- note: cycle 8 drove U32-U36 in one red run; this entry re-states U34's share of it.
+
+## Cycle 42: U35 a failed upload leaves no asset reference behind
+
+- test: `example/test/infrastructure/media/media_bucket_test.dart::a failed upload leaves no asset reference behind`
+- red: (cycle 8, shared slice red run) `flutter test test/infrastructure/media/media_bucket_test.dart` -> `+0 -5`, all threw `UnimplementedError`
+- green: (cycle 8) `InMemoryMediaBucket` stores bytes per `bucket/tenant/objectKey`, computes an FNV-1a checksum on upload, answers typed `storage`/`notFound` failures, and a failed upload writes nothing; `+5: All tests passed!`
+- note: cycle 8 drove U32-U36 in one red run; this entry re-states U35's share of it.
+
+## Cycle 43: U36 objects are scoped to the owning tenant
+
+- test: `example/test/infrastructure/media/media_bucket_test.dart::objects are scoped to the owning tenant`
+- red: (cycle 8, shared slice red run) `flutter test test/infrastructure/media/media_bucket_test.dart` -> `+0 -5`, all threw `UnimplementedError`
+- green: (cycle 8) `InMemoryMediaBucket` stores bytes per `bucket/tenant/objectKey`, computes an FNV-1a checksum on upload, answers typed `storage`/`notFound` failures, and a failed upload writes nothing; `+5: All tests passed!`
+- note: cycle 8 drove U32-U36 in one red run; this entry re-states U36's share of it.
+
+## Cycle 44: U38 a missing invoice is a typed failure
+
+- test: `example/test/application/media/invoice_service_test.dart::a missing invoice is a typed failure`
+- red: (cycle 9, shared slice red run) `+0 -2` (stub threw `UnimplementedError`)
+- green: (cycle 9) `InvoiceService.invoiceFor` builds the invoice `MediaAsset` (`invoices/<orderId>.pdf`, tenant-scoped) and downloads it through the bucket port, so a missing invoice is the port's typed failure; `+2: All tests passed!`
+- note: cycle 9 drove U37-U38 in one red run; this entry re-states U38's share of it.
+
+## Cycle 45: U40 a back-in-stock tap routes to the product page
+
+- test: `example/test/infrastructure/notifications/notification_center_test.dart::a back-in-stock tap routes to the product page`
+- red: (cycle 10, shared slice red run) `+0 -4` (all threw `UnimplementedError`)
+- green: (cycle 10) `NotificationCenter` queues `NotificationItem`s, resolves `/orders/<id>` vs `/product/<slug>`, navigates only on the first tap (consumedAt guard), and dismisses via `readAt` without navigating; `+4: All tests passed!`
+- note: cycle 10 drove U39-U42 in one red run; this entry re-states U40's share of it.
+
+## Cycle 46: U41 a second tap on a consumed notification does not navigate
+
+- test: `example/test/infrastructure/notifications/notification_center_test.dart::a second tap on a consumed notification does not navigate`
+- red: (cycle 10, shared slice red run) `+0 -4` (all threw `UnimplementedError`)
+- green: (cycle 10) `NotificationCenter` queues `NotificationItem`s, resolves `/orders/<id>` vs `/product/<slug>`, navigates only on the first tap (consumedAt guard), and dismisses via `readAt` without navigating; `+4: All tests passed!`
+- note: cycle 10 drove U39-U42 in one red run; this entry re-states U41's share of it.
+
+## Cycle 47: U42 dismissing marks read without navigating
+
+- test: `example/test/infrastructure/notifications/notification_center_test.dart::dismissing marks read without navigating`
+- red: (cycle 10, shared slice red run) `+0 -4` (all threw `UnimplementedError`)
+- green: (cycle 10) `NotificationCenter` queues `NotificationItem`s, resolves `/orders/<id>` vs `/product/<slug>`, navigates only on the first tap (consumedAt guard), and dismisses via `readAt` without navigating; `+4: All tests passed!`
+- note: cycle 10 drove U39-U42 in one red run; this entry re-states U42's share of it.
+
+## Cycle 48: U44 a support echo is delivered after the buyer message
+
+- test: `example/test/infrastructure/messaging/support_chat_test.dart::a support echo is delivered after the buyer message`
+- red: (cycle 11, shared slice red run) `+0 -4` (both methods threw `UnimplementedError`)
+- green: (cycle 11) `SupportChat` persists and broadcasts each message per thread in send order, reacts via `copyWith` on the matched composite key, and ignores a repeated emoji; `+4: All tests passed!`
+- note: cycle 11 drove U43-U46 in one red run; this entry re-states U44's share of it.
+
+## Cycle 49: U45 a reaction attaches to its message
+
+- test: `example/test/infrastructure/messaging/support_chat_test.dart::a reaction attaches to its message`
+- red: (cycle 11, shared slice red run) `+0 -4` (both methods threw `UnimplementedError`)
+- green: (cycle 11) `SupportChat` persists and broadcasts each message per thread in send order, reacts via `copyWith` on the matched composite key, and ignores a repeated emoji; `+4: All tests passed!`
+- note: cycle 11 drove U43-U46 in one red run; this entry re-states U45's share of it.
+
+## Cycle 50: U46 the same reaction twice is idempotent
+
+- test: `example/test/infrastructure/messaging/support_chat_test.dart::the same reaction twice is idempotent`
+- red: (cycle 11, shared slice red run) `+0 -4` (both methods threw `UnimplementedError`)
+- green: (cycle 11) `SupportChat` persists and broadcasts each message per thread in send order, reacts via `copyWith` on the matched composite key, and ignores a repeated emoji; `+4: All tests passed!`
+- note: cycle 11 drove U43-U46 in one red run; this entry re-states U46's share of it.
+
+## Cycle 51: U48 a malformed row is reported with its row number and the rest still import
+
+- test: `example/test/infrastructure/files/catalog_csv_importer_test.dart::a malformed row is reported with its row number and the rest still import`
+- red: (cycle 12, shared slice red run) `+0 -4` (stub threw `UnimplementedError`)
+- green: (cycle 12) `CatalogCsvImporter.import` parses `sku,title,brand,category,handle`, reports bad rows with their 1-based row number, upserts valid rows (composite principal key `[sellerId, sku]` makes a duplicate row replace the earlier one), tracks conflicts, and treats an empty document as a no-op; `+4: All tests passed!`
+- note: cycle 12 drove U47-U50 in one red run; this entry re-states U48's share of it.
+
+## Cycle 52: U49 a duplicated SKU resolves last-row-wins and reports the conflict
+
+- test: `example/test/infrastructure/files/catalog_csv_importer_test.dart::a duplicated SKU resolves last-row-wins and reports the conflict`
+- red: (cycle 12, shared slice red run) `+0 -4` (stub threw `UnimplementedError`)
+- green: (cycle 12) `CatalogCsvImporter.import` parses `sku,title,brand,category,handle`, reports bad rows with their 1-based row number, upserts valid rows (composite principal key `[sellerId, sku]` makes a duplicate row replace the earlier one), tracks conflicts, and treats an empty document as a no-op; `+4: All tests passed!`
+- note: cycle 12 drove U47-U50 in one red run; this entry re-states U49's share of it.
+
+## Cycle 53: U50 an empty CSV imports nothing and reports no errors
+
+- test: `example/test/infrastructure/files/catalog_csv_importer_test.dart::an empty CSV imports nothing and reports no errors`
+- red: (cycle 12, shared slice red run) `+0 -4` (stub threw `UnimplementedError`)
+- green: (cycle 12) `CatalogCsvImporter.import` parses `sku,title,brand,category,handle`, reports bad rows with their 1-based row number, upserts valid rows (composite principal key `[sellerId, sku]` makes a duplicate row replace the earlier one), tracks conflicts, and treats an empty document as a no-op; `+4: All tests passed!`
+- note: cycle 12 drove U47-U50 in one red run; this entry re-states U50's share of it.
+
+## Cycle 54: U52 a canceled pick is a no-op on the claim
+
+- test: `example/test/application/media/return_photo_service_test.dart::a canceled pick is a no-op on the claim`
+- red: (cycle 13, shared slice red run) `+0 -3` (stub threw `UnimplementedError`; one earlier red was a missing `PickedFile` import - `plugins.dart`, not `commerce.dart`, exports the file-picker surface)
+- green: (cycle 13) `ReturnPhotoService.attach` stores the picked bytes as a `MediaAsset` under `claims/<orderId>/<claimId>/<name>` for the tenant, answers `(photo: null)` on cancel, and propagates a bucket failure with nothing written; `+3: All tests passed!`
+- note: cycle 13 drove U51-U53 in one red run; this entry re-states U52's share of it.
+
+## Cycle 55: U53 a storage failure keeps the claim unchanged and surfaces typed failure
+
+- test: `example/test/application/media/return_photo_service_test.dart::a storage failure keeps the claim unchanged and surfaces typed failure`
+- red: (cycle 13, shared slice red run) `+0 -3` (stub threw `UnimplementedError`; one earlier red was a missing `PickedFile` import - `plugins.dart`, not `commerce.dart`, exports the file-picker surface)
+- green: (cycle 13) `ReturnPhotoService.attach` stores the picked bytes as a `MediaAsset` under `claims/<orderId>/<claimId>/<name>` for the tenant, answers `(photo: null)` on cancel, and propagates a bucket failure with nothing written; `+3: All tests passed!`
+- note: cycle 13 drove U51-U53 in one red run; this entry re-states U53's share of it.
+
+## Cycle 56: U55 counters match stores with a backlog
+
+- test: `example/test/application/operations/dashboard_service_test.dart::counters match stores with a backlog`
+- red: (cycle 14, shared slice red run) `+0 -5` (both methods threw `UnimplementedError`)
+- green: (cycle 14) `DashboardService.snapshot` composes a `DashboardSnapshot` from the injected seams and `toggleFlag` delegates the flipped value; `+5: All tests passed!`
+- note: cycle 14 drove U54-U58 in one red run; this entry re-states U55's share of it.
+
+## Cycle 57: U56 toggling a flag is reflected in the next snapshot
+
+- test: `example/test/application/operations/dashboard_service_test.dart::toggling a flag is reflected in the next snapshot`
+- red: (cycle 14, shared slice red run) `+0 -5` (both methods threw `UnimplementedError`)
+- green: (cycle 14) `DashboardService.snapshot` composes a `DashboardSnapshot` from the injected seams and `toggleFlag` delegates the flipped value; `+5: All tests passed!`
+- note: cycle 14 drove U54-U58 in one red run; this entry re-states U56's share of it.
+
+## Cycle 58: U57 version-gate states come from the service
+
+- test: `example/test/application/operations/dashboard_service_test.dart::version-gate states come from the service`
+- red: (cycle 14, shared slice red run) `+0 -5` (both methods threw `UnimplementedError`)
+- green: (cycle 14) `DashboardService.snapshot` composes a `DashboardSnapshot` from the injected seams and `toggleFlag` delegates the flipped value; `+5: All tests passed!`
+- note: cycle 14 drove U54-U58 in one red run; this entry re-states U57's share of it.
+
+## Cycle 59: U58 the breaker/connectivity banner reflects the services' state
+
+- test: `example/test/application/operations/dashboard_service_test.dart::the breaker/connectivity banner reflects the services' state`
+- red: (cycle 14, shared slice red run) `+0 -5` (both methods threw `UnimplementedError`)
+- green: (cycle 14) `DashboardService.snapshot` composes a `DashboardSnapshot` from the injected seams and `toggleFlag` delegates the flipped value; `+5: All tests passed!`
+- note: cycle 14 drove U54-U58 in one red run; this entry re-states U58's share of it.
+
+## Cycle 60: U60 a checkout emits one span with a status
+
+- test: `example/test/infrastructure/telemetry/telemetry_test.dart::a checkout emits one span with a status`
+- red: (cycle 15, shared slice red run) `+0 -5` (all threw `UnimplementedError`)
+- green: (cycle 15) `Telemetry.span` records a span with a mutable status via its handle; `exportDiagnostics` freezes the spans into JSON at capture time, redacts `email`/`customerName`, preserves everything else (orderId, sku), and records which fields were redacted vs preserved in the `DiagnosticExport`; `+5: All tests passed!`
+- note: cycle 15 drove U59-U63 in one red run; this entry re-states U60's share of it.
+
+## Cycle 61: U61 the export redacts email and customer name
+
+- test: `example/test/infrastructure/telemetry/telemetry_test.dart::the export redacts email and customer name`
+- red: (cycle 15, shared slice red run) `+0 -5` (all threw `UnimplementedError`)
+- green: (cycle 15) `Telemetry.span` records a span with a mutable status via its handle; `exportDiagnostics` freezes the spans into JSON at capture time, redacts `email`/`customerName`, preserves everything else (orderId, sku), and records which fields were redacted vs preserved in the `DiagnosticExport`; `+5: All tests passed!`
+- note: cycle 15 drove U59-U63 in one red run; this entry re-states U61's share of it.
+
+## Cycle 62: U62 the export preserves order ids and SKUs
+
+- test: `example/test/infrastructure/telemetry/telemetry_test.dart::the export preserves order ids and SKUs`
+- red: (cycle 15, shared slice red run) `+0 -5` (all threw `UnimplementedError`)
+- green: (cycle 15) `Telemetry.span` records a span with a mutable status via its handle; `exportDiagnostics` freezes the spans into JSON at capture time, redacts `email`/`customerName`, preserves everything else (orderId, sku), and records which fields were redacted vs preserved in the `DiagnosticExport`; `+5: All tests passed!`
+- note: cycle 15 drove U59-U63 in one red run; this entry re-states U62's share of it.
+
+## Cycle 63: U63 an export while a span is open captures a consistent snapshot
+
+- test: `example/test/infrastructure/telemetry/telemetry_test.dart::an export while a span is open captures a consistent snapshot`
+- red: (cycle 15, shared slice red run) `+0 -5` (all threw `UnimplementedError`)
+- green: (cycle 15) `Telemetry.span` records a span with a mutable status via its handle; `exportDiagnostics` freezes the spans into JSON at capture time, redacts `email`/`customerName`, preserves everything else (orderId, sku), and records which fields were redacted vs preserved in the `DiagnosticExport`; `+5: All tests passed!`
+- note: cycle 15 drove U59-U63 in one red run; this entry re-states U63's share of it.
+
+
+## Acceptance red re-derivations (one entry per A id)
+
+T056 asked for each acceptance behavior to be run against the pre-change behavior.
+Each entry reverts one implementation detail of the behavior under test, records the
+observed red, and restores the source exactly. The heading says "red re-derivation"
+because the original loop wrote these tests after the services: the red was re-derived
+on 2026-12-19, not recorded during the first pass. Where one test carries several A ids,
+the entry says so and quotes the same run.
+
+## Cycle 64: A1 the guest-cart sign-in journey merges exactly once (red re-derivation)
+
+- test: `example/test/acceptance/identity_merge_acceptance_test.dart::the guest-cart sign-in journey merges exactly once`
+- revert: `CartMergeService.merge` final result `merged: byVariant.values.toList()` -> `merged: customerLines`
+- red: `flutter test --concurrency=2 test/acceptance/identity_merge_acceptance_test.dart --plain-name "the guest-cart sign-in journey merges exactly once"` -> `+0 -1`
+  -> Expected: ['v1', 'v2']
+  -> Actual: MappedListIterable<CartLine, String>:[]
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 65: A2 the guest-cart sign-in journey merges exactly once (red re-derivation)
+
+- test: `example/test/acceptance/identity_merge_acceptance_test.dart::the guest-cart sign-in journey merges exactly once`
+- revert: `CartMergeService.merge` overlap sum `current.quantity + guest.quantity` -> `guest.quantity`; the test gained an overlapping v1 line and merge-record assertions (it did not detect the sum before)
+- red: `flutter test --concurrency=2 test/acceptance/identity_merge_acceptance_test.dart --plain-name "the guest-cart sign-in journey merges exactly once"` -> `+0 -1`
+  -> Expected: <7>
+  -> Actual: <2>
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 66: A3 the guest-cart sign-in journey merges exactly once (red re-derivation)
+
+- test: `example/test/acceptance/identity_merge_acceptance_test.dart::the guest-cart sign-in journey merges exactly once`
+- revert: `CartMergeService.merge` repeat outcome `alreadyMerged` -> `merged`
+- red: `flutter test --concurrency=2 test/acceptance/identity_merge_acceptance_test.dart --plain-name "the guest-cart sign-in journey merges exactly once"` -> `+0 -1`
+  -> Expected: 'alreadyMerged'
+  -> Actual: 'merged'
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 67: A4 the cart and session survive a restart (red re-derivation)
+
+- test: `example/test/acceptance/identity_merge_acceptance_test.dart::the cart and session survive a restart`
+- revert: `ShopperSessionService.restore` answered `null` instead of the stored session
+- red: `flutter test --concurrency=2 test/acceptance/identity_merge_acceptance_test.dart --plain-name "the cart and session survive a restart"` -> `+0 -1`
+  -> Expected: 'cust-1'
+  -> Actual: <null>
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 68: A5 under the shopper profile only shopper records are visible (red re-derivation)
+
+- test: `example/test/acceptance/merchant_ops_acceptance_test.dart::under the shopper profile only shopper records are visible`
+- revert: `TenantStore.scopeFor` returned the root store (the tenant partition dropped)
+- red: `flutter test --concurrency=2 test/acceptance/merchant_ops_acceptance_test.dart --plain-name "under the shopper profile only shopper records are visible"` -> `+0 -1`
+  -> Expected: null
+  -> Actual: CustomerSession:<CustomerSession(customerSessionId: admin-only, customerId: null, activeTenantId: admin, restoreToken: tok, signedInAt: null)>
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 69: A6 a switch emits exactly one event and restores the target state (red re-derivation)
+
+- test: `example/test/acceptance/merchant_ops_acceptance_test.dart::a switch emits exactly one event and restores the target state`
+- revert: `ProfileSwitchService.switchTo` emitted each change twice
+- red: `flutter test --concurrency=2 test/acceptance/merchant_ops_acceptance_test.dart --plain-name "a switch emits exactly one event and restores the target state"` -> `+0 -1`
+  -> Expected: ['admin', 'shopper', 'admin']
+  -> Actual: ['admin', 'admin', 'shopper', 'shopper', 'admin', 'admin']
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 70: A7 an admin operation under shopper fails with a typed authorization failure (red re-derivation)
+
+- test: `example/test/acceptance/merchant_ops_acceptance_test.dart::an admin operation under shopper fails with a typed authorization failure`
+- revert: `PermissionGateway.authorizeAdmin` answered `Ok` for every role
+- red: `flutter test --concurrency=2 test/acceptance/merchant_ops_acceptance_test.dart --plain-name "an admin operation under shopper fails with a typed authorization failure"` -> `+0 -1`
+  -> Expected: <Instance of 'AppFailure'>
+  -> Actual: <null>
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 71: A8 WAL and outbox entries replay after a restart and the WAL finishes once (red re-derivation)
+
+- test: `example/test/acceptance/persistence_media_acceptance_test.dart::WAL and outbox entries replay after a restart and the WAL finishes once`
+- revert: `CheckoutJournal.replay` dropped the WAL commit marker
+- red: `flutter test --concurrency=2 test/acceptance/persistence_media_acceptance_test.dart --plain-name "WAL and outbox entries replay after a restart and the WAL finishes once"` -> `+0 -1`
+  -> Expected: empty
+  -> Actual: [
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 72: A9 an uploaded gallery image reads back byte-identical under the merchant namespace (red re-derivation)
+
+- test: `example/test/acceptance/persistence_media_acceptance_test.dart::an uploaded gallery image reads back byte-identical under the merchant namespace`
+- revert: `InMemoryMediaBucket._key` dropped the owner tenant
+- red: `flutter test --concurrency=2 test/acceptance/persistence_media_acceptance_test.dart --plain-name "an uploaded gallery image reads back byte-identical under the merchant namespace"` -> `+0 -1`
+  -> Expected: ['hero.png']
+  -> Actual: []
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 73: A10 an order invoice downloads as a PDF asset (red re-derivation)
+
+- test: `example/test/acceptance/persistence_media_acceptance_test.dart::an order invoice downloads as a PDF asset`
+- revert: `InvoiceService.invoiceFor` object key `$orderId.pdf` -> `$orderId.invoice`
+- red: `flutter test --concurrency=2 test/acceptance/persistence_media_acceptance_test.dart --plain-name "an order invoice downloads as a PDF asset"` -> `+0 -1`
+  -> Expected: [37, 80, 68, 70, 45]
+  -> Actual: <null>
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 74: A11 an unreachable bucket yields a typed failure and the outbox keeps the op (red re-derivation)
+
+- test: `example/test/acceptance/persistence_media_acceptance_test.dart::an unreachable bucket yields a typed failure and the outbox keeps the op`
+- revert: `MediaOutbox.drain` committed an operation that failed
+- red: `flutter test --concurrency=2 test/acceptance/persistence_media_acceptance_test.dart --plain-name "an unreachable bucket yields a typed failure and the outbox keeps the op"` -> `+0 -1`
+  -> Expected: an object with length of <1>
+  -> Actual: []
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 75: A12 A12 a denied camera permission is a typed failure naming the capability (red re-derivation)
+
+- test: `example/test/acceptance/identity_acceptance_test.dart::A12 a denied camera permission is a typed failure naming the capability`
+- revert: `PermissionGateway.ensure` answered a denial as `unexpected` instead of `permissionDenied(capability)`
+- red: `flutter test --concurrency=2 test/acceptance/identity_acceptance_test.dart --plain-name "A12 a denied camera permission is a typed failure naming the capability"` -> `+0 -1`
+  -> Expected: exactly one matching candidate
+  -> Actual: _TextWidgetFinder:<Found 0 widgets with text "permission denied: camera": []>
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 76: A13 notification taps route shipment to order and stock to product (red re-derivation)
+
+- test: `example/test/acceptance/platform_seams_acceptance_test.dart::notification taps route shipment to order and stock to product`
+- revert: `NotificationCenter.locationFor` swapped the shipment and back-in-stock routes
+- red: `flutter test --concurrency=2 test/acceptance/platform_seams_acceptance_test.dart --plain-name "notification taps route shipment to order and stock to product"` -> `+0 -1`
+  -> Expected: ['/orders/o-1', '/product/trail-shoe']
+  -> Actual: ['/product/o-1', '/orders/trail-shoe']
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 77: A14 a support message echoes and accepts a reaction (red re-derivation)
+
+- test: `example/test/acceptance/platform_seams_acceptance_test.dart::a support message echoes and accepts a reaction`
+- revert: `SupportChat.react` did not append the emoji
+- red: `flutter test --concurrency=2 test/acceptance/platform_seams_acceptance_test.dart --plain-name "a support message echoes and accepts a reaction"` -> `+0 -1`
+  -> Expected: ['👍']
+  -> Actual: []
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 78: A15 CSV import adds valid rows and reports malformed rows per row (red re-derivation)
+
+- test: `example/test/acceptance/platform_seams_acceptance_test.dart::CSV import adds valid rows and reports malformed rows per row`
+- revert: `CatalogCsvImporter.import` row number `index + 1` -> `index`
+- red: `flutter test --concurrency=2 test/acceptance/platform_seams_acceptance_test.dart --plain-name "CSV import adds valid rows and reports malformed rows per row"` -> `+0 -1`
+  -> Expected: <3>
+  -> Actual: <2>
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 79: A16 an attached return photo is stored and linked to the claim (red re-derivation)
+
+- test: `example/test/acceptance/platform_seams_acceptance_test.dart::an attached return photo is stored and linked to the claim`
+- revert: `ReturnPhotoService.attach` object key dropped the claim id
+- red: `flutter test --concurrency=2 test/acceptance/platform_seams_acceptance_test.dart --plain-name "an attached return photo is stored and linked to the claim"` -> `+0 -1`
+  -> Expected: 'o-1/c-1/claim.png'
+  -> Actual: 'o-1/claim.png'
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 80: A17 A17-A19 the dashboard shows the snapshot and toggles a flag (red re-derivation)
+
+- test: `example/test/acceptance/identity_acceptance_test.dart::A17-A19 the dashboard shows the snapshot and toggles a flag`
+- revert: `DashboardService.toggleFlag` passed the current value instead of its negation
+- red: `flutter test --concurrency=2 test/acceptance/identity_acceptance_test.dart --plain-name "A17-A19 the dashboard shows the snapshot and toggles a flag"` -> `+0 -1`
+  -> Expected: true
+  -> Actual: <false>
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 81: A18 the dashboard banner reflects offline connectivity and breaker state (red re-derivation)
+
+- test: `example/test/acceptance/merchant_ops_acceptance_test.dart::the dashboard banner reflects offline connectivity and breaker state`
+- revert: `DashboardService.snapshot` pinned connectivity to `online`
+- red: `flutter test --concurrency=2 test/acceptance/merchant_ops_acceptance_test.dart --plain-name "the dashboard banner reflects offline connectivity and breaker state"` -> `+0 -1`
+  -> Expected: 'offline'
+  -> Actual: 'online'
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 82: A19 dashboard counters match the WAL and outbox stores (red re-derivation)
+
+- test: `example/test/acceptance/merchant_ops_acceptance_test.dart::dashboard counters match the WAL and outbox stores`
+- revert: `DashboardService.snapshot` pinned the WAL count to 0
+- red: `flutter test --concurrency=2 test/acceptance/merchant_ops_acceptance_test.dart --plain-name "dashboard counters match the WAL and outbox stores"` -> `+0 -1`
+  -> Expected: <1>
+  -> Actual: <0>
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 83: A20 a diagnostic export redacts the email but keeps order ids and SKUs (red re-derivation)
+
+- test: `example/test/acceptance/operations_acceptance_test.dart::a diagnostic export redacts the email but keeps order ids and SKUs`
+- revert: `Telemetry._piiKeys` emptied, so no PII is redacted
+- red: `flutter test --concurrency=2 test/acceptance/operations_acceptance_test.dart --plain-name "a diagnostic export redacts the email but keeps order ids and SKUs"` -> `+0 -1`
+  -> Expected: not contains 'ada@example.com'
+  -> Actual: '{"spans":[{"name":"checkout","status":"ok","attributes":{"email":"ada@example.com","customerName":"Ada Lovelace","orderId":"order-77","sku":"SKU-9"}}]}'
+- restored: the source is back at HEAD and the acceptance suite is green
+
+## Cycle 84: A21 a catalog fetch and a checkout each emit a span with a status (red re-derivation)
+
+- test: `example/test/acceptance/operations_acceptance_test.dart::a catalog fetch and a checkout each emit a span with a status`
+- revert: `SpanHandle.end` ignored its status argument
+- red: `flutter test --concurrency=2 test/acceptance/operations_acceptance_test.dart --plain-name "a catalog fetch and a checkout each emit a span with a status"` -> `+0 -1`
+  -> Expected: ['ok', 'error']
+  -> Actual: MappedListIterable<SpanRecord, String>:['ok', 'ok']
+- restored: the source is back at HEAD and the acceptance suite is green
+

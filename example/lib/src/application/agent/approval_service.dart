@@ -51,7 +51,7 @@ final class ToolApprovalService {
     required String agentSessionId,
     required String toolName,
     required String argumentsJson,
-    ZfaContext? context,
+    required ZfaContext context,
   }) => tracedResult(
     telemetry,
     'agent.approval.propose',
@@ -77,9 +77,9 @@ final class ToolApprovalService {
 
   /// Executes a proposed call once, re-checking stock.
   Future<Result<ToolCall, AppFailure>> approve(
-    String toolCallId, {
-    ZfaContext? context,
-  }) => tracedResult(
+    String toolCallId,
+    ZfaContext context,
+  ) => tracedResult(
     telemetry,
     'agent.approval.approve',
     () => _serialized(() async {
@@ -143,9 +143,9 @@ final class ToolApprovalService {
 
   /// Rejects a proposed call; the cart is untouched.
   Future<Result<ToolCall, AppFailure>> reject(
-    String toolCallId, {
-    ZfaContext? context,
-  }) => tracedResult(
+    String toolCallId,
+    ZfaContext context,
+  ) => tracedResult(
     telemetry,
     'agent.approval.reject',
     () => _serialized(() async {

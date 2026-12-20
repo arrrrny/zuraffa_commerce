@@ -43,7 +43,7 @@ void main() {
       final s = service();
       final call = await propose(s);
 
-      await s.approve(call.toolCallId, context: ZfaContext.root());
+      await s.approve(call.toolCallId, ZfaContext.root());
 
       expect(cart, ['SKU-1']);
       expect(
@@ -55,9 +55,9 @@ void main() {
     test('U12 a second approval of the same call is a no-op', () async {
       final s = service();
       final call = await propose(s);
-      await s.approve(call.toolCallId, context: ZfaContext.root());
+      await s.approve(call.toolCallId, ZfaContext.root());
 
-      await s.approve(call.toolCallId, context: ZfaContext.root());
+      await s.approve(call.toolCallId, ZfaContext.root());
 
       expect(cart, ['SKU-1']);
     });
@@ -66,7 +66,7 @@ void main() {
       final s = service();
       final call = await propose(s);
 
-      await s.reject(call.toolCallId, context: ZfaContext.root());
+      await s.reject(call.toolCallId, ZfaContext.root());
 
       expect(cart, isEmpty);
       expect(
@@ -81,10 +81,7 @@ void main() {
       final call = await propose(s);
       stock = 0;
 
-      final result = await s.approve(
-        call.toolCallId,
-        context: ZfaContext.root(),
-      );
+      final result = await s.approve(call.toolCallId, ZfaContext.root());
 
       expect(result.errorOrNull, isA<AppFailure>());
       expect(cart, isEmpty);
@@ -95,7 +92,7 @@ void main() {
       final s = service();
       final call = await propose(s);
 
-      await s.reject(call.toolCallId, context: ZfaContext.root());
+      await s.reject(call.toolCallId, ZfaContext.root());
 
       expect(transcript, isNotEmpty);
       expect(transcript.last, contains('rejected'));
@@ -108,8 +105,8 @@ void main() {
       final call = await propose(s);
 
       await Future.wait([
-        s.approve(call.toolCallId, context: ZfaContext.root()),
-        s.approve(call.toolCallId, context: ZfaContext.root()),
+        s.approve(call.toolCallId, ZfaContext.root()),
+        s.approve(call.toolCallId, ZfaContext.root()),
       ]);
 
       expect(cart, ['SKU-1']);
@@ -131,10 +128,7 @@ void main() {
       );
       final call = await propose(s);
 
-      final result = await s.approve(
-        call.toolCallId,
-        context: ZfaContext.root(),
-      );
+      final result = await s.approve(call.toolCallId, ZfaContext.root());
 
       expect(result.errorOrNull, isA<AppFailure>());
     });
@@ -142,12 +136,9 @@ void main() {
     test('a second approval answers a typed failure', () async {
       final s = service();
       final call = await propose(s);
-      await s.approve(call.toolCallId, context: ZfaContext.root());
+      await s.approve(call.toolCallId, ZfaContext.root());
 
-      final second = await s.approve(
-        call.toolCallId,
-        context: ZfaContext.root(),
-      );
+      final second = await s.approve(call.toolCallId, ZfaContext.root());
 
       expect(second.errorOrNull, isA<AppFailure>());
       expect(cart, ['SKU-1']);
@@ -162,10 +153,7 @@ void main() {
         context: ZfaContext.root(),
       )).valueOrNull!;
 
-      final result = await s.approve(
-        call.toolCallId,
-        context: ZfaContext.root(),
-      );
+      final result = await s.approve(call.toolCallId, ZfaContext.root());
 
       expect(result.errorOrNull, isA<AppFailure>());
       expect(cart, isEmpty);

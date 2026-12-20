@@ -68,6 +68,8 @@ class CommerceTabShell extends StatefulWidget {
     super.key,
     this.onMarketChanged,
     this.permissionDialogs = const _AlwaysGrantedDialogs(),
+    this.session,
+    this.profiles,
   });
 
   /// Called from the Account tab when the shopper picks another market.
@@ -76,6 +78,12 @@ class CommerceTabShell extends StatefulWidget {
   /// The OS permission dialog seam; granted by default until a platform
   /// adapter (zuraffa_permissions) is wired.
   final PermissionRequestPort permissionDialogs;
+
+  /// The session service seam; the shell builds the app's when null.
+  final ShopperSessionService? session;
+
+  /// The profile switcher seam; the shell builds the app's when null.
+  final ProfileSwitchService? profiles;
 
   @override
   State<CommerceTabShell> createState() => _CommerceTabShellState();
@@ -104,7 +112,12 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   bool _vipUnlocked = false;
   bool _plusActive = false;
   GiftCardRedemption? _lastGiftCard;
-  late final MonetizationService _monetization = MonetizationService.demo();
+  final ZfaContext _ctx = ZfaContext.root();
+  late final MonetizationService _monetization =
+      switch (MonetizationService.demo(context: _ctx)) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw StateError('demo() failed: $failure'),
+      };
   late final CheckoutFlow _checkoutFlow = CheckoutFlow(
     journal: CheckoutJournal(
       journal: ZfaWalJournal(InMemoryJournalStorage()),
@@ -138,30 +151,34 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     ]),
   );
   late final TenantStore _tenants = TenantStore(_tenantRoot);
-  late final ShopperSessionService _session = ShopperSessionService(
-    sessions: InMemoryZfaStore<CustomerSession>(
-      store: _tenantRoot,
-      descriptor: CustomerSession.descriptor,
-    ),
-    tenants: _tenants,
-  );
-  late final ProfileSwitchService _profiles = ProfileSwitchService(
-    tenants: _tenants,
-    profiles: <ProfileTenant>[
-      ProfileTenant.fromTrusted(
-        tenantId: 'shopper',
-        displayName: 'Shopper',
-        storeNamespace: 'shopper',
-        role: 'shopper',
-      ),
-      ProfileTenant.fromTrusted(
-        tenantId: 'admin',
-        displayName: 'Store Admin',
-        storeNamespace: 'admin',
-        role: 'storeAdmin',
-      ),
-    ],
-  );
+  late final ShopperSessionService _session =
+      widget.session ??
+      ShopperSessionService(
+        sessions: InMemoryZfaStore<CustomerSession>(
+          store: _tenantRoot,
+          descriptor: CustomerSession.descriptor,
+        ),
+        tenants: _tenants,
+      );
+  late final ProfileSwitchService _profiles =
+      widget.profiles ??
+      ProfileSwitchService(
+        tenants: _tenants,
+        profiles: <ProfileTenant>[
+          ProfileTenant.fromTrusted(
+            tenantId: 'shopper',
+            displayName: 'Shopper',
+            storeNamespace: 'shopper',
+            role: 'shopper',
+          ),
+          ProfileTenant.fromTrusted(
+            tenantId: 'admin',
+            displayName: 'Store Admin',
+            storeNamespace: 'admin',
+            role: 'storeAdmin',
+          ),
+        ],
+      );
   late final PermissionGateway _permissions = PermissionGateway(
     dialogs: widget.permissionDialogs,
     profiles: _profiles,
@@ -193,7 +210,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   void initState() {
     super.initState();
     _probe = ZfaXray()..attach(routeStack: _routes, tree: _tree, store: _store);
-    _snapshot = _dashboard.snapshot();
+    _snapshot = _dashboard.snapshot(_ctx).valueOrNull;
     _seedInspector();
     _refreshPlus();
   }
@@ -220,7 +237,9 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   @override
   void dispose() {
     _probe.dispose();
-    _profiles.dispose();
+    // Only the instance this shell created is ours to close; an injected
+    // service stays owned by its caller.
+    if (widget.profiles == null) _profiles.dispose(_ctx);
     super.dispose();
   }
 
@@ -364,6 +383,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
         ),
         threeDs: _DialogThreeDsChallenge(context),
         monetization: _monetization,
+        context: _ctx,
       );
       if (!mounted) return;
       switch (result) {
@@ -401,7 +421,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   }
 
   Future<void> _refreshPlus() async {
-    final status = await _monetization.plusStatus();
+    final status = await _monetization.plusStatus(_ctx);
     if (!mounted) return;
     // A store failure keeps the last known membership instead of downgrading
     // a paying member to "not subscribed".
@@ -550,8 +570,10 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
               title: Text(flag.key),
               value: flag.value,
               onChanged: (enabled) async {
-                await _dashboard.toggleFlag(flag.key);
-                setState(() => _snapshot = _dashboard.snapshot());
+                await _dashboard.toggleFlag(flag.key, _ctx);
+                setState(
+                  () => _snapshot = _dashboard.snapshot(_ctx).valueOrNull,
+                );
               },
             ),
           FutureBuilder<Result<List<String>, AppFailure>>(
@@ -721,148 +743,148 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
         ],
       );
     }
-    if (_index == 4) {
-      final market = ZfaMarketScope.maybeOf(context);
-      final session = _session.current;
-      return ListView(
-        children: <Widget>[
-          ListTile(
-            leading: Icon(session == null ? Icons.person_off : Icons.person),
-            title: Text(
-              session == null ? 'Guest' : 'Signed in as ${session.customerId}',
-            ),
-            subtitle: Text('Tenant: ${_tenants.activeTenantId}'),
-            trailing: FilledButton(
-              onPressed: () async {
-                if (_session.current == null) {
-                  final signed = await _session.signIn(
-                    customerId: 'cust-1',
-                    restoreToken: 'demo',
-                  );
-                  if (!mounted) return;
-                  final failure = signed.errorOrNull;
-                  if (failure != null) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text(failure.message)));
-                  }
-                } else {
-                  await _session.signOut();
+    // The Account tab is the last destination: it is the tail of _body.
+    final market = ZfaMarketScope.maybeOf(context);
+    final session = _session.current(_ctx).valueOrNull;
+    return ListView(
+      children: <Widget>[
+        ListTile(
+          leading: Icon(session == null ? Icons.person_off : Icons.person),
+          title: Text(
+            session == null ? 'Guest' : 'Signed in as ${session.customerId}',
+          ),
+          subtitle: Text('Tenant: ${_tenants.activeTenantId}'),
+          trailing: FilledButton(
+            onPressed: () async {
+              if (_session.current(_ctx).valueOrNull == null) {
+                final signed = await _session.signIn(
+                  customerId: 'cust-1',
+                  restoreToken: 'demo',
+                  context: _ctx,
+                );
+                if (!mounted) return;
+                final failure = signed.errorOrNull;
+                if (failure != null) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(failure.message)));
                 }
-                setState(() {});
-              },
-              child: Text(session == null ? 'Sign in' : 'Sign out'),
-            ),
+              } else {
+                await _session.signOut(_ctx);
+              }
+              setState(() {});
+            },
+            child: Text(session == null ? 'Sign in' : 'Sign out'),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Wrap(
-              spacing: 8,
-              children: <Widget>[
-                for (final tenant in <String>['shopper', 'admin'])
-                  ChoiceChip(
-                    label: Text(tenant == 'admin' ? 'Store Admin' : 'Shopper'),
-                    selected: _tenants.activeTenantId == tenant,
-                    onSelected: (_) {
-                      final result = _profiles.switchTo(tenant);
-                      final failure = result.errorOrNull;
-                      if (failure != null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(failure.message)),
-                        );
-                      }
-                      setState(() {});
-                    },
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Wrap(
+            spacing: 8,
+            children: <Widget>[
+              for (final tenant in <String>['shopper', 'admin'])
+                ChoiceChip(
+                  label: Text(tenant == 'admin' ? 'Store Admin' : 'Shopper'),
+                  selected: _tenants.activeTenantId == tenant,
+                  onSelected: (_) {
+                    final result = _profiles.switchTo(tenant, _ctx);
+                    final failure = result.errorOrNull;
+                    if (failure != null) {
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(failure.message)));
+                    }
+                    setState(() {});
+                  },
+                ),
+            ],
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.qr_code_scanner),
+          title: const Text('Scan barcode'),
+          subtitle: const Text('asks for the camera permission'),
+          trailing: IconButton(
+            icon: const Icon(Icons.camera_alt),
+            onPressed: () async {
+              final result = await _permissions.ensure('camera');
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    result.valueOrNull ?? result.errorOrNull!.message,
                   ),
-              ],
-            ),
+                ),
+              );
+            },
           ),
-          ListTile(
-            leading: const Icon(Icons.qr_code_scanner),
-            title: const Text('Scan barcode'),
-            subtitle: const Text('asks for the camera permission'),
-            trailing: IconButton(
-              icon: const Icon(Icons.camera_alt),
-              onPressed: () async {
-                final result = await _permissions.ensure('camera');
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      result.valueOrNull ?? result.errorOrNull!.message,
-                    ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.card_giftcard),
+          title: const Text('Gift card'),
+          subtitle: Text(
+            'Balance ${_monetization.balanceMinor(_ctx).valueOrNull ?? 0} minor units',
+          ),
+          trailing: FilledButton(
+            onPressed: () async {
+              final redeemed = await _monetization.redeemGiftCard(
+                MonetizationService.giftCardProductId,
+                context: _ctx,
+              );
+              if (!mounted) return;
+              final failure = redeemed.errorOrNull;
+              final credit = redeemed.valueOrNull;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    failure?.message ??
+                        'Credited ${credit!.creditedMinor}'
+                            '${credit.replayed ? ' (replay)' : ''}',
                   ),
-                );
-              },
-            ),
+                ),
+              );
+              setState(() {});
+            },
+            child: const Text('Buy \$25'),
           ),
-          ListTile(
-            leading: const Icon(Icons.card_giftcard),
-            title: const Text('Gift card'),
-            subtitle: Text('Balance ${_monetization.balanceMinor} minor units'),
-            trailing: FilledButton(
-              onPressed: () async {
-                final redeemed = await _monetization.redeemGiftCard(
-                  MonetizationService.giftCardProductId,
-                );
-                if (!mounted) return;
-                final failure = redeemed.errorOrNull;
-                final credit = redeemed.valueOrNull;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      failure?.message ??
-                          'Credited ${credit!.creditedMinor}'
-                              '${credit.replayed ? ' (replay)' : ''}',
-                    ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.workspace_premium),
+          title: const Text('Zuraffa Plus'),
+          subtitle: Text(_plusActive ? 'Active membership' : 'Not subscribed'),
+          trailing: FilledButton(
+            onPressed: _plusActive
+                ? null
+                : () async {
+                    await _monetization.subscribeZuraffaPlus(_ctx);
+                    await _refreshPlus();
+                  },
+            child: Text(_plusActive ? 'Member' : 'Subscribe'),
+          ),
+        ),
+        const Divider(),
+        Center(
+          child: DropdownButton<String>(
+            value: market?.countryCode ?? 'US',
+            onChanged: (country) {
+              final picked = FakeCatalog.marketContexts().firstWhere(
+                (candidate) => candidate.countryCode == country,
+              );
+              widget.onMarketChanged?.call(picked);
+            },
+            items: <DropdownMenuItem<String>>[
+              for (final candidate in FakeCatalog.marketContexts())
+                DropdownMenuItem<String>(
+                  value: candidate.countryCode,
+                  child: Text(
+                    '${candidate.currencyCode} · ${candidate.countryCode}'
+                    '${candidate.isRtl ? ' (RTL)' : ''}',
                   ),
-                );
-                setState(() {});
-              },
-              child: const Text('Buy \$25'),
-            ),
+                ),
+            ],
           ),
-          ListTile(
-            leading: const Icon(Icons.workspace_premium),
-            title: const Text('Zuraffa Plus'),
-            subtitle: Text(
-              _plusActive ? 'Active membership' : 'Not subscribed',
-            ),
-            trailing: FilledButton(
-              onPressed: _plusActive
-                  ? null
-                  : () async {
-                      await _monetization.subscribeZuraffaPlus();
-                      await _refreshPlus();
-                    },
-              child: Text(_plusActive ? 'Member' : 'Subscribe'),
-            ),
-          ),
-          const Divider(),
-          Center(
-            child: DropdownButton<String>(
-              value: market?.countryCode ?? 'US',
-              onChanged: (country) {
-                final picked = FakeCatalog.marketContexts().firstWhere(
-                  (candidate) => candidate.countryCode == country,
-                );
-                widget.onMarketChanged?.call(picked);
-              },
-              items: <DropdownMenuItem<String>>[
-                for (final candidate in FakeCatalog.marketContexts())
-                  DropdownMenuItem<String>(
-                    value: candidate.countryCode,
-                    child: Text(
-                      '${candidate.currencyCode} · ${candidate.countryCode}'
-                      '${candidate.isRtl ? ' (RTL)' : ''}',
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      );
-    }
-    return Center(child: Text('${_tabs[_index].label} tab'));
+        ),
+      ],
+    );
   }
 
   @override
@@ -883,7 +905,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       selectedIndex: _index,
       onDestinationSelected: (index) => setState(() {
         _index = index;
-        if (_index == 3) _snapshot = _dashboard.snapshot();
+        if (_index == 3) _snapshot = _dashboard.snapshot(_ctx).valueOrNull;
         _probe.attach(routeStack: _routes, tree: _tree, store: _store);
       }),
       destinations: <Widget>[

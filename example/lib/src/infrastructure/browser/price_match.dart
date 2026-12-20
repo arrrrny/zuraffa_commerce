@@ -7,10 +7,13 @@ final class PriceMatchService {
   final CommerceBrowserAgentPort agent;
 
   /// The competitor's price for [productUrl], or a typed failure.
+  ///
+  /// [context] is optional until this probe observes cancellation or
+  /// telemetry; a caller may still pass its context.
   Future<Result<ZfaMoney, AppFailure>> competitorPrice(
-    Uri productUrl, {
+    Uri productUrl, [
     ZfaContext? context,
-  }) async {
+  ]) async {
     final result = await agent.checkCompetitorPrice(productUrl);
     switch (result) {
       case Err(:final failure):

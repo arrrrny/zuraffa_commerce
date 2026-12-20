@@ -6,6 +6,7 @@ import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
 
 void main() {
+  final ctx = ZfaContext.root();
   StoreProduct product(String sku, String title) => StoreProduct.fromTrusted(
     sellerId: 'merchant-1',
     sku: sku,
@@ -22,7 +23,7 @@ void main() {
 
       final draft = await copywriter.draft(
         products: [product('s1', 'Trail Runner'), product('s2', 'City Walker')],
-        context: ZfaContext.root(),
+        context: ctx,
       );
 
       expect(draft.valueOrNull, contains('Trail Runner'));
@@ -33,14 +34,8 @@ void main() {
       final copywriter = CopywriterService();
       final products = [product('s1', 'Trail Runner')];
 
-      final first = await copywriter.draft(
-        products: products,
-        context: ZfaContext.root(),
-      );
-      final second = await copywriter.draft(
-        products: products,
-        context: ZfaContext.root(),
-      );
+      final first = await copywriter.draft(products: products, context: ctx);
+      final second = await copywriter.draft(products: products, context: ctx);
 
       expect(second.valueOrNull, first.valueOrNull);
     });
@@ -55,7 +50,7 @@ void main() {
 
       await copywriter.draft(
         products: [product('s1', 'Trail Runner')],
-        context: ZfaContext.root(),
+        context: ctx,
       );
 
       expect((await catalog.readAll()).valueOrNull, hasLength(1));

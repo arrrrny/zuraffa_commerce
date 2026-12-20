@@ -66,7 +66,7 @@ void main() {
       graphqlTransport: transport,
     );
     expect(await bundle.start(context), isA<Ok<void, AppFailure>>());
-    return ((bundle.modules.single as GraphqlModule).port, bundle);
+    return ((bundle.modules.whereType<GraphqlModule>().single).port, bundle);
   }
 
   test('two concurrent identical queries share one transport send', () async {

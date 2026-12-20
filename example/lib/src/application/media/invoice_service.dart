@@ -11,7 +11,7 @@ final class InvoiceService {
   Future<Result<List<int>, AppFailure>> invoiceFor(
     String orderId, {
     String tenantId = 'shopper',
-    ZfaContext? context,
+    required ZfaContext context,
   }) => bucket.download(
     MediaAsset.fromTrusted(
       bucket: 'invoices',

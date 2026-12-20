@@ -6,6 +6,7 @@ import 'package:zuraffa_commerce_example/src/application/identity/cart_merge_ser
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 
 void main() {
+  final ctx = ZfaContext.root();
   ZfaStore journalStore() =>
       ZfaStore(registry: ZfaTypeRegistry([CartMergeRecord.descriptor]));
 
@@ -37,7 +38,7 @@ void main() {
       guestLines: guest,
       customerLines: customer,
       variantExists: variantExists ?? (_) => true,
-      context: ZfaContext.root(),
+      context: ctx,
     );
     return result.valueOrNull!;
   }
@@ -141,10 +142,12 @@ void main() {
           events.add('merge:start');
           await gate.future;
           events.add('merge:end');
-        });
+          return const Ok<Object?, AppFailure>(null);
+        }, ctx);
         final adding = service.serialized(() async {
           events.add('add');
-        });
+          return const Ok<Object?, AppFailure>(null);
+        }, ctx);
         gate.complete();
         await Future.wait([merging, adding]);
 
@@ -180,7 +183,7 @@ void main() {
         guestLines: const [],
         customerLines: const [],
         variantExists: (_) => true,
-        context: ZfaContext.root(),
+        context: ctx,
       );
 
       expect(result.errorOrNull, isA<AppFailure>());
@@ -201,7 +204,7 @@ void main() {
         guestLines: [line('g', 'v1', 1)],
         customerLines: const [],
         variantExists: (_) => true,
-        context: ZfaContext.root(),
+        context: ctx,
       );
 
       expect(result.errorOrNull, isA<AppFailure>());
@@ -219,7 +222,7 @@ void main() {
                 guestLines: [line('g', 'v1', 1)],
                 customerLines: const [],
                 variantExists: (_) => true,
-                context: ZfaContext.root(),
+                context: ctx,
               )
               .then(
                 (result) => result.errorOrNull == null
@@ -248,7 +251,7 @@ void main() {
           guestLines: [line('g', 'v1', 1)],
           customerLines: const [],
           variantExists: (_) => throw StateError('catalog down'),
-          context: ZfaContext.root(),
+          context: ctx,
         ),
         throwsStateError,
       );

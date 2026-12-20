@@ -34,13 +34,17 @@ final class StudioService {
   int? _previewTotalMinor;
 
   /// The total the promo engine last computed for the preview, if any.
-  int? get lastPreviewTotalMinor => _previewTotalMinor;
+  ///
+  /// [context] is optional until this in-memory read observes cancellation or
+  /// telemetry; a caller may still pass its context.
+  Result<int?, AppFailure> lastPreviewTotalMinor([ZfaContext? context]) =>
+      Ok(_previewTotalMinor);
 
   /// Reads a persisted draft back.
   Future<Result<StudioDraft, AppFailure>> load(
-    String draftId, {
-    ZfaContext? context,
-  }) => tracedResult(telemetry, 'studio.load', () async {
+    String draftId,
+    ZfaContext context,
+  ) => tracedResult(telemetry, 'studio.load', () async {
     final store = drafts;
     if (store == null) {
       return Err(AppFailure.unexpected(message: 'no draft store wired'));
@@ -63,7 +67,7 @@ final class StudioService {
     required String draftId,
     required String documentJson,
     required String ruleSnippet,
-    ZfaContext? context,
+    required ZfaContext context,
   }) => tracedResult(telemetry, 'studio.edit', () async {
     final validated = await port.validate(documentJson);
     switch (validated) {
@@ -111,19 +115,24 @@ final class StudioService {
   ///
   /// A node's own scalar fields are compared (not its subtree), so editing a
   /// child implicates the child, never its ancestors.
-  List<String> diff(
+  ///
+  /// [context] is optional until this in-memory diff observes cancellation or
+  /// telemetry; a caller may still pass its context.
+  Result<List<String>, AppFailure> diff(
     String beforeJson,
-    String afterJson, {
+    String afterJson, [
     ZfaContext? context,
-  }) => tracedValue(telemetry, 'studio.diff', () {
-    final before = _ownFields(beforeJson);
-    final after = _ownFields(afterJson);
-    final changed = <String>{
-      for (final id in {...before.keys, ...after.keys})
-        if (before[id] != after[id]) id,
-    };
-    return changed.toList()..sort();
-  });
+  ]) => Ok(
+    tracedValue(telemetry, 'studio.diff', () {
+      final before = _ownFields(beforeJson);
+      final after = _ownFields(afterJson);
+      final changed = <String>{
+        for (final id in {...before.keys, ...after.keys})
+          if (before[id] != after[id]) id,
+      };
+      return changed.toList()..sort();
+    }),
+  );
 
   Map<String, String> _ownFields(String json) {
     final out = <String, String>{};

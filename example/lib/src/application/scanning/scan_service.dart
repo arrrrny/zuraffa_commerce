@@ -30,9 +30,9 @@ final class ScanService {
   Future<Result<({ScanResult scan, String? resolvedProductTitle}), AppFailure>>
   scan(
     String kind,
-    List<int> image, {
-    ZfaContext? context,
-  }) => tracedResult(telemetry, 'scan.scan', () async {
+    List<int> image,
+    ZfaContext context,
+  ) => tracedResult(telemetry, 'scan.scan', () async {
     final extracted = await engine.extractText(image);
     switch (extracted) {
       case Err(:final failure):

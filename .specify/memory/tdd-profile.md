@@ -11,7 +11,7 @@ stacks:
     suite: flutter test
     watch: null
     coverage: flutter test --coverage
-    mutation: null
+    mutation: 'dart run zuraffa_mutation_gate:zmutation_gate --auto-scope --auto-workspace --out .dart_tool/mutation'
     acceptance: flutter test --tags acceptance --run-skipped {file}
     property: null
     approval: null
@@ -27,9 +27,9 @@ suite_seconds: 66
 
 # TDD Stack Profile
 
-Detected stack: Flutter 3.50.1 / Dart 3.14 on macOS (x64), single package at the
-repository root. The `example/` Flutter app is a second stack; it does not exist
-yet and gets its own entry when it does (`/skill:speckit-tdd-setup refresh`).
+Detected stack: Flutter / Dart, single package at the
+repository root. The `example/` Flutter app is a second stack: run its
+suites from `example/` (`cd example && flutter test --concurrency=2 …`).
 
 ## Conventions to match
 
@@ -48,13 +48,15 @@ yet and gets its own entry when it does (`/skill:speckit-tdd-setup refresh`).
 - `flutter test {file} --plain-name "{name}"` reports `No tests match ...` and
   exits **0** when the name matches nothing. The loop must confirm the expected
   test id appears in the output; never treat exit 0 alone as green.
-- `flutter test --coverage` writes `coverage/lcov.info`. It is empty while
-  `lib/` has no source, so coverage is verified as a command but its numbers are
-  only meaningful once the umbrella sources exist.
-- Mutation testing is not yet runnable: `zuraffa_mutation_gate` is a dev
-  dependency, but there is no `lib/` source to scope it to. Recorded as `null`
-  until the first source file lands.
+- `flutter test --coverage` writes `coverage/lcov.info` for the root package;
+  the example app's coverage is collected from `example/`.
+- Mutation runs through `zuraffa_mutation_gate`: the profile command
+  auto-discovers the workspace scope (`--auto-scope --auto-workspace`), so it
+  is feature-agnostic. A feature that pins its own scope passes
+  `--config/--run specs/<feature>/mutation-scope.xml` on that run; never pin a
+  feature's scope in this repo-wide file.
 - No watch mode is available on this runner (`flutter test` has none).
-- The full suite is ~5 seconds, so a per-cycle full run is cheap.
-- CI config does not exist yet in this repository; the local `flutter test` is
-  the authoritative suite command until `.github/workflows/` lands.
+- `suite_seconds` is the last observed full-suite baseline; re-run
+  `/skill:speckit-tdd-setup refresh` to re-time it.
+- CI lives in `.github/workflows/` and is simulated locally with
+  `./scripts/local_ci.sh`; a per-slice `flutter test` stays the fast authority.

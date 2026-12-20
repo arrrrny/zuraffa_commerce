@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  mutation-scope.xml - the mutation evidence for spec 004 (ZC-004).
+
+  The exactly-once checkout WAL (A8): the journal's replay/commit paths are the
+  feature's highest-risk behavior and its mirror suite is fast. One file keeps
+  the sweep bounded; the cart-merge and dashboard files are left out because a
+  mutant that hangs their test costs the manifest timeout per run without
+  proving anything.
+-->
+<mutations version="1.2">
+  <files>
+    <file>example/lib/src/infrastructure/storage/checkout_journal.dart</file>
+  </files>
+  <commands>
+    <command group="test" expected-return="0" working-directory="example" timeout="45">flutter test --concurrency=2 test/infrastructure/storage/checkout_journal_test.dart</command>
+  </commands>
+</mutations>

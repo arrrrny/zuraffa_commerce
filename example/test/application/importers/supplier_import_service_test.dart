@@ -44,6 +44,7 @@ final class _RawTagConverter extends MarkdownConversionPort {
 }
 
 void main() {
+  final ctx = ZfaContext.root();
   const supplierHtml = '''
 <html><body>
 <script>alert("steal")</script>
@@ -61,6 +62,7 @@ void main() {
       final imported = await service.import(
         documentId: 'doc-1',
         html: supplierHtml,
+        context: ctx,
       );
 
       expect(imported.valueOrNull?.markdown, contains('Size'));
@@ -76,6 +78,7 @@ void main() {
       final imported = await service.import(
         documentId: 'doc-1',
         html: supplierHtml,
+        context: ctx,
       );
 
       expect(imported.valueOrNull?.markdown, isNot(contains('steal')));
@@ -88,7 +91,11 @@ void main() {
         pool: pool,
       );
 
-      await service.import(documentId: 'doc-1', html: supplierHtml);
+      await service.import(
+        documentId: 'doc-1',
+        html: supplierHtml,
+        context: ctx,
+      );
 
       expect(pool.runs, greaterThan(0));
     });
@@ -104,6 +111,7 @@ void main() {
       final imported = await service.import(
         documentId: 'doc-1',
         html: supplierHtml,
+        context: ctx,
       );
 
       expect(imported.errorOrNull, isA<AppFailure>());
@@ -117,7 +125,11 @@ void main() {
         telemetry: telemetry,
       );
 
-      await service.import(documentId: 'doc-1', html: supplierHtml);
+      await service.import(
+        documentId: 'doc-1',
+        html: supplierHtml,
+        context: ctx,
+      );
 
       final span = telemetry.spans.single;
       expect(span.name, 'ffi.supplier_import');
@@ -135,7 +147,11 @@ void main() {
         telemetry: telemetry,
       );
 
-      await service.import(documentId: 'doc-2', html: supplierHtml);
+      await service.import(
+        documentId: 'doc-2',
+        html: supplierHtml,
+        context: ctx,
+      );
 
       expect(telemetry.spans.single.status, 'error');
     });
@@ -149,6 +165,7 @@ void main() {
       final imported = await service.import(
         documentId: 'doc-4',
         html: supplierHtml,
+        context: ctx,
       );
 
       expect(imported.errorOrNull, isA<AppFailure>());
@@ -163,6 +180,7 @@ void main() {
       final imported = await service.import(
         documentId: 'doc-3',
         html: '<b>bold</b>',
+        context: ctx,
       );
 
       expect(imported.valueOrNull?.markdown, contains('&lt;b&gt;'));

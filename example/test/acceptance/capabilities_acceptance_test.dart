@@ -58,6 +58,7 @@ final class _StudioPort implements StudioPort {
 }
 
 void main() {
+  final ctx = ZfaContext.root();
   const treeA = '{"id":"root","children":[{"id":"node-1","text":"A"}]}';
   const treeB = '{"id":"root","children":[{"id":"node-1","text":"A!"}]}';
 
@@ -67,15 +68,15 @@ void main() {
       final receipt = await ScanService(
         engine: _TextOcr('TOTAL 129.99'),
         catalogBySku: (_) => null,
-      ).scan('receipt', <int>[1]);
+      ).scan('receipt', <int>[1], ctx);
       final barcode = await ScanService(
         engine: _TextOcr('SKU-1'),
         catalogBySku: (sku) => sku == 'SKU-1' ? 'Trail Runner' : null,
-      ).scan('barcode', <int>[1]);
+      ).scan('barcode', <int>[1], ctx);
       final unreadable = await ScanService(
         engine: _BrokenOcr(),
         catalogBySku: (_) => null,
-      ).scan('receipt', <int>[1]);
+      ).scan('receipt', <int>[1], ctx);
 
       expect(receipt.valueOrNull?.scan.parsedTotalMinor, 12999);
       expect(barcode.valueOrNull?.resolvedProductTitle, 'Trail Runner');
@@ -93,13 +94,17 @@ void main() {
       const html =
           '<script>alert("x")</script><table><tr><td>Size 42</td></tr></table>';
 
-      final imported = await service.import(documentId: 'd1', html: html);
+      final imported = await service.import(
+        documentId: 'd1',
+        html: html,
+        context: ctx,
+      );
       final malformed = await SupplierImportService(
         converter: MockMarkdownConversionPort(
           scenario: MockMarkdownScenario.corruptBoundary,
         ),
         pool: const InlineComputePool(),
-      ).import(documentId: 'd1', html: html);
+      ).import(documentId: 'd1', html: html, context: ctx);
 
       expect(imported.valueOrNull?.markdown, contains('Size 42'));
       expect(imported.valueOrNull?.markdown, isNot(contains('alert')));
@@ -145,17 +150,19 @@ void main() {
       draftId: 'd1',
       documentJson: treeA,
       ruleSnippet: 'tier:10',
+      context: ctx,
     );
-    final firstTotal = service.lastPreviewTotalMinor;
+    final firstTotal = service.lastPreviewTotalMinor(ctx).valueOrNull;
     await service.edit(
       draftId: 'd1',
       documentJson: treeB,
       ruleSnippet: 'tier:20',
+      context: ctx,
     );
 
-    expect(service.diff(treeA, treeB), ['node-1']);
+    expect(service.diff(treeA, treeB, ctx).valueOrNull, ['node-1']);
     expect(firstTotal, 9000);
-    expect(service.lastPreviewTotalMinor, 8000);
+    expect(service.lastPreviewTotalMinor(ctx).valueOrNull, 8000);
   });
 
   test(
@@ -169,14 +176,14 @@ void main() {
           now: () => at,
         ),
       );
-      final first = await deterministic.competitorPrice(url);
-      final second = await deterministic.competitorPrice(url);
+      final first = await deterministic.competitorPrice(url, ctx);
+      final second = await deterministic.competitorPrice(url, ctx);
       final failing = await PriceMatchService(
         agent: MockCommerceBrowserAgentPort(
           state: CommerceScenarioState.failure,
           now: () => at,
         ),
-      ).competitorPrice(url);
+      ).competitorPrice(url, ctx);
 
       expect(second.valueOrNull, first.valueOrNull);
       expect(failing.errorOrNull, isA<AppFailure>());

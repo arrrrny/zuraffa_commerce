@@ -5,6 +5,7 @@ import 'package:zuraffa_commerce_example/src/application/agent/concierge_service
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 
 void main() {
+  final ctx = ZfaContext.root();
   late List<String> cart;
   late List<String> transcript;
   late InMemoryZfaStore<ToolCall> calls;
@@ -45,7 +46,6 @@ void main() {
   group('concierge acceptance', () {
     test('A1 the concierge proposes only in-stock matches under the limit', () {
       final matches = concierge().search(
-        context: ZfaContext.root(),
         catalog: [
           product('s1', 'Trail Shoe'),
           product('s2', 'Trail Boot'),
@@ -54,6 +54,7 @@ void main() {
         ],
         query: 'trail',
         maxPriceMinor: 14000,
+        context: ctx,
       );
 
       expect(matches.valueOrNull?.map((p) => p.sku), ['s1', 's2']);
@@ -70,6 +71,7 @@ void main() {
         ],
         query: 'trail',
         maxPriceMinor: 25000,
+        context: ctx,
       );
 
       expect(affordable.valueOrNull?.map((p) => p.sku), ['s1', 's2']);
@@ -79,12 +81,12 @@ void main() {
       final service = concierge();
       final proposed = await service.proposeAdd(
         product('s1', 'Trail Shoe'),
-        context: ZfaContext.root(),
+        ZfaContext.root(),
       );
 
       await service.approvals.approve(
         proposed.valueOrNull!.toolCallId,
-        context: ZfaContext.root(),
+        ZfaContext.root(),
       );
 
       expect(cart, ['s1']);
@@ -96,12 +98,12 @@ void main() {
         final service = concierge();
         final proposed = await service.proposeAdd(
           product('s1', 'Trail Shoe'),
-          context: ZfaContext.root(),
+          ZfaContext.root(),
         );
 
         await service.approvals.reject(
           proposed.valueOrNull!.toolCallId,
-          context: ZfaContext.root(),
+          ZfaContext.root(),
         );
 
         expect(cart, isEmpty);

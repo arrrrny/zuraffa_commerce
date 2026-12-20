@@ -18,14 +18,15 @@ final class ShopperSessionService {
   CustomerSession? _current;
 
   /// The session signed in during this process, if any.
-  CustomerSession? get current => _current;
+  Result<CustomerSession?, AppFailure> current(ZfaContext context) =>
+      Ok(_current);
 
   /// Reads the stored session and makes it current.
   ///
   /// An absent session is `Ok(null)`; a store failure is returned typed.
-  Future<Result<CustomerSession?, AppFailure>> restore({
-    ZfaContext? context,
-  }) async {
+  Future<Result<CustomerSession?, AppFailure>> restore(
+    ZfaContext context,
+  ) async {
     final Result<CustomerSession?, AppFailure> read;
     try {
       read = await sessions.read(sessionKey);
@@ -51,7 +52,7 @@ final class ShopperSessionService {
     required String restoreToken,
     String tenantId = 'shopper',
     DateTime? at,
-    ZfaContext? context,
+    required ZfaContext context,
   }) async {
     final session = CustomerSession.fromTrusted(
       customerSessionId: sessionKey,
@@ -76,7 +77,7 @@ final class ShopperSessionService {
   /// The persisted session (including its restore token) is deleted first, so
   /// a later [restore] cannot sign the customer back in. A store failure is
   /// returned typed and leaves the session in place.
-  Future<Result<void, AppFailure>> signOut({ZfaContext? context}) async {
+  Future<Result<void, AppFailure>> signOut(ZfaContext context) async {
     final removed = await sessions.delete(sessionKey);
     switch (removed) {
       case Err(:final failure):

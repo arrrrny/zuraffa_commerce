@@ -1,8 +1,40 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce/plugins.dart';
+import 'package:zuraffa_webview/src/domain/ports/profile_store_key_resolver.dart';
 import 'package:zuraffa_commerce_example/src/application/checkout/three_ds.dart';
 import 'package:zuraffa_commerce_example/src/presentation/checkout/three_ds_dialog.dart';
+
+final class _Resolver implements ProfileStoreKeyResolver {
+  @override
+  String storeKey(String profileId, {bool incognito = false}) => profileId;
+}
+
+final class _StubWebViewPort implements WebViewPlatformPort {
+  @override
+  ProfileStoreKeyResolver get profileStoreKeys => _Resolver();
+
+  @override
+  Stream<Never> eventsOf(String webViewId) => const Stream<Never>.empty();
+
+  @override
+  Future<Result<WebViewHandle, AppFailure>> createView(
+    CreateWebViewIntent intent, {
+    required String requestId,
+    required ZfaContext context,
+  }) async => Ok(WebViewHandle.fromTrusted(id: 'w1'));
+
+  @override
+  Future<Result<WebViewHandle, AppFailure>> disposeView(
+    DisposeWebViewIntent intent, {
+    required String requestId,
+    required ZfaContext context,
+  }) async => Ok(WebViewHandle.fromTrusted(id: 'w1'));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   final challenge = ThreeDsChallenge(
@@ -70,4 +102,22 @@ void main() {
     expect(find.text('3-D Secure'), findsNothing);
     expect(await verdict, ThreeDsVerdict.declined);
   });
+
+  testWidgets(
+    'the issuer page renders through the WebView when a port is given',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ThreeDsChallengeDialog(
+            challenge: challenge,
+            webViewPort: _StubWebViewPort(),
+            surfaceBuilder: (context, handle) => const Text('issuer surface'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('issuer surface'), findsOneWidget);
+    },
+  );
 }

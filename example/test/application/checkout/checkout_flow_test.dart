@@ -102,6 +102,9 @@ final class _Harness {
 
   final ScriptedPurchasePort purchasePort;
 
+  /// The caller context every run is threaded with.
+  final ZfaContext context = ZfaContext.root();
+
   /// Whether placing the order throws a typed [AppFailure].
   final bool failPlaceOrder;
   final InMemorySubscriptionStore subscriptionStore = InMemorySubscriptionStore(
@@ -181,6 +184,7 @@ void main() {
           request(),
           threeDs: threeDs,
           monetization: harness.monetization,
+          context: harness.context,
         )).valueOrNull!;
 
         final records = await harness.journal.records();
@@ -209,6 +213,7 @@ void main() {
           request(),
           threeDs: ScriptedThreeDsChallenge(),
           monetization: harness.monetization,
+          context: harness.context,
         );
 
         final threeDs = ScriptedThreeDsChallenge(
@@ -218,6 +223,7 @@ void main() {
           request(),
           threeDs: threeDs,
           monetization: harness.monetization,
+          context: harness.context,
         )).valueOrNull!;
 
         expect(receipt.resumedSteps, 0);
@@ -232,6 +238,7 @@ void main() {
         request(),
         threeDs: ScriptedThreeDsChallenge(),
         monetization: harness.monetization,
+        context: harness.context,
       );
       expect(first.isErr, isTrue);
       expect(harness.orders, isEmpty);
@@ -241,6 +248,7 @@ void main() {
         request(),
         threeDs: threeDs,
         monetization: harness.monetization,
+        context: harness.context,
       )).valueOrNull!;
 
       expect(second.resumedSteps, 1);
@@ -254,6 +262,7 @@ void main() {
         request(giftCard: 'giftcard.25.usd'),
         threeDs: ScriptedThreeDsChallenge(),
         monetization: harness.monetization,
+        context: harness.context,
       );
       expect(first.isErr, isTrue);
       expect(harness.orders, hasLength(1));
@@ -262,35 +271,47 @@ void main() {
         request(giftCard: 'giftcard.25.usd'),
         threeDs: ScriptedThreeDsChallenge(),
         monetization: harness.monetization,
+        context: harness.context,
       )).valueOrNull!;
 
       expect(second.order.orderId, 'order-co-1');
       expect(harness.orders, hasLength(1));
       expect(harness.purchasePort.purchaseIntents, hasLength(1));
-      expect(harness.monetization.balanceMinor, 2500);
+      expect(
+        harness.monetization.balanceMinor(ZfaContext.root()).valueOrNull,
+        2500,
+      );
     });
 
     test('A14f a resumed grant keeps the receipt fields', () async {
       final harness = _Harness(failOnCommit: 3);
-      await harness.monetization.subscribeZuraffaPlus();
+      await harness.monetization.subscribeZuraffaPlus(ZfaContext.root());
       final first = await harness.flow.run(
         request(giftCard: 'giftcard.25.usd', vip: true),
         threeDs: ScriptedThreeDsChallenge(),
         monetization: harness.monetization,
+        context: harness.context,
       );
       expect(first.isErr, isTrue);
-      expect(harness.monetization.balanceMinor, 2500);
+      expect(
+        harness.monetization.balanceMinor(ZfaContext.root()).valueOrNull,
+        2500,
+      );
 
       final second = (await harness.flow.run(
         request(giftCard: 'giftcard.25.usd', vip: true),
         threeDs: ScriptedThreeDsChallenge(),
         monetization: harness.monetization,
+        context: harness.context,
       )).valueOrNull!;
 
       expect(second.giftCard?.creditedMinor, 2500);
       expect(second.giftCard?.replayed, isFalse);
       expect(second.vipUnlocked, isTrue);
-      expect(harness.monetization.balanceMinor, 2500);
+      expect(
+        harness.monetization.balanceMinor(ZfaContext.root()).valueOrNull,
+        2500,
+      );
     });
 
     test('A14c a declined 3DS restores the cart and stays resumable', () async {
@@ -301,6 +322,7 @@ void main() {
           verdicts: const <ThreeDsVerdict>[ThreeDsVerdict.declined],
         ),
         monetization: harness.monetization,
+        context: harness.context,
       );
 
       expect(declined.errorOrNull?.code, 'three_ds_declined');
@@ -316,6 +338,7 @@ void main() {
         request(),
         threeDs: threeDs,
         monetization: harness.monetization,
+        context: harness.context,
       )).valueOrNull!;
 
       expect(resumed.order.orderId, 'order-co-1');
@@ -328,16 +351,21 @@ void main() {
         request(giftCard: 'giftcard.25.usd'),
         threeDs: ScriptedThreeDsChallenge(),
         monetization: harness.monetization,
+        context: harness.context,
       );
 
       await harness.flow.run(
         request(giftCard: 'giftcard.25.usd'),
         threeDs: ScriptedThreeDsChallenge(),
         monetization: harness.monetization,
+        context: harness.context,
       );
 
       expect(harness.purchasePort.purchaseIntents, hasLength(1));
-      expect(harness.monetization.balanceMinor, 2500);
+      expect(
+        harness.monetization.balanceMinor(ZfaContext.root()).valueOrNull,
+        2500,
+      );
     });
 
     test('A14d a 3DS failure is answered typed', () async {
@@ -348,6 +376,7 @@ void main() {
           failure: AppFailure.network(message: 'bank down'),
         ),
         monetization: harness.monetization,
+        context: harness.context,
       );
 
       expect(result.errorOrNull?.message, 'bank down');
@@ -362,6 +391,7 @@ void main() {
           verdicts: const <ThreeDsVerdict>[ThreeDsVerdict.declined],
         ),
         monetization: harness.monetization,
+        context: harness.context,
       );
 
       final resumed = await harness.flow.run(
@@ -370,6 +400,7 @@ void main() {
           failure: AppFailure.network(message: 'bank down'),
         ),
         monetization: harness.monetization,
+        context: harness.context,
       );
 
       expect(resumed.errorOrNull?.message, 'bank down');
@@ -386,6 +417,7 @@ void main() {
         request(giftCard: 'giftcard.25.usd'),
         threeDs: ScriptedThreeDsChallenge(),
         monetization: harness.monetization,
+        context: harness.context,
       );
 
       expect(result.isErr, isTrue);
@@ -398,6 +430,7 @@ void main() {
         request(),
         threeDs: ScriptedThreeDsChallenge(),
         monetization: harness.monetization,
+        context: harness.context,
       );
 
       expect(result.errorOrNull?.code, 'order_store_down');
@@ -409,20 +442,28 @@ void main() {
         request(giftCard: 'giftcard.25.usd', vip: true),
         threeDs: ScriptedThreeDsChallenge(),
         monetization: harness.monetization,
+        context: harness.context,
       );
       expect(first.errorOrNull?.code, 'vip_required');
-      expect(harness.monetization.balanceMinor, 2500);
+      expect(
+        harness.monetization.balanceMinor(ZfaContext.root()).valueOrNull,
+        2500,
+      );
 
-      await harness.monetization.subscribeZuraffaPlus();
+      await harness.monetization.subscribeZuraffaPlus(ZfaContext.root());
       final second = (await harness.flow.run(
         request(giftCard: 'giftcard.25.usd', vip: true),
         threeDs: ScriptedThreeDsChallenge(),
         monetization: harness.monetization,
+        context: harness.context,
       )).valueOrNull!;
 
       expect(second.vipUnlocked, isTrue);
       expect(harness.purchasePort.purchaseIntents, hasLength(1));
-      expect(harness.monetization.balanceMinor, 2500);
+      expect(
+        harness.monetization.balanceMinor(ZfaContext.root()).valueOrNull,
+        2500,
+      );
     });
 
     test('A16 a VIP promo needs the membership to unlock', () async {
@@ -431,16 +472,18 @@ void main() {
         request(vip: true),
         threeDs: ScriptedThreeDsChallenge(),
         monetization: harness.monetization,
+        context: harness.context,
       );
 
       expect(locked.errorOrNull?.code, 'vip_required');
       expect(harness.orders, isEmpty);
 
-      await harness.monetization.subscribeZuraffaPlus();
+      await harness.monetization.subscribeZuraffaPlus(ZfaContext.root());
       final unlocked = (await harness.flow.run(
         request(vip: true),
         threeDs: ScriptedThreeDsChallenge(),
         monetization: harness.monetization,
+        context: harness.context,
       )).valueOrNull!;
 
       expect(unlocked.vipUnlocked, isTrue);
@@ -457,6 +500,7 @@ void main() {
             verdicts: const <ThreeDsVerdict>[ThreeDsVerdict.declined],
           ),
           monetization: harness.monetization,
+          context: harness.context,
         );
 
         await harness.flow.cancel('co-1');
@@ -466,6 +510,7 @@ void main() {
           request(),
           threeDs: ScriptedThreeDsChallenge(),
           monetization: harness.monetization,
+          context: harness.context,
         );
 
         expect(again.errorOrNull?.code, 'checkout_cancelled');

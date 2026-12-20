@@ -12,7 +12,7 @@ final class CopywriterService {
   /// The draft for [products]; identical input yields identical output.
   Future<Result<String, AppFailure>> draft({
     required List<StoreProduct> products,
-    ZfaContext? context,
+    required ZfaContext context,
   }) => tracedResult(telemetry, 'agent.copywriter.draft', () async {
     if (products.isEmpty) {
       return Err(
