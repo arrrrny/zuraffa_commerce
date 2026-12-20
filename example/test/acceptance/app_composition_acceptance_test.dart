@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/app/zuraffa_commerce_example_bootstrap.dart';
+import 'package:zuraffa_core/testing.dart';
 
 void main() {
   test('the generated AppComposition boots the commerce bundle', () async {
