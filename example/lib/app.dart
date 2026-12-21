@@ -81,6 +81,7 @@ class CommerceTabShell extends StatefulWidget {
     this.permissionDialogs = const _AlwaysGrantedDialogs(),
     this.session,
     this.profiles,
+    this.notificationInbox,
   });
 
   /// Called from the Account tab when the shopper picks another market.
@@ -95,6 +96,9 @@ class CommerceTabShell extends StatefulWidget {
 
   /// The profile switcher seam; the shell builds the app's when null.
   final ProfileSwitchService? profiles;
+
+  /// The notification inbox seam; the shell builds the app's when null.
+  final ZfaStoreAdapter<NotificationItem>? notificationInbox;
 
   @override
   State<CommerceTabShell> createState() => _CommerceTabShellState();
@@ -214,7 +218,8 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     descriptor: ToolCall.descriptor,
   );
   late final AgentInspector _inspector = AgentInspector(toolCalls: _toolCalls);
-  late final InMemoryZfaStore<NotificationItem> _notificationInbox =
+  late final ZfaStoreAdapter<NotificationItem> _notificationInbox =
+      widget.notificationInbox ??
       InMemoryZfaStore<NotificationItem>(
         store: _tenantRoot,
         descriptor: NotificationItem.descriptor,
