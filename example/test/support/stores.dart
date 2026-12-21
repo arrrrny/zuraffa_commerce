@@ -11,7 +11,9 @@ InMemoryZfaStore<T> adapterOn<T extends ZorphyEntityBase<Object?>>(
 ) => InMemoryZfaStore<T>(store: store, descriptor: descriptor);
 
 /// Delegates to [inner] except for the operations named by the `fail*` flags,
-/// which answer [failure]. Drives the views' typed-failure branches.
+/// which answer [failure]. Drives the views' typed-failure branches. A [gate]
+/// holds `upsert` open until it completes, so a test can land a second call
+/// while the first is still in flight.
 final class FailingStore<T extends ZorphyEntityBase<Object?>>
     implements ZfaStoreAdapter<T> {
   FailingStore(
@@ -19,6 +21,7 @@ final class FailingStore<T extends ZorphyEntityBase<Object?>>
     this.failUpsert = false,
     this.failReadAll = false,
     this.failDelete = false,
+    this.gate,
     AppFailure? failure,
   }) : failure =
            failure ??
@@ -28,6 +31,7 @@ final class FailingStore<T extends ZorphyEntityBase<Object?>>
   final bool failUpsert;
   final bool failReadAll;
   final bool failDelete;
+  final Future<void>? gate;
   final AppFailure failure;
 
   @override
@@ -47,8 +51,10 @@ final class FailingStore<T extends ZorphyEntityBase<Object?>>
   }) => inner.decode(raw, computePool: computePool);
 
   @override
-  Future<Result<T, AppFailure>> upsert(T entity) async =>
-      failUpsert ? Err(failure) : inner.upsert(entity);
+  Future<Result<T, AppFailure>> upsert(T entity) async {
+    if (gate != null) await gate;
+    return failUpsert ? Err(failure) : inner.upsert(entity);
+  }
 
   @override
   Future<Result<T, AppFailure>> patch(Object key, ZorphyPatch<T> patch) =>

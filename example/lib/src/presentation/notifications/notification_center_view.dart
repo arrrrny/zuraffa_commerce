@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_commerce/commerce.dart';
 
 import '../../domain/domain.dart';
 import '../../infrastructure/notifications/notification_center.dart';
@@ -71,6 +72,8 @@ class NotificationCenterScreen extends StatefulWidget {
 
 class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
   List<NotificationItem> _items = const <NotificationItem>[];
+  String? _error;
+  final Set<String> _opening = <String>{};
 
   @override
   void initState() {
@@ -81,20 +84,41 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
   Future<void> _reload() async {
     final read = await widget.center.inbox.readAll();
     if (!mounted) return;
-    setState(() => _items = read.valueOrNull ?? const <NotificationItem>[]);
+    switch (read) {
+      case Ok(:final value):
+        setState(() {
+          _items = value;
+          _error = null;
+        });
+      case Err(:final failure):
+        setState(() => _error = failure.message);
+    }
   }
 
   Future<void> _tap(NotificationItem item) async {
-    // An already-consumed item answers Ok without navigating; only a fresh
-    // tap may open a route.
-    final fresh = item.consumedAt == null;
-    final result = await widget.center.tap(item.notificationId);
-    await _reload();
-    final consumed = result.valueOrNull;
-    if (!fresh || consumed == null) return;
-    widget.onOpen(
-      NotificationCenter.locationFor(consumed.kind, consumed.targetRef),
-    );
+    // Single-flight per notification: a rapid double tap must not run two
+    // taps against the same stale item.
+    if (!_opening.add(item.notificationId)) return;
+    try {
+      // An already-consumed item answers Ok without navigating; only a fresh
+      // tap may open a route.
+      final fresh = item.consumedAt == null;
+      final result = await widget.center.tap(item.notificationId);
+      await _reload();
+      if (!mounted) return;
+      switch (result) {
+        case Err(:final failure):
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(failure.message)));
+        case Ok(:final value):
+          if (!fresh) return;
+          widget.onOpen(
+            NotificationCenter.locationFor(value.kind, value.targetRef),
+          );
+      }
+    } finally {
+      _opening.remove(item.notificationId);
+    }
   }
 
   Future<void> _dismiss(NotificationItem item) async {
@@ -105,11 +129,13 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Notifications')),
-    body: NotificationCenterView(
-      items: _items,
-      onTap: _tap,
-      onDismiss: _dismiss,
-    ),
+    body: _error != null
+        ? Center(child: Text(_error!))
+        : NotificationCenterView(
+            items: _items,
+            onTap: _tap,
+            onDismiss: _dismiss,
+          ),
   );
 }
 

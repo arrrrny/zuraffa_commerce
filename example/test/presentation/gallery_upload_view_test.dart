@@ -28,7 +28,6 @@ void main() {
           picker: picker,
           tenantId: 'admin',
         ),
-        context: ZfaContext.root(),
       ),
     ),
   );

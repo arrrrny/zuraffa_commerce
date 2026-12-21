@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/commerce.dart';
@@ -30,9 +32,7 @@ void main() {
       GalleryService(bucket: bucket, picker: picker, tenantId: 'merchant-1');
 
   Widget host(GalleryService service) => MaterialApp(
-    home: Scaffold(
-      body: GalleryUploadView(service: service, context: ZfaContext.root()),
-    ),
+    home: Scaffold(body: GalleryUploadView(service: service)),
   );
 
   testWidgets('S5 an uploaded gallery image is listed from the bucket', (
@@ -119,18 +119,21 @@ void main() {
     expect(find.text('hero.png'), findsNothing);
   });
 
-  test('S7b a failed listing surfaces its typed message from the service', () async {
-    final service = serviceOn(
-      _FailingBucket(),
-      _Picker(
-        const Ok<({PickedFile file, List<int> bytes})?, AppFailure>(null),
-      ),
-    );
+  test(
+    'S7b a failed listing surfaces its typed message from the service',
+    () async {
+      final service = serviceOn(
+        _FailingBucket(),
+        _Picker(
+          const Ok<({PickedFile file, List<int> bytes})?, AppFailure>(null),
+        ),
+      );
 
-    final listed = await service.list(ZfaContext.root());
+      final listed = await service.list();
 
-    expect(listed.errorOrNull?.message, 'bucket offline');
-  });
+      expect(listed.errorOrNull?.message, 'bucket offline');
+    },
+  );
 
   testWidgets('S7c a failed pick renders its typed message', (tester) async {
     await tester.pumpWidget(
@@ -152,6 +155,64 @@ void main() {
 
     expect(find.text('no picker'), findsOneWidget);
   });
+
+  testWidgets('S7d a failed listing renders its typed message', (tester) async {
+    await tester.pumpWidget(
+      host(
+        serviceOn(
+          _FailingBucket(),
+          _Picker(
+            const Ok<({PickedFile file, List<int> bytes})?, AppFailure>(null),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('bucket offline'), findsOneWidget);
+    expect(find.text('Nothing uploaded yet'), findsNothing);
+  });
+
+  testWidgets('S7e a double tap starts a single upload', (tester) async {
+    final picker = _GatedPicker(
+      Ok<({PickedFile file, List<int> bytes})?, AppFailure>((
+        file: _hero,
+        bytes: <int>[1, 2, 3],
+      )),
+    );
+    await tester.pumpWidget(host(serviceOn(InMemoryMediaBucket(), picker)));
+    await tester.pumpAndSettle();
+
+    // Both taps land while the first pick is still held open.
+    await tester.tap(find.byIcon(Icons.upload));
+    await tester.tap(find.byIcon(Icons.upload));
+    expect(picker.calls, 1);
+
+    picker.release();
+    await tester.pumpAndSettle();
+
+    expect(picker.calls, 1);
+    expect(find.text('Uploaded hero.png'), findsOneWidget);
+  });
+}
+
+/// Holds the pick open until the test releases it.
+final class _GatedPicker implements FilePickPort {
+  _GatedPicker(this.picked);
+
+  final Result<({PickedFile file, List<int> bytes})?, AppFailure> picked;
+  final Completer<void> _gate = Completer<void>();
+  int calls = 0;
+
+  void release() => _gate.complete();
+
+  @override
+  Future<Result<({PickedFile file, List<int> bytes})?, AppFailure>>
+  pick() async {
+    calls++;
+    await _gate.future;
+    return picked;
+  }
 }
 
 /// Answers every bucket call with the same typed failure.

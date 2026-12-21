@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/ai.dart';
@@ -232,21 +234,38 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     _probe = ZfaXray()..attach(routeStack: _routes, tree: _tree, store: _store);
     _snapshot = _dashboard.snapshot(_ctx).valueOrNull;
     _seedInspector();
-    _seedNotifications();
+    unawaited(_seedNotifications());
     _refreshPlus();
   }
 
-  void _seedNotifications() {
-    _notificationCenter.queue(
+  Future<void> _seedNotifications() async {
+    await _queueNotification(
       kind: 'shipment',
       targetRef: 'o-1',
       title: 'Order o-1 shipped',
     );
-    _notificationCenter.queue(
+    await _queueNotification(
       kind: 'backInStock',
       targetRef: FakeCatalog.products().first.sku,
       title: 'Back in stock',
     );
+  }
+
+  Future<void> _queueNotification({
+    required String kind,
+    required String targetRef,
+    required String title,
+  }) async {
+    final queued = await _notificationCenter.queue(
+      kind: kind,
+      targetRef: targetRef,
+      title: title,
+    );
+    if (queued case Err(:final failure)) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(failure.message)));
+    }
   }
 
   void _seedInspector() {
@@ -644,7 +663,6 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
               picker: _galleryPicker,
               tenantId: _tenants.activeTenantId,
             ),
-            context: _ctx,
           ),
           Expanded(
             child: ListView(

@@ -34,7 +34,7 @@ void main() {
         tenantId: 'admin',
       );
 
-      final uploaded = await service.upload(ZfaContext.root());
+      final uploaded = await service.upload();
 
       expect(uploaded.valueOrNull?.contentType, 'application/octet-stream');
     },

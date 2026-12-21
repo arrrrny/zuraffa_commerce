@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/commerce.dart';
@@ -8,10 +10,7 @@ import 'package:zuraffa_commerce_example/src/presentation/notifications/notifica
 import '../../support/stores.dart';
 
 void main() {
-  ({
-    NotificationCenter center,
-    ZfaStoreAdapter<NotificationItem> inbox,
-  })
+  ({NotificationCenter center, ZfaStoreAdapter<NotificationItem> inbox})
   boot() {
     final root = registryStore(<ZorphyEntityDescriptor>[
       NotificationItem.descriptor,
@@ -44,10 +43,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: NotificationCenterScreen(
-          center: app.center,
-          onOpen: routes.add,
-        ),
+        home: NotificationCenterScreen(center: app.center, onOpen: routes.add),
       ),
     );
     await tester.pumpAndSettle();
@@ -84,28 +80,105 @@ void main() {
     expect(read.errorOrNull?.message, 'disk full');
   });
 
-  test('S8c a tap whose write fails is a typed error and does not navigate',
-      () async {
-    final root = registryStore(<ZorphyEntityDescriptor>[
-      NotificationItem.descriptor,
-    ]);
-    final inbox = adapterOn<NotificationItem>(
-      root,
-      NotificationItem.descriptor,
+  test(
+    'S8c a tap whose write fails is a typed error and does not navigate',
+    () async {
+      final root = registryStore(<ZorphyEntityDescriptor>[
+        NotificationItem.descriptor,
+      ]);
+      final inbox = adapterOn<NotificationItem>(
+        root,
+        NotificationItem.descriptor,
+      );
+      await NotificationCenter(
+        inbox: inbox,
+        onNavigate: (_) {},
+      ).queue(kind: 'shipment', targetRef: 'o-1', title: 'Shipped');
+      final routes = <String>[];
+      final center = NotificationCenter(
+        inbox: FailingStore<NotificationItem>(inbox, failUpsert: true),
+        onNavigate: routes.add,
+      );
+
+      final tapped = await center.tap('n-0');
+
+      expect(tapped.errorOrNull?.message, 'disk full');
+      expect(routes, isEmpty);
+    },
+  );
+
+  testWidgets('S8d a rapid double tap opens the target once', (tester) async {
+    final app = boot();
+    await app.center.queue(
+      kind: 'shipment',
+      targetRef: 'o-1',
+      title: 'Shipped',
     );
-    await NotificationCenter(
-      inbox: inbox,
-      onNavigate: (_) {},
-    ).queue(kind: 'shipment', targetRef: 'o-1', title: 'Shipped');
-    final routes = <String>[];
+    final gate = Completer<void>();
     final center = NotificationCenter(
-      inbox: FailingStore<NotificationItem>(inbox, failUpsert: true),
-      onNavigate: routes.add,
+      inbox: FailingStore<NotificationItem>(app.inbox, gate: gate.future),
+      onNavigate: (_) {},
+    );
+    final routes = <String>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NotificationCenterScreen(center: center, onOpen: routes.add),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Both taps land while the first tap's write is still held open.
+    await tester.tap(find.text('Shipped'));
+    await tester.tap(find.text('Shipped'));
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(routes, <String>['/orders/o-1']);
+  });
+
+  testWidgets('S8e a failed inbox read renders its typed message', (
+    tester,
+  ) async {
+    final app = boot();
+    final center = NotificationCenter(
+      inbox: FailingStore<NotificationItem>(app.inbox, failReadAll: true),
+      onNavigate: (_) {},
     );
 
-    final tapped = await center.tap('n-0');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NotificationCenterScreen(center: center, onOpen: (_) {}),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-    expect(tapped.errorOrNull?.message, 'disk full');
-    expect(routes, isEmpty);
+    expect(find.text('disk full'), findsOneWidget);
+    expect(find.text('No notifications'), findsNothing);
+  });
+
+  testWidgets('S8f a failed tap shows its typed message', (tester) async {
+    final app = boot();
+    await app.center.queue(
+      kind: 'shipment',
+      targetRef: 'o-1',
+      title: 'Shipped',
+    );
+    final center = NotificationCenter(
+      inbox: FailingStore<NotificationItem>(app.inbox, failUpsert: true),
+      onNavigate: (_) {},
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NotificationCenterScreen(center: center, onOpen: (_) {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Shipped'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('disk full'), findsOneWidget);
   });
 }
