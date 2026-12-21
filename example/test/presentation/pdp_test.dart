@@ -88,4 +88,37 @@ void main() {
       reason: 'the same variant data renders; only the price projection moved',
     );
   });
+
+  testWidgets('A8/U19 no market scope prices from the variant seed', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProductDetailScreen(
+          product: FakeCatalog.products()[2],
+          onAdd: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('USD'), findsWidgets);
+  });
+
+  testWidgets(
+    'A8/U19 a market the seed does not price keeps the variant price',
+    (tester) async {
+      final chf = ZfaMarketContext(
+        languageTag: 'de-CH',
+        countryCode: 'CH',
+        timeZoneId: 'Europe/Zurich',
+        currencyCode: 'CHF',
+        isRtl: false,
+      );
+      await _pumpPdp(tester, product: FakeCatalog.products()[2], market: chf);
+
+      expect(find.textContaining('USD'), findsWidgets);
+      expect(find.textContaining('CHF'), findsNothing);
+    },
+  );
 }
