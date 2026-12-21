@@ -106,8 +106,9 @@ void main() {
       addTearDown(stop);
 
       final result = await commerce.order.adjustOrderLine(
-        const VendureCommerceIntent(
-          VendureCommerceOperation.adjustOrderLine,
+        VendureCommerceIntent(
+          refresh: false,
+          operation: VendureCommerceOperation.adjustOrderLine,
           variables: <String, Object?>{'orderLineId': 'line-1', 'quantity': 3},
         ),
         ZfaContext.root(),
@@ -130,8 +131,9 @@ void main() {
       addTearDown(stop);
 
       final result = await commerce.order.removeOrderLine(
-        const VendureCommerceIntent(
-          VendureCommerceOperation.removeOrderLine,
+        VendureCommerceIntent(
+          refresh: false,
+          operation: VendureCommerceOperation.removeOrderLine,
           variables: <String, Object?>{'orderLineId': 'line-1'},
         ),
         ZfaContext.root(),
@@ -192,8 +194,9 @@ void main() {
       addTearDown(stop);
 
       final result = await commerce.order.addPayment(
-        const VendureCommerceIntent(
-          VendureCommerceOperation.addPayment,
+        VendureCommerceIntent(
+          refresh: false,
+          operation: VendureCommerceOperation.addPayment,
           variables: <String, Object?>{
             'input': <String, Object?>{
               'method': 'standard-payment',
@@ -221,8 +224,9 @@ void main() {
       addTearDown(stop);
 
       final result = await commerce.order.addPayment(
-        const VendureCommerceIntent(
-          VendureCommerceOperation.addPayment,
+        VendureCommerceIntent(
+          refresh: false,
+          operation: VendureCommerceOperation.addPayment,
           variables: <String, Object?>{
             'input': <String, Object?>{'method': 'standard-payment'},
           },
@@ -247,10 +251,112 @@ void main() {
       );
 
       expect(
-        commerce.order.orderStore.cachedAll().map((order) => order.id),
+        commerce.order.orderStore
+            .cachedAll(ZfaContext.root())
+            .valueOrNull
+            ?.map((order) => order.id),
         contains('order-6'),
       );
       expect(server.requests, hasLength(1));
+    });
+  });
+
+  group('cart mutation documents (issue #56)', () {
+    // The live server rejects a document over its query-complexity limit; the
+    // full Order fragment made addItemToOrder 5886 chars. The bounded cart
+    // selection is ~1.4k, so 2000 leaves headroom while pinning the budget.
+    const maxDocumentChars = 2000;
+
+    // Fragments/fields only the full Order graph carries: the cart document
+    // must select the fields the facade decodes, not the whole order.
+    const fullOrderOnly = <String>[
+      'fragment Order on Order',
+      'payments',
+      'refunds',
+      'fulfillments',
+      'history',
+      'shippingAddress',
+      'billingAddress',
+      'promotions',
+      'facetValues',
+      'translations',
+    ];
+
+    void expectBounded(String document, {required String rootField}) {
+      expect(document, contains(rootField));
+      expect(document, contains('fragment CartOrder on Order'));
+      expect(
+        document.length,
+        lessThan(maxDocumentChars),
+        reason: '$rootField document was ${document.length} chars',
+      );
+      for (final forbidden in fullOrderOnly) {
+        expect(
+          document,
+          isNot(contains(forbidden)),
+          reason: '$rootField selects $forbidden',
+        );
+      }
+    }
+
+    test('addVariant emits the bounded cart document', () async {
+      await startWith(<VendureReply>[
+        dataReply('addItemToOrder', VendureFixtures.orderWire(seed: 8)),
+      ]);
+      addTearDown(stop);
+
+      await commerce.order.addVariant(
+        'variant-1',
+        1,
+        context: ZfaContext.root(),
+      );
+
+      expectBounded(
+        server.requests.single.document ?? '',
+        rootField: 'addItemToOrder',
+      );
+    });
+
+    test('adjustOrderLine emits the bounded cart document', () async {
+      await startWith(<VendureReply>[
+        dataReply('adjustOrderLine', VendureFixtures.orderWire(seed: 9)),
+      ]);
+      addTearDown(stop);
+
+      await commerce.order.adjustOrderLine(
+        VendureCommerceIntent(
+          refresh: false,
+          operation: VendureCommerceOperation.adjustOrderLine,
+          variables: <String, Object?>{'orderLineId': 'line-1', 'quantity': 2},
+        ),
+        ZfaContext.root(),
+      );
+
+      expectBounded(
+        server.requests.single.document ?? '',
+        rootField: 'adjustOrderLine',
+      );
+    });
+
+    test('removeOrderLine emits the bounded cart document', () async {
+      await startWith(<VendureReply>[
+        dataReply('removeOrderLine', VendureFixtures.orderWire(seed: 10)),
+      ]);
+      addTearDown(stop);
+
+      await commerce.order.removeOrderLine(
+        VendureCommerceIntent(
+          refresh: false,
+          operation: VendureCommerceOperation.removeOrderLine,
+          variables: <String, Object?>{'orderLineId': 'line-1'},
+        ),
+        ZfaContext.root(),
+      );
+
+      expectBounded(
+        server.requests.single.document ?? '',
+        rootField: 'removeOrderLine',
+      );
     });
   });
 

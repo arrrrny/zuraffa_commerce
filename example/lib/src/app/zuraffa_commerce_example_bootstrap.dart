@@ -18,6 +18,7 @@ final class ZuraffaBootstrap {
     ZfaContainer container,
     ZfaTypeRegistry registry,
     this._closeStorage,
+    this._closeStorageOverride,
     this._closeSyncTransport,
     this._startedModules, {
     required this.taskStorage,
@@ -35,9 +36,7 @@ final class ZuraffaBootstrap {
     required this.syncTransport,
     required this.cachePolicy,
     required this.failureClassifier,
-    // WORKAROUND(arrrrny/zuraffa#2538): the resolved zuraffa_core
-    // 8.0.0-dev.51 train has no ZfaBackgroundSchedulerPort; restore this arm
-    // when the zuraffa facade ships against core >= 8.0.0-dev.52.
+    required this.backgroundScheduler,
   }) : _container = container,
        _registry = registry;
 
@@ -71,9 +70,15 @@ final class ZuraffaBootstrap {
 
   final Future<void> Function() _closeStorage;
 
-  final Future<void> Function()? _closeSyncTransport;
+  /// The injected storage-close failure (#1325), awaited after
+  /// the real close so the lock is released even when it throws.
+  final Future<void> Function()? _closeStorageOverride;
+
+  Future<void> Function()? _closeSyncTransport;
 
   bool _disposed = false;
+
+  bool _disposing = false;
 
   final List<ZfaTaskResumeOutcome> startupTaskRecoveryResults;
 
@@ -85,12 +90,19 @@ final class ZuraffaBootstrap {
 
   final ZfaFailureClassifier<AppFailure>? failureClassifier;
 
+  final ZfaBackgroundSchedulerPort? backgroundScheduler;
+
   /// Composes the application root and resumes interrupted durable work.
   ///
   /// Recovery durations are read from `ZfaContext.clock`, so passing a
   /// `ZfaVirtualClock` drives them deterministically. The per-task
   /// deadline is still a real-time bound (`Future.timeout` schedules a
   /// real timer) (#493).
+  ///
+  /// `closeStorageOverride` is a testing seam: it runs after the real
+  /// storage close (so the single-owner lock is released) and before
+  /// the bootstrap is marked disposed, so an injected failure leaves
+  /// it retryable exactly as a real close failure does.
   static Future<Result<ZuraffaBootstrap, AppFailure>> run({
     required List<ZorphyEntityDescriptor> descriptors,
     List<ZfaModule> modules = const <ZfaModule>[],
@@ -103,6 +115,7 @@ final class ZuraffaBootstrap {
     ZfaContext Function()? context,
     ZfaSyncTransport<ZorphyEntityBase<Object?>, Object?>? sync,
     Future<void> Function()? closeSyncTransport,
+    Future<void> Function()? closeStorageOverride,
     CachePolicy? cache,
     List<ZfaStoreAdapter> storeAdapters = const <ZfaStoreAdapter>[],
     ZfaStore? store,
@@ -120,6 +133,7 @@ final class ZuraffaBootstrap {
     ZfaConnectivityService? connectivity,
     TelemetryInstrumentation? telemetry,
     ZfaTaskRetryPolicy retryPolicy = const ZfaTaskRetryPolicy.noRetry(),
+    ZfaBackgroundSchedulerPort? backgroundScheduler,
     Duration idempotencyTtl = const Duration(milliseconds: 86400000),
   }) async {
     final effectiveContext = context?.call() ?? ZfaContext.root();
@@ -184,12 +198,6 @@ final class ZuraffaBootstrap {
           idempotencyStorage = InMemoryIdempotencyStorage();
           journalStorage = InMemoryJournalStorage();
           outboxStorage = InMemoryOutboxStorage();
-        case HiveCePersistenceDescriptor(:final boxName):
-          throw AppFailure.storage(
-            message:
-                'HiveCePersistenceDescriptor("$boxName") does not support single-owner durable storage --> fix: configure FileWalPersistenceDescriptor or SqlitePersistenceDescriptor.',
-            code: 'storage.unsupported_backend',
-          );
       }
     } on Object catch (error, stackTrace) {
       await closeStorage();
@@ -199,22 +207,22 @@ final class ZuraffaBootstrap {
     }
     final startedModules = <ZfaModule>[];
     final hydratedAdapters = <ZfaStoreAdapter>[];
+    ZfaTaskRunner? taskRunnerForTeardown;
     try {
-      final owner = _ProcessOwner(
-        ownerId ?? ProcessIdempotencyOwnerProvider().ownerId,
-      );
+      final processOwnerId =
+          ownerId ?? ProcessIdempotencyOwnerProvider().ownerId;
       final taskRegistry = ZfaTaskRegistry();
-      final taskRunner = ZfaTaskRunner(
+      final taskRunner = taskRunnerForTeardown = ZfaTaskRunner(
         storage: taskStorage,
         registry: taskRegistry,
-        ownerId: owner.ownerId,
+        ownerId: processOwnerId,
         connectivity: connectivity,
         telemetry: telemetry,
         retryPolicy: retryPolicy,
       );
       final idempotencyStore = ZfaIdempotencyStore(
         storage: idempotencyStorage,
-        ownerId: owner.ownerId,
+        ownerId: processOwnerId,
       );
       final intentRegistry = ZfaIntentRegistry();
       final walJournal = ZfaWalJournal(journalStorage, intentRegistry);
@@ -405,6 +413,7 @@ final class ZuraffaBootstrap {
           container,
           registry,
           closeStorage,
+          closeStorageOverride,
           closeSyncTransport,
           startedModules,
           taskStorage: taskStorage,
@@ -422,9 +431,11 @@ final class ZuraffaBootstrap {
           syncTransport: sync,
           cachePolicy: cache,
           failureClassifier: failureClassifier,
+          backgroundScheduler: backgroundScheduler,
         ),
       );
     } on Object catch (error, stackTrace) {
+      taskRunnerForTeardown?.dispose();
       await _teardownModules(startedModules, hydratedAdapters, closeStorage);
       return Err<ZuraffaBootstrap, AppFailure>(
         AppFailure.from(error, stackTrace, failureClassifier),
@@ -614,43 +625,54 @@ final class ZuraffaBootstrap {
   }
 
   Future<void> dispose() async {
-    if (_disposed) {
+    if (_disposed || _disposing) {
       return;
     }
-    _disposed = true;
-    for (final module in _startedModules.reversed) {
-      try {
-        await module.stop();
-      } on Object {
-        // Isolated: one failing stop must not skip the rest.
-      }
-    }
-    final closeSyncTransport = _closeSyncTransport;
-    if (closeSyncTransport != null) {
-      try {
-        await closeSyncTransport();
-      } on Object {
-        // Isolated: a transport that fails to close must not skip
-        // the container or the storage lock.
-      }
-    }
+    _disposing = true;
     try {
-      await _container.dispose();
-    } on Object {
-      // Isolated: a failing container must not skip the task runner
-      // or the storage lock.
+      for (final module in _startedModules.reversed) {
+        try {
+          await module.stop();
+        } on Object {
+          // Isolated: one failing stop must not skip the rest.
+        }
+      }
+      _startedModules.clear();
+      final closeSyncTransport = _closeSyncTransport;
+      _closeSyncTransport = null;
+      if (closeSyncTransport != null) {
+        try {
+          await closeSyncTransport();
+        } on Object {
+          // Isolated: a transport that fails to close must not skip
+          // the container or the storage lock.
+        }
+      }
+      Object? containerError;
+      StackTrace? containerStack;
+      try {
+        await _container.dispose();
+      } on Object catch (error, stackTrace) {
+        containerError = error;
+        containerStack = stackTrace;
+      }
+      taskRunner.dispose();
+      if (containerError != null) {
+        // The container could not drain every adapter: keep the
+        // storage lock open for the still-running accepted write and
+        // let the caller retry the container.
+        Error.throwWithStackTrace(containerError, containerStack!);
+      }
+      await _closeStorage();
+      final closeStorageOverride = _closeStorageOverride;
+      if (closeStorageOverride != null) {
+        await closeStorageOverride();
+      }
+      _disposed = true;
+    } finally {
+      _disposing = false;
     }
-    taskRunner.dispose();
-    await _closeStorage();
   }
-}
-
-/// The identity this process leases durable work under.
-final class _ProcessOwner implements IdempotencyOwnerService {
-  const _ProcessOwner(this.ownerId);
-
-  @override
-  final String ownerId;
 }
 
 /// What one [ZuraffaBootstrap.run] recovered, in typed rows.
