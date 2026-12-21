@@ -161,7 +161,7 @@ void main() {
     });
 
     test('a subscription plays the same policy', () async {
-      final port = FakeGraphQLPort();
+      final port = FakeGraphQLPort(policy: MockScenarioPolicy.failure);
 
       final events = await port
           .subscribe(
@@ -178,8 +178,9 @@ void main() {
       expect(events, hasLength(1));
       expect(
         events.single,
-        isA<Ok<GraphqlResponseEnvelope<Map<String, Object?>>, AppFailure>>(),
+        isA<Err<GraphqlResponseEnvelope<Map<String, Object?>>, AppFailure>>(),
       );
+      expect(events.single.errorOrNull, isA<NetworkFailure>());
     });
   });
 
@@ -219,6 +220,11 @@ void main() {
         result,
         isA<Err<GraphqlResponseEnvelope<Map<String, Object?>>, AppFailure>>(),
       );
+      expect(
+        result.errorOrNull?.message,
+        'FakeGraphqlTransport has no scripted response',
+      );
+      expect((mock.graphqlTransport as FakeGraphqlTransport).sends, 1);
       await mock.stop();
     });
   });

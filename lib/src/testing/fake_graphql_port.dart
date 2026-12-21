@@ -24,8 +24,8 @@ import 'package:zuraffa_graphql/zuraffa_graphql.dart';
 final class FakeGraphQLPort implements GraphqlPort {
   /// Creates a port playing [policy], with fixtures already seeded.
   FakeGraphQLPort({this.policy = MockScenarioPolicy.happyPath, ZfaClock? clock})
-    : clock = clock ?? ZfaVirtualClock(0) {
-    server = vendure_testing.InMemoryVendureServer();
+    : clock = clock ?? ZfaVirtualClock(0),
+      server = vendure_testing.InMemoryVendureServer() {
     _seed(server);
     _inner = vendure_testing.FakeGraphqlPort(
       handler: server.handle,
@@ -40,7 +40,7 @@ final class FakeGraphQLPort implements GraphqlPort {
   final ZfaClock clock;
 
   /// The in-memory Vendure the fixtures are seeded into.
-  late final vendure_testing.InMemoryVendureServer server;
+  final vendure_testing.InMemoryVendureServer server;
 
   late final vendure_testing.FakeGraphqlPort _inner;
 
