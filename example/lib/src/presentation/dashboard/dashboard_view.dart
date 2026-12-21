@@ -38,8 +38,7 @@ class DashboardView extends StatefulWidget {
 }
 
 class _DashboardViewState extends State<DashboardView> {
-  late DashboardSnapshot _snapshot =
-      widget.dashboard.snapshot().valueOrNull!;
+  late DashboardSnapshot _snapshot = widget.dashboard.snapshot().valueOrNull!;
 
   Map<String, bool> get _flags => <String, bool>{
     for (final entry in _snapshot.featureFlags)
