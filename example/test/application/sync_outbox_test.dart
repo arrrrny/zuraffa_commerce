@@ -203,4 +203,31 @@ void main() {
     expect(remote.pushes.single.keys, contains(key));
     expect(remote.replica[key]?.isWishlisted, isTrue);
   });
+
+  test('the service defaults its outbox storage and disposes', () async {
+    final defaulted = WishlistSyncService(clock: clock, remote: remote);
+    addTearDown(defaulted.dispose);
+
+    await defaulted.toggle(product);
+    expect(await defaulted.pendingCount, 1);
+  });
+
+  test('a queued entry with a malformed key is a typed failure', () async {
+    await storage.upsert(
+      ZfaOutboxEntry.fromTrusted(
+        entryId: 'malformed-key',
+        entityType: 'StoreProduct',
+        entityKeyWire: const <String, Object?>{'sellerId': 42},
+        requestId: 'wishlist-malformed',
+        patchWire: const <String, Object?>{},
+        createdAtMillis: 1,
+      ),
+    );
+    service.markDeleted(key);
+
+    final result = await service.drain();
+
+    expect(result, isA<Err<WishlistDrainReport, AppFailure>>());
+    expect(remote.pushes, isEmpty);
+  });
 }

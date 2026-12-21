@@ -160,6 +160,44 @@ void main() {
     expect(find.text('Hero: After'), findsOneWidget);
   });
 
+  test('U1 contractIdsOf walks slots and non-layout nodes', () {
+    final document = _home();
+    expect(contractIdsOf(document.root), <String>[
+      'home.root',
+      'home.hero',
+      'home.flash-collection',
+      'home.promo-grid',
+    ]);
+
+    final mixed = ZfaColumnNode.fromTrusted(
+      contractId: 'home.mixed',
+      children: <UiNode>[
+        SlotUiNode.fromTrusted(contractId: 'home.slot', slotName: 'hero'),
+        ZfaTextNode.fromTrusted(contractId: 'home.text', text: 'hi'),
+        InteractiveUiNode.fromTrusted(contractId: 'home.button', enabled: true),
+        CollectionUiNode.fromTrusted(
+          contractId: 'home.list',
+          items: const <UiNode>[],
+        ),
+        AsyncBoundaryUiNode.fromTrusted(
+          contractId: 'home.async',
+          bind: '/state',
+        ),
+      ],
+    );
+    expect(
+      contractIdsOf(mixed),
+      containsAll(<String>[
+        'home.mixed',
+        'home.slot',
+        'home.text',
+        'home.button',
+        'home.list',
+        'home.async',
+      ]),
+    );
+  });
+
   test('a duplicate or root slot name is rejected', () {
     UiScreenDocument build(List<StorefrontSlot> slots) =>
         buildStorefrontDocument(
