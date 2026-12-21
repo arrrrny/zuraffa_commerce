@@ -19,12 +19,12 @@ final class GalleryService {
   final FilePickPort picker;
   final String tenantId;
 
-  Future<Result<List<String>, AppFailure>> list() =>
+  Future<Result<List<String>, AppFailure>> list([ZfaContext? context]) =>
       bucket.list(bucketName, ownerTenantId: tenantId);
 
   /// Uploads the picked image; [Ok] carrying `null` means the pick was
   /// cancelled.
-  Future<Result<MediaAsset?, AppFailure>> upload() async {
+  Future<Result<MediaAsset?, AppFailure>> upload([ZfaContext? context]) async {
     final picked = await picker.pick();
     switch (picked) {
       case Err(:final failure):

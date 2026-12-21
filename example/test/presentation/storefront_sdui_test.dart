@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
+import 'package:zuraffa_commerce_example/src/infrastructure/storefront/storefront_document_builder.dart';
 import 'package:zuraffa_commerce_example/src/presentation/storefront/storefront_document.dart';
 
 /// The minimal presentation controller the renderer needs: the SDUI document

@@ -194,6 +194,15 @@ the red recorded in the cycle log, and the source restored (cycles 64-84).
 - [x] T081 [A20] Acceptance red re-derivation: a diagnostic export redacts the email but keeps order ids and SKUs (revert: PII redaction disabled) - cycle 83
 - [x] T082 [A21] Acceptance red re-derivation: a catalog fetch and a checkout each emit a span with a status (revert: span status ignored) - cycle 84
 
+## Presentation surface re-derivations
+
+The widget tests behind the presentation surfaces (S rows in `tdd/test-list.md`)
+were re-derived one behavior at a time: the pinned line was reverted, the exact
+test run, the red recorded in the cycle log, and the source restored (cycles
+85-95).
+
+- [x] T083 [S6] [S7] [S8] [S9] [S10] [S11] [S12] Re-derive the presentation widget reds for gallery cancel/failure, notification tap-once and support send/empty/backlog/failed-send in `example/test/presentation/`
+
 ## Notes
 
 - No task adds a dependency; no task hand-writes an entity or use case (constitution).
