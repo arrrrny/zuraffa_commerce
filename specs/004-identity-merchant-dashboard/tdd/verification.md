@@ -2,9 +2,9 @@
 feature: 004-identity-merchant-dashboard
 verdict: PASS_WITH_GAPS
 standard: tdd-test-quality-rubric.md
-verified_at: c9a437f
-behaviors: 84
-proven: 84
+verified_at: f9817a2
+behaviors: 95
+proven: 95
 likely: 0
 test_after: 0
 no_test: 0
@@ -108,6 +108,17 @@ suite: not run (auditor does not run the suite)
 | U61 | PROVEN | The export redacts email and customer name |
 | U62 | PROVEN | The export preserves order ids and SKUs |
 | U63 | PROVEN | An export while a span is open captures a consistent snapshot |
+| S1 | PROVEN | The sign-in view shows the guest, signs in and signs out |
+| S3 | PROVEN | The switcher activates a tenant and emits one event |
+| S4 | PROVEN | The dashboard renders the snapshot, toggles a flag and lists the inspector entries |
+| S5 | PROVEN | An uploaded gallery image is listed from the bucket |
+| S6 | PROVEN | A cancelled pick uploads nothing |
+| S7 | PROVEN | A bucket failure is shown as its typed message |
+| S8 | PROVEN | A notification taps through once and is dismissable |
+| S9 | PROVEN | Sending a message appends it and the support echo |
+| S10 | PROVEN | An empty message sends nothing |
+| S11 | PROVEN | A reopened support thread reloads its persisted backlog |
+| S12 | PROVEN | A failed send keeps the draft, shows the failure and skips the echo |
 
 ## Findings
 
@@ -117,7 +128,7 @@ suite: not run (auditor does not run the suite)
 
 ## Mutation results
 
-Scope: 160 source file(s).
+Scope: 166 source file(s).
 Measured: false.
 
 No mutants recorded.
