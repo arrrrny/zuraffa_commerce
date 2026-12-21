@@ -101,6 +101,40 @@
     <file>lib/src/presentation/support/support_chat_view.dart</file>
     <file>lib/src/xray/zfa_xray.dart</file>
   </files>
+  <!--
+    Equivalent-mutant proofs for lib/app.dart (issue #88).
+
+    mutation_test matches these against the SOURCE, so every pattern is as
+    narrow as the expression it excuses: a broad span would also mask the
+    killable mutants sharing its lines. Each proof names the argument in
+    reason=, and owner= is who re-derives (or deletes) it when the source
+    moves and `zmutation_gate --inert-exclusions --strict` reports it inert.
+
+    Measured after the 14-test app_test.dart expansion: 125 mutants, 121
+    killed, 4 survivors, all four excused here.
+  -->
+  <exclude>
+    <!-- The only proof that also masks a kill: mutation_test excludes a
+         mutant when either edge of its span lands in the match, and the
+         surviving `||` -> `&&` mutant and the killed if.end mutant of
+         `_checkoutRunning` both start at the `||`. The match stops before the
+         right operand so the if.start mutant stays judged, and the `||`
+         mutant itself cannot be killed: the two operands are never true
+         together (the begin/retry buttons are disabled while a checkout
+         runs, and the cart is never empty when they are enabled). -->
+    <regex pattern="_lines\.isEmpty \|\|"
+           reason="both call sites guarantee non-empty lines and a non-running checkout, so || and &amp;&amp; agree on every reachable state"
+           owner="arrrrny"/>
+    <regex pattern="firstWhere\(\s*\(candidate\) => candidate\.sku == product\.sku"
+           reason="every seeded product's variants share the per-currency price, so the fallback candidate formats the same money"
+           owner="arrrrny"/>
+    <regex pattern="existing\.orderId == orderId"
+           reason="only _orders.last and isNotEmpty are read; with or without dedupe the new order is last"
+           owner="arrrrny"/>
+    <regex pattern="if \(_index == 3\) _snapshot"
+           reason="the snapshot is set at init and on every flag change; selecting a tab cannot change it"
+           owner="arrrrny"/>
+  </exclude>
   <commands>
     <command group="test" select-tests="imports" expected-return="0" working-directory="." timeout="900">flutter test --concurrency=1</command>
   </commands>
