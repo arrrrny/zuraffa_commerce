@@ -81,6 +81,7 @@ class CommerceTabShell extends StatefulWidget {
     this.permissionDialogs = const _AlwaysGrantedDialogs(),
     this.session,
     this.profiles,
+    this.notificationCenter,
   });
 
   /// Called from the Account tab when the shopper picks another market.
@@ -95,6 +96,9 @@ class CommerceTabShell extends StatefulWidget {
 
   /// The profile switcher seam; the shell builds the app's when null.
   final ProfileSwitchService? profiles;
+
+  /// The notification center seam; the shell builds the app's when null.
+  final NotificationCenter? notificationCenter;
 
   @override
   State<CommerceTabShell> createState() => _CommerceTabShellState();
@@ -219,10 +223,9 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
         store: _tenantRoot,
         descriptor: NotificationItem.descriptor,
       );
-  late final NotificationCenter _notificationCenter = NotificationCenter(
-    inbox: _notificationInbox,
-    onNavigate: (_) {},
-  );
+  late final NotificationCenter _notificationCenter =
+      widget.notificationCenter ??
+      NotificationCenter(inbox: _notificationInbox, onNavigate: (_) {});
   final InMemoryMediaBucket _galleryBucket = InMemoryMediaBucket();
   final FilePickPort _galleryPicker = const _DemoGalleryPicker();
 
