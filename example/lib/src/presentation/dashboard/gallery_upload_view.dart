@@ -1,87 +1,61 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 
-import '../../application/media/gallery_uploads.dart';
-import '../../application/media/return_photo_service.dart';
+import '../../application/media/gallery_service.dart';
 
-/// Merchant gallery upload surface.
-///
-/// Picks one file through [FilePickPort], stores it through [GalleryUploads]
-/// and lists what the merchant namespace holds. A cancelled pick uploads
-/// nothing; a typed failure is shown verbatim and leaves the list unchanged.
+/// The merchant gallery uploader: uploads one picked image through
+/// [GalleryService] and lists what is stored under the merchant's tenant.
 class GalleryUploadView extends StatefulWidget {
-  const GalleryUploadView({
-    super.key,
-    required this.uploads,
-    required this.picker,
-  });
+  const GalleryUploadView({super.key, required this.service});
 
-  final GalleryUploads uploads;
-  final FilePickPort picker;
+  final GalleryService service;
 
   @override
   State<GalleryUploadView> createState() => _GalleryUploadViewState();
 }
 
 class _GalleryUploadViewState extends State<GalleryUploadView> {
-  List<String> _objects = const <String>[];
-  String? _error;
+  List<String> _keys = const <String>[];
+  String _status = 'Nothing uploaded yet';
   bool _busy = false;
 
   @override
   void initState() {
     super.initState();
-    _refresh();
+    _reload();
   }
 
-  Future<void> _refresh() async {
-    final listed = await widget.uploads.list();
+  Future<void> _reload() async {
+    final listed = await widget.service.list();
     if (!mounted) return;
     switch (listed) {
       case Ok(:final value):
-        setState(() {
-          _objects = value;
-          _error = null;
-        });
+        setState(() => _keys = value);
       case Err(:final failure):
-        setState(() => _error = failure.message);
+        // Keep the previous keys: a failed listing is not an empty gallery.
+        setState(() => _status = failure.message);
     }
   }
 
   Future<void> _upload() async {
+    if (_busy) return;
     setState(() => _busy = true);
-    final picked = await widget.picker.pick();
-    if (!mounted) return;
-    switch (picked) {
-      case Err(:final failure):
-        setState(() {
-          _busy = false;
-          _error = failure.message;
-        });
-      case Ok(:final value):
-        if (value == null) {
-          setState(() => _busy = false);
-          return;
-        }
-        final stored = await widget.uploads.store(
-          name: value.file.name,
-          mimeType: value.file.mimeType,
-          bytes: value.bytes,
-        );
-        if (!mounted) return;
-        switch (stored) {
-          case Err(:final failure):
-            setState(() {
-              _busy = false;
-              _error = failure.message;
-            });
-          case Ok():
-            setState(() {
-              _busy = false;
-              _error = null;
-            });
-            await _refresh();
-        }
+    try {
+      final uploaded = await widget.service.upload();
+      if (!mounted) return;
+      switch (uploaded) {
+        case Err(:final failure):
+          setState(() => _status = failure.message);
+        case Ok(:final value):
+          if (value == null) {
+            setState(() => _status = 'Pick cancelled');
+            return;
+          }
+          setState(() => _status = 'Uploaded ${value.objectKey}');
+          await _reload();
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -90,30 +64,23 @@ class _GalleryUploadViewState extends State<GalleryUploadView> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: <Widget>[
       ListTile(
+        dense: true,
+        leading: const Icon(Icons.add_photo_alternate),
         title: const Text('Merchant gallery'),
-        subtitle: Text('Tenant ${widget.uploads.tenantId}'),
-        trailing: FilledButton.icon(
+        subtitle: Text(_status),
+        trailing: IconButton(
+          icon: const Icon(Icons.upload),
+          tooltip: 'Upload gallery image',
           onPressed: _busy ? null : _upload,
-          icon: const Icon(Icons.upload_file),
-          label: const Text('Upload image'),
         ),
       ),
-      if (_error case final error?)
-        ListTile(leading: const Icon(Icons.error_outline), title: Text(error)),
-      Expanded(
-        child: _objects.isEmpty
-            ? const Center(child: Text('No images yet'))
-            : ListView(
-                children: <Widget>[
-                  for (final key in _objects)
-                    ListTile(
-                      dense: true,
-                      leading: const Icon(Icons.image),
-                      title: Text(key),
-                    ),
-                ],
-              ),
-      ),
+      for (final key in _keys)
+        ListTile(
+          key: ValueKey<String>('gallery-$key'),
+          dense: true,
+          leading: const Icon(Icons.image),
+          title: Text(key),
+        ),
     ],
   );
 }

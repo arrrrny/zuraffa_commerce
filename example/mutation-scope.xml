@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  mutation-scope.xml - the example app full sweep.
+
+  One command, import-graph test selection: per mutant only the test files that
+  transitively import the mutated source run; the engine appends them to the
+  command, and fail-fast stops a killed mutant at its first failing test.
+  This is the reproducible harness for the #52 gate evidence.
+-->
+<mutations version="1.2">
+  <files>
+    <file>lib/app.dart</file>
+    <file>lib/main.dart</file>
+    <file>lib/src/application/agent/agent_governance.dart</file>
+    <file>lib/src/application/agent/approval_service.dart</file>
+    <file>lib/src/application/agent/concierge_service.dart</file>
+    <file>lib/src/application/agent/copywriter_service.dart</file>
+    <file>lib/src/application/agent/inspector.dart</file>
+    <file>lib/src/application/checkout/checkout_flow.dart</file>
+    <file>lib/src/application/checkout/monetization.dart</file>
+    <file>lib/src/application/checkout/three_ds.dart</file>
+    <file>lib/src/application/console/console_commands.dart</file>
+    <file>lib/src/application/failures.dart</file>
+    <file>lib/src/application/identity/cart_merge_service.dart</file>
+    <file>lib/src/application/identity/profile_switch_service.dart</file>
+    <file>lib/src/application/identity/session_service.dart</file>
+    <file>lib/src/application/importers/supplier_import_service.dart</file>
+    <file>lib/src/application/media/gallery_uploads.dart</file>
+    <file>lib/src/application/media/invoice_service.dart</file>
+    <file>lib/src/application/media/return_photo_service.dart</file>
+    <file>lib/src/application/operations/dashboard_service.dart</file>
+    <file>lib/src/application/pricing/promo_engine.dart</file>
+    <file>lib/src/application/routing/guards.dart</file>
+    <file>lib/src/application/routing/route_mapper.dart</file>
+    <file>lib/src/application/scanning/scan_service.dart</file>
+    <file>lib/src/application/studio/studio_service.dart</file>
+    <file>lib/src/domain/entities/agent_session/agent_session.dart</file>
+    <file>lib/src/domain/entities/cart/cart.dart</file>
+    <file>lib/src/domain/entities/cart_line/cart_line.dart</file>
+    <file>lib/src/domain/entities/cart_merge_record/cart_merge_record.dart</file>
+    <file>lib/src/domain/entities/checkout_session/checkout_session.dart</file>
+    <file>lib/src/domain/entities/collection/collection.dart</file>
+    <file>lib/src/domain/entities/console_report/console_report.dart</file>
+    <file>lib/src/domain/entities/customer_profile/customer_profile.dart</file>
+    <file>lib/src/domain/entities/customer_session/customer_session.dart</file>
+    <file>lib/src/domain/entities/dashboard_snapshot/dashboard_snapshot.dart</file>
+    <file>lib/src/domain/entities/diagnostic_export/diagnostic_export.dart</file>
+    <file>lib/src/domain/entities/inventory_item/inventory_item.dart</file>
+    <file>lib/src/domain/entities/media_asset/media_asset.dart</file>
+    <file>lib/src/domain/entities/notification_item/notification_item.dart</file>
+    <file>lib/src/domain/entities/order/order.dart</file>
+    <file>lib/src/domain/entities/product_review/product_review.dart</file>
+    <file>lib/src/domain/entities/product_variant/product_variant.dart</file>
+    <file>lib/src/domain/entities/profile_tenant/profile_tenant.dart</file>
+    <file>lib/src/domain/entities/promo_rule/promo_rule.dart</file>
+    <file>lib/src/domain/entities/promotion_rule/promotion_rule.dart</file>
+    <file>lib/src/domain/entities/return_claim/return_claim.dart</file>
+    <file>lib/src/domain/entities/scan_result/scan_result.dart</file>
+    <file>lib/src/domain/entities/store_product/store_product.dart</file>
+    <file>lib/src/domain/entities/storefront_page/storefront_page.dart</file>
+    <file>lib/src/domain/entities/studio_draft/studio_draft.dart</file>
+    <file>lib/src/domain/entities/supplier_document/supplier_document.dart</file>
+    <file>lib/src/domain/entities/support_message/support_message.dart</file>
+    <file>lib/src/domain/entities/tool_call/tool_call.dart</file>
+    <file>lib/src/domain/intents/add_to_cart_intent/add_to_cart_intent.dart</file>
+    <file>lib/src/domain/intents/apply_promo_intent/apply_promo_intent.dart</file>
+    <file>lib/src/domain/intents/begin_checkout_intent/begin_checkout_intent.dart</file>
+    <file>lib/src/domain/intents/browse_collection_intent/browse_collection_intent.dart</file>
+    <file>lib/src/domain/intents/complete_order_intent/complete_order_intent.dart</file>
+    <file>lib/src/domain/intents/search_catalog_intent/search_catalog_intent.dart</file>
+    <file>lib/src/domain/intents/submit_return_claim_intent/submit_return_claim_intent.dart</file>
+    <file>lib/src/domain/intents/switch_market_intent/switch_market_intent.dart</file>
+    <file>lib/src/domain/intents/switch_profile_intent/switch_profile_intent.dart</file>
+    <file>lib/src/domain/intents/toggle_wishlist_intent/toggle_wishlist_intent.dart</file>
+    <file>lib/src/domain/types/store_product_list.dart</file>
+    <file>lib/src/infrastructure/agent/agent_gateway.dart</file>
+    <file>lib/src/infrastructure/browser/price_match.dart</file>
+    <file>lib/src/infrastructure/files/catalog_csv_importer.dart</file>
+    <file>lib/src/infrastructure/market/market_table.dart</file>
+    <file>lib/src/infrastructure/media/media_bucket.dart</file>
+    <file>lib/src/infrastructure/messaging/support_chat.dart</file>
+    <file>lib/src/infrastructure/notifications/notification_center.dart</file>
+    <file>lib/src/infrastructure/permissions/permission_gateway.dart</file>
+    <file>lib/src/infrastructure/storage/checkout_journal.dart</file>
+    <file>lib/src/infrastructure/storage/media_outbox.dart</file>
+    <file>lib/src/infrastructure/storage/tenant_store.dart</file>
+    <file>lib/src/infrastructure/sync/wishlist_sync.dart</file>
+    <file>lib/src/infrastructure/telemetry/telemetry.dart</file>
+    <file>lib/src/infrastructure/vendure/fake_catalog.dart</file>
+    <file>lib/src/infrastructure/vendure/scenario_driver.dart</file>
+    <file>lib/src/presentation/account/profile_switch_view.dart</file>
+    <file>lib/src/presentation/account/sign_in_view.dart</file>
+    <file>lib/src/presentation/checkout/three_ds_dialog.dart</file>
+    <file>lib/src/presentation/dashboard/dashboard_view.dart</file>
+    <file>lib/src/presentation/dashboard/gallery_upload_view.dart</file>
+    <file>lib/src/presentation/localization/zc_messages.dart</file>
+    <file>lib/src/presentation/money_format.dart</file>
+    <file>lib/src/presentation/notifications/notification_center_view.dart</file>
+    <file>lib/src/presentation/pdp/async_slice_view.dart</file>
+    <file>lib/src/presentation/storefront/storefront_document.dart</file>
+    <file>lib/src/presentation/support/support_chat_view.dart</file>
+    <file>lib/src/xray/zfa_xray.dart</file>
+  </files>
+  <commands>
+    <command group="test" select-tests="imports" expected-return="0" working-directory="." timeout="900">flutter test --concurrency=1</command>
+  </commands>
+</mutations>
