@@ -23,10 +23,18 @@ void main() {
     await admin.close();
 
     expect(server.requests.single.path, '/admin-api');
+    // Vendure reads the key from `apiKeyHeaderKey` ('vendure-api-key' by
+    // default), on the Admin API as on the Shop API — NOT from an
+    // `Authorization: Bearer` header (issue #63). The key travels verbatim.
+    expect(
+      server.requests.single.headers['vendure-api-key'],
+      'id:secret',
+      reason: 'the key must travel verbatim, with no characters appended',
+    );
     expect(
       server.requests.single.headers['authorization'],
-      'Bearer id:secret',
-      reason: 'the key must travel verbatim, with no characters appended',
+      isNull,
+      reason: 'Vendure never reads the API key from the Authorization header',
     );
   });
 }
