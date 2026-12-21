@@ -127,7 +127,12 @@ void main() {
     await tester.tap(find.text('JPY · JP').last);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Home'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.byIcon(Icons.storefront),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.textContaining('1899 JPY'), findsWidgets);
@@ -146,7 +151,12 @@ void main() {
       await tester.tap(addButton);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Cart').last);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.byIcon(Icons.shopping_cart),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('x1'), findsOneWidget);
       expect(find.text('12999 USD'), findsOneWidget);
@@ -158,7 +168,12 @@ void main() {
       await tester.tap(find.text('TRY · TR').last);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Cart').last);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.byIcon(Icons.shopping_cart),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('x1'), findsOneWidget);

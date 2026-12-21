@@ -13,6 +13,7 @@ dependencies:
   sqlite3: ^3.0.0
   zuraffa_tui: ^8.0.0-dev.51
   zuraffa_flutter: ^8.0.0-dev.51
+  zuraffa_ui: ^8.0.0-dev.51
   # Same hold as the root: core 8.0.0-dev.52 removed
   # HiveCePersistenceDescriptor (#427) while the zuraffa facade still
   # references it (arrrrny/zuraffa#2507).
