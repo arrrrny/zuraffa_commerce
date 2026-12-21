@@ -126,5 +126,47 @@ void main() {
       );
       expect(find.text('No matching record for odd'), findsOneWidget);
     });
+
+    testWidgets('a one-segment product location has no target', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: NotificationTargetScreen(location: '/product')),
+      );
+
+      expect(find.text('No matching record for /product'), findsOneWidget);
+    });
+
+    testWidgets('a title match resolves after a non-matching product', (
+      tester,
+    ) async {
+      final alpha = StoreProduct.fromTrusted(
+        sellerId: 'seller-1',
+        sku: 'S-1',
+        handle: 'alpha',
+        title: 'Alpha',
+        brand: 'Acme',
+        category: 'shoes',
+        isWishlisted: false,
+      );
+      final beta = StoreProduct.fromTrusted(
+        sellerId: 'seller-1',
+        sku: 'S-2',
+        handle: 'beta',
+        title: 'Beta',
+        brand: 'Acme',
+        category: 'shoes',
+        isWishlisted: false,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NotificationTargetScreen(
+            location: '/product/Beta',
+            products: <StoreProduct>[alpha, beta],
+          ),
+        ),
+      );
+
+      expect(find.text('Beta'), findsWidgets);
+      expect(find.text('Alpha'), findsNothing);
+    });
   });
 }

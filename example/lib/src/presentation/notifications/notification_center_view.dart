@@ -140,6 +140,14 @@ class NotificationTargetScreen extends StatelessWidget {
   List<String> get _parts =>
       location.split('/').where((part) => part.isNotEmpty).toList();
 
+  Widget? _addAction(StoreProduct product) {
+    if (onAdd == null) return null;
+    return IconButton(
+      icon: const Icon(Icons.add_shopping_cart),
+      onPressed: () => onAdd!(product),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final parts = _parts;
@@ -156,12 +164,7 @@ class NotificationTargetScreen extends StatelessWidget {
         body: ListTile(
           title: Text(product.title),
           subtitle: Text(product.brand),
-          trailing: onAdd == null
-              ? null
-              : IconButton(
-                  icon: const Icon(Icons.add_shopping_cart),
-                  onPressed: () => onAdd!(product),
-                ),
+          trailing: _addAction(product),
         ),
       );
     }
