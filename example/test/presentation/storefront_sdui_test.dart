@@ -160,6 +160,58 @@ void main() {
     expect(find.text('Hero: After'), findsOneWidget);
   });
 
+  test('U1 contractIdsOf walks slots and non-layout nodes', () {
+    final document = _home();
+    expect(contractIdsOf(document.root), <String>[
+      'home.root',
+      'home.hero',
+      'home.flash-collection',
+      'home.promo-grid',
+    ]);
+
+    final mixed = ZfaColumnNode.fromTrusted(
+      contractId: 'home.mixed',
+      children: <UiNode>[
+        SlotUiNode.fromTrusted(contractId: 'home.slot', slotName: 'hero'),
+        ZfaTextNode.fromTrusted(contractId: 'home.text', text: 'hi'),
+        InteractiveUiNode.fromTrusted(contractId: 'home.button', enabled: true),
+        CollectionUiNode.fromTrusted(
+          contractId: 'home.list',
+          items: <UiNode>[
+            ZfaTextNode.fromTrusted(contractId: 'home.list.item', text: 'item'),
+          ],
+        ),
+        AsyncBoundaryUiNode.fromTrusted(
+          contractId: 'home.async',
+          bind: '/state',
+          contentNode: ZfaTextNode.fromTrusted(
+            contractId: 'home.async.content',
+            text: 'content',
+          ),
+        ),
+      ],
+    );
+    final ids = contractIdsOf(mixed);
+    expect(ids, <String>[
+      'home.mixed',
+      'home.slot',
+      'home.text',
+      'home.button',
+      'home.list',
+      'home.async',
+    ], reason: 'depth-first, in document order');
+    expect(
+      ids,
+      isNot(contains('home.list.item')),
+      reason: 'a collection is a leaf: its items are not visited',
+    );
+    expect(
+      ids,
+      isNot(contains('home.async.content')),
+      reason: 'an async boundary is a leaf: its content is not visited',
+    );
+  });
+
   test('a duplicate or root slot name is rejected', () {
     UiScreenDocument build(List<StorefrontSlot> slots) =>
         buildStorefrontDocument(

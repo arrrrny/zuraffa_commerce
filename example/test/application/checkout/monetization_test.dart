@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_commerce/commerce.dart' show ZfaContext;
+import 'package:zuraffa_commerce/commerce.dart'
+    show AppFailure, Err, ZfaContext;
 import 'package:zuraffa_commerce/plugins.dart'
     show
         InMemorySubscriptionStore,
@@ -174,6 +175,24 @@ void main() {
 
       expect((await service.hasZuraffaPlus(ctx)).valueOrNull, isTrue);
       expect((await service.requireZuraffaPlus(ctx)).isOk, isTrue);
+    });
+  });
+
+  group('demo composition', () {
+    test('unwraps Ok into the demo service', () {
+      expect(
+        monetizationFrom(MonetizationService.demo(context: ctx)),
+        isA<MonetizationService>(),
+      );
+    });
+
+    test('an Err is a StateError at the composition root, never a null', () {
+      expect(
+        () => monetizationFrom(
+          Err(AppFailure.cancelled(message: 'the demo store is unavailable')),
+        ),
+        throwsStateError,
+      );
     });
   });
 }

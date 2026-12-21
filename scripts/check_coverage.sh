@@ -14,12 +14,10 @@
 #
 # A package's committed `coverage-floor.txt` is its ratchet floor (the fleet
 # record's convention: a bare number, only ever raised). `example/` measures
-# 1695 / 1696 = 99.94%: the one uncovered line is the Err arm of
-# MonetizationService.demo() in lib/app.dart, which cannot run because demo()
-# always answers Ok - ZFA006 still requires the Service boundary to return a
-# Result, and `zci coverage` exempts only top-level declarations, not a class
-# member. The floor records the measurement until a future change makes the
-# arm reachable or drops it upstream. Without a floor file the floor is 100.
+# 100%: the Err arm of the demo composition in lib/app.dart is covered through
+# `monetizationFrom`, whose both arms `monetization_test.dart` pins. The floor
+# stays committed so a regression lowers the number visibly instead of passing
+# silently. Without a floor file the floor is 100.
 #
 # Usage: scripts/check_coverage.sh [root|example ...]
 #   With no argument both packages are measured: the published umbrella at the

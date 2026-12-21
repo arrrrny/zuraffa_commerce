@@ -8,20 +8,18 @@ import 'package:zuraffa_commerce_example/src/infrastructure/vendure/fake_catalog
 Future<void> _pumpPdp(
   WidgetTester tester, {
   required StoreProduct product,
-  required ZfaMarketContext market,
+  ZfaMarketContext? market,
   List<ProductVariant>? variants,
 }) async {
-  await tester.pumpWidget(
-    ZfaMarketScope(
-      market: market,
-      child: MaterialApp(
-        home: ProductDetailScreen(
-          product: product,
-          onAdd: (_) {},
-          variants: variants,
-        ),
-      ),
+  final screen = MaterialApp(
+    home: ProductDetailScreen(
+      product: product,
+      onAdd: (_) {},
+      variants: variants,
     ),
+  );
+  await tester.pumpWidget(
+    market == null ? screen : ZfaMarketScope(market: market, child: screen),
   );
   await tester.pumpAndSettle();
 }
@@ -60,6 +58,15 @@ void main() {
       find.textContaining('Measure your foot', findRichText: true),
       findsWidgets,
     );
+  });
+
+  testWidgets('without a market scope each variant keeps its own currency', (
+    tester,
+  ) async {
+    await _pumpPdp(tester, product: FakeCatalog.products()[2]);
+
+    expect(find.textContaining('129.99 USD'), findsWidgets);
+    expect(find.textContaining('1899 JPY'), findsWidgets);
   });
 
   testWidgets('A8 a market change re-prices the PDP without reloading', (
