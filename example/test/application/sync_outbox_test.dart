@@ -125,6 +125,12 @@ void main() {
       expect(remote.applyCount, 1);
       expect(remote.replica[key]?.isWishlisted, isTrue);
       expect(await service.pendingCount, 0);
+      // The per-key request id is the batch's idempotency identity: the key
+      // the server stored the result under must carry it verbatim.
+      expect(
+        remote.appliedByKey.keys.single,
+        contains('wishlist-arrrrny-SKU-1'),
+      );
     },
   );
 
@@ -237,7 +243,14 @@ void main() {
 
     final report = await service.drain(ZfaContext.root());
 
-    expect(report.errorOrNull, isNotNull);
+    final failure = report.errorOrNull;
+    expect(failure, isA<BoundaryViolationFailure>());
+    expect(
+      (failure! as BoundaryViolationFailure).violations.map(
+        (violation) => violation.path,
+      ),
+      <String>['/sellerId', '/sku'],
+    );
   });
 
   test(
@@ -269,6 +282,13 @@ void main() {
 
     final report = await service.drain(ZfaContext.root());
 
-    expect(report.errorOrNull, isNotNull);
+    final failure = report.errorOrNull;
+    expect(failure, isA<BoundaryViolationFailure>());
+    expect(
+      (failure! as BoundaryViolationFailure).violations.map(
+        (violation) => violation.path,
+      ),
+      <String>['/sellerId', '/sku'],
+    );
   });
 }
