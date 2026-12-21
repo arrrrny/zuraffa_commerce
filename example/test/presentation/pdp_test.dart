@@ -88,4 +88,39 @@ void main() {
       reason: 'the same variant data renders; only the price projection moved',
     );
   });
+
+  testWidgets('U a market without a seeded price uses the variant price', (
+    tester,
+  ) async {
+    const unseeded = ZfaMarketContext.fromTrusted(
+      languageTag: 'de-CH',
+      countryCode: 'CH',
+      currencyCode: 'CHF',
+      timeZoneId: 'Europe/Zurich',
+      isRtl: false,
+    );
+    await _pumpPdp(
+      tester,
+      product: FakeCatalog.products()[2],
+      market: unseeded,
+    );
+
+    expect(find.textContaining('129.99 USD'), findsWidgets);
+  });
+
+  testWidgets('U without a market scope prices use the variant currency', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProductDetailScreen(
+          product: FakeCatalog.products()[2],
+          onAdd: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('129.99 USD'), findsWidgets);
+  });
 }

@@ -91,15 +91,8 @@ List<String> contractIdsOf(UiNode root) {
   final ids = <String>[];
   void visit(UiNode node) {
     ids.add(node.contractId);
-    switch (node) {
-      case LayoutUiNode(:final children):
-        children.forEach(visit);
-      case SlotUiNode():
-      case DisplayUiNode():
-      case InteractiveUiNode():
-      case CollectionUiNode():
-      case AsyncBoundaryUiNode():
-        break;
+    if (node is LayoutUiNode) {
+      node.children.forEach(visit);
     }
   }
 

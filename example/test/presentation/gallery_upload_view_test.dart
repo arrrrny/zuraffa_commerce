@@ -107,4 +107,22 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('a picker failure surfaces as a typed message', (tester) async {
+    await tester.pumpWidget(
+      host(
+        InMemoryMediaBucket(),
+        _ScriptedPicker(Err(storageFailed('pick', 'picker unavailable'))),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.upload));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('storage pick failed: picker unavailable'),
+      findsOneWidget,
+    );
+  });
 }
