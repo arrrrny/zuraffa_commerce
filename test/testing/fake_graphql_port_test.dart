@@ -115,7 +115,11 @@ void main() {
 
       final result = await VendureCommerce.create(port: port).order
           .getNextOrderStates(
-            VendureCommerceIntent(VendureCommerceOperation.nextOrderStates),
+            VendureCommerceIntent(
+              refresh: false,
+              operation: VendureCommerceOperation.nextOrderStates,
+              variables: const <String, Object?>{},
+            ),
             context,
           );
 
