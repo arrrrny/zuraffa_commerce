@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce/src/bundle/fake_graphql_transport.dart';
-import 'package:zuraffa_commerce/src/testing/fake_graphql_port.dart';
 import 'package:zuraffa_commerce/testing.dart';
 
 /// The Admin-preview channel query, decoded with the generated [Channel].

@@ -18289,6 +18289,16 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     unregister (method: Future<void> Function(String))
   FailureReportingPort (class extends Object implements ObservabilityPort, abstract, interface):
     reportFailure (method: Future<Result@1<void, AppFailure>> Function(AppFailure, {Map<String, String>? attributes, required ZfaContext context, StackTrace? stackTrace}))
+  FakeGraphQLPort (class extends Object implements GraphqlPort, final):
+    new (constructor: FakeGraphQLPort Function({ZfaClock? clock, MockScenarioPolicy@2 policy = MockScenarioPolicy.happyPath}))
+    clock (getter: ZfaClock)
+    policy (getter: MockScenarioPolicy@2)
+    sent (getter: List<FakeGraphqlCall>)
+    server (getter: InMemoryVendureServer)
+    server= (setter: InMemoryVendureServer)
+    count (method: int Function(String))
+    execute (method: Future<Result@1<GraphqlResponseEnvelope<TData>, AppFailure>> Function<TVariables, TData>(GraphqlOperation@1<TVariables, TData>, {required ZfaContext context, TVariables? variables}))
+    subscribe (method: Stream<Result@1<GraphqlResponseEnvelope<TData>, AppFailure>> Function<TVariables, TData>(GraphqlOperation@1<TVariables, TData>, {required ZfaContext context, TVariables? variables}))
   FakeGraphqlPort (class extends Object implements GraphqlPort, final):
     new (constructor: FakeGraphqlPort Function({Duration delay = Duration(seconds: 0), AppFailure? failure, GraphqlResponseEnvelope<Object?>? response, List<GraphqlResponseEnvelope<Object?>>? streamResponses}))
     delay (getter: Duration)
@@ -39272,10 +39282,10 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     name (getter: String)
     rawArguments (getter: String)
     reason (getter: String)
-  MockCrashAfterScenario (class extends MockScenarioPolicy@2, final):
+  MockCrashAfterScenario (class extends MockScenarioPolicy@3, final):
     new (const constructor: MockCrashAfterScenario Function(int))
     callsBeforeCrash (getter: int)
-  MockFailingScenario (class extends MockScenarioPolicy@2, final):
+  MockFailingScenario (class extends MockScenarioPolicy@3, final):
     new (const constructor: MockFailingScenario Function())
   MockMarkdownConversionPort (class extends MarkdownConversionPort):
     new (constructor: MockMarkdownConversionPort Function({int callsBeforeCrash = 0, Duration chunkDelay = Duration(seconds: 0), int maxInputBytes = 10485760, MockMarkdownScenario scenario = MockMarkdownScenario.nominal}))
@@ -39291,7 +39301,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     failing (enum constant: MockMarkdownScenario)
     nominal (enum constant: MockMarkdownScenario)
     values (static const getter: List<MockMarkdownScenario>)
-  MockNominalScenario (class extends MockScenarioPolicy@2, final):
+  MockNominalScenario (class extends MockScenarioPolicy@3, final):
     new (const constructor: MockNominalScenario Function())
   MockPiCrash (class extends Object implements Exception):
     new (const constructor: MockPiCrash Function(String))
@@ -39343,19 +39353,19 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     modelId (getter: String)
     provider (getter: String)
     toolNames (getter: List<String>)
-  MockScenarioPolicy@3 (enum):
-    cancelled (enum constant: MockScenarioPolicy@3)
-    empty (enum constant: MockScenarioPolicy@3)
-    failure (enum constant: MockScenarioPolicy@3)
-    happyPath (enum constant: MockScenarioPolicy@3)
-    timeout (enum constant: MockScenarioPolicy@3)
-    values (static const getter: List<MockScenarioPolicy@3>)
+  MockScenarioPolicy@2 (enum):
+    cancelled (enum constant: MockScenarioPolicy@2)
+    empty (enum constant: MockScenarioPolicy@2)
+    failure (enum constant: MockScenarioPolicy@2)
+    happyPath (enum constant: MockScenarioPolicy@2)
+    timeout (enum constant: MockScenarioPolicy@2)
+    values (static const getter: List<MockScenarioPolicy@2>)
   MockScenarioPolicyMockData (class extends Object):
     list (static method: List<MockScenarioPolicy@1> Function({int count = 10}))
     maybeSingle (static method: MockScenarioPolicy@1? Function({int depth = 0, int seed = 0}))
     single (static method: MockScenarioPolicy@1 Function({int depth = 0, int seed = 0}))
   MockSessionBackend (class extends Object implements SessionStorePort):
-    new (constructor: MockSessionBackend Function({MockScenarioPolicy@2? scenario}))
+    new (constructor: MockSessionBackend Function({MockScenarioPolicy@3? scenario}))
     metadataDocuments (getter: List<PortableSession@1>)
     corrupt (method: void Function(String))
     delete (method: Future<Result@1<bool, AppFailure>> Function(String, ZfaContext))
@@ -75840,7 +75850,7 @@ package:zuraffa_commerce/plugins.dart:
   MockNominalScenario (see above)
   MockPurchaseScenario (see above)
   MockPurchaseStore (see above)
-  MockScenarioPolicy@2 (class extends Object, sealed (immediate subtypes: MockCrashAfterScenario, MockFailingScenario, MockNominalScenario))
+  MockScenarioPolicy@3 (class extends Object, sealed (immediate subtypes: MockCrashAfterScenario, MockFailingScenario, MockNominalScenario))
   MockSessionBackend (see above)
   MoveTileIntent (see above)
   MoveTileIntentCopyWith (see above)
@@ -77169,6 +77179,7 @@ package:zuraffa_commerce/testing.dart:
   FailingScenarioFields (see above)
   FailingScenarioLenses (see above)
   FailingScenarioMockData (see above)
+  FakeGraphQLPort (see above)
   FakeGraphqlPort (see above)
   FaultInjectingStoreAdapter (see above)
   GraphqlCall (see above)
@@ -77181,7 +77192,7 @@ package:zuraffa_commerce/testing.dart:
   MockPiCrash (see above)
   MockPiProvider (see above)
   MockRequest (see above)
-  MockScenarioPolicy@3 (see above)
+  MockScenarioPolicy@2 (see above)
   MockScenarioPolicyMockData (see above)
   MockText (see above)
   MockThinking (see above)
@@ -83651,6 +83662,10 @@ package:vendure/src/v8/commerce/vendure_system.dart (^8.0.0-dev.49):
   VendureSystem (see above)
   VendureCurrencyPolicy (see above)
   VendureTaxRegion (see above)
+package:vendure/src/v8/testing/fake_graphql_port.dart (^8.0.0-dev.49):
+  FakeGraphqlCall (referenced)
+package:vendure/src/v8/testing/in_memory_vendure_server.dart (^8.0.0-dev.49):
+  InMemoryVendureServer (referenced)
 package:vendure/src/v8/vendure_channel_interceptor.dart (^8.0.0-dev.49):
   VendureChannelInterceptor (see above)
 package:vendure/src/v8/vendure_client.dart (^8.0.0-dev.49):
@@ -85342,7 +85357,7 @@ package:zuraffa_core/src/testing/conformance/store_adapter_suite.dart (>=8.0.0-d
 package:zuraffa_core/src/testing/conformance/task_suite.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   runTaskStorageConformanceSuite (see above)
 package:zuraffa_core/src/testing/mock_scenario_policy.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
-  MockScenarioPolicy@3 (see above)
+  MockScenarioPolicy@2 (see above)
 package:zuraffa_core/src/testing/platform_conformance_suite.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   ZfaPlatformConformanceSubject (see above)
   ZfaPlatformConformanceSuite (see above)
@@ -86467,7 +86482,7 @@ package:zuraffa_session/src/v8/mock_session_backend.dart (>=8.0.0-dev.51 <8.0.0-
   MockCrashAfterScenario (see above)
   MockFailingScenario (see above)
   MockNominalScenario (see above)
-  MockScenarioPolicy@2 (see above)
+  MockScenarioPolicy@3 (see above)
   MockSessionBackend (see above)
 package:zuraffa_session/src/v8/secure_session_file_store.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   SecureSessionFileStore (see above)
