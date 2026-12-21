@@ -45,7 +45,7 @@ void main() {
   final context = ZfaContext.root();
   final scripted = GraphqlWireResponse.fromJson(<String, Object?>{
     'data': <String, Object?>{'ok': true},
-  });
+  }).getOrThrow();
   final query = GraphqlOperation<Map<String, Object?>, Map<String, Object?>>(
     document: '{ __typename }',
     decodeData: (data) => BoundaryOk<Map<String, Object?>>(data),

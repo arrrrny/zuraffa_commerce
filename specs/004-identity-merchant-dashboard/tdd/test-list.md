@@ -12,31 +12,31 @@ suite_baseline: green
 
 ## Outer loop: acceptance behaviors
 
-One per acceptance scenario in `spec.md` (US1: 4, US2: 3, US3: 4, US4: 5, US5: 5 = 21). Each stays red until the feature works end to end through its real entry point. The scenario is named in the behavior text; `traces` cites the success criterion / functional requirement ids that exist in `spec.md`.
+One per acceptance scenario in `spec.md` (US1: 4, US2: 3, US3: 4, US4: 5, US5: 5 = 21). Each stays red until the feature works end to end through its real entry point. The scenario is named in the behavior text; an A-row `traces` cites the acceptance criterion id (`AC-<n>`) it proves, and the criterion line in `spec.md` carries its original success-criterion / functional-requirement mapping. Inner (U) behaviors keep citing those success-criterion / functional-requirement ids directly.
 
 | id  | behavior                                                                                          | traces | kind    | state   | test |
 | --- | ------------------------------------------------------------------------------------------------- | ------ | ------- | ------- | ---- |
-| A1  | Guest lines reach the signed-in cart and the guest cart empties (US1 s1)                          | SC-001, FR-001 | example | DONE | `example/test/acceptance/identity_merge_acceptance_test.dart` |
-| A2  | An overlapping variant merges to one summed line with a merge record (US1 s2)                       | SC-001, FR-002 | example | DONE | `example/test/acceptance/identity_merge_acceptance_test.dart` |
-| A3  | Repeating sign-in for the same guest session changes nothing (US1 s3)                              | SC-001, FR-001 | example | DONE | `example/test/acceptance/identity_merge_acceptance_test.dart` |
-| A4  | The signed-in cart and session survive a restart (US1 s4)                                          | FR-003 | example | DONE | `example/test/acceptance/identity_merge_acceptance_test.dart` |
-| A5  | Under the shopper profile only shopper records are visible (US2 s1)                                 | SC-003, FR-004 | example | DONE | `example/test/acceptance/merchant_ops_acceptance_test.dart` |
-| A6  | A switch emits exactly one event and restores the target state (US2 s2)                             | SC-003, FR-005 | example | DONE | `example/test/acceptance/merchant_ops_acceptance_test.dart` |
-| A7  | An admin operation under shopper fails with a typed authorization failure (US2 s3)                  | FR-005, FR-015 | example | DONE | `example/test/acceptance/merchant_ops_acceptance_test.dart` |
-| A8  | WAL and outbox entries replay after a restart and the WAL finishes once (US3 s1)                    | SC-002, FR-006 | example | DONE | `example/test/acceptance/persistence_media_acceptance_test.dart` |
-| A9  | An uploaded gallery image reads back byte-identical under the merchant namespace (US3 s2)           | FR-007 | example | DONE | `example/test/acceptance/persistence_media_acceptance_test.dart` |
-| A10 | An order invoice downloads as a PDF asset (US3 s3)                                                  | FR-007 | example | DONE | `example/test/acceptance/persistence_media_acceptance_test.dart` |
-| A11 | An unreachable bucket yields a typed failure and the outbox keeps the op (US3 s4)                   | FR-007, FR-015 | example | DONE | `example/test/acceptance/persistence_media_acceptance_test.dart` |
-| A12 | A denied camera permission is a typed failure naming the capability (US4 s1)                        | SC-004, FR-008 | example | DONE | `example/test/acceptance/identity_acceptance_test.dart` |
-| A13 | Notification taps route shipment→order and stock→product (US4 s2)                                   | FR-009 | example | DONE | `example/test/acceptance/platform_seams_acceptance_test.dart` |
-| A14 | A support message echoes and accepts a reaction (US4 s3)                                            | FR-010 | example | DONE | `example/test/acceptance/platform_seams_acceptance_test.dart` |
-| A15 | CSV import adds valid rows and reports malformed rows per row (US4 s4)                              | FR-011 | example | DONE | `example/test/acceptance/platform_seams_acceptance_test.dart` |
-| A16 | An attached return photo is stored and linked to the claim (US4 s5)                                 | FR-012 | example | DONE | `example/test/acceptance/platform_seams_acceptance_test.dart` |
-| A17 | Toggling a flag changes the affected surface in-session (US5 s1)                                    | SC-005, FR-013 | example | DONE | `example/test/acceptance/identity_acceptance_test.dart` |
-| A18 | The dashboard banner reflects offline connectivity and breaker state (US5 s2)                       | SC-005, FR-013 | example | DONE | `example/test/acceptance/merchant_ops_acceptance_test.dart` |
-| A19 | Dashboard counters match the WAL and outbox stores (US5 s3)                                         | SC-005, FR-013 | example | DONE | `example/test/acceptance/merchant_ops_acceptance_test.dart` |
-| A20 | A diagnostic export redacts the email but keeps order ids and SKUs (US5 s4)                         | SC-006, FR-014 | example | DONE | `example/test/acceptance/operations_acceptance_test.dart` |
-| A21 | A catalog fetch and a checkout each emit a span with a status (US5 s5)                              | FR-014 | example | DONE | `example/test/acceptance/operations_acceptance_test.dart` |
+| A1  | Guest lines reach the signed-in cart and the guest cart empties (US1 s1)                          | AC-1 | example | DONE | `example/test/acceptance/identity_merge_acceptance_test.dart` |
+| A2  | An overlapping variant merges to one summed line with a merge record (US1 s2)                       | AC-2 | example | DONE | `example/test/acceptance/identity_merge_acceptance_test.dart` |
+| A3  | Repeating sign-in for the same guest session changes nothing (US1 s3)                              | AC-3 | example | DONE | `example/test/acceptance/identity_merge_acceptance_test.dart` |
+| A4  | The signed-in cart and session survive a restart (US1 s4)                                          | AC-4 | example | DONE | `example/test/acceptance/identity_merge_acceptance_test.dart` |
+| A5  | Under the shopper profile only shopper records are visible (US2 s1)                                 | AC-5 | example | DONE | `example/test/acceptance/merchant_ops_acceptance_test.dart` |
+| A6  | A switch emits exactly one event and restores the target state (US2 s2)                             | AC-6 | example | DONE | `example/test/acceptance/merchant_ops_acceptance_test.dart` |
+| A7  | An admin operation under shopper fails with a typed authorization failure (US2 s3)                  | AC-7 | example | DONE | `example/test/acceptance/merchant_ops_acceptance_test.dart` |
+| A8  | WAL and outbox entries replay after a restart and the WAL finishes once (US3 s1)                    | AC-8 | example | DONE | `example/test/acceptance/persistence_media_acceptance_test.dart` |
+| A9  | An uploaded gallery image reads back byte-identical under the merchant namespace (US3 s2)           | AC-9 | example | DONE | `example/test/acceptance/persistence_media_acceptance_test.dart` |
+| A10 | An order invoice downloads as a PDF asset (US3 s3)                                                  | AC-10 | example | DONE | `example/test/acceptance/persistence_media_acceptance_test.dart` |
+| A11 | An unreachable bucket yields a typed failure and the outbox keeps the op (US3 s4)                   | AC-11 | example | DONE | `example/test/acceptance/persistence_media_acceptance_test.dart` |
+| A12 | A denied camera permission is a typed failure naming the capability (US4 s1)                        | AC-12 | example | DONE | `example/test/acceptance/identity_acceptance_test.dart` |
+| A13 | Notification taps route shipment→order and stock→product (US4 s2)                                   | AC-13 | example | DONE | `example/test/acceptance/platform_seams_acceptance_test.dart` |
+| A14 | A support message echoes and accepts a reaction (US4 s3)                                            | AC-14 | example | DONE | `example/test/acceptance/platform_seams_acceptance_test.dart` |
+| A15 | CSV import adds valid rows and reports malformed rows per row (US4 s4)                              | AC-15 | example | DONE | `example/test/acceptance/platform_seams_acceptance_test.dart` |
+| A16 | An attached return photo is stored and linked to the claim (US4 s5)                                 | AC-16 | example | DONE | `example/test/acceptance/platform_seams_acceptance_test.dart` |
+| A17 | Toggling a flag changes the affected surface in-session (US5 s1)                                    | AC-17 | example | DONE | `example/test/acceptance/identity_acceptance_test.dart` |
+| A18 | The dashboard banner reflects offline connectivity and breaker state (US5 s2)                       | AC-18 | example | DONE | `example/test/acceptance/merchant_ops_acceptance_test.dart` |
+| A19 | Dashboard counters match the WAL and outbox stores (US5 s3)                                         | AC-19 | example | DONE | `example/test/acceptance/merchant_ops_acceptance_test.dart` |
+| A20 | A diagnostic export redacts the email but keeps order ids and SKUs (US5 s4)                         | AC-20 | example | DONE | `example/test/acceptance/operations_acceptance_test.dart` |
+| A21 | A catalog fetch and a checkout each emit a span with a status (US5 s5)                              | AC-21 | example | DONE | `example/test/acceptance/operations_acceptance_test.dart` |
 
 ## Inner loop: unit behaviors
 
