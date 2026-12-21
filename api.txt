@@ -19472,8 +19472,8 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     count (method: int Function(String))
     execute (method: Future<Result@1<GraphqlResponseEnvelope<TData>, AppFailure>> Function<TVariables, TData>(GraphqlOperation@1<TVariables, TData>, {required ZfaContext context, TVariables? variables}))
     subscribe (method: Stream<Result@1<GraphqlResponseEnvelope<TData>, AppFailure>> Function<TVariables, TData>(GraphqlOperation@1<TVariables, TData>, {required ZfaContext context, TVariables? variables}))
-  FakeGraphqlPort (class extends Object implements GraphqlPort, final):
-    new (constructor: FakeGraphqlPort Function({Duration delay = Duration(seconds: 0), AppFailure? failure, GraphqlResponseEnvelope<Object?>? response, List<GraphqlResponseEnvelope<Object?>>? streamResponses}))
+  FakeGraphqlPort@1 (class extends Object implements GraphqlPort, final):
+    new (constructor: FakeGraphqlPort@1 Function({Duration delay = Duration(seconds: 0), AppFailure? failure, GraphqlResponseEnvelope<Object?>? response, List<GraphqlResponseEnvelope<Object?>>? streamResponses}))
     delay (getter: Duration)
     executedDocuments (getter: List<String>)
     failure (getter: AppFailure?)
@@ -41940,6 +41940,15 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     id (getter: String?)
     stopReason (getter: StopReason?)
     usage (getter: Usage?)
+  MockVendureCommerce (class extends Object, final):
+    fromConfig (static method: MockVendureCommerce? Function(ZuraffaCommerceConfig))
+    new (constructor: MockVendureCommerce Function({ZfaVirtualClock? clock, MockScenarioPolicy@2 policy = MockScenarioPolicy.happyPath}))
+    calls (getter: List<FakeGraphqlCall>)
+    commerce (getter: VendureCommerce)
+    policy (getter: MockScenarioPolicy@2)
+    port (getter: FakeGraphqlPort@2)
+    server (getter: InMemoryVendureServer)
+    use (method: void Function(MockScenarioPolicy@2))
   Model (class extends Object):
     new (const constructor: Model Function({String? baseUrl, required int contextWindow, Map<String, dynamic>? extra, required String modelId, required String provider, bool supportsThinking = false, bool supportsTools = true, bool supportsVision = false}))
     baseUrl (getter: String?)
@@ -82554,7 +82563,7 @@ package:zuraffa_commerce/testing.dart:
   FailingScenarioLenses (see above)
   FailingScenarioMockData (see above)
   FakeGraphQLPort (see above)
-  FakeGraphqlPort (see above)
+  FakeGraphqlPort@1 (see above)
   FaultInjectingStoreAdapter (see above)
   GraphqlCall (see above)
   InMemoryAppVersionPolicySource (see above)
@@ -82573,6 +82582,7 @@ package:zuraffa_commerce/testing.dart:
   MockThinking (see above)
   MockToolCall (see above)
   MockTurn (see above)
+  MockVendureCommerce (see above)
   NominalScenario (see above)
   NominalScenarioCopyWith (see above)
   NominalScenarioMockData (see above)
@@ -89469,6 +89479,7 @@ package:vendure/src/v8/data/providers/vendure_memory_credential_provider.dart (^
   VendureMemoryCredentialProvider (see above)
 package:vendure/src/v8/testing/fake_graphql_port.dart (^8.0.0-dev.58):
   FakeGraphqlCall (referenced)
+  FakeGraphqlPort@2 (referenced)
 package:vendure/src/v8/testing/in_memory_vendure_server.dart (^8.0.0-dev.58):
   InMemoryVendureServer (referenced)
 package:vendure/src/v8/vendure_channel_interceptor.dart (^8.0.0-dev.58):
@@ -91534,7 +91545,7 @@ package:zuraffa_graphql/src/wire/graphql_upload.dart (^8.0.0-dev.58):
   GraphqlUploadLenses (see above)
   GraphqlUploadMockData (see above)
 package:zuraffa_graphql/testing.dart (^8.0.0-dev.58):
-  FakeGraphqlPort (see above)
+  FakeGraphqlPort@1 (see above)
   GraphqlCall (see above)
   RecordingGraphqlPort (see above)
 package:zuraffa_html_to_markdown_ffi/src/html_to_markdown_module.dart (^8.0.0-dev.58):

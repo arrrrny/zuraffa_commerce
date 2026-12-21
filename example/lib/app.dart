@@ -31,6 +31,7 @@ import 'src/infrastructure/vendure/scenario_driver.dart';
 import 'src/presentation/checkout/three_ds_dialog.dart';
 import 'src/presentation/dashboard/gallery_upload_view.dart';
 import 'src/presentation/notifications/notification_center_view.dart';
+import 'src/presentation/notifications/notification_queue_feedback.dart';
 import 'src/xray/zfa_xray.dart';
 
 /// The application composition root.
@@ -267,11 +268,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       targetRef: targetRef,
       title: title,
     );
-    if (queued case Err(:final failure)) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(failure.message)));
-    }
+    showQueueFeedback(context, queued);
   }
 
   void _seedInspector() {

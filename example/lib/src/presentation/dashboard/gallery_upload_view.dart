@@ -26,7 +26,7 @@ class _GalleryUploadViewState extends State<GalleryUploadView> {
   }
 
   Future<void> _reload() async {
-    final listed = await widget.service.list();
+    final listed = await widget.service.list(ZfaContext.root());
     if (!mounted) return;
     switch (listed) {
       case Ok(:final value):
@@ -41,7 +41,7 @@ class _GalleryUploadViewState extends State<GalleryUploadView> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final uploaded = await widget.service.upload();
+      final uploaded = await widget.service.upload(ZfaContext.root());
       if (!mounted) return;
       switch (uploaded) {
         case Err(:final failure):
