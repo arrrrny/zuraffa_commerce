@@ -2,7 +2,6 @@
 
 import 'package:test/test.dart';
 import 'package:zuraffa_commerce_example/src/app/zuraffa_commerce_example.dart';
-import 'package:zuraffa_core/testing.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 void main() {

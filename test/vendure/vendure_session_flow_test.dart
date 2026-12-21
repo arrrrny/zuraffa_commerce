@@ -35,7 +35,7 @@ void main() {
           endpoint: server.endpoint.toString(),
           apiKey: 'test-key',
         ),
-        credentialStore: VendureMemoryCredentialStore(),
+        credentialStore: VendureMemoryCredentialProvider(),
       );
       final started = await module.start(ZfaContext.root());
       expect(started.errorOrNull, isNull, reason: '${started.errorOrNull}');

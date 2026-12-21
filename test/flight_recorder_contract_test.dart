@@ -1,6 +1,5 @@
 import 'package:test/test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
-import 'package:zuraffa_commerce/testing.dart' show ZfaVirtualClock;
 
 void main() {
   test('C1 the umbrella exports a flight recorder whose bundle redacts a '
