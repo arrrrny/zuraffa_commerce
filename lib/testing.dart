@@ -5,4 +5,5 @@ export 'package:zuraffa_core/testing.dart';
 export 'package:zuraffa_agent/testing.dart' hide MockScenarioPolicy;
 export 'package:zuraffa_graphql/testing.dart';
 
+export 'src/bundle/mock_vendure_commerce.dart';
 export 'src/ports/mock_commerce_browser_agent_port.dart';
