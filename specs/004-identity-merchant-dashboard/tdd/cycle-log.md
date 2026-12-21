@@ -740,3 +740,101 @@ the entry says so and quotes the same run.
   -> Actual: MappedListIterable<SpanRecord, String>:['ok', 'ok']
 - restored: the source is back at HEAD and the acceptance suite is green
 
+## Cycle 85: S1 the sign-in view shows the guest, signs in and signs out (red re-derivation)
+
+- test: `example/test/presentation/account/sign_in_view_test.dart::S1 the sign-in view shows the guest, signs in and signs out`
+- revert: `SignInView` title pinned to `'Guest'` instead of `'Signed in as <customerId>'`
+- red: `flutter test --concurrency=2 test/presentation/account/sign_in_view_test.dart --plain-name "S1 the sign-in view shows the guest, signs in and signs out"` -> `+0 -1`
+  -> Expected: exactly one matching candidate
+  -> Actual: _TextWidgetFinder:<Found 0 widgets with text "Signed in as cust-1": []>
+- restored: the source is back at HEAD (`git checkout`)
+
+## Cycle 86: S3 the switcher activates a tenant and emits one event (red re-derivation)
+
+- test: `example/test/presentation/account/profile_switch_view_test.dart::S3 the switcher activates a tenant and emits one event`
+- revert: the chip's `onSelected` no longer calls `_select`, so a tap switches nothing
+- red: `flutter test --concurrency=2 test/presentation/account/profile_switch_view_test.dart --plain-name "S3 the switcher activates a tenant and emits one event"` -> `+0 -1`
+  -> Expected: 'admin'
+  -> Actual: 'shopper'
+- restored: the source is back at HEAD (`git checkout`)
+
+## Cycle 87: S4 the dashboard renders the snapshot, toggles a flag and lists the inspector entries (red re-derivation)
+
+- test: `example/test/presentation/dashboard/dashboard_view_test.dart::S4 the dashboard renders the snapshot, toggles a flag and lists the inspector entries`
+- revert: the banner's version-gate field rendered as `n/a` instead of the snapshot value
+- red: `flutter test --concurrency=2 test/presentation/dashboard/dashboard_view_test.dart --plain-name "S4 the dashboard renders the snapshot, toggles a flag and lists the inspector entries"` -> `+0 -1`
+  -> Expected: exactly one matching candidate
+  -> Actual: _TextContainingWidgetFinder:<Found 0 widgets with text containing gate allowed: []>
+- restored: the source is back at HEAD (`git checkout`)
+
+## Cycle 88: S5 an uploaded gallery image is listed from the bucket (red re-derivation)
+
+- test: `example/test/presentation/dashboard/gallery_upload_view_test.dart::S5 an uploaded gallery image is listed from the bucket`
+- revert: `_reload`'s `Ok` branch dropped the listed keys (`_keys = const <String>[]`)
+- red: `flutter test --concurrency=2 test/presentation/dashboard/gallery_upload_view_test.dart --plain-name "S5 an uploaded gallery image is listed from the bucket"` -> `+0 -1`
+  -> Expected: exactly one matching candidate
+  -> Actual: _TextWidgetFinder:<Found 0 widgets with text "hero.png": []>
+- restored: the source is back at HEAD (`git checkout`)
+
+## Cycle 89: S6 a cancelled pick uploads nothing (red re-derivation)
+
+- test: `example/test/presentation/dashboard/gallery_upload_view_test.dart::S6 a cancelled pick uploads nothing`
+- revert: the cancelled-pick status rendered as `'Pick uploaded'`
+- red: `flutter test --concurrency=2 test/presentation/dashboard/gallery_upload_view_test.dart --plain-name "S6 a cancelled pick uploads nothing"` -> `+0 -1`
+  -> Expected: exactly one matching candidate
+  -> Actual: _TextWidgetFinder:<Found 0 widgets with text "Pick cancelled": []>
+- restored: the source is back at HEAD (`git checkout`)
+
+## Cycle 90: S7 a bucket failure is shown as its typed message (red re-derivation)
+
+- test: `example/test/presentation/dashboard/gallery_upload_view_test.dart::S7 a bucket failure is shown as its typed message`
+- revert: the upload `Err` branch rendered a fixed `'upload failed'` instead of `failure.message`
+- red: `flutter test --concurrency=2 test/presentation/dashboard/gallery_upload_view_test.dart --plain-name "S7 a bucket failure is shown as its typed message"` -> `+0 -1`
+  -> Expected: exactly one matching candidate
+  -> Actual: _TextWidgetFinder:<Found 0 widgets with text "bucket offline": []>
+- restored: the source is back at HEAD (`git checkout`)
+
+## Cycle 91: S8 a notification taps through once and is dismissable (red re-derivation)
+
+- test: `example/test/presentation/notifications/notification_center_view_test.dart::S8 a notification taps through once and is dismissable`
+- revert: the consumed-item guard (`if (!fresh) return;`) removed, so a second tap navigates again
+- red: `flutter test --concurrency=2 test/presentation/notifications/notification_center_view_test.dart --plain-name "S8 a notification taps through once and is dismissable"` -> `+0 -1`
+  -> Expected: ['/orders/o-1']
+  -> Actual: ['/orders/o-1', '/orders/o-1']
+- restored: the source is back at HEAD (`git checkout`)
+
+## Cycle 92: S9 sending a message appends it and the support echo (red re-derivation)
+
+- test: `example/test/presentation/support/support_chat_view_test.dart::S9 sending a message appends it and the support echo`
+- revert: `_onMessage` stopped appending the streamed message to the thread
+- red: `flutter test --concurrency=2 test/presentation/support/support_chat_view_test.dart --plain-name "S9 sending a message appends it and the support echo"` -> `+0 -1`
+  -> Expected: exactly one matching candidate
+  -> Actual: _TextWidgetFinder:<Found 0 widgets with text "Where is my order?": []>
+- restored: the source is back at HEAD (`git checkout`)
+
+## Cycle 93: S10 an empty message sends nothing (red re-derivation)
+
+- test: `example/test/presentation/support/support_chat_view_test.dart::S10 an empty message sends nothing`
+- revert: the blank-body guard (`body.isEmpty`) removed, so whitespace is sent
+- red: `flutter test --concurrency=2 test/presentation/support/support_chat_view_test.dart --plain-name "S10 an empty message sends nothing"` -> `+0 -1`
+  -> Expected: exactly one matching candidate
+  -> Actual: _TypeWidgetFinder:<Found 3 widgets with type "ListTile">
+- restored: the source is back at HEAD (`git checkout`)
+
+## Cycle 94: S11 a reopened thread reloads its persisted backlog (red re-derivation)
+
+- test: `example/test/presentation/support/support_chat_view_test.dart::S11 a reopened thread reloads its persisted backlog`
+- revert: the mount-time backlog read replaced by an empty `Ok`
+- red: `flutter test --concurrency=2 test/presentation/support/support_chat_view_test.dart --plain-name "S11 a reopened thread reloads its persisted backlog"` -> `+0 -1`
+  -> Expected: exactly one matching candidate
+  -> Actual: _TextWidgetFinder:<Found 0 widgets with text "Where is my order?": []>
+- restored: the source is back at HEAD (`git checkout`)
+
+## Cycle 95: S12 a failed send keeps the draft and skips the echo (red re-derivation)
+
+- test: `example/test/presentation/support/support_chat_view_test.dart::S12 a failed send keeps the draft and skips the echo`
+- revert: the early return after a failed write removed, so the draft is cleared
+- red: `flutter test --concurrency=2 test/presentation/support/support_chat_view_test.dart --plain-name "S12 a failed send keeps the draft and skips the echo"` -> `+0 -1`
+  -> Expected: 'Where is my order?'
+  -> Actual: ''
+- restored: the source is back at HEAD (`git checkout`)
