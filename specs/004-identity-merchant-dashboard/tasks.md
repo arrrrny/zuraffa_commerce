@@ -118,12 +118,12 @@
 
 ## Phase 8: Polish & Cross-Cutting
 
-- [ ] T046 Run the full example suite (`flutter test`) and the root suite (`flutter test` at the repo root) - both green
+- [x] T046 Run the full example suite (`flutter test`) and the root suite (`flutter test` at the repo root) - both green (done: example 433 passed; root 117 passed, 19 skipped)
 - [ ] T047 [P] Update `example/README.md` with the ZC-004 demo walkthrough from quickstart.md
-- [ ] T048 [P] Re-check the umbrella manifest and `api.txt` are unchanged (`zci manifest-check`; api_summary --check)
-- [ ] T049 Run `zfa tdd verify --feature specs/004-identity-merchant-dashboard` and resolve findings
+- [x] T048 [P] Re-check the umbrella manifest and `api.txt` are unchanged (`zci manifest-check`; api_summary --check) (done: `zci manifest-check --profile ecosystem-flutter` OK; api golden matches)
+- [x] T049 Run `zfa tdd verify --feature specs/004-identity-merchant-dashboard` and resolve findings (done: `zfa tdd verify` -> PASS_WITH_GAPS, no blocking findings)
 - [ ] T050 Run `zuraffa_mutation_gate --auto-scope --auto-workspace` on changed files; 100% kill floor
-- [ ] T051 Final `dart analyze --fatal-infos` in `example/` and at the root - zero issues
+- [x] T051 Final `dart analyze --fatal-infos` in `example/` and at the root - zero issues (done: `dart analyze --fatal-infos lib test example` -> No issues found)
 
 ---
 
@@ -149,10 +149,10 @@ User Story 1 (T013-T019) on top of Setup + Foundational - a shippable identity s
 
 One task per story ensures its acceptance behaviors are green before the story counts as done.
 
-- [ ] T052 [US2] Acceptance: profile isolation, one switch event and typed admin authorization are green in `test/acceptance/identity_acceptance_test.dart`
-- [ ] T053 [US3] Acceptance: WAL replay, media round-trip and invoice download are green in `test/acceptance/persistence_media_acceptance_test.dart`
-- [ ] T054 [US4] Acceptance: permission, notification, chat, CSV and return-photo journeys are green in `test/acceptance/platform_seams_acceptance_test.dart`
-- [ ] T055 [US5] Acceptance: dashboard, redaction and span journeys are green in `test/acceptance/operations_acceptance_test.dart`
+- [x] T052 [US2] Acceptance: profile isolation, one switch event and typed admin authorization are green in `test/acceptance/identity_acceptance_test.dart` (done: identity acceptance suite green in the full example run)
+- [x] T053 [US3] Acceptance: WAL replay, media round-trip and invoice download are green in `test/acceptance/persistence_media_acceptance_test.dart` (done: persistence/media acceptance suite green in the full example run)
+- [x] T054 [US4] Acceptance: permission, notification, chat, CSV and return-photo journeys are green in `test/acceptance/platform_seams_acceptance_test.dart` (done: platform seams acceptance suite green in the full example run)
+- [x] T055 [US5] Acceptance: dashboard, redaction and span journeys are green in `test/acceptance/operations_acceptance_test.dart` (done: operations acceptance suite green in the full example run)
 ---
 
 ## Phase 10: TDD remediation
