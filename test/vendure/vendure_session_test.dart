@@ -3,9 +3,9 @@ import 'package:zuraffa_commerce/commerce.dart';
 
 void main() {
   VendureSessionInterceptor interceptor({
-    VendureMemoryCredentialStore? store,
+    VendureMemoryCredentialProvider? store,
   }) => VendureSessionInterceptor(
-    credentialStore: store ?? VendureMemoryCredentialStore(),
+    credentialStore: store ?? VendureMemoryCredentialProvider(),
     owner: Object(),
   );
 
@@ -24,7 +24,7 @@ void main() {
   );
 
   test('S16 restore loads the persisted token', () async {
-    final store = VendureMemoryCredentialStore(<String, String>{
+    final store = VendureMemoryCredentialProvider(<String, String>{
       'vendure.authToken': 'tok-2',
     });
     final session = interceptor(store: store);
@@ -35,7 +35,7 @@ void main() {
   });
 
   test('S17 clear removes the token from state and store', () async {
-    final store = VendureMemoryCredentialStore(<String, String>{
+    final store = VendureMemoryCredentialProvider(<String, String>{
       'vendure.authToken': 'tok-3',
     });
     final session = interceptor(store: store);
