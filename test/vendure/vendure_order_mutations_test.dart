@@ -305,12 +305,13 @@ void main() {
       ]);
       addTearDown(stop);
 
-      await commerce.order.addVariant(
+      final outcome = await commerce.order.addVariant(
         'variant-1',
         1,
         context: ZfaContext.root(),
       );
 
+      expect(outcome, isA<VendureApplied<Order>>(), reason: '${outcome}');
       expectBounded(
         server.requests.single.document ?? '',
         rootField: 'addItemToOrder',
@@ -323,7 +324,7 @@ void main() {
       ]);
       addTearDown(stop);
 
-      await commerce.order.adjustOrderLine(
+      final result = await commerce.order.adjustOrderLine(
         VendureCommerceIntent(
           refresh: false,
           operation: VendureCommerceOperation.adjustOrderLine,
@@ -332,6 +333,7 @@ void main() {
         ZfaContext.root(),
       );
 
+      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
       expectBounded(
         server.requests.single.document ?? '',
         rootField: 'adjustOrderLine',
@@ -344,7 +346,7 @@ void main() {
       ]);
       addTearDown(stop);
 
-      await commerce.order.removeOrderLine(
+      final result = await commerce.order.removeOrderLine(
         VendureCommerceIntent(
           refresh: false,
           operation: VendureCommerceOperation.removeOrderLine,
@@ -353,6 +355,7 @@ void main() {
         ZfaContext.root(),
       );
 
+      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
       expectBounded(
         server.requests.single.document ?? '',
         rootField: 'removeOrderLine',

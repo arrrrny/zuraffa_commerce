@@ -33,6 +33,7 @@ dependencies:
   # that zuraffa_session 8.0.0-dev.58 replaced with fromTrusted/fromWire, and
   # auth dev.58 requires session ^8.0.0-dev.58, so neither moves alone.
   # Trackers: arrrrny/zuraffa_auth#45 (and zuraffa_session).
+  # Held-set chore: arrrrny/zuraffa_commerce#84.
   zuraffa_session: ">=8.0.0-dev.51 <8.0.0-dev.52"
   zuraffa_purchase: ^8.0.0-dev.58
   zuraffa_subscriptions: ^8.0.0-dev.58
@@ -41,6 +42,7 @@ dependencies:
   # pre-Result minio API (`chunk.objects`, `String` presigned URLs), which
   # zuraffa_minio 8.0.0-dev.58 replaced with Result values.
   # Tracker: arrrrny/zuraffa_storage#25.
+  # Held-set chore: arrrrny/zuraffa_commerce#84.
   zuraffa_minio: ">=8.0.0-dev.51 <8.0.0-dev.52"
   zuraffa_permissions: ^8.0.0-dev.58
   zuraffa_notifications: ^8.0.0-dev.58
