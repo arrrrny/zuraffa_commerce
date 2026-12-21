@@ -1,7 +1,7 @@
 name: zuraffa_commerce_example
 description: Shopify-like showcase app for zuraffa_commerce.
 publish_to: none
-version: 8.0.0-dev.51
+version: 8.0.0-dev.53
 environment:
   sdk: ^3.14.0
 dependencies:
@@ -13,6 +13,7 @@ dependencies:
   sqlite3: ^3.0.0
   zuraffa_tui: ^8.0.0-dev.51
   zuraffa_flutter: ^8.0.0-dev.51
+  zuraffa_ui: ^8.0.0-dev.51
   # Same hold as the root: core 8.0.0-dev.52 removed
   # HiveCePersistenceDescriptor (#427) while the zuraffa facade still
   # references it (arrrrny/zuraffa#2507).

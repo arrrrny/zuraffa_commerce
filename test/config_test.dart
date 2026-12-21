@@ -12,6 +12,12 @@ void main() {
     expect(config.vendureEndpoint, isNull);
   });
 
+  test('the default market carries the US locale and time zone', () {
+    expect(zfaDefaultMarket.languageTag, 'en-US');
+    expect(zfaDefaultMarket.timeZoneId, 'America/New_York');
+    expect(ZuraffaCommerceConfig().initialMarket, zfaDefaultMarket);
+  });
+
   test('isMockFirst is true exactly when the endpoint is null', () {
     expect(ZuraffaCommerceConfig().isMockFirst, isTrue);
     expect(
@@ -41,6 +47,23 @@ void main() {
       isA<Err<void, AppFailure>>(),
       reason: 'non-http scheme',
     );
+    expect(
+      ZuraffaCommerceConfig(vendureEndpoint: Uri.parse('https:///shop-api'))
+          .validate(),
+      isA<Err<void, AppFailure>>(),
+      reason: 'absolute URI with an empty host',
+    );
+  });
+
+  test('an invalid endpoint names the violated field', () {
+    final failure = ZuraffaCommerceConfig(
+      vendureEndpoint: Uri.parse('ftp://shop.example'),
+    ).validate().errorOrNull;
+
+    expect(failure, isA<BoundaryViolationFailure>());
+    final violation = (failure as BoundaryViolationFailure).violations.single;
+    expect(violation.path, 'vendureEndpoint');
+    expect(violation.actual, 'ftp://shop.example');
   });
 
   test('an explicit market is preserved exactly', () {
