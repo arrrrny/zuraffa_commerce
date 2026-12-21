@@ -436,37 +436,31 @@ void main() {
     expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
   }, skip: skip);
 
-  // Issue #20: the superadmin API key is shop-scoped - it authorizes the Shop
-  // API but the Admin API answers FORBIDDEN. The test is skipped (see below)
-  // until the key's role carries admin-API authorization; the admin
-  // login-session test covers the admin leg meanwhile.
-  test(
-    'the admin API authorizes the superadmin API key',
-    () async {
-      final admin = adminApiKeyTransport(Uri.parse(endpoint!), apiKey!);
+  // Issue #20/#63: the superadmin API key authorizes the Admin API when it
+  // travels in the `vendure-api-key` header (Vendure's `apiKeyHeaderKey`).
+  // Env-gated like every other live leg: it runs (and proves the admin leg)
+  // only when a key is supplied, never in CI.
+  test('the admin API authorizes the superadmin API key', () async {
+    final admin = adminApiKeyTransport(Uri.parse(endpoint!), apiKey!);
 
-      final result = await retryOnFlake(
-        () => admin.send(
-          const GraphqlRequest(document: '{ channels { totalItems } }'),
-          context: ZfaContext.root(),
-        ),
-      );
-      await admin.close();
+    final result = await retryOnFlake(
+      () => admin.send(
+        const GraphqlRequest(document: '{ channels { totalItems } }'),
+        context: ZfaContext.root(),
+      ),
+    );
+    await admin.close();
 
-      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-      final channels = result.valueOrNull?.data?['channels'];
-      expect(
-        (channels as Map<String, Object?>?)?['totalItems'],
-        isA<int>(),
-        reason:
-            'the admin API refused the API key (issue #20): '
-            '${result.valueOrNull?.errors}',
-      );
-    },
-    skip:
-        'the API key is shop-scoped on the admin API (issue #20); '
-        'the login-session test covers the admin leg',
-  );
+    expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+    final channels = result.valueOrNull?.data?['channels'];
+    expect(
+      (channels as Map<String, Object?>?)?['totalItems'],
+      isA<int>(),
+      reason:
+          'the admin API refused the API key: '
+          '${result.valueOrNull?.errors}',
+    );
+  }, skip: skip);
 
   test('an admin login token reaches the admin API', () async {
     final username = Platform.environment['VENDURE_ADMIN_USERNAME'];
