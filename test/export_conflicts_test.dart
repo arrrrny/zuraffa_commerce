@@ -13,9 +13,10 @@ void main() {
       EntitlementPatch,
       PortableSession,
       AuthCredentials,
+      Redirect,
     ];
 
-    expect(resolved, hasLength(5));
+    expect(resolved, hasLength(6));
   });
 
   test('the pinned ownership set is explicit in the barrel', () {
@@ -25,7 +26,11 @@ void main() {
       'hide EntityQuery',
       'hide Freshness',
       'hide EntitlementPatch',
-      'hide AuthCredentials, PortableSession',
+      'AuthCredentials',
+      'PortableSession',
+      r'$Redirect',
+      'RedirectCopyWith',
+      'RedirectMockData',
     ]) {
       expect(barrel, contains(hidden), reason: '$hidden must stay pinned');
     }
@@ -40,6 +45,8 @@ void main() {
       'Permission,',
       'Role,',
       'Product,',
+      r'$Tag,',
+      'TagFields,',
       'hide IsolateComputePool',
     ]) {
       expect(root, contains(hidden), reason: '$hidden must stay pinned');

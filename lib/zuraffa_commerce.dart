@@ -36,7 +36,13 @@ export 'plugins.dart'
         ProductLenses,
         ProductMockData,
         ProductPatch,
-        ProductWireFixtures;
+        ProductWireFixtures,
+        $Tag,
+        Tag,
+        TagCopyWith,
+        TagFields,
+        TagLenses,
+        TagMockData;
 export 'ai.dart';
 export 'native.dart' hide IsolateComputePool;
 export 'testing.dart';

@@ -10,6 +10,7 @@
 // - EntitlementPatch: zuraffa_purchase wins; zuraffa_subscriptions hides it
 // - PortableSession:  zuraffa_session wins; zuraffa_webview hides it
 // - AuthCredentials:  zuraffa_auth wins; zuraffa_webview hides it
+// - Redirect (+ companions): zuraffa_minio wins; zuraffa_webview hides it
 library;
 
 export 'package:zuraffa_auth/zuraffa_auth.dart';
@@ -27,4 +28,12 @@ export 'package:zuraffa_storage/zuraffa_storage.dart' hide Freshness;
 export 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
     hide EntitlementPatch;
 export 'package:zuraffa_webview/zuraffa_webview.dart'
-    hide AuthCredentials, PortableSession;
+    hide
+        AuthCredentials,
+        PortableSession,
+        $Redirect,
+        Redirect,
+        RedirectCopyWith,
+        RedirectFields,
+        RedirectLenses,
+        RedirectMockData;
