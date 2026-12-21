@@ -79,8 +79,9 @@ final class WishlistSyncService {
   /// Flips the wishlist flag locally, then queues the patch.
   Future<Result<void, AppFailure>> toggle(
     StoreProduct product,
-    ZfaContext ctx,
+    ZfaContext context,
   ) async {
+    context.throwIfCancelled();
     final WishlistKey key = product.principalKey;
     final current = local[key] ?? product;
     final next = current.copyWith(isWishlisted: !current.isWishlisted);
@@ -89,20 +90,25 @@ final class WishlistSyncService {
       key,
       StoreProductPatch(isWishlisted: PatchValue<bool>.set(next.isWishlisted)),
       requestId: 'wishlist-${key.sellerId}-${key.sku}',
+      context: context,
     );
     return const Ok<void, AppFailure>(null);
   }
 
   /// Tombstones [key]: its local row and every queued write for it are settled
   /// as a skip on the next drain.
-  Result<void, AppFailure> markDeleted(WishlistKey key, ZfaContext ctx) {
+  Result<void, AppFailure> markDeleted(WishlistKey key, ZfaContext context) {
+    context.throwIfCancelled();
     local.remove(key);
     _deleted.add(key);
     return const Ok<void, AppFailure>(null);
   }
 
   /// Drains the queue once: settle tombstones, then pull-merge-push-retire.
-  Future<Result<WishlistDrainReport, AppFailure>> drain(ZfaContext ctx) async {
+  Future<Result<WishlistDrainReport, AppFailure>> drain(
+    ZfaContext context,
+  ) async {
+    context.throwIfCancelled();
     final skipped = <WishlistKey>[];
     // A snapshot: a key tombstoned mid-drain keeps its tombstone for the next
     // drain instead of being cleared by this one.
@@ -110,6 +116,7 @@ final class WishlistSyncService {
     if (tombstones.isNotEmpty) {
       final purge = await _outbox.resolve(
         const <WishlistKey, ZorphyPatch<StoreProduct>>{},
+        context: context,
       );
       switch (purge) {
         case Err<ZfaOutboxDrain<StoreProduct, WishlistKey>, AppFailure>(
@@ -140,6 +147,7 @@ final class WishlistSyncService {
           _deleted.removeAll(tombstones);
       }
     }
+    context.throwIfCancelled();
     final tick = await _worker.tick();
     switch (tick) {
       case Err<ZfaSyncTick<StoreProduct, WishlistKey>, AppFailure>(
@@ -158,7 +166,10 @@ final class WishlistSyncService {
   }
 
   /// Releases the worker's subscriptions.
-  Result<void, AppFailure> dispose(ZfaContext ctx) {
+  ///
+  /// Takes no [ZfaContext]: cleanup must run even on a done context, so there
+  /// is no cancellation seam to honour.
+  Result<void, AppFailure> dispose() {
     _worker.dispose();
     return const Ok<void, AppFailure>(null);
   }

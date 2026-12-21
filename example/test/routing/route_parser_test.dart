@@ -14,7 +14,11 @@ void main() {
     final state = await parser.parseRouteInformation(information);
 
     expect(state.location, information.uri.toString());
-    expect(state.path, '/trail-shoe');
+    // dev.58 folds a custom-scheme authority into the path
+    // (`zuraffacommerce://product/trail-shoe` -> `/product/trail-shoe`), the
+    // shape the generated route table matches (`/product/:slug`). dev.51
+    // dropped the host and pinned `/trail-shoe`.
+    expect(state.path, '/product/trail-shoe');
     expect(state.queryParameters, <String, String>{'ref': 'share'});
     expect(parser.restoreRouteInformation(state).uri, information.uri);
   });
