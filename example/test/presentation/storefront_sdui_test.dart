@@ -182,4 +182,37 @@ void main() {
       reason: 'the root slot node is already home.root',
     );
   });
+
+  test('U4 contractIdsOf walks every node family depth-first', () {
+    final root = ZfaColumnNode.fromTrusted(
+      contractId: 'root',
+      children: <UiNode>[
+        ZfaTextNode.fromTrusted(contractId: 'text'),
+        SlotUiNode.fromTrusted(contractId: 'slot', slotName: 'hero'),
+        InteractiveUiNode.fromTrusted(contractId: 'button', enabled: true),
+        CollectionUiNode.fromTrusted(contractId: 'list', items: <UiNode>[]),
+        AsyncBoundaryUiNode.fromTrusted(
+          contractId: 'async',
+          bind: 'ui:/orders',
+        ),
+        ZfaColumnNode.fromTrusted(
+          contractId: 'nested',
+          children: <UiNode>[
+            ZfaTextNode.fromTrusted(contractId: 'nested.text'),
+          ],
+        ),
+      ],
+    );
+
+    expect(contractIdsOf(root), <String>[
+      'root',
+      'text',
+      'slot',
+      'button',
+      'list',
+      'async',
+      'nested',
+      'nested.text',
+    ]);
+  });
 }
