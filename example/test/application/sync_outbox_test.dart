@@ -236,4 +236,36 @@ void main() {
 
     expect(report.errorOrNull, isNotNull);
   });
+
+  test(
+    'U19 a service without storage defaults to the in-memory outbox',
+    () async {
+      final bare = WishlistSyncService(clock: clock, remote: remote);
+
+      await bare.toggle(product);
+      expect(await bare.pendingCount, 1);
+
+      bare.dispose();
+    },
+  );
+
+  test('U20 a malformed key wire fails the drain as a typed error', () async {
+    await storage.enqueue(
+      ZfaOutboxEntry.fromTrusted(
+        entryId: 'corrupt-1',
+        entityType: 'StoreProduct',
+        entityKeyWire: <String, Object?>{'sellerId': 42, 'sku': 42},
+        requestId: 'req-corrupt-1',
+        patchWire: StoreProductPatch(
+          isWishlisted: const PatchValue<bool>.set(true),
+        ).toWire(),
+        createdAtMillis: clock.now().millisecondsSinceEpoch,
+      ),
+    );
+    service.markDeleted(key);
+
+    final report = await service.drain();
+
+    expect(report.errorOrNull, isNotNull);
+  });
 }
