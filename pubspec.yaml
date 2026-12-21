@@ -27,7 +27,7 @@ dependencies:
 
   # Identity, Storage & Ops
   zuraffa_auth: ^8.0.0-dev.51
-  zuraffa_session: ^8.0.0-dev.51
+  zuraffa_session: ">=8.0.0-dev.51 <8.0.0-dev.52"
   zuraffa_purchase: ^8.0.0-dev.51
   zuraffa_subscriptions: ^8.0.0-dev.51
   zuraffa_storage: ^8.0.0-dev.51
