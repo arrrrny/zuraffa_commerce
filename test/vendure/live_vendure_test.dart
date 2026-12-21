@@ -11,6 +11,12 @@ void main() {
   final skip = endpoint == null || apiKey == null
       ? 'set VENDURE_ENDPOINT and VENDURE_API_KEY to run the live Vendure checks'
       : null;
+  // The facade cart mutation needs no API key: the Shop API serves the
+  // default channel anonymously, so this check stays runnable when only the
+  // endpoint is exported (issue #86).
+  final facadeSkip = endpoint == null
+      ? 'set VENDURE_ENDPOINT to run the live Vendure checks'
+      : null;
 
   /// Retries the origin's transient gateway errors (502/503/530, the site's
   /// proxy flaps). Anything else is returned as-is, so a real failure still
@@ -161,7 +167,7 @@ void main() {
     test('the commerce facade adds a variant to the cart', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
-        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
+        defaultHeaders: <String, String>{'vendure-api-key': ?apiKey},
       );
       final listing = await transport.send(
         const GraphqlRequest(
@@ -198,7 +204,7 @@ void main() {
             ? '${outcome.failure}'
             : '$outcome',
       );
-    }, skip: skip);
+    }, skip: facadeSkip);
 
     // adjustOrderLine/removeOrderLine act on the session's active order. The
     // raw transport keeps no session (dart:io has no cookie jar), and replaying

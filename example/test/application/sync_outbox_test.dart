@@ -107,6 +107,10 @@ void main() {
     () async {
       await service.toggle(product, ZfaContext.root());
 
+      expect(
+        (await storage.readPending()).single.requestId,
+        'wishlist-${key.sellerId}-${key.sku}',
+      );
       expect(service.local[key]?.isWishlisted, isTrue);
       expect(await service.pendingCount, 1);
       expect(remote.pushes, isEmpty, reason: 'offline: nothing drained yet');
@@ -246,9 +250,7 @@ void main() {
     final failure = report.errorOrNull;
     expect(failure, isA<BoundaryViolationFailure>());
     expect(
-      (failure! as BoundaryViolationFailure).violations.map(
-        (violation) => violation.path,
-      ),
+      (failure as BoundaryViolationFailure).violations.map((v) => v.path),
       <String>['/sellerId', '/sku'],
     );
   });

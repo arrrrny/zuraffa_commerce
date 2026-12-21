@@ -92,4 +92,37 @@ void main() {
       isA<Err<MediaAsset, AppFailure>>(),
     );
   });
+
+  test('store writes a gallery image and list reads it back', () async {
+    final bucket = InMemoryMediaBucket();
+    final uploads = GalleryUploads(bucket: bucket, tenantId: 'merchant-1');
+
+    final stored = await uploads.store(
+      name: 'hero.png',
+      mimeType: 'image/png',
+      bytes: <int>[1, 2, 3],
+    );
+
+    expect(stored.valueOrNull?.objectKey, 'hero.png');
+    expect(stored.valueOrNull?.contentType, 'image/png');
+    expect(stored.valueOrNull?.ownerTenantId, 'merchant-1');
+    expect((await uploads.list()).valueOrNull, <String>['hero.png']);
+  });
+
+  test('a failed bucket upload is a typed Err', () async {
+    final uploads = GalleryUploads(
+      bucket: InMemoryMediaBucket(
+        failWith: () => AppFailure.storage(message: 'bucket offline'),
+      ),
+      tenantId: 'merchant-1',
+    );
+
+    final stored = await uploads.store(
+      name: 'hero.png',
+      mimeType: 'image/png',
+      bytes: <int>[1],
+    );
+
+    expect(stored.errorOrNull?.message, 'bucket offline');
+  });
 }

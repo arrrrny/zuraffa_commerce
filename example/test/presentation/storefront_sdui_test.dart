@@ -253,6 +253,18 @@ void main() {
     expect(root.errorOrNull, isA<BoundaryViolationFailure>());
   });
 
+  test('U2 a repeated contractId is reported once', () {
+    final root = ZfaColumnNode.fromTrusted(
+      contractId: 'home.root',
+      children: <UiNode>[
+        ZfaTextNode.fromTrusted(contractId: 'home.repeat', text: 'a'),
+        ZfaTextNode.fromTrusted(contractId: 'home.repeat', text: 'b'),
+      ],
+    );
+
+    expect(duplicateContractIds(root), <String>['home.repeat']);
+  });
+
   test('U4 contractIdsOf walks every node family depth-first', () {
     final root = ZfaColumnNode.fromTrusted(
       contractId: 'root',
