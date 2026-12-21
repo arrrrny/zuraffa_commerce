@@ -2,7 +2,7 @@
 feature: 004-identity-merchant-dashboard
 verdict: PASS_WITH_GAPS
 standard: tdd-test-quality-rubric.md
-verified_at: 68b655a
+verified_at: 6765bdc
 behaviors: 95
 proven: 95
 likely: 0
@@ -128,7 +128,7 @@ suite: not run (auditor does not run the suite)
 
 ## Mutation results
 
-Scope: 170 source file(s).
+Scope: 191 source file(s).
 Measured: false.
 
 No mutants recorded.
