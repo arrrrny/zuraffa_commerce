@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/app/zuraffa_commerce_example_bootstrap.dart';
+// The testing surface is separate in the hosted resolution.
+// ignore: unnecessary_import
 import 'package:zuraffa_core/testing.dart';
 
 void main() {
