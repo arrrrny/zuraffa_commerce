@@ -217,7 +217,7 @@ void main() {
 
   test('U17 dispose releases the worker', () async {
     await service.toggle(product, ZfaContext.root());
-    service.dispose(ZfaContext.root());
+    service.dispose();
 
     expect(await service.pendingCount, 1, reason: 'dispose keeps the queue');
   });
@@ -248,7 +248,7 @@ void main() {
       await bare.toggle(product, ZfaContext.root());
       expect(await bare.pendingCount, 1);
 
-      bare.dispose(ZfaContext.root());
+      bare.dispose();
     },
   );
 
