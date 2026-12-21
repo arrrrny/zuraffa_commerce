@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/notifications/notification_center.dart';
@@ -64,7 +65,7 @@ void main() {
     expect(routes, <String>['/orders/o-1']);
 
     expect(find.byIcon(Icons.done), findsNWidgets(2));
-    await tester.tap(find.byIcon(Icons.done).first);
+    await tester.tap(find.byIcon(Icons.done).last);
     await tester.pumpAndSettle();
 
     expect(find.text('Read'), findsOneWidget);
