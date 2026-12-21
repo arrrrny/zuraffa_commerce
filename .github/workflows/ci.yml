@@ -29,6 +29,20 @@ jobs:
       - run: flutter test --concurrency=2
       # The committed example floor (example/coverage-floor.txt) is enforced
       # here: zci coverage re-runs the suite with coverage and applies the
-      # ratchet. Root coverage is not wired while the root suite is red for
-      # reasons outside this PR (see AGENTS.md).
+      # ratchet.
       - run: sh ../scripts/check_coverage.sh example
+  # The published umbrella's own coverage gate. The reusable workflow above
+  # runs analyze, format, manifest-check and the root suite but measures no
+  # coverage, so it is wired here. The root suite is green, so the gate is
+  # enforced at the 100% default instead of parked.
+  root-coverage:
+    runs-on: ubuntu-latest
+    # zci coverage re-runs the whole root suite with coverage.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: subosito/flutter-action@1508160852fb97248640997f7cfb38da241df0ba # v2.9.1
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: sh scripts/check_coverage.sh root

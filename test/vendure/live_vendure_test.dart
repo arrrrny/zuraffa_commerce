@@ -432,36 +432,39 @@ void main() {
   // API but the Admin API answers FORBIDDEN. The test is skipped (see below)
   // until the key's role carries admin-API authorization; the admin
   // login-session test covers the admin leg meanwhile.
-  test('the admin API authorizes the superadmin API key', () async {
-    final admin = HttpGraphqlTransport(
-      endpoint: Uri.parse(endpoint!).replace(path: '/admin-api'),
-      // Vendure's standard APIKeyStrategy reads the Bearer header (the
-      // vendure-api-key form is also accepted by the Shop API; the Admin API
-      // was refused with both - see issue #20).
-      defaultHeaders: <String, String>{'authorization': 'Bearer $apiKey!'},
-    );
+  test(
+    'the admin API authorizes the superadmin API key',
+    () async {
+      final admin = HttpGraphqlTransport(
+        endpoint: Uri.parse(endpoint!).replace(path: '/admin-api'),
+        // Vendure's standard APIKeyStrategy reads the Bearer header (the
+        // vendure-api-key form is also accepted by the Shop API; the Admin API
+        // was refused with both - see issue #20).
+        defaultHeaders: <String, String>{'authorization': 'Bearer $apiKey!'},
+      );
 
-    final result = await retryOnFlake(
-      () => admin.send(
-        const GraphqlRequest(document: '{ channels { totalItems } }'),
-        context: ZfaContext.root(),
-      ),
-    );
-    await admin.close();
+      final result = await retryOnFlake(
+        () => admin.send(
+          const GraphqlRequest(document: '{ channels { totalItems } }'),
+          context: ZfaContext.root(),
+        ),
+      );
+      await admin.close();
 
-    expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-    final channels = result.valueOrNull?.data?['channels'];
-    expect(
-      (channels as Map<String, Object?>?)?['totalItems'],
-      isA<int>(),
-      reason:
-          'the admin API refused the API key (issue #20): '
-          '${result.valueOrNull?.errors}',
-    );
-  },
-      skip:
-          'the API key is shop-scoped on the admin API (issue #20); '
-          'the login-session test covers the admin leg');
+      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+      final channels = result.valueOrNull?.data?['channels'];
+      expect(
+        (channels as Map<String, Object?>?)?['totalItems'],
+        isA<int>(),
+        reason:
+            'the admin API refused the API key (issue #20): '
+            '${result.valueOrNull?.errors}',
+      );
+    },
+    skip:
+        'the API key is shop-scoped on the admin API (issue #20); '
+        'the login-session test covers the admin leg',
+  );
 
   test('an admin login token reaches the admin API', () async {
     final username = Platform.environment['VENDURE_ADMIN_USERNAME'];
@@ -478,8 +481,7 @@ void main() {
     final login = await retryOnFlake(
       () => loginTransport.send(
         GraphqlRequest(
-          document:
-              r'mutation($u: String!, $p: String!) { login(username: $u, password: $p) { __typename ... on ErrorResult { errorCode } } }',
+          document: r'mutation($u: String!, $p: String!) { login(username: $u, password: $p) { __typename ... on ErrorResult { errorCode } } }',
           variables: <String, Object?>{'u': username, 'p': password},
         ),
         context: ZfaContext.root(),
@@ -511,7 +513,9 @@ void main() {
     await sessionTransport.close();
 
     expect(channels.errorOrNull, isNull, reason: '${channels.errorOrNull}');
-    expect(channels.valueOrNull?.data?['channels'], isA<Map<String, Object?>>());
+    expect(
+      channels.valueOrNull?.data?['channels'],
+      isA<Map<String, Object?>>(),
+    );
   }, skip: skip);
 }
-
