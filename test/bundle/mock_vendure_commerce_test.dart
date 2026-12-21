@@ -169,6 +169,15 @@ void main() {
       );
       expect(applied, isA<VendureApplied<Order>>());
       expect((applied as VendureApplied<Order>).value.id, 'order-1');
+      final facets = await mock.commerce.custom
+          .query<Map<String, Object?>, Map<String, Object?>>(
+            adminFacets,
+            context,
+          );
+      expect(facets.valueOrNull, <String, Object?>{
+        'items': <Object?>[],
+        'totalItems': 0,
+      });
       expect(mock.calls.map((call) => call.rootField), contains('products'));
     });
   });
