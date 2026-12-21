@@ -129,7 +129,7 @@ void main() {
         ),
       );
 
-      final listed = await service.list();
+      final listed = await service.list(ZfaContext.root());
 
       expect(listed.errorOrNull?.message, 'bucket offline');
     },

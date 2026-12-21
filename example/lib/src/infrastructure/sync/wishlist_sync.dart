@@ -77,7 +77,10 @@ final class WishlistSyncService {
   Future<int> get pendingCount => _outbox.pendingCount;
 
   /// Flips the wishlist flag locally, then queues the patch.
-  Future<void> toggle(StoreProduct product) async {
+  Future<Result<void, AppFailure>> toggle(
+    StoreProduct product,
+    ZfaContext ctx,
+  ) async {
     final WishlistKey key = product.principalKey;
     final current = local[key] ?? product;
     final next = current.copyWith(isWishlisted: !current.isWishlisted);
@@ -87,17 +90,19 @@ final class WishlistSyncService {
       StoreProductPatch(isWishlisted: PatchValue<bool>.set(next.isWishlisted)),
       requestId: 'wishlist-${key.sellerId}-${key.sku}',
     );
+    return const Ok<void, AppFailure>(null);
   }
 
   /// Tombstones [key]: its local row and every queued write for it are settled
   /// as a skip on the next drain.
-  void markDeleted(WishlistKey key) {
+  Result<void, AppFailure> markDeleted(WishlistKey key, ZfaContext ctx) {
     local.remove(key);
     _deleted.add(key);
+    return const Ok<void, AppFailure>(null);
   }
 
   /// Drains the queue once: settle tombstones, then pull-merge-push-retire.
-  Future<Result<WishlistDrainReport, AppFailure>> drain() async {
+  Future<Result<WishlistDrainReport, AppFailure>> drain(ZfaContext ctx) async {
     final skipped = <WishlistKey>[];
     // A snapshot: a key tombstoned mid-drain keeps its tombstone for the next
     // drain instead of being cleared by this one.
@@ -153,7 +158,10 @@ final class WishlistSyncService {
   }
 
   /// Releases the worker's subscriptions.
-  void dispose() => _worker.dispose();
+  Result<void, AppFailure> dispose(ZfaContext ctx) {
+    _worker.dispose();
+    return const Ok<void, AppFailure>(null);
+  }
 }
 
 /// The wishlist key codec: the entity's composite principal key is a record,
