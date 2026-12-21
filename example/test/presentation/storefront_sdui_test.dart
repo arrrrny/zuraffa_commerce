@@ -177,24 +177,38 @@ void main() {
         InteractiveUiNode.fromTrusted(contractId: 'home.button', enabled: true),
         CollectionUiNode.fromTrusted(
           contractId: 'home.list',
-          items: const <UiNode>[],
+          items: <UiNode>[
+            ZfaTextNode.fromTrusted(contractId: 'home.list.item', text: 'item'),
+          ],
         ),
         AsyncBoundaryUiNode.fromTrusted(
           contractId: 'home.async',
           bind: '/state',
+          contentNode: ZfaTextNode.fromTrusted(
+            contractId: 'home.async.content',
+            text: 'content',
+          ),
         ),
       ],
     );
+    final ids = contractIdsOf(mixed);
+    expect(ids, <String>[
+      'home.mixed',
+      'home.slot',
+      'home.text',
+      'home.button',
+      'home.list',
+      'home.async',
+    ], reason: 'depth-first, in document order');
     expect(
-      contractIdsOf(mixed),
-      containsAll(<String>[
-        'home.mixed',
-        'home.slot',
-        'home.text',
-        'home.button',
-        'home.list',
-        'home.async',
-      ]),
+      ids,
+      isNot(contains('home.list.item')),
+      reason: 'a collection is a leaf: its items are not visited',
+    );
+    expect(
+      ids,
+      isNot(contains('home.async.content')),
+      reason: 'an async boundary is a leaf: its content is not visited',
     );
   });
 

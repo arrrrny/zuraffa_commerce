@@ -25,6 +25,7 @@
     <file>lib/src/application/identity/profile_switch_service.dart</file>
     <file>lib/src/application/identity/session_service.dart</file>
     <file>lib/src/application/importers/supplier_import_service.dart</file>
+    <file>lib/src/application/media/gallery_uploads.dart</file>
     <file>lib/src/application/media/invoice_service.dart</file>
     <file>lib/src/application/media/return_photo_service.dart</file>
     <file>lib/src/application/operations/dashboard_service.dart</file>
@@ -87,11 +88,17 @@
     <file>lib/src/infrastructure/telemetry/telemetry.dart</file>
     <file>lib/src/infrastructure/vendure/fake_catalog.dart</file>
     <file>lib/src/infrastructure/vendure/scenario_driver.dart</file>
+    <file>lib/src/presentation/account/profile_switch_view.dart</file>
+    <file>lib/src/presentation/account/sign_in_view.dart</file>
     <file>lib/src/presentation/checkout/three_ds_dialog.dart</file>
+    <file>lib/src/presentation/dashboard/dashboard_view.dart</file>
+    <file>lib/src/presentation/dashboard/gallery_upload_view.dart</file>
     <file>lib/src/presentation/localization/zc_messages.dart</file>
     <file>lib/src/presentation/money_format.dart</file>
+    <file>lib/src/presentation/notifications/notification_center_view.dart</file>
     <file>lib/src/presentation/pdp/async_slice_view.dart</file>
     <file>lib/src/presentation/storefront/storefront_document.dart</file>
+    <file>lib/src/presentation/support/support_chat_view.dart</file>
     <file>lib/src/xray/zfa_xray.dart</file>
   </files>
   <commands>
