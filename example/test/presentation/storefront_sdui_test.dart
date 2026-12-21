@@ -226,14 +226,34 @@ void main() {
         StorefrontSlot('hero'),
         StorefrontSlot('hero'),
       ]),
-      throwsArgumentError,
+      throwsA(
+        isA<ArgumentError>()
+            .having((e) => e.name, 'name', 'slots')
+            .having((e) => e.invalidValue, 'invalidValue', 'hero'),
+      ),
       reason: 'duplicate names would collide their contractIds',
     );
     expect(
       () => build(const <StorefrontSlot>[StorefrontSlot('root')]),
-      throwsArgumentError,
+      throwsA(
+        isA<ArgumentError>()
+            .having((e) => e.name, 'name', 'slots')
+            .having((e) => e.invalidValue, 'invalidValue', 'root'),
+      ),
       reason: 'the root slot node is already home.root',
     );
+  });
+
+  test('U2 a repeated contractId is reported once', () {
+    final root = ZfaColumnNode.fromTrusted(
+      contractId: 'home.root',
+      children: <UiNode>[
+        ZfaTextNode.fromTrusted(contractId: 'home.repeat', text: 'a'),
+        ZfaTextNode.fromTrusted(contractId: 'home.repeat', text: 'b'),
+      ],
+    );
+
+    expect(duplicateContractIds(root), <String>['home.repeat']);
   });
 
   test('U4 contractIdsOf walks every node family depth-first', () {

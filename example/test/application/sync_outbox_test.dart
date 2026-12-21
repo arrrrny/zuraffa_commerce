@@ -107,6 +107,10 @@ void main() {
     () async {
       await service.toggle(product);
 
+      expect(
+        (await storage.readPending()).single.requestId,
+        'wishlist-${key.sellerId}-${key.sku}',
+      );
       expect(service.local[key]?.isWishlisted, isTrue);
       expect(await service.pendingCount, 1);
       expect(remote.pushes, isEmpty, reason: 'offline: nothing drained yet');
@@ -234,7 +238,12 @@ void main() {
 
     final report = await service.drain();
 
-    expect(report.errorOrNull, isNotNull);
+    final failure = report.errorOrNull;
+    expect(failure, isA<BoundaryViolationFailure>());
+    expect(
+      (failure as BoundaryViolationFailure).violations.map((v) => v.path),
+      <String>['/sellerId', '/sku'],
+    );
   });
 
   test(
