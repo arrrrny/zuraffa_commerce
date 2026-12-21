@@ -311,7 +311,7 @@ void main() {
         context: ZfaContext.root(),
       );
 
-      expect(outcome, isA<VendureApplied<Order>>(), reason: '${outcome}');
+      expect(outcome, isA<VendureApplied<Order>>(), reason: '$outcome');
       expectBounded(
         server.requests.single.document ?? '',
         rootField: 'addItemToOrder',
