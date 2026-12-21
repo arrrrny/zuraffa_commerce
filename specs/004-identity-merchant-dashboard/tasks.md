@@ -201,7 +201,7 @@ were re-derived one behavior at a time: the pinned line was reverted, the exact
 test run, the red recorded in the cycle log, and the source restored (cycles
 85-95).
 
-- [x] T083 [S6] [S7] [S8] [S9] [S10] [S11] [S12] Re-derive the presentation widget reds for gallery cancel/failure, notification tap-once and support send/empty/backlog/failed-send in `example/test/presentation/`
+- [x] T083 [S1] [S3] [S4] [S5] [S6] [S7] [S8] [S9] [S10] [S11] [S12] Re-derive the presentation widget reds for sign-in, profile switch, dashboard, gallery listing/cancel/failure, notification tap-once and support send/empty/backlog/failed-send in `example/test/presentation/`
 
 ## Notes
 

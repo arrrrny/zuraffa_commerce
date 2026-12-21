@@ -2,15 +2,15 @@
 feature: 004-identity-merchant-dashboard
 verdict: PASS_WITH_GAPS
 standard: tdd-test-quality-rubric.md
-verified_at: f9817a2
+verified_at: 68b655a
 behaviors: 95
 proven: 95
 likely: 0
 test_after: 0
 no_test: 0
 high_smells: 0
-criteria_total: 0
-criteria_covered: 0
+criteria_total: 21
+criteria_covered: 21
 mutation_score: unmeasured
 mutants_survived: 0
 suite: not run (auditor does not run the suite)
@@ -128,14 +128,14 @@ suite: not run (auditor does not run the suite)
 
 ## Mutation results
 
-Scope: 166 source file(s).
+Scope: 170 source file(s).
 Measured: false.
 
 No mutants recorded.
 
 ## Traceability
 
-Criteria total: 0. Covered: 0.
+Criteria total: 21. Covered: 21.
 
 ## What was not audited
 

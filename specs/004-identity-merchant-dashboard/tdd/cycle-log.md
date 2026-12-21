@@ -740,7 +740,6 @@ the entry says so and quotes the same run.
   -> Actual: MappedListIterable<SpanRecord, String>:['ok', 'ok']
 - restored: the source is back at HEAD and the acceptance suite is green
 
-
 ## Cycle 85: S1 the sign-in view shows the guest, signs in and signs out (red re-derivation)
 
 - test: `example/test/presentation/account/sign_in_view_test.dart::S1 the sign-in view shows the guest, signs in and signs out`

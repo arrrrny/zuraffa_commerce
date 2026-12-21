@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce_example/app.dart';
 
@@ -7,8 +8,8 @@ import 'package:zuraffa_commerce_example/app.dart';
 /// never completes inside the fake-async zone a widget test runs in. Hand the
 /// real event loop short slices until the bootstrap future resolves, then
 /// pump the settled tree.
-Future<void> pumpExampleApp(WidgetTester tester) async {
-  await tester.pumpWidget(const ZuraffaCommerceExampleApp());
+Future<void> pumpExampleApp(WidgetTester tester, {Key? key}) async {
+  await tester.pumpWidget(ZuraffaCommerceExampleApp(key: key));
   for (var i = 0; i < 100; i++) {
     if (find.byType(CommerceTabShell).evaluate().isNotEmpty) break;
     await tester.runAsync(

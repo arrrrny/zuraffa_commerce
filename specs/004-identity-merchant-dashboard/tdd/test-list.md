@@ -202,6 +202,8 @@ Grouped by the component from `plan.md` / `contracts/public-api.md` that owns th
 | S11 | A reopened support thread reloads its persisted backlog | U43, U44 | example | DONE | `example/test/presentation/support/support_chat_view_test.dart` |
 | S12 | A failed send keeps the draft, shows the failure and skips the echo | U43 | example | DONE | `example/test/presentation/support/support_chat_view_test.dart` |
 
+The `test` cell lists only the bare file path because `zfa tdd verify` existence-checks it literally; the exact test inside a shared file is recorded per cycle in `tdd/cycle-log.md` (S9 `S9 sending a message appends it and the support echo`, S10 `S10 an empty message sends nothing`, S11 `S11 a reopened thread reloads its persisted backlog`, S12 `S12 a failed send keeps the draft and skips the echo`).
+
 ## Out of scope
 
 - 3DS webview payment confirmation and carrier tracking: Phase 3 surface, depends on `zuraffa_webview#58`.

@@ -4,6 +4,8 @@ import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/app.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 
+import '../support/pump_app.dart';
+
 /// A notification inbox whose write always fails, so the shell's queue error
 /// path is reachable.
 final class _FailingNotificationInbox
@@ -18,10 +20,11 @@ final class _FailingNotificationInbox
 }
 
 void main() {
-  test('the app root is constructible with an explicit key', () {
-    final app = ZuraffaCommerceExampleApp(key: UniqueKey());
+  testWidgets('the app root mounts under an explicit key', (tester) async {
+    final key = UniqueKey();
+    await pumpExampleApp(tester, key: key);
 
-    expect(app.key, isNotNull);
+    expect(find.byKey(key), findsOneWidget);
   });
 
   testWidgets('a failed notification queue is reported as its typed message', (
