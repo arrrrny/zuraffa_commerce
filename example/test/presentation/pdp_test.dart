@@ -89,7 +89,26 @@ void main() {
     );
   });
 
-  testWidgets('A8/U19 no market scope prices from the variant seed', (
+  testWidgets('U a market without a seeded price uses the variant price', (
+    tester,
+  ) async {
+    const unseeded = ZfaMarketContext.fromTrusted(
+      languageTag: 'de-CH',
+      countryCode: 'CH',
+      currencyCode: 'CHF',
+      timeZoneId: 'Europe/Zurich',
+      isRtl: false,
+    );
+    await _pumpPdp(
+      tester,
+      product: FakeCatalog.products()[2],
+      market: unseeded,
+    );
+
+    expect(find.textContaining('129.99 USD'), findsWidgets);
+  });
+
+  testWidgets('U without a market scope prices use the variant currency', (
     tester,
   ) async {
     await tester.pumpWidget(

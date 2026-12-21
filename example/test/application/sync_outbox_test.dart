@@ -204,6 +204,39 @@ void main() {
     expect(remote.replica[key]?.isWishlisted, isTrue);
   });
 
+  test('U17 the default outbox storage is in-memory', () async {
+    final defaulted = WishlistSyncService(clock: clock, remote: remote);
+    await defaulted.toggle(product);
+
+    expect(await defaulted.pendingCount, 1);
+    expect((await defaulted.drain()).valueOrNull, isNotNull);
+  });
+
+  test('U17 dispose releases the worker', () async {
+    await service.toggle(product);
+    service.dispose();
+
+    expect(await service.pendingCount, 1, reason: 'dispose keeps the queue');
+  });
+
+  test('U17 a malformed queued key is a typed drain failure', () async {
+    await storage.enqueue(
+      ZfaOutboxEntry(
+        entryId: 'malformed-1',
+        entityType: 'StoreProduct',
+        entityKeyWire: <String, Object?>{'sellerId': 1, 'sku': null},
+        requestId: 'wishlist-malformed',
+        patchWire: const <String, Object?>{},
+        createdAtMillis: 0,
+      ),
+    );
+    service.markDeleted(key);
+
+    final report = await service.drain();
+
+    expect(report.errorOrNull, isNotNull);
+  });
+
   test(
     'U19 a service without storage defaults to the in-memory outbox',
     () async {
