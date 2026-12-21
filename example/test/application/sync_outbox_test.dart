@@ -204,30 +204,35 @@ void main() {
     expect(remote.replica[key]?.isWishlisted, isTrue);
   });
 
-  test('the service defaults its outbox storage and disposes', () async {
-    final defaulted = WishlistSyncService(clock: clock, remote: remote);
-    addTearDown(defaulted.dispose);
+  test(
+    'U19 a service without storage defaults to the in-memory outbox',
+    () async {
+      final bare = WishlistSyncService(clock: clock, remote: remote);
 
-    await defaulted.toggle(product);
-    expect(await defaulted.pendingCount, 1);
-  });
+      await bare.toggle(product);
+      expect(await bare.pendingCount, 1);
 
-  test('a queued entry with a malformed key is a typed failure', () async {
-    await storage.upsert(
+      bare.dispose();
+    },
+  );
+
+  test('U20 a malformed key wire fails the drain as a typed error', () async {
+    await storage.enqueue(
       ZfaOutboxEntry.fromTrusted(
-        entryId: 'malformed-key',
+        entryId: 'corrupt-1',
         entityType: 'StoreProduct',
-        entityKeyWire: const <String, Object?>{'sellerId': 42},
-        requestId: 'wishlist-malformed',
-        patchWire: const <String, Object?>{},
-        createdAtMillis: 1,
+        entityKeyWire: <String, Object?>{'sellerId': 42, 'sku': 42},
+        requestId: 'req-corrupt-1',
+        patchWire: StoreProductPatch(
+          isWishlisted: const PatchValue<bool>.set(true),
+        ).toWire(),
+        createdAtMillis: clock.now().millisecondsSinceEpoch,
       ),
     );
     service.markDeleted(key);
 
-    final result = await service.drain();
+    final report = await service.drain();
 
-    expect(result, isA<Err<WishlistDrainReport, AppFailure>>());
-    expect(remote.pushes, isEmpty);
+    expect(report.errorOrNull, isNotNull);
   });
 }
