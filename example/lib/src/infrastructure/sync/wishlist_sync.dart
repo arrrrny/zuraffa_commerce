@@ -167,9 +167,10 @@ final class WishlistSyncService {
 
   /// Releases the worker's subscriptions.
   ///
-  /// Takes no [ZfaContext]: cleanup must run even on a done context, so there
-  /// is no cancellation seam to honour.
-  Result<void, AppFailure> dispose() {
+  /// [context] is accepted for the boundary shape but never consulted:
+  /// cleanup must run even on a done context, so there is no cancellation
+  /// seam to honour.
+  Result<void, AppFailure> dispose(ZfaContext context) {
     _worker.dispose();
     return const Ok<void, AppFailure>(null);
   }
