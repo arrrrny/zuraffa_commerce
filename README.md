@@ -59,6 +59,20 @@ VENDURE_API_KEY=<key> \
 flutter test test/vendure/live_vendure_test.dart
 ```
 
+### Vendure Admin API access
+
+The API key is a Shop API credential in effect: `/shop-api` accepts it, while
+`/admin-api` answers `FORBIDDEN` for `{ channels { totalItems } }` even though
+the key is documented as superadmin. Whether the key is meant to be shop-only
+is unresolved, and the role/permission decision lives server-side on
+`commerce.zuraffa.com`, outside this repository ([#20](https://github.com/arrrrny/zuraffa_commerce/issues/20), followed up in [#39](https://github.com/arrrrny/zuraffa_commerce/issues/39)).
+
+Admin API access is proven with an admin login token instead: the `login`
+mutation on `/admin-api` with `VENDURE_ADMIN_USERNAME`/`VENDURE_ADMIN_PASSWORD`
+returns the `vendure-auth-token` header. The live test `the admin API
+authorizes the superadmin API key` pins the expected superadmin behavior; it
+stays red until the key's role carries Admin API authorization.
+
 Known gaps are tracked as repository issues.
 
 - Local fleet resolution lives in a git-ignored `pubspec_overrides.yaml` (see `docs/fleet-misfires.md`); the published manifest carries hosted constraints only.
