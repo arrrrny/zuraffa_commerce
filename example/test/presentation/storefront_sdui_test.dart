@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
+import 'package:zuraffa_commerce_example/src/data/datasources/storefront_document_data_source.dart';
 import 'package:zuraffa_commerce_example/src/presentation/storefront/storefront_document.dart';
 
 /// The minimal presentation controller the renderer needs: the SDUI document
@@ -57,19 +58,27 @@ UiScreenDocument _home({
   String heroTitle = 'Summer sale',
   List<StorefrontSlot> extra = const <StorefrontSlot>[],
   int promoItems = 3,
-}) => buildStorefrontDocument(
-  screenId: 'home',
-  title: 'Storefront',
-  slots: <StorefrontSlot>[
-    StorefrontSlot('hero', params: <String, Object?>{'title': heroTitle}),
-    const StorefrontSlot('flash-collection'),
-    StorefrontSlot(
-      'promo-grid',
-      params: <String, Object?>{'itemCount': promoItems},
-    ),
-    ...extra,
-  ],
-);
+}) {
+  final document = buildStorefrontDocument(
+    screenId: 'home',
+    title: 'Storefront',
+    slots: <StorefrontSlot>[
+      StorefrontSlot('hero', params: <String, Object?>{'title': heroTitle}),
+      const StorefrontSlot('flash-collection'),
+      StorefrontSlot(
+        'promo-grid',
+        params: <String, Object?>{'itemCount': promoItems},
+      ),
+      ...extra,
+    ],
+  );
+  expect(
+    document.isOk,
+    isTrue,
+    reason: 'home slots are valid: ${document.errorOrNull}',
+  );
+  return document.valueOrNull!;
+}
 
 void main() {
   testWidgets('A1/U1/U5 one rendered node per slot with unique stable ids', (
@@ -212,27 +221,36 @@ void main() {
     );
   });
 
-  test('a duplicate or root slot name is rejected', () {
-    UiScreenDocument build(List<StorefrontSlot> slots) =>
+  test('a duplicate or root slot name is a typed boundary failure', () {
+    Result<UiScreenDocument, AppFailure> build(List<StorefrontSlot> slots) =>
         buildStorefrontDocument(
           screenId: 'home',
           title: 'Storefront',
           slots: slots,
         );
 
+    final duplicate = build(const <StorefrontSlot>[
+      StorefrontSlot('hero'),
+      StorefrontSlot('hero'),
+    ]);
     expect(
-      () => build(const <StorefrontSlot>[
-        StorefrontSlot('hero'),
-        StorefrontSlot('hero'),
-      ]),
-      throwsArgumentError,
+      duplicate.isErr,
+      isTrue,
       reason: 'duplicate names would collide their contractIds',
     );
     expect(
-      () => build(const <StorefrontSlot>[StorefrontSlot('root')]),
-      throwsArgumentError,
+      duplicate.errorOrNull,
+      isA<BoundaryViolationFailure>(),
+      reason: 'the boundary answers a typed failure, never an ArgumentError',
+    );
+
+    final root = build(const <StorefrontSlot>[StorefrontSlot('root')]);
+    expect(
+      root.isErr,
+      isTrue,
       reason: 'the root slot node is already home.root',
     );
+    expect(root.errorOrNull, isA<BoundaryViolationFailure>());
   });
 
   test('U4 contractIdsOf walks every node family depth-first', () {
