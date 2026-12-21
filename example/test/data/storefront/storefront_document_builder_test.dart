@@ -18,6 +18,7 @@ void main() {
     expect(document.screenId, 'home');
     expect(document.title, 'Home');
     expect(document.schemaVersion, 1);
+    expect(document.initialLocalParams, isEmpty);
     final column = document.root as ZfaColumnNode;
     expect(column.contractId, 'home.root');
     expect(
@@ -53,7 +54,16 @@ void main() {
           StorefrontSlot('hero'),
         ],
       ),
-      throwsArgumentError,
+      throwsA(
+        isA<ArgumentError>()
+            .having((error) => error.invalidValue, 'invalidValue', 'hero')
+            .having((error) => error.name, 'name', 'slots')
+            .having(
+              (error) => error.message,
+              'message',
+              contains('must be unique'),
+            ),
+      ),
     );
   });
 
@@ -64,7 +74,16 @@ void main() {
         title: 'Home',
         slots: const <StorefrontSlot>[StorefrontSlot('root')],
       ),
-      throwsArgumentError,
+      throwsA(
+        isA<ArgumentError>()
+            .having((error) => error.invalidValue, 'invalidValue', 'root')
+            .having((error) => error.name, 'name', 'slots')
+            .having(
+              (error) => error.message,
+              'message',
+              contains('must not be "root"'),
+            ),
+      ),
     );
   });
 }
