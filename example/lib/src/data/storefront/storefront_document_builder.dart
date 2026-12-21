@@ -52,13 +52,5 @@ UiScreenDocument buildStorefrontDocument({
       ],
     },
     'initialLocalParams': const <String, Object?>{},
-  }).fold(
-    (document) => document,
-    (error) => throw ArgumentError.value(
-      error.violations,
-      'slots',
-      'storefront document failed boundary validation '
-          '(${error.targetType})',
-    ),
-  );
+  }).getOrThrow();
 }
