@@ -219,7 +219,11 @@ final class MonetizationService {
   /// The policy gate reads this answer, so a failing entitlement lookup is
   /// never mistaken for a missing membership.
   Future<Result<bool, AppFailure>> plusStatus(ZfaContext context) =>
-      subscriptions.hasEntitlement(userId, zuraffaPlusProductId, context: context);
+      subscriptions.hasEntitlement(
+        userId,
+        zuraffaPlusProductId,
+        context: context,
+      );
 
   /// Whether [userId] currently holds Zuraffa Plus, folded for display: a
   /// store failure reads as not active. Where the answer decides something

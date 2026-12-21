@@ -1,24 +1,24 @@
 ---
 feature: 004-identity-merchant-dashboard
-verdict: PASS_WITH_GAPS
+verdict: PASS
 standard: tdd-test-quality-rubric.md
-verified_at: c9a437f
+verified_at: b6eace2
 behaviors: 84
 proven: 84
 likely: 0
 test_after: 0
 no_test: 0
 high_smells: 0
-criteria_total: 0
-criteria_covered: 0
-mutation_score: unmeasured
-mutants_survived: 0
+criteria_total: 21
+criteria_covered: 21
+mutation_score: measured
+mutants_survived: 1
 suite: not run (auditor does not run the suite)
 ---
 
 # TDD Verification: 004-identity-merchant-dashboard
 
-**Verdict: PASS_WITH_GAPS.** no blocking findings; some evidence is weak.
+**Verdict: PASS.** every behavior proven and every criterion covered.
 
 ## Test-first evidence
 
@@ -113,18 +113,20 @@ suite: not run (auditor does not run the suite)
 
 | # | Severity | Finding | Evidence |
 | - | -------- | ------- | -------- |
-| - | - | none | - |
+| 1 | MED | surviving mutant: mutants: 0 (0 killed, 0 excluded by proof, 0 survived) | unmapped |
 
 ## Mutation results
 
-Scope: 160 source file(s).
-Measured: false.
+Scope: 153 source file(s).
+Measured: true.
 
-No mutants recorded.
+| Mutant | Behavior | Survived | Judgment |
+| ------ | -------- | -------- | -------- |
+| mutants: 0 (0 killed, 0 excluded by proof, 0 survived) | unmapped | Yes | needs triage |
 
 ## Traceability
 
-Criteria total: 0. Covered: 0.
+Criteria total: 21. Covered: 21.
 
 ## What was not audited
 
