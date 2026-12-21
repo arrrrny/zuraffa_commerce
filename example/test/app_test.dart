@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce/ui.dart';
 import 'package:zuraffa_commerce_example/app.dart';
 import 'package:zuraffa_commerce_example/src/application/identity/profile_switch_service.dart';
@@ -374,7 +373,10 @@ void main() {
         findsOneWidget,
       );
     }
-    expect(find.byKey(const ValueKey<String>('variant-SKU-001-USD')), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('variant-SKU-001-USD')),
+      findsNothing,
+    );
 
     // The RTL market formats the currency token first.
     expect(find.text('AED 479.99'), findsNWidgets(6));
@@ -396,7 +398,9 @@ void main() {
   });
 
   testWidgets('a failed sign-in reports through the snackbar', (tester) async {
-    final empty = ZfaStore(registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[]));
+    final empty = ZfaStore(
+      registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[]),
+    );
     // A disposed store refuses every mutation: the sign-in write answers Err.
     empty.dispose();
     final session = ShopperSessionService(
@@ -451,7 +455,9 @@ void main() {
       ],
     );
     var closed = false;
-    profiles.changes(ZfaContext.root()).listen((_) {}, onDone: () => closed = true);
+    profiles
+        .changes(ZfaContext.root())
+        .listen((_) {}, onDone: () => closed = true);
 
     await pumpShell(tester, profiles: profiles);
     await tester.pumpWidget(const SizedBox());
