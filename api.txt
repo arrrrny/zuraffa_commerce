@@ -85991,25 +85991,25 @@ package:zuraffa_purchase/src/store_api.dart (^8.0.0-dev.51):
   StoreTransactionStatus (see above)
 package:zuraffa_purchase/src/store_api_purchase_port.dart (^8.0.0-dev.51):
   StoreApiPurchasePort (see above)
-package:zuraffa_session/src/data/session/file_session_store.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/data/session/file_session_store.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   FileSessionStore (see above)
   SessionFileException (see above)
-package:zuraffa_session/src/data/transport/session_artifact_codec.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/data/transport/session_artifact_codec.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   SessionArtifactCodec (see above)
   SessionChecksumException (see above)
   SessionUnsupportedVersionException (see above)
-package:zuraffa_session/src/di/session/session_module.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/di/session/session_module.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   SessionModule (see above)
-package:zuraffa_session/src/di/session/session_scope.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/di/session/session_scope.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   SessionScope (see above)
-package:zuraffa_session/src/domain/entities/cookie_entry/cookie_entry.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/domain/entities/cookie_entry/cookie_entry.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   $CookieEntry (see above)
   CookieEntry (see above)
   CookieEntryCopyWith (see above)
   CookieEntryFields (see above)
   CookieEntryLenses (see above)
   CookieEntryMockData (see above)
-package:zuraffa_session/src/domain/entities/portable_session/portable_session.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/domain/entities/portable_session/portable_session.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   $PortableSession (see above)
   PortableSession@1 (see above)
   PortableSessionCopyWith (see above)
@@ -86018,64 +86018,64 @@ package:zuraffa_session/src/domain/entities/portable_session/portable_session.da
   PortableSessionMockData (see above)
   PortableSessionPatch (see above)
   PortableSessionWireFixtures (see above)
-package:zuraffa_session/src/domain/entities/portable_session_artifact/portable_session_artifact.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/domain/entities/portable_session_artifact/portable_session_artifact.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   PortableSessionArtifact (see above)
-package:zuraffa_session/src/domain/entities/storage_entry/storage_entry.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/domain/entities/storage_entry/storage_entry.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   $StorageEntry (see above)
   StorageEntry (see above)
   StorageEntryCopyWith (see above)
   StorageEntryFields (see above)
   StorageEntryLenses (see above)
   StorageEntryMockData (see above)
-package:zuraffa_session/src/domain/session/session_manager.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/domain/session/session_manager.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   SessionManager (see above)
-package:zuraffa_session/src/domain/session/session_port.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/domain/session/session_port.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   SessionPort (see above)
-package:zuraffa_session/src/domain/usecases/transport/export_session_usecase.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/domain/usecases/transport/export_session_usecase.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   ExportSessionUseCase (see above)
-package:zuraffa_session/src/domain/usecases/transport/import_session_usecase.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/domain/usecases/transport/import_session_usecase.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   ImportSessionUseCase (see above)
-package:zuraffa_session/src/domain/validation/session_validator.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/domain/validation/session_validator.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   SessionValidationException (see above)
   SessionValidator (see above)
   SessionViolation (see above)
-package:zuraffa_session/src/v8/in_memory_session_store.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/in_memory_session_store.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   InMemorySessionStore (see above)
-package:zuraffa_session/src/v8/mock_session_backend.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/mock_session_backend.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   MockCrashAfterScenario (see above)
   MockFailingScenario (see above)
   MockNominalScenario (see above)
   MockScenarioPolicy@2 (see above)
   MockSessionBackend (see above)
-package:zuraffa_session/src/v8/secure_session_file_store.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/secure_session_file_store.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   SecureSessionFileStore (see above)
-package:zuraffa_session/src/v8/secure_storage_port.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/secure_storage_port.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   InMemorySecureStorage (see above)
   SecureCredentialStorage (see above)
   SecureStoragePort (see above)
-package:zuraffa_session/src/v8/session_adapters.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/session_adapters.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   BrowserCoreSessionAdapter (see above)
   HttpSessionAdapter (see above)
   SessionContract (see above)
   WebViewSessionAdapter (see above)
   _BaseSessionAdapter (referenced)
-package:zuraffa_session/src/v8/session_failure.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/session_failure.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   SessionFailures (see above)
-package:zuraffa_session/src/v8/session_material.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/session_material.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   CookieRecord (see above)
   StoragePartition (see above)
   StorageRecord (see above)
-package:zuraffa_session/src/v8/session_metadata.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/session_metadata.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   SessionMeta (see above)
-package:zuraffa_session/src/v8/session_service.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/session_service.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   SessionService@2 (see above)
-package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/session_snapshot.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   SessionSnapshot (see above)
-package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/session_store_port.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   SessionStorePort (see above)
-package:zuraffa_session/src/v8/session_telemetry.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/session_telemetry.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   SessionTelemetry (see above)
-package:zuraffa_session/src/v8/zikzak_session_migrator.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/zikzak_session_migrator.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   ZikzakSessionMigrator (see above)
 package:zuraffa_storage/src/artifacts/artifact_hook.dart (^8.0.0-dev.51):
   ArtifactContext (see above)
