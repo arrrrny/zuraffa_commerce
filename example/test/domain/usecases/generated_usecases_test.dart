@@ -100,6 +100,13 @@ void main() {
       expect(cart.cartId, 'cart-7');
       expect(cart.tenantId, 'tenant-a');
     });
+
+    test('an unknown cart id surfaces the typed notFound', () async {
+      await expectLater(
+        useCase.execute(BeginCheckoutIntent(cartId: 'missing'), context),
+        throwsA(isA<AppFailure>()),
+      );
+    });
   });
 
   group('CompleteOrderUseCase', () {
@@ -133,6 +140,16 @@ void main() {
 
       expect(session.checkoutId, 'checkout-3');
       expect(session.step, 'paymentAuthorized');
+    });
+
+    test('an unknown checkout id surfaces the typed notFound', () async {
+      await expectLater(
+        useCase.execute(
+          CompleteOrderIntent(checkoutId: 'missing', idempotencyKey: 'key-1'),
+          context,
+        ),
+        throwsA(isA<AppFailure>()),
+      );
     });
   });
 
