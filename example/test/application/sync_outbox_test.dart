@@ -248,7 +248,7 @@ void main() {
       await bare.toggle(product, ZfaContext.root());
       expect(await bare.pendingCount, 1);
 
-      bare.dispose(ZfaContext.root());
+      bare.dispose();
     },
   );
 

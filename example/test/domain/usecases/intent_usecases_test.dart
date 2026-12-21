@@ -98,7 +98,9 @@ void main() {
           AddToCartIntent(cartId: 'missing', variantKey: 'sku-1', quantity: 1),
           context,
         ),
-        throwsA(isA<AppFailure>()),
+        throwsA(
+          isA<AppFailure>().having((f) => f.code, 'code', 'store.missing'),
+        ),
       );
     });
   });
@@ -137,7 +139,9 @@ void main() {
     test('an unknown cart id surfaces the typed notFound', () async {
       await expectLater(
         useCase.execute(BeginCheckoutIntent(cartId: 'missing'), context),
-        throwsA(isA<AppFailure>()),
+        throwsA(
+          isA<AppFailure>().having((f) => f.code, 'code', 'store.missing'),
+        ),
       );
     });
   });
@@ -175,7 +179,9 @@ void main() {
     test('an unknown cart id surfaces the typed notFound', () async {
       await expectLater(
         useCase.execute(SwitchMarketIntent(marketCode: 'missing'), context),
-        throwsA(isA<AppFailure>()),
+        throwsA(
+          isA<AppFailure>().having((f) => f.code, 'code', 'store.missing'),
+        ),
       );
     });
   });
@@ -217,7 +223,9 @@ void main() {
           BrowseCollectionIntent(collectionId: 'missing'),
           context,
         ),
-        throwsA(isA<AppFailure>()),
+        throwsA(
+          isA<AppFailure>().having((f) => f.code, 'code', 'store.missing'),
+        ),
       );
     });
   });
@@ -258,7 +266,9 @@ void main() {
           CompleteOrderIntent(checkoutId: 'missing', idempotencyKey: 'key-1'),
           context,
         ),
-        throwsA(isA<AppFailure>()),
+        throwsA(
+          isA<AppFailure>().having((f) => f.code, 'code', 'store.missing'),
+        ),
       );
     });
   });
@@ -298,7 +308,9 @@ void main() {
           ApplyPromoIntent(cartId: 'cart-7', promoCode: 'NOPE'),
           context,
         ),
-        throwsA(isA<AppFailure>()),
+        throwsA(
+          isA<AppFailure>().having((f) => f.code, 'code', 'store.missing'),
+        ),
       );
     });
   });
@@ -334,7 +346,23 @@ void main() {
     test('an unknown term surfaces the typed notFound', () async {
       await expectLater(
         useCase.execute(SearchCatalogIntent(term: 'missing'), context),
-        throwsA(isA<AppFailure>()),
+        throwsA(
+          isA<AppFailure>().having((f) => f.code, 'code', 'store.missing'),
+        ),
+      );
+    });
+
+    test('a store read failure propagates as the typed storage failure',
+        () async {
+      adapter.readFails = true;
+
+      await expectLater(
+        useCase.execute(SearchCatalogIntent(term: 'shoe'), context),
+        throwsA(
+          isA<AppFailure>()
+              .having((f) => f.message, 'message', 'read broke')
+              .having((f) => f.isRetryable, 'isRetryable', isTrue),
+        ),
       );
     });
   });
@@ -370,7 +398,9 @@ void main() {
     test('an unknown product key surfaces the typed notFound', () async {
       await expectLater(
         useCase.execute(ToggleWishlistIntent(productKey: 'missing'), context),
-        throwsA(isA<AppFailure>()),
+        throwsA(
+          isA<AppFailure>().having((f) => f.code, 'code', 'store.missing'),
+        ),
       );
     });
   });
@@ -406,7 +436,9 @@ void main() {
           SubmitReturnClaimIntent(orderId: 'missing', reason: 'damaged'),
           context,
         ),
-        throwsA(isA<AppFailure>()),
+        throwsA(
+          isA<AppFailure>().having((f) => f.code, 'code', 'store.missing'),
+        ),
       );
     });
   });
@@ -442,7 +474,9 @@ void main() {
           SwitchProfileIntent(tenantId: 'missing', customerId: 'customer-1'),
           context,
         ),
-        throwsA(isA<AppFailure>()),
+        throwsA(
+          isA<AppFailure>().having((f) => f.code, 'code', 'store.missing'),
+        ),
       );
     });
   });
