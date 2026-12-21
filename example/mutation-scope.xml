@@ -83,12 +83,15 @@
     <file>lib/src/infrastructure/storage/checkout_journal.dart</file>
     <file>lib/src/infrastructure/storage/media_outbox.dart</file>
     <file>lib/src/infrastructure/storage/tenant_store.dart</file>
+    <file>lib/src/infrastructure/sync/wishlist_sync.dart</file>
     <file>lib/src/infrastructure/telemetry/telemetry.dart</file>
     <file>lib/src/infrastructure/vendure/fake_catalog.dart</file>
     <file>lib/src/infrastructure/vendure/scenario_driver.dart</file>
     <file>lib/src/presentation/checkout/three_ds_dialog.dart</file>
+    <file>lib/src/presentation/localization/zc_messages.dart</file>
     <file>lib/src/presentation/money_format.dart</file>
     <file>lib/src/presentation/pdp/async_slice_view.dart</file>
+    <file>lib/src/presentation/storefront/storefront_document.dart</file>
     <file>lib/src/xray/zfa_xray.dart</file>
   </files>
   <commands>
