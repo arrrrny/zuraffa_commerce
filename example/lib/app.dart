@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/ai.dart';
 import 'package:zuraffa_commerce/commerce.dart'
     hide Collection, Order, ProductVariant;
+import 'package:zuraffa_commerce/plugins.dart' show PickedFile;
 import 'package:zuraffa_commerce/ui.dart';
 
 import 'src/domain/domain.dart';
@@ -15,13 +16,19 @@ import 'src/application/checkout/monetization.dart';
 import 'src/application/checkout/three_ds.dart';
 import 'src/application/identity/profile_switch_service.dart';
 import 'src/application/identity/session_service.dart';
+import 'src/application/media/gallery_service.dart';
+import 'src/application/media/return_photo_service.dart' show FilePickPort;
 import 'src/application/operations/dashboard_service.dart';
+import 'src/infrastructure/media/media_bucket.dart';
+import 'src/infrastructure/notifications/notification_center.dart';
 import 'src/infrastructure/permissions/permission_gateway.dart';
 import 'src/infrastructure/storage/checkout_journal.dart';
 import 'src/infrastructure/storage/tenant_store.dart';
 import 'src/infrastructure/vendure/fake_catalog.dart';
 import 'src/infrastructure/vendure/scenario_driver.dart';
 import 'src/presentation/checkout/three_ds_dialog.dart';
+import 'src/presentation/dashboard/gallery_upload_view.dart';
+import 'src/presentation/notifications/notification_center_view.dart';
 import 'src/xray/zfa_xray.dart';
 
 /// The application composition root.
@@ -207,6 +214,17 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     descriptor: ToolCall.descriptor,
   );
   late final AgentInspector _inspector = AgentInspector(toolCalls: _toolCalls);
+  late final InMemoryZfaStore<NotificationItem> _notificationInbox =
+      InMemoryZfaStore<NotificationItem>(
+        store: _tenantRoot,
+        descriptor: NotificationItem.descriptor,
+      );
+  late final NotificationCenter _notificationCenter = NotificationCenter(
+    inbox: _notificationInbox,
+    onNavigate: (_) {},
+  );
+  final InMemoryMediaBucket _galleryBucket = InMemoryMediaBucket();
+  final FilePickPort _galleryPicker = const _DemoGalleryPicker();
 
   @override
   void initState() {
@@ -214,7 +232,21 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     _probe = ZfaXray()..attach(routeStack: _routes, tree: _tree, store: _store);
     _snapshot = _dashboard.snapshot(_ctx).valueOrNull;
     _seedInspector();
+    _seedNotifications();
     _refreshPlus();
+  }
+
+  void _seedNotifications() {
+    _notificationCenter.queue(
+      kind: 'shipment',
+      targetRef: 'o-1',
+      title: 'Order o-1 shipped',
+    );
+    _notificationCenter.queue(
+      kind: 'backInStock',
+      targetRef: FakeCatalog.products().first.sku,
+      title: 'Back in stock',
+    );
   }
 
   void _seedInspector() {
@@ -606,6 +638,14 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                 ),
             ],
           ),
+          GalleryUploadView(
+            service: GalleryService(
+              bucket: _galleryBucket,
+              picker: _galleryPicker,
+              tenantId: _tenants.activeTenantId,
+            ),
+            context: _ctx,
+          ),
           Expanded(
             child: ListView(
               children: <Widget>[
@@ -954,6 +994,26 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
           title: Text(_tabLabels[_index]),
           actions: <Widget>[
             IconButton(
+              icon: const Icon(Icons.notifications),
+              tooltip: 'Notifications',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => NotificationCenterScreen(
+                    center: _notificationCenter,
+                    onOpen: (location) => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => NotificationTargetScreen(
+                          location: location,
+                          products: FakeCatalog.products(),
+                          onAdd: _addToCart,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
               icon: const Icon(Icons.support_agent),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -1178,6 +1238,24 @@ final class _AlwaysGrantedDialogs implements PermissionRequestPort {
 
   @override
   Future<String> request(String capability) async => 'granted';
+}
+
+/// Demo file picker: answers one small in-memory PNG until the
+/// zuraffa_file_picker platform channel is wired.
+final class _DemoGalleryPicker implements FilePickPort {
+  const _DemoGalleryPicker();
+
+  @override
+  Future<Result<({PickedFile file, List<int> bytes})?, AppFailure>>
+  pick() async => Ok((
+    file: PickedFile.fromTrusted(
+      path: 'memory/gallery.png',
+      name: 'gallery.png',
+      size: 4,
+      mimeType: 'image/png',
+    ),
+    bytes: const <int>[1, 2, 3, 4],
+  ));
 }
 
 /// Bridges the checkout's 3DS port to the challenge dialog.

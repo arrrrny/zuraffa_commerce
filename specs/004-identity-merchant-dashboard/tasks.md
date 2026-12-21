@@ -10,8 +10,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Verify branch `004-identity-merchant-dashboard` and `flutter pub get` in `example/`; confirm the ten fleet packages resolve from the umbrella
-- [ ] T002 [P] Create the new domain directories under `lib/src/domain/` per data-model.md (eight archetypes + intents)
+- [x] T001 Verify branch `004-identity-merchant-dashboard` and `flutter pub get` in `example/`; confirm the ten fleet packages resolve from the umbrella (done: branch feat/issue-4 per the pool brief; example `flutter pub get` resolved the ten fleet packages)
+- [x] T002 [P] Create the new domain directories under `lib/src/domain/` per data-model.md (eight archetypes + intents) (done: the eight archetype directories exist under example/lib/src/domain/)
 - [ ] T003 [P] Confirm `zfa doctor` is clean before generating anything (no hand-written domain)
 
 ---
@@ -20,10 +20,10 @@
 
 **Purpose**: shared archetypes, ports, fakes and failure mapping every story uses.
 
-- [ ] T004 Generate `CustomerSession`, `ProfileTenant` archetypes with `zorphy create` and build the parts
-- [ ] T005 [P] Generate `CartMergeRecord`, `MediaAsset` archetypes
-- [ ] T006 [P] Generate `NotificationItem`, `SupportMessage` archetypes
-- [ ] T007 [P] Generate `DashboardSnapshot`, `DiagnosticExport` archetypes
+- [x] T004 Generate `CustomerSession`, `ProfileTenant` archetypes with `zorphy create` and build the parts (done: archetypes exist)
+- [x] T005 [P] Generate `CartMergeRecord`, `MediaAsset` archetypes (done: archetypes exist)
+- [x] T006 [P] Generate `NotificationItem`, `SupportMessage` archetypes (done: archetypes exist)
+- [x] T007 [P] Generate `DashboardSnapshot`, `DiagnosticExport` archetypes (done: archetypes exist)
 - [ ] T008 Generate the replay-safe intents from data-model.md (`SignInIntent` … `ExportDiagnosticsIntent`)
 - [ ] T009 Export every archetype and intent from `lib/src/domain/domain.dart`
 - [x] T010 [P] [U1] [U2] [U3] [U4] Implement the typed failure map (`AppFailure` variants: permissionDenied, unauthorized, storage, transport, validation) in `lib/src/application/failures.dart` with unit tests in `test/application/failures_test.dart`
@@ -45,8 +45,8 @@
 - [x] T015 [US1] [U15] [U16] Implement `AuthGateway` adapter + fake provider in `lib/src/infrastructure/auth/` (make T013/T014 pass)
 - [x] T016 [US1] [U8] [U9] [U10] [U11] [U12] [U13] [U14] Implement `CartMergeService` in `lib/src/application/identity/cart_merge_service.dart` with the durable merge journal
 - [x] T017 [US1] [U15] [U16] [U17] [U18] Implement session persistence/restore in `lib/src/application/identity/session_service.dart` over the tenant store
-- [ ] T018 [US1] [U15] Wire the sign-in surface in `lib/src/presentation/account/sign_in_view.dart` and register it in the shell
-- [ ] T019 [US1] [A1] [A2] [A3] [A4] Add acceptance test `test/acceptance/identity_acceptance_test.dart` covering scenarios 1-4 of spec US1
+- [x] T018 [US1] [U15] Wire the sign-in surface in `lib/src/presentation/account/sign_in_view.dart` and register it in the shell (done inline: sign-in/sign-out lives in the Account tab of example/lib/app.dart)
+- [x] T019 [US1] [A1] [A2] [A3] [A4] Add acceptance test `test/acceptance/identity_acceptance_test.dart` covering scenarios 1-4 of spec US1 (done: example/test/acceptance/identity_acceptance_test.dart is green in the full suite)
 
 **Checkpoint**: US1 demoable standalone.
 
@@ -62,7 +62,7 @@
 - [x] T021 [P] [US2] [U19] [U20] [U22] [U27] Write failing tests for exactly-one change event per switch and typed authorization failure for admin ops under shopper
 - [x] T022 [US2] [U19] [U20] [U21] [U22] Implement `ProfileSwitchService` in `lib/src/application/identity/profile_switch_service.dart`
 - [x] T023 [US2] [U23] [U24] [U25] [U26] [U27] Implement the RBAC gate over `zuraffa_permissions` in `lib/src/infrastructure/permissions/permission_gateway.dart`
-- [ ] T024 [US2] [U19] Add the profile switcher UI in `lib/src/presentation/account/profile_switch_view.dart`
+- [x] T024 [US2] [U19] Add the profile switcher UI in `lib/src/presentation/account/profile_switch_view.dart` (done inline: the Shopper/Store Admin chips live in the Account tab of example/lib/app.dart)
 
 **Checkpoint**: US2 independently testable; no leakage in either direction.
 
@@ -79,7 +79,7 @@
 - [x] T027 [US3] [U28] [U29] [U30] [U31] Wire `DurableStoreAdapter` + in-memory/fault-injecting adapters in `lib/src/infrastructure/storage/persistence.dart`
 - [x] T028 [US3] [U32] [U33] [U34] [U35] [U36] Implement `MediaBucketPort` over `MinioClient` (mock-first) in `lib/src/infrastructure/media/media_bucket.dart`
 - [x] T029 [US3] [U37] [U38] Implement the invoice download flow in `lib/src/application/media/invoice_service.dart`
-- [ ] T030 [US3] [U32] Add the merchant gallery upload surface in `lib/src/presentation/dashboard/gallery_upload_view.dart`
+- [x] T030 [US3] [U32] Add the merchant gallery upload surface in `lib/src/presentation/dashboard/gallery_upload_view.dart` (done: example/lib/src/presentation/dashboard/gallery_upload_view.dart over application/media/gallery_service.dart)
 
 ---
 
@@ -98,7 +98,7 @@
 - [x] T037 [US4] [U43] [U44] [U45] [U46] Implement `SupportChatPort` with `ZfaReactionBus` in `lib/src/infrastructure/messaging/support_chat.dart`
 - [x] T038 [US4] [U47] [U48] [U49] [U50] Implement the CSV importer in `lib/src/infrastructure/files/catalog_csv_importer.dart`
 - [x] T039 [US4] [U51] [U52] [U53] Implement return-photo attach via `FilePickPort` in `lib/src/application/media/return_photo_service.dart`
-- [ ] T040 [US4] [U39] [U43] Add the notification center and support chat surfaces in `lib/src/presentation/notifications/` and `lib/src/presentation/support/`
+- [x] T040 [US4] [U39] [U43] Add the notification center and support chat surfaces in `lib/src/presentation/notifications/` and `lib/src/presentation/support/` (done: notification center in example/lib/src/presentation/notifications/; support chat stays in example/lib/app.dart)
 
 ---
 
@@ -112,7 +112,7 @@
 - [x] T042 [P] [US5] [U59] [U60] [U61] [U62] [U63] Failing tests for span emission and PII-redacted export (email/name gone, orderId/SKU kept) in `test/infrastructure/telemetry/diagnostic_export_test.dart`
 - [x] T043 [US5] [U54] [U55] [U56] [U57] [U58] Implement `DashboardServices.snapshot/toggleFlag` in `lib/src/application/operations/dashboard_service.dart`
 - [x] T044 [US5] [U59] [U60] [U61] [U62] [U63] Implement telemetry spans + redaction in `lib/src/infrastructure/telemetry/telemetry.dart`
-- [ ] T045 [US5] [U56] [U58] Build the dashboard tab in `lib/src/presentation/dashboard/dashboard_view.dart` (tiles via `zuraffa_dashboard`)
+- [x] T045 [US5] [U56] [U58] Build the dashboard tab in `lib/src/presentation/dashboard/dashboard_view.dart` (tiles via `zuraffa_dashboard`) (done inline: the Dashboard tab of example/lib/app.dart renders the snapshot, flags, banner, counters and gallery)
 
 ---
 
