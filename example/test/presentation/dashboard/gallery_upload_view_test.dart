@@ -4,6 +4,7 @@ import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce/plugins.dart';
 import 'package:zuraffa_commerce_example/src/application/media/gallery_uploads.dart';
 import 'package:zuraffa_commerce_example/src/application/media/return_photo_service.dart';
+import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/media/media_bucket.dart';
 import 'package:zuraffa_commerce_example/src/presentation/dashboard/gallery_upload_view.dart';
 
@@ -118,4 +119,66 @@ void main() {
     expect(find.text('bucket offline'), findsOneWidget);
     expect(find.text('hero.png'), findsNothing);
   });
+
+  testWidgets('S7b a failed listing renders its typed message', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: GalleryUploadView(
+            uploads: uploadsOn(_FailingBucket()),
+            picker: _Picker(
+              const Ok<({PickedFile file, List<int> bytes})?, AppFailure>(null),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('bucket offline'), findsOneWidget);
+    expect(find.text('No images yet'), findsOneWidget);
+  });
+
+  testWidgets('S7c a failed pick renders its typed message', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: GalleryUploadView(
+            uploads: uploadsOn(InMemoryMediaBucket()),
+            picker: _Picker(
+              Err<({PickedFile file, List<int> bytes})?, AppFailure>(
+                AppFailure.notFound(message: 'no picker'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Upload image'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('no picker'), findsOneWidget);
+  });
+}
+
+/// Answers every bucket call with the same typed failure.
+final class _FailingBucket implements MediaBucketPort {
+  @override
+  Future<Result<MediaAsset, AppFailure>> upload(
+    MediaAsset asset,
+    List<int> bytes,
+  ) async => Err(AppFailure.storage(message: 'bucket offline'));
+
+  @override
+  Future<Result<List<int>, AppFailure>> download(MediaAsset asset) async =>
+      Err(AppFailure.storage(message: 'bucket offline'));
+
+  @override
+  Future<Result<List<String>, AppFailure>> list(
+    String bucket, {
+    required String ownerTenantId,
+    String? prefix,
+  }) async => Err(AppFailure.storage(message: 'bucket offline'));
 }

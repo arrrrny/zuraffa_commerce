@@ -60,4 +60,33 @@ void main() {
 
     expect(events, <String>['admin']);
   });
+
+  testWidgets('S3b an unknown tenant surfaces the typed failure', (
+    tester,
+  ) async {
+    final tenants = TenantStore(registryStore(<ZorphyEntityDescriptor>[]));
+    final profiles = ProfileSwitchService(
+      tenants: tenants,
+      profiles: <ProfileTenant>[tenant('shopper')],
+    );
+    addTearDown(() => profiles.dispose(ZfaContext.root()));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ProfileSwitchView(
+            profiles: profiles,
+            available: <ProfileTenant>[tenant('ghost')],
+            onChanged: () {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Shopper'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('unknown tenant: ghost'), findsOneWidget);
+    expect(tenants.activeTenantId, 'shopper');
+  });
 }

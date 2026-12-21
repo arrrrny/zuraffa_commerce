@@ -126,6 +126,51 @@ void main() {
       'Where is my order?',
     );
   });
+
+  testWidgets('S13 a backlog read failure is reported', (tester) async {
+    final root = registryStore(<ZorphyEntityDescriptor>[
+      SupportMessage.descriptor,
+    ]);
+    final chat = SupportChat(
+      messages: FailingStore<SupportMessage>(
+        adapterOn<SupportMessage>(root, SupportMessage.descriptor),
+        failReadAll: true,
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SupportChatView(chat: chat, threadId: 'thread-1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('disk full'), findsOneWidget);
+  });
+
+  testWidgets('S14 a message with reactions renders them', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SupportChatView(
+          chat: chatOn(),
+          threadId: 'thread-1',
+          initialMessages: <SupportMessage>[
+            SupportMessage.fromTrusted(
+              threadId: 'thread-1',
+              messageId: 'welcome',
+              sender: 'support',
+              body: 'Hi!',
+              sentAt: DateTime.utc(2026, 12, 17, 12),
+              reactions: const <String>['👍'],
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('👍'), findsOneWidget);
+  });
 }
 
 /// Delegates to a real adapter except for [upsert], which always fails.

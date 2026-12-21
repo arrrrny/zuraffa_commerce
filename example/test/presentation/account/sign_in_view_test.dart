@@ -59,4 +59,81 @@ void main() {
     expect(find.text('Tenant: shopper'), findsOneWidget);
     expect(changes, 2);
   });
+
+  testWidgets('S1b a failed sign-in shows its message and emits no change', (
+    tester,
+  ) async {
+    final root = registryStore(<ZorphyEntityDescriptor>[
+      CustomerSession.descriptor,
+    ]);
+    final session = ShopperSessionService(
+      sessions: FailingStore<CustomerSession>(
+        adapterOn<CustomerSession>(root, CustomerSession.descriptor),
+        failUpsert: true,
+      ),
+      tenants: TenantStore(root),
+    );
+    var changes = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SignInView(
+            session: session,
+            tenants: TenantStore(root),
+            onChanged: () => changes++,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('disk full'), findsOneWidget);
+    expect(find.text('Guest'), findsOneWidget);
+    expect(changes, 0);
+  });
+
+  testWidgets('S1c a failed sign-out shows its message and emits no change', (
+    tester,
+  ) async {
+    final root = registryStore(<ZorphyEntityDescriptor>[
+      CustomerSession.descriptor,
+    ]);
+    final tenants = TenantStore(root);
+    final session = ShopperSessionService(
+      sessions: FailingStore<CustomerSession>(
+        adapterOn<CustomerSession>(root, CustomerSession.descriptor),
+        failDelete: true,
+      ),
+      tenants: tenants,
+    );
+    var changes = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => SignInView(
+              session: session,
+              tenants: tenants,
+              onChanged: () => setState(() => changes++),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(changes, 1);
+
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('disk full'), findsOneWidget);
+    expect(find.text('Signed in as cust-1'), findsOneWidget);
+    expect(changes, 1);
+  });
 }
