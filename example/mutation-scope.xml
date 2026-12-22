@@ -72,7 +72,6 @@
     <file>lib/src/domain/intents/switch_market_intent/switch_market_intent.dart</file>
     <file>lib/src/domain/intents/switch_profile_intent/switch_profile_intent.dart</file>
     <file>lib/src/domain/intents/toggle_wishlist_intent/toggle_wishlist_intent.dart</file>
-    <file>lib/src/domain/types/store_product_list.dart</file>
     <file>lib/src/infrastructure/agent/agent_gateway.dart</file>
     <file>lib/src/infrastructure/browser/price_match.dart</file>
     <file>lib/src/infrastructure/files/catalog_csv_importer.dart</file>
