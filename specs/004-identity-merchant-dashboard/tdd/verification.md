@@ -1,32 +1,24 @@
 ---
 feature: 004-identity-merchant-dashboard
-verdict: UNKNOWN
+verdict: PASS_WITH_GAPS
 standard: tdd-test-quality-rubric.md
-verified_at: 810b22f
-behaviors: 84
-proven: 84
+verified_at: 68b655a
+behaviors: 95
+proven: 95
 likely: 0
 test_after: 0
 no_test: 0
 high_smells: 0
-criteria_total: 0 # spec.md states its 21 acceptance scenarios as prose; the auditor counts only `- [ ]` items
-criteria_covered: 0 # 0 counted criteria -> coverage cannot be asserted; 21/21 by the test-list mapping
-mutation_score: measured
-mutants_survived: 0 # no mutant rows recorded by the auditor; the PR's gate run was 2 mutants, 2 killed
-suite: not run (the auditor reads evidence, it does not run the suite); slices at d96bca5: example 47 passed, root 13 passed; last full green: 174 passed at 9cd9342 (pre-#45)
+criteria_total: 21
+criteria_covered: 21
+mutation_score: unmeasured
+mutants_survived: 0
+suite: not run (auditor does not run the suite)
 ---
 
 # TDD Verification: 004-identity-merchant-dashboard
 
-**Verdict: UNKNOWN.** The behavior layer is proven - 84/84 behaviors carry a
-recorded red in `tdd/cycle-log.md` - but the criteria audit is vacuous:
-`spec.md` states its 21 acceptance scenarios as prose, the auditor counts only
-`- [ ]` checkbox items, and it reports `criteria_total: 0` /
-`criteria_covered: 0`. A PASS derived from 0/0 is not evidence either way; it
-needs a re-derivation once the criteria are machine-countable (checkbox criteria
-in `spec.md`) or the auditor understands the prose form. The suite is not run by
-the auditor and the audit recorded no mutants, so neither is claimed as PASS
-evidence here.
+**Verdict: PASS_WITH_GAPS.** no blocking findings; some evidence is weak.
 
 ## Test-first evidence
 
@@ -116,6 +108,17 @@ evidence here.
 | U61 | PROVEN | The export redacts email and customer name |
 | U62 | PROVEN | The export preserves order ids and SKUs |
 | U63 | PROVEN | An export while a span is open captures a consistent snapshot |
+| S1 | PROVEN | The sign-in view shows the guest, signs in and signs out |
+| S3 | PROVEN | The switcher activates a tenant and emits one event |
+| S4 | PROVEN | The dashboard renders the snapshot, toggles a flag and lists the inspector entries |
+| S5 | PROVEN | An uploaded gallery image is listed from the bucket |
+| S6 | PROVEN | A cancelled pick uploads nothing |
+| S7 | PROVEN | A bucket failure is shown as its typed message |
+| S8 | PROVEN | A notification taps through once and is dismissable |
+| S9 | PROVEN | Sending a message appends it and the support echo |
+| S10 | PROVEN | An empty message sends nothing |
+| S11 | PROVEN | A reopened support thread reloads its persisted backlog |
+| S12 | PROVEN | A failed send keeps the draft, shows the failure and skips the echo |
 
 ## Findings
 
@@ -125,29 +128,14 @@ evidence here.
 
 ## Mutation results
 
-Scope: 153 source file(s).
-Measured: true.
+Scope: 170 source file(s).
+Measured: false.
 
-No mutant rows were recorded by this audit. The gate run recorded for this PR
-sampled the checkout WAL scope: 2 mutants, 2 killed, 0 undetected.
+No mutants recorded.
 
 ## Traceability
 
-Criteria total: 0. Covered: 0 (the auditor counted no criteria).
-
-By hand, `spec.md` has 21 acceptance scenarios (A1-A21); each maps to a test in
-`tdd/test-list.md`:
-
-| Criterion | Tests | End to end |
-| --------- | ----- | ---------- |
-| A1-A4 | `identity_merge_acceptance_test.dart` | Yes (composed services, restart over stores for A4) |
-| A5-A7, A18-A19 | `merchant_ops_acceptance_test.dart` | Yes (composed services) |
-| A8-A11 | `persistence_media_acceptance_test.dart` | Yes (composed services) |
-| A12, A17 | `identity_acceptance_test.dart` | Yes (widget, real app) |
-| A13-A16 | `platform_seams_acceptance_test.dart` | Yes (composed services) |
-| A20-A21 | `operations_acceptance_test.dart` | Yes (composed services) |
-
-Untested criteria: none. Tests tracing to nothing: none.
+Criteria total: 21. Covered: 21.
 
 ## What was not audited
 

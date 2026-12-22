@@ -219,7 +219,11 @@ final class MonetizationService {
   /// The policy gate reads this answer, so a failing entitlement lookup is
   /// never mistaken for a missing membership.
   Future<Result<bool, AppFailure>> plusStatus(ZfaContext context) =>
-      subscriptions.hasEntitlement(userId, zuraffaPlusProductId, context);
+      subscriptions.hasEntitlement(
+        userId,
+        zuraffaPlusProductId,
+        context: context,
+      );
 
   /// Whether [userId] currently holds Zuraffa Plus, folded for display: a
   /// store failure reads as not active. Where the answer decides something
@@ -248,3 +252,16 @@ final class MonetizationService {
     }
   }
 }
+
+/// Unwraps the demo composition where a widget builds it.
+///
+/// [MonetizationService.demo] answers `Ok` by construction, but the Service
+/// boundary returns a [Result]: an `Err` at this root is a programming error,
+/// so it becomes a [StateError] instead of a silent null. Both arms are pinned
+/// by `monetization_test.dart`.
+MonetizationService monetizationFrom(
+  Result<MonetizationService, AppFailure> result,
+) => switch (result) {
+  Ok(:final value) => value,
+  Err(:final failure) => throw StateError('demo() failed: $failure'),
+};

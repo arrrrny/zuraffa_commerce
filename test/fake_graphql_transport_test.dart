@@ -19,7 +19,7 @@ void main() {
   test('send returns the scripted response', () async {
     final scripted = GraphqlWireResponse.fromJson(<String, Object?>{
       'data': <String, Object?>{'ok': true},
-    });
+    }).getOrThrow();
     final transport = FakeGraphqlTransport(
       response: Ok<GraphqlWireResponse, AppFailure>(scripted),
     );
@@ -36,7 +36,7 @@ void main() {
   test('subscribe yields one event from the scripted response', () async {
     final scripted = GraphqlWireResponse.fromJson(<String, Object?>{
       'data': <String, Object?>{'ok': true},
-    });
+    }).getOrThrow();
     final transport = FakeGraphqlTransport(
       response: Ok<GraphqlWireResponse, AppFailure>(scripted),
     );

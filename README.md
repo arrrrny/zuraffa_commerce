@@ -61,17 +61,24 @@ flutter test test/vendure/live_vendure_test.dart
 
 ### Vendure Admin API access
 
-The API key is a Shop API credential in effect: `/shop-api` accepts it, while
-`/admin-api` answers `FORBIDDEN` for `{ channels { totalItems } }` even though
-the key is documented as superadmin. Whether the key is meant to be shop-only
-is unresolved, and the role/permission decision lives server-side on
-`commerce.zuraffa.com`, outside this repository ([#20](https://github.com/arrrrny/zuraffa_commerce/issues/20), followed up in [#39](https://github.com/arrrrny/zuraffa_commerce/issues/39)).
+The API key authorizes the Admin API as well as the Shop API. Vendure reads it
+from its configured `apiKeyHeaderKey` (`vendure-api-key` by default, the same
+header the SDK sends on the Shop API) on both APIs; an `Authorization: Bearer`
+header is ignored, and a request sent that way runs unauthenticated and
+answers `FORBIDDEN` for `{ channels { totalItems } }`. With the key in
+`vendure-api-key`, the Admin API answers the query.
 
-Admin API access is proven with an admin login token instead: the `login`
-mutation on `/admin-api` with `VENDURE_ADMIN_USERNAME`/`VENDURE_ADMIN_PASSWORD`
-returns the `vendure-auth-token` header. The live test `the admin API
-authorizes the superadmin API key` pins the expected superadmin behavior; it
-stays red until the key's role carries Admin API authorization.
+The API key's user carries the superadmin role on the server, so the remaining
+requirement is a key that exists: the demo deployment on `commerce.zuraffa.com`
+resets its database to a pristine state on every start, which deletes API keys.
+A key must be created after the server boots (Admin API `createApiKey`) and is
+lost on the next restart. ([#20](https://github.com/arrrrny/zuraffa_commerce/issues/20), followed up in [#39](https://github.com/arrrrny/zuraffa_commerce/issues/39) and [#63](https://github.com/arrrrny/zuraffa_commerce/issues/63).)
+
+Admin API access also works with an admin login token: the `login` mutation on
+`/admin-api` with `VENDURE_ADMIN_USERNAME`/`VENDURE_ADMIN_PASSWORD` returns the
+`vendure-auth-token` header. The live test `the admin API authorizes the
+superadmin API key` runs whenever `VENDURE_ENDPOINT`/`VENDURE_API_KEY` are set
+and pins the API-key behavior.
 
 Known gaps are tracked as repository issues.
 

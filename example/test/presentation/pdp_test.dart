@@ -8,20 +8,18 @@ import 'package:zuraffa_commerce_example/src/infrastructure/vendure/fake_catalog
 Future<void> _pumpPdp(
   WidgetTester tester, {
   required StoreProduct product,
-  required ZfaMarketContext market,
+  ZfaMarketContext? market,
   List<ProductVariant>? variants,
 }) async {
-  await tester.pumpWidget(
-    ZfaMarketScope(
-      market: market,
-      child: MaterialApp(
-        home: ProductDetailScreen(
-          product: product,
-          onAdd: (_) {},
-          variants: variants,
-        ),
-      ),
+  final screen = MaterialApp(
+    home: ProductDetailScreen(
+      product: product,
+      onAdd: (_) {},
+      variants: variants,
     ),
+  );
+  await tester.pumpWidget(
+    market == null ? screen : ZfaMarketScope(market: market, child: screen),
   );
   await tester.pumpAndSettle();
 }
@@ -62,6 +60,15 @@ void main() {
     );
   });
 
+  testWidgets('without a market scope each variant keeps its own currency', (
+    tester,
+  ) async {
+    await _pumpPdp(tester, product: FakeCatalog.products()[2]);
+
+    expect(find.textContaining('129.99 USD'), findsWidgets);
+    expect(find.textContaining('1899 JPY'), findsWidgets);
+  });
+
   testWidgets('A8 a market change re-prices the PDP without reloading', (
     tester,
   ) async {
@@ -88,4 +95,56 @@ void main() {
       reason: 'the same variant data renders; only the price projection moved',
     );
   });
+
+  testWidgets('U a market without a seeded price uses the variant price', (
+    tester,
+  ) async {
+    const unseeded = ZfaMarketContext.fromTrusted(
+      languageTag: 'de-CH',
+      countryCode: 'CH',
+      currencyCode: 'CHF',
+      timeZoneId: 'Europe/Zurich',
+      isRtl: false,
+    );
+    await _pumpPdp(
+      tester,
+      product: FakeCatalog.products()[2],
+      market: unseeded,
+    );
+
+    expect(find.textContaining('129.99 USD'), findsWidgets);
+  });
+
+  testWidgets('U without a market scope prices use the variant currency', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProductDetailScreen(
+          product: FakeCatalog.products()[2],
+          onAdd: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('USD'), findsWidgets);
+  });
+
+  testWidgets(
+    'A8/U19 a market the seed does not price keeps the variant price',
+    (tester) async {
+      final chf = ZfaMarketContext(
+        languageTag: 'de-CH',
+        countryCode: 'CH',
+        timeZoneId: 'Europe/Zurich',
+        currencyCode: 'CHF',
+        isRtl: false,
+      );
+      await _pumpPdp(tester, product: FakeCatalog.products()[2], market: chf);
+
+      expect(find.textContaining('USD'), findsWidgets);
+      expect(find.textContaining('CHF'), findsNothing);
+    },
+  );
 }

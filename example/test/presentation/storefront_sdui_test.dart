@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
+import 'package:zuraffa_commerce_example/src/data/datasources/storefront_document_data_source.dart';
 import 'package:zuraffa_commerce_example/src/presentation/storefront/storefront_document.dart';
 
 /// The minimal presentation controller the renderer needs: the SDUI document
@@ -57,19 +58,27 @@ UiScreenDocument _home({
   String heroTitle = 'Summer sale',
   List<StorefrontSlot> extra = const <StorefrontSlot>[],
   int promoItems = 3,
-}) => buildStorefrontDocument(
-  screenId: 'home',
-  title: 'Storefront',
-  slots: <StorefrontSlot>[
-    StorefrontSlot('hero', params: <String, Object?>{'title': heroTitle}),
-    const StorefrontSlot('flash-collection'),
-    StorefrontSlot(
-      'promo-grid',
-      params: <String, Object?>{'itemCount': promoItems},
-    ),
-    ...extra,
-  ],
-);
+}) {
+  final document = buildStorefrontDocument(
+    screenId: 'home',
+    title: 'Storefront',
+    slots: <StorefrontSlot>[
+      StorefrontSlot('hero', params: <String, Object?>{'title': heroTitle}),
+      const StorefrontSlot('flash-collection'),
+      StorefrontSlot(
+        'promo-grid',
+        params: <String, Object?>{'itemCount': promoItems},
+      ),
+      ...extra,
+    ],
+  );
+  expect(
+    document.isOk,
+    isTrue,
+    reason: 'home slots are valid: ${document.errorOrNull}',
+  );
+  return document.valueOrNull!;
+}
 
 void main() {
   testWidgets('A1/U1/U5 one rendered node per slot with unique stable ids', (
@@ -160,26 +169,132 @@ void main() {
     expect(find.text('Hero: After'), findsOneWidget);
   });
 
-  test('a duplicate or root slot name is rejected', () {
-    UiScreenDocument build(List<StorefrontSlot> slots) =>
+  test('U1 contractIdsOf walks slots and non-layout nodes', () {
+    final document = _home();
+    expect(contractIdsOf(document.root), <String>[
+      'home.root',
+      'home.hero',
+      'home.flash-collection',
+      'home.promo-grid',
+    ]);
+
+    final mixed = ZfaColumnNode.fromTrusted(
+      contractId: 'home.mixed',
+      children: <UiNode>[
+        SlotUiNode.fromTrusted(contractId: 'home.slot', slotName: 'hero'),
+        ZfaTextNode.fromTrusted(contractId: 'home.text', text: 'hi'),
+        InteractiveUiNode.fromTrusted(contractId: 'home.button', enabled: true),
+        CollectionUiNode.fromTrusted(
+          contractId: 'home.list',
+          items: <UiNode>[
+            ZfaTextNode.fromTrusted(contractId: 'home.list.item', text: 'item'),
+          ],
+        ),
+        AsyncBoundaryUiNode.fromTrusted(
+          contractId: 'home.async',
+          bind: '/state',
+          contentNode: ZfaTextNode.fromTrusted(
+            contractId: 'home.async.content',
+            text: 'content',
+          ),
+        ),
+      ],
+    );
+    final ids = contractIdsOf(mixed);
+    expect(ids, <String>[
+      'home.mixed',
+      'home.slot',
+      'home.text',
+      'home.button',
+      'home.list',
+      'home.async',
+    ], reason: 'depth-first, in document order');
+    expect(
+      ids,
+      isNot(contains('home.list.item')),
+      reason: 'a collection is a leaf: its items are not visited',
+    );
+    expect(
+      ids,
+      isNot(contains('home.async.content')),
+      reason: 'an async boundary is a leaf: its content is not visited',
+    );
+  });
+
+  test('a duplicate or root slot name is a typed boundary failure', () {
+    Result<UiScreenDocument, AppFailure> build(List<StorefrontSlot> slots) =>
         buildStorefrontDocument(
           screenId: 'home',
           title: 'Storefront',
           slots: slots,
         );
 
+    final duplicate = build(const <StorefrontSlot>[
+      StorefrontSlot('hero'),
+      StorefrontSlot('hero'),
+    ]);
     expect(
-      () => build(const <StorefrontSlot>[
-        StorefrontSlot('hero'),
-        StorefrontSlot('hero'),
-      ]),
-      throwsArgumentError,
+      duplicate.isErr,
+      isTrue,
       reason: 'duplicate names would collide their contractIds',
     );
     expect(
-      () => build(const <StorefrontSlot>[StorefrontSlot('root')]),
-      throwsArgumentError,
+      duplicate.errorOrNull,
+      isA<BoundaryViolationFailure>(),
+      reason: 'the boundary answers a typed failure, never an ArgumentError',
+    );
+
+    final root = build(const <StorefrontSlot>[StorefrontSlot('root')]);
+    expect(
+      root.isErr,
+      isTrue,
       reason: 'the root slot node is already home.root',
     );
+    expect(root.errorOrNull, isA<BoundaryViolationFailure>());
+  });
+
+  test('U2 a repeated contractId is reported once', () {
+    final root = ZfaColumnNode.fromTrusted(
+      contractId: 'home.root',
+      children: <UiNode>[
+        ZfaTextNode.fromTrusted(contractId: 'home.repeat', text: 'a'),
+        ZfaTextNode.fromTrusted(contractId: 'home.repeat', text: 'b'),
+      ],
+    );
+
+    expect(duplicateContractIds(root), <String>['home.repeat']);
+  });
+
+  test('U4 contractIdsOf walks every node family depth-first', () {
+    final root = ZfaColumnNode.fromTrusted(
+      contractId: 'root',
+      children: <UiNode>[
+        ZfaTextNode.fromTrusted(contractId: 'text'),
+        SlotUiNode.fromTrusted(contractId: 'slot', slotName: 'hero'),
+        InteractiveUiNode.fromTrusted(contractId: 'button', enabled: true),
+        CollectionUiNode.fromTrusted(contractId: 'list', items: <UiNode>[]),
+        AsyncBoundaryUiNode.fromTrusted(
+          contractId: 'async',
+          bind: 'ui:/orders',
+        ),
+        ZfaColumnNode.fromTrusted(
+          contractId: 'nested',
+          children: <UiNode>[
+            ZfaTextNode.fromTrusted(contractId: 'nested.text'),
+          ],
+        ),
+      ],
+    );
+
+    expect(contractIdsOf(root), <String>[
+      'root',
+      'text',
+      'slot',
+      'button',
+      'list',
+      'async',
+      'nested',
+      'nested.text',
+    ]);
   });
 }

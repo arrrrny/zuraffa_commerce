@@ -11,6 +11,12 @@ void main() {
   final skip = endpoint == null || apiKey == null
       ? 'set VENDURE_ENDPOINT and VENDURE_API_KEY to run the live Vendure checks'
       : null;
+  // The facade cart mutation needs no API key: the Shop API serves the
+  // default channel anonymously, so this check stays runnable when only the
+  // endpoint is exported (issue #86).
+  final facadeSkip = endpoint == null
+      ? 'set VENDURE_ENDPOINT to run the live Vendure checks'
+      : null;
 
   /// Retries the origin's transient gateway errors (502/503/530, the site's
   /// proxy flaps). Anything else is returned as-is, so a real failure still
@@ -161,7 +167,7 @@ void main() {
     test('the commerce facade adds a variant to the cart', () async {
       final transport = HttpGraphqlTransport(
         endpoint: Uri.parse(endpoint!),
-        defaultHeaders: <String, String>{'vendure-api-key': apiKey!},
+        defaultHeaders: <String, String>{'vendure-api-key': ?apiKey},
       );
       final listing = await transport.send(
         const GraphqlRequest(
@@ -198,7 +204,7 @@ void main() {
             ? '${outcome.failure}'
             : '$outcome',
       );
-    }, skip: skip);
+    }, skip: facadeSkip);
 
     // adjustOrderLine/removeOrderLine act on the session's active order. The
     // raw transport keeps no session (dart:io has no cookie jar), and replaying
@@ -430,37 +436,31 @@ void main() {
     expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
   }, skip: skip);
 
-  // Issue #20: the superadmin API key is shop-scoped - it authorizes the Shop
-  // API but the Admin API answers FORBIDDEN. The test is skipped (see below)
-  // until the key's role carries admin-API authorization; the admin
-  // login-session test covers the admin leg meanwhile.
-  test(
-    'the admin API authorizes the superadmin API key',
-    () async {
-      final admin = adminApiKeyTransport(Uri.parse(endpoint!), apiKey!);
+  // Issue #20/#63: the superadmin API key authorizes the Admin API when it
+  // travels in the `vendure-api-key` header (Vendure's `apiKeyHeaderKey`).
+  // Env-gated like every other live leg: it runs (and proves the admin leg)
+  // only when a key is supplied, never in CI.
+  test('the admin API authorizes the superadmin API key', () async {
+    final admin = adminApiKeyTransport(Uri.parse(endpoint!), apiKey!);
 
-      final result = await retryOnFlake(
-        () => admin.send(
-          const GraphqlRequest(document: '{ channels { totalItems } }'),
-          context: ZfaContext.root(),
-        ),
-      );
-      await admin.close();
+    final result = await retryOnFlake(
+      () => admin.send(
+        const GraphqlRequest(document: '{ channels { totalItems } }'),
+        context: ZfaContext.root(),
+      ),
+    );
+    await admin.close();
 
-      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-      final channels = result.valueOrNull?.data?['channels'];
-      expect(
-        (channels as Map<String, Object?>?)?['totalItems'],
-        isA<int>(),
-        reason:
-            'the admin API refused the API key (issue #20): '
-            '${result.valueOrNull?.errors}',
-      );
-    },
-    skip:
-        'the API key is shop-scoped on the admin API (issue #20); '
-        'the login-session test covers the admin leg',
-  );
+    expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+    final channels = result.valueOrNull?.data?['channels'];
+    expect(
+      (channels as Map<String, Object?>?)?['totalItems'],
+      isA<int>(),
+      reason:
+          'the admin API refused the API key: '
+          '${result.valueOrNull?.errors}',
+    );
+  }, skip: skip);
 
   test('an admin login token reaches the admin API', () async {
     final username = Platform.environment['VENDURE_ADMIN_USERNAME'];
