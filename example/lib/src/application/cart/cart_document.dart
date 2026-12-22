@@ -97,13 +97,12 @@ final class CartDocument {
 
   /// The discount of the applied promo in minor units (0 when none is).
   ///
-  /// A promo whose minimum is no longer met by the current subtotal discounts
-  /// nothing: shrinking the cart after applying must not keep the discount.
+  /// A promo is dropped when the subtotal shrinks below its minimum (see
+  /// [_revalidatePromo]), so an applied promo always discounts here.
   int get discountMinor {
     final code = _appliedPromo;
     if (code == null) return 0;
     final rule = promotions[code]!;
-    if (subtotalMinor < rule.minSubtotal.amountMinor) return 0;
     return subtotalMinor * rule.percentOff ~/ 100;
   }
 
@@ -112,8 +111,7 @@ final class CartDocument {
   void _revalidatePromo() {
     final code = _appliedPromo;
     if (code == null) return;
-    final rule = promotions[code];
-    if (rule == null || subtotalMinor < rule.minSubtotal.amountMinor) {
+    if (subtotalMinor < promotions[code]!.minSubtotal.amountMinor) {
       _appliedPromo = null;
     }
   }

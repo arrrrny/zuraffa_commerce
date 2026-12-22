@@ -245,6 +245,9 @@ void main() {
     expect(gated.applyPromo('BIG'), isA<Ok<ZfaMoney, AppFailure>>());
     expect(gated.discountMinor, 10000);
 
+    gated.setQuantity(usdKey, 1);
+    expect(gated.appliedPromo, 'BIG', reason: 'the minimum still holds');
+
     gated.setQuantity(usdKey, 0);
 
     expect(gated.appliedPromo, isNull, reason: 'the minimum no longer holds');
