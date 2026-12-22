@@ -26,18 +26,34 @@ final class CartLineView {
 
 /// The mutable cart document of the example storefront.
 ///
-/// It owns line identity (one line per variant), the quantity rules
+/// It owns line identity (one line per variant identity), the quantity rules
 /// (0 removes, a negative quantity is rejected typed), the market total and
 /// the one-shot promo application. Money stays in exact minor units of
 /// [marketCode] throughout (FR-002, FR-005, FR-007, FR-008).
+///
+/// A reference slice for the example: it is exercised by the cart tests and
+/// documents the intended cart boundary; the storefront UI does not import it
+/// yet.
 final class CartDocument {
   CartDocument({
     required this.cartId,
     required this.marketCode,
     required Map<String, ProductVariant> catalog,
     Map<String, PromotionRule> promotions = const <String, PromotionRule>{},
-  }) : _catalog = Map<String, ProductVariant>.of(catalog),
+  }) : _catalog = _byIdentity(catalog),
        promotions = Map<String, PromotionRule>.unmodifiable(promotions);
+
+  /// The full identity of a variant: its principal key
+  /// `(sellerId, sku, variantId)`. Two variants sharing a `variantId` under
+  /// different sellers or SKUs are distinct lines.
+  static String variantKeyOf(ProductVariant variant) =>
+      '${variant.sellerId}/${variant.sku}/${variant.variantId}';
+
+  static Map<String, ProductVariant> _byIdentity(
+    Map<String, ProductVariant> catalog,
+  ) => <String, ProductVariant>{
+    for (final variant in catalog.values) variantKeyOf(variant): variant,
+  };
 
   final String cartId;
 
@@ -53,7 +69,7 @@ final class CartDocument {
 
   /// Replaces the variant catalog, e.g. after a refresh that deleted a SKU.
   void updateCatalog(Map<String, ProductVariant> catalog) =>
-      _catalog = Map<String, ProductVariant>.of(catalog);
+      _catalog = _byIdentity(catalog);
 
   /// The lines in insertion order, each flagged available or not.
   List<CartLineView> get lines => <CartLineView>[
@@ -80,11 +96,26 @@ final class CartDocument {
       ZfaMoney(amountMinor: subtotalMinor, currencyCode: marketCode);
 
   /// The discount of the applied promo in minor units (0 when none is).
+  ///
+  /// A promo whose minimum is no longer met by the current subtotal discounts
+  /// nothing: shrinking the cart after applying must not keep the discount.
   int get discountMinor {
     final code = _appliedPromo;
     if (code == null) return 0;
     final rule = promotions[code]!;
+    if (subtotalMinor < rule.minSubtotal.amountMinor) return 0;
     return subtotalMinor * rule.percentOff ~/ 100;
+  }
+
+  /// Drops an applied promo whose minimum the current subtotal no longer
+  /// meets, so [appliedPromo] does not outlive its eligibility.
+  void _revalidatePromo() {
+    final code = _appliedPromo;
+    if (code == null) return;
+    final rule = promotions[code];
+    if (rule == null || subtotalMinor < rule.minSubtotal.amountMinor) {
+      _appliedPromo = null;
+    }
   }
 
   /// The payable total: subtotal minus the applied discount, once.
@@ -94,19 +125,36 @@ final class CartDocument {
   );
 
   /// Adds one unit of [variant], creating its line or incrementing it.
+  ///
+  /// A variant priced in another currency than [marketCode] is a typed
+  /// boundary failure: the cart never mixes minor units of two currencies.
   Result<CartLine, AppFailure> add(ProductVariant variant) {
-    final current = _lines[variant.variantId];
+    final key = variantKeyOf(variant);
+    if (variant.price.currencyCode != marketCode) {
+      return Err<CartLine, AppFailure>(
+        AppFailure.boundaryViolation(
+          message:
+              'variant $key prices in ${variant.price.currencyCode}, '
+              'not $marketCode',
+          code: 'cart.currency',
+          violations: const <FieldViolation>[],
+        ),
+      );
+    }
+    final current = _lines[key];
     final next = CartLine.fromTrusted(
       cartId: cartId,
-      variantKey: variant.variantId,
+      variantKey: key,
       quantity: (current?.quantity ?? 0) + 1,
       unitPrice: variant.price,
     );
-    _lines[variant.variantId] = next;
+    _lines[key] = next;
     return Ok<CartLine, AppFailure>(next);
   }
 
   /// Sets a line's quantity: 0 removes it, a negative value is rejected.
+  ///
+  /// [variantKey] is the full variant identity ([variantKeyOf]).
   Result<void, AppFailure> setQuantity(String variantKey, int quantity) {
     if (quantity < 0) {
       return Err<void, AppFailure>(
@@ -119,6 +167,7 @@ final class CartDocument {
     }
     if (quantity == 0) {
       _lines.remove(variantKey);
+      _revalidatePromo();
       return const Ok<void, AppFailure>(null);
     }
     final current = _lines[variantKey];
@@ -131,6 +180,7 @@ final class CartDocument {
       );
     }
     _lines[variantKey] = current.copyWith(quantity: quantity);
+    _revalidatePromo();
     return const Ok<void, AppFailure>(null);
   }
 

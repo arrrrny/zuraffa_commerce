@@ -6,6 +6,10 @@ import '../../domain/domain.dart';
 /// merchandising browse, a free-text search and a slug detail. They are pure
 /// list projections, so a caller gets the same answer for the same seed on
 /// every run (FR-009).
+///
+/// A reference slice for the example: it is exercised by its tests and
+/// documents the intended catalog boundary; the storefront UI does not import
+/// it yet.
 final class CatalogQuery {
   CatalogQuery({required this.products, required this.collections});
 

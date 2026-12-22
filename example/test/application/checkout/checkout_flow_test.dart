@@ -360,25 +360,37 @@ void main() {
       expect(harness.locks, 1);
     });
 
-    test('U25 beginning twice is idempotent on the session', () async {
-      final harness = _Harness();
-      final first = (await harness.flow.run(
-        request(),
-        threeDs: ScriptedThreeDsChallenge(),
-        monetization: harness.monetization,
-        context: harness.context,
-      )).valueOrNull!;
-      final second = (await harness.flow.run(
-        request(),
-        threeDs: ScriptedThreeDsChallenge(),
-        monetization: harness.monetization,
-        context: harness.context,
-      )).valueOrNull!;
+    test(
+      'U25 beginning twice is idempotent on the session, mid-flight too',
+      () async {
+        final harness = _Harness(failOnCommit: 1);
+        final first = await harness.flow.run(
+          request(),
+          threeDs: ScriptedThreeDsChallenge(),
+          monetization: harness.monetization,
+          context: harness.context,
+        );
 
-      expect(harness.locks, 1, reason: 'the cart is locked once');
-      expect(second.session.checkoutId, first.session.checkoutId);
-      expect(harness.orders, hasLength(1));
-    });
+        expect(first, isA<Err<CheckoutReceipt, AppFailure>>());
+        expect(harness.locks, 1, reason: 'the reserve step locked the cart');
+
+        final second = (await harness.flow.run(
+          request(),
+          threeDs: ScriptedThreeDsChallenge(),
+          monetization: harness.monetization,
+          context: harness.context,
+        )).valueOrNull!;
+
+        expect(
+          harness.locks,
+          1,
+          reason: 'the resumed begin does not lock the cart again',
+        );
+        expect(second.session.checkoutId, 'co-1');
+        expect(second.resumedSteps, 1, reason: 'the reserve record resumes');
+        expect(harness.orders, hasLength(1));
+      },
+    );
 
     test('U27 completing with a different key is a typed conflict', () async {
       final harness = _Harness();
@@ -411,12 +423,25 @@ void main() {
       'A16 a cancelled checkout aborts typed and restores the cart',
       () async {
         final harness = _Harness(failOnCommit: 2);
-        await harness.flow.run(
+        final first = await harness.flow.run(
           request(),
           threeDs: ScriptedThreeDsChallenge(),
           monetization: harness.monetization,
           context: harness.context,
         );
+
+        expect(
+          first,
+          isA<Err<CheckoutReceipt, AppFailure>>(),
+          reason: 'the injected WAL fault interrupts the first run',
+        );
+        final pending = await harness.journal.pending();
+        expect(
+          pending.map((record) => record.intentName),
+          contains('checkout.payment'),
+          reason: 'the WAL holds the payment record uncommitted',
+        );
+        expect(harness.orders, isEmpty);
 
         await harness.flow.cancel('co-1');
         expect(harness.restores, 1, reason: 'the cart is unlockable again');
