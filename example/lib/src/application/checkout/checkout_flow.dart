@@ -165,6 +165,16 @@ final class CheckoutFlow {
 
     // Resume first: a crash mid-flow left records behind.
     for (final record in await journal.records()) {
+      if (record.intentName == cancelIntentName &&
+          record.wirePayload['checkoutId'] == request.checkoutId) {
+        return Err(
+          AppFailure.cancelled(
+            message: 'This checkout was cancelled.',
+            code: 'checkout_cancelled',
+          ),
+        );
+      }
+      if (record.wirePayload['checkoutId'] != request.checkoutId) continue;
       final recordedKey = record.wirePayload['idempotencyKey'];
       if (recordedKey is String && recordedKey != request.idempotencyKey) {
         return Err(
@@ -176,16 +186,6 @@ final class CheckoutFlow {
           ),
         );
       }
-      if (record.intentName == cancelIntentName &&
-          record.wirePayload['checkoutId'] == request.checkoutId) {
-        return Err(
-          AppFailure.cancelled(
-            message: 'This checkout was cancelled.',
-            code: 'checkout_cancelled',
-          ),
-        );
-      }
-      if (record.wirePayload['checkoutId'] != request.checkoutId) continue;
       final step = _stepOf(record.intentName);
       if (step == null) continue;
       if (record.status == ZfaWalStatus.committed) {

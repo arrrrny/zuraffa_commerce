@@ -92,6 +92,21 @@ void main() {
       );
     });
 
+    test('A21 a support message carries its sender and timestamp', () async {
+      final chat = chatOn();
+
+      final sent = await chat.send(
+        'thread-1',
+        'hello',
+        authorRole: 'support',
+      );
+      final stored = (await chat.messages.readAll()).valueOrNull!.single;
+
+      expect(sent.valueOrNull?.sender, 'support');
+      expect(stored.sender, 'support');
+      expect(stored.sentAt.isUtc, isTrue);
+    });
+
     test('U44 reacting to a missing message is a typed failure', () async {
       final missing = await chatOn().react('thread-1', 'nope', '+');
 
