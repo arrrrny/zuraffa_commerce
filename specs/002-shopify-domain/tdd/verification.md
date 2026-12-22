@@ -2,7 +2,7 @@
 feature: 002-shopify-domain
 verdict: PASS_WITH_GAPS
 standard: tdd-test-quality-rubric.md
-verified_at: 3c76691
+verified_at: 40ed2a1
 behaviors: 61
 proven: 53
 likely: 4

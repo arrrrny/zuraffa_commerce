@@ -66,6 +66,14 @@ void main() {
     expect(cart.subtotal.amountMinor, 0);
   });
 
+  test('a positive quantity updates the line in place', () {
+    cart.add(variant());
+
+    expect(cart.setQuantity('SKU-001-USD', 3), isA<Ok<void, AppFailure>>());
+    expect(cart.lines.single.quantity, 3);
+    expect(cart.subtotal.amountMinor, 38997);
+  });
+
   test('U19 a negative quantity is a typed rejection', () {
     cart.add(variant());
 
@@ -144,7 +152,7 @@ void main() {
 
     final expected = cart.lines.fold<int>(
       0,
-      (sum, line) => sum + line.unitPrice.amountMinor * line.quantity,
+      (sum, line) => sum + line.lineTotalMinor,
     );
 
     expect(cart.subtotal.amountMinor, expected);

@@ -95,11 +95,7 @@ void main() {
     test('A21 a support message carries its sender and timestamp', () async {
       final chat = chatOn();
 
-      final sent = await chat.send(
-        'thread-1',
-        'hello',
-        authorRole: 'support',
-      );
+      final sent = await chat.send('thread-1', 'hello', authorRole: 'support');
       final stored = (await chat.messages.readAll()).valueOrNull!.single;
 
       expect(sent.valueOrNull?.sender, 'support');
