@@ -50,6 +50,17 @@ void main() {
       expect(TenantStore(rootStore()).activeTenantId, 'shopper');
     });
 
+    test('U34 a tenant-scoped query without a tenant fails closed', () {
+      final tenants = TenantStore(rootStore());
+
+      final missing = tenants.requireScope(null);
+
+      expect(missing, isA<Err<ZfaStore, AppFailure>>());
+      expect(missing.errorOrNull?.code, 'tenant.required');
+      expect(tenants.requireScope('  '), isA<Err<ZfaStore, AppFailure>>());
+      expect(tenants.requireScope('admin'), isA<Ok<ZfaStore, AppFailure>>());
+    });
+
     test('U44 the active scope follows the active tenant', () async {
       final tenants = TenantStore(rootStore());
       await adapterOn(tenants.activeScope).upsert(session('s1'));

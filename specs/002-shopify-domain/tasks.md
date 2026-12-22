@@ -219,3 +219,199 @@
 - [X] T062 [MED] Add U7: a money-bearing field rejects a raw double at the boundary in `example/test/domain/money_field_test.dart`
 - [ ] T063 [MED] Convert the U5/U6/U8 test-after pins to red-first cycles where a red is honestly possible, or record the accepted deviation per behavior in `specs/002-shopify-domain/tdd/cycle-log.md`
 - [ ] T064 [MED] Re-run `/skill:speckit-tdd-verify` after T059-T063 and require a non-FAIL verdict
+
+## TDD remediation
+
+- [ ] Remediate finding 1 (HIGH): A1 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 2 (HIGH): A1 traces to a missing test — see example/test/acceptance/catalog_acceptance_test.dart::A1: browsing a collection returns exactly its products
+- [ ] Remediate finding 3 (HIGH): A2 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 4 (HIGH): A2 traces to a missing test — see example/test/acceptance/catalog_acceptance_test.dart::A2: a no-match search returns an empty result, never an error
+- [ ] Remediate finding 5 (HIGH): A3 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 6 (HIGH): A3 traces to a missing test — see example/test/acceptance/catalog_acceptance_test.dart::A3: the failure state is a typed failure, not a crash
+- [ ] Remediate finding 7 (HIGH): A4 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 8 (HIGH): A4 traces to a missing test — see example/test/acceptance/catalog_acceptance_test.dart::A4: the timeout state resolves to a timeout failure
+- [ ] Remediate finding 9 (HIGH): A5 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 10 (HIGH): A5 traces to a missing test — see example/test/widget_test.dart::the product detail lists variants with stock badges
+- [ ] Remediate finding 11 (HIGH): A6 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 12 (HIGH): A6 traces to a missing test — see example/test/widget_test.dart::adding a product twice yields quantity 2 and the doubled total
+- [ ] Remediate finding 13 (HIGH): A7 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 14 (HIGH): A7 traces to a missing test — see example/test/widget_test.dart::adding a product twice yields quantity 2 and the doubled total
+- [ ] Remediate finding 15 (HIGH): A12 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 16 (HIGH): A12 traces to a missing test — see example/test/widget_test.dart::checkout creates exactly one order and clears the cart
+- [ ] Remediate finding 17 (HIGH): A17 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 18 (HIGH): A17 traces to a missing test — see example/test/widget_test.dart::the market switch preserves cart lines and re-prices them in TRY
+- [ ] Remediate finding 19 (HIGH): U1 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 20 (HIGH): U1 traces to a missing test — see test/domain/store_product_identity_test.dart::StoreProduct equality keys on (sellerId, sku)
+- [ ] Remediate finding 21 (HIGH): U2 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 22 (HIGH): U2 traces to a missing test — see test/domain/product_variant_identity_test.dart::ProductVariant equality keys on (sellerId, sku, variantId)
+- [ ] Remediate finding 23 (HIGH): U3 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 24 (HIGH): U3 traces to a missing test — see test/domain/cart_line_identity_test.dart::CartLine equality keys on (cartId, variantKey)
+- [ ] Remediate finding 25 (HIGH): U4 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 26 (HIGH): U4 traces to a missing test — see test/domain/customer_profile_identity_test.dart::CustomerProfile equality keys on (tenantId, customerId)
+- [ ] Remediate finding 27 (HIGH): U5 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 28 (HIGH): U5 traces to a missing test — see test/domain/wire_roundtrip_test.dart::every archetype round-trips its wire codec unchanged
+- [ ] Remediate finding 29 (HIGH): U6 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 30 (HIGH): U6 traces to a missing test — see test/domain/wire_roundtrip_test.dart::malformed wire payloads yield BoundaryErr, never a throw
+- [ ] Remediate finding 31 (HIGH): U7 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 32 (HIGH): U7 traces to a missing test — see example/test/domain/money_field_test.dart::a raw double in a money field is a typed boundary error
+- [ ] Remediate finding 33 (HIGH): U8 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 34 (HIGH): U8 traces to a missing test — see test/domain/intent_replay_safe_test.dart::every command intent declares replaySafe
+- [ ] Remediate finding 35 (MED): A1 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 36 (MED): A2 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 37 (MED): A3 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 38 (MED): A4 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 39 (MED): A5 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 40 (MED): A6 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 41 (MED): A7 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 42 (MED): A8 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 43 (MED): A9 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 44 (MED): A10 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 45 (MED): A11 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 46 (MED): A12 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 47 (MED): A13 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 48 (MED): A14 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 49 (MED): A15 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 50 (MED): A16 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 51 (MED): A17 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 52 (MED): A18 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 53 (MED): A19 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 54 (MED): A20 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 55 (MED): A21 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 56 (MED): A22 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 57 (MED): U1 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 58 (MED): U2 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 59 (MED): U3 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 60 (MED): U4 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 61 (MED): U5 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 62 (MED): U6 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 63 (MED): U7 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 64 (MED): U8 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 65 (MED): U9 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 66 (MED): U10 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 67 (MED): U11 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 68 (MED): U12 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 69 (MED): U13 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 70 (MED): U14 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 71 (MED): U15 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 72 (MED): U16 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 73 (MED): U17 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 74 (MED): U18 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 75 (MED): U19 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 76 (MED): U20 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 77 (MED): U21 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 78 (MED): U22 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 79 (MED): U23 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 80 (MED): U24 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 81 (MED): U25 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 82 (MED): U26 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 83 (MED): U27 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 84 (MED): U28 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 85 (MED): U29 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 86 (MED): U30 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 87 (MED): U31 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 88 (MED): U32 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 89 (MED): U33 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 90 (MED): U34 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 91 (MED): U35 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 92 (MED): U36 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 93 (MED): U37 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 94 (MED): U38 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 95 (MED): U39 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+
+## TDD remediation
+
+- [ ] Remediate finding 1 (HIGH): A1 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 2 (HIGH): A1 traces to a missing test — see example/test/acceptance/catalog_acceptance_test.dart::A1: browsing a collection returns exactly its products
+- [ ] Remediate finding 3 (HIGH): A2 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 4 (HIGH): A2 traces to a missing test — see example/test/acceptance/catalog_acceptance_test.dart::A2: a no-match search returns an empty result, never an error
+- [ ] Remediate finding 5 (HIGH): A3 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 6 (HIGH): A3 traces to a missing test — see example/test/acceptance/catalog_acceptance_test.dart::A3: the failure state is a typed failure, not a crash
+- [ ] Remediate finding 7 (HIGH): A4 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 8 (HIGH): A4 traces to a missing test — see example/test/acceptance/catalog_acceptance_test.dart::A4: the timeout state resolves to a timeout failure
+- [ ] Remediate finding 9 (HIGH): A5 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 10 (HIGH): A5 traces to a missing test — see example/test/widget_test.dart::the product detail lists variants with stock badges
+- [ ] Remediate finding 11 (HIGH): A6 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 12 (HIGH): A6 traces to a missing test — see example/test/widget_test.dart::adding a product twice yields quantity 2 and the doubled total
+- [ ] Remediate finding 13 (HIGH): A7 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 14 (HIGH): A7 traces to a missing test — see example/test/widget_test.dart::adding a product twice yields quantity 2 and the doubled total
+- [ ] Remediate finding 15 (HIGH): A12 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 16 (HIGH): A12 traces to a missing test — see example/test/widget_test.dart::checkout creates exactly one order and clears the cart
+- [ ] Remediate finding 17 (HIGH): A17 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 18 (HIGH): A17 traces to a missing test — see example/test/widget_test.dart::the market switch preserves cart lines and re-prices them in TRY
+- [ ] Remediate finding 19 (HIGH): U1 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 20 (HIGH): U1 traces to a missing test — see test/domain/store_product_identity_test.dart::StoreProduct equality keys on (sellerId, sku)
+- [ ] Remediate finding 21 (HIGH): U2 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 22 (HIGH): U2 traces to a missing test — see test/domain/product_variant_identity_test.dart::ProductVariant equality keys on (sellerId, sku, variantId)
+- [ ] Remediate finding 23 (HIGH): U3 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 24 (HIGH): U3 traces to a missing test — see test/domain/cart_line_identity_test.dart::CartLine equality keys on (cartId, variantKey)
+- [ ] Remediate finding 25 (HIGH): U4 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 26 (HIGH): U4 traces to a missing test — see test/domain/customer_profile_identity_test.dart::CustomerProfile equality keys on (tenantId, customerId)
+- [ ] Remediate finding 27 (HIGH): U5 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 28 (HIGH): U5 traces to a missing test — see test/domain/wire_roundtrip_test.dart::every archetype round-trips its wire codec unchanged
+- [ ] Remediate finding 29 (HIGH): U6 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 30 (HIGH): U6 traces to a missing test — see test/domain/wire_roundtrip_test.dart::malformed wire payloads yield BoundaryErr, never a throw
+- [ ] Remediate finding 31 (HIGH): U7 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 32 (HIGH): U7 traces to a missing test — see example/test/domain/money_field_test.dart::a raw double in a money field is a typed boundary error
+- [ ] Remediate finding 33 (HIGH): U8 is DONE with no red-phase entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 34 (HIGH): U8 traces to a missing test — see test/domain/intent_replay_safe_test.dart::every command intent declares replaySafe
+- [ ] Remediate finding 35 (MED): A1 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 36 (MED): A2 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 37 (MED): A3 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 38 (MED): A4 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 39 (MED): A5 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 40 (MED): A6 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 41 (MED): A7 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 42 (MED): A8 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 43 (MED): A9 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 44 (MED): A10 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 45 (MED): A11 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 46 (MED): A12 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 47 (MED): A13 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 48 (MED): A14 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 49 (MED): A15 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 50 (MED): A16 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 51 (MED): A17 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 52 (MED): A18 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 53 (MED): A19 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 54 (MED): A20 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 55 (MED): A21 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 56 (MED): A22 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 57 (MED): U1 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 58 (MED): U2 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 59 (MED): U3 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 60 (MED): U4 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 61 (MED): U5 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 62 (MED): U6 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 63 (MED): U7 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 64 (MED): U8 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 65 (MED): U9 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 66 (MED): U10 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 67 (MED): U11 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 68 (MED): U12 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 69 (MED): U13 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 70 (MED): U14 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 71 (MED): U15 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 72 (MED): U16 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 73 (MED): U17 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 74 (MED): U18 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 75 (MED): U19 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 76 (MED): U20 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 77 (MED): U21 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 78 (MED): U22 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 79 (MED): U23 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 80 (MED): U24 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 81 (MED): U25 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 82 (MED): U26 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 83 (MED): U27 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 84 (MED): U28 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 85 (MED): U29 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 86 (MED): U30 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 87 (MED): U31 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 88 (MED): U32 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 89 (MED): U33 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 90 (MED): U34 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 91 (MED): U35 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 92 (MED): U36 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 93 (MED): U37 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 94 (MED): U38 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
+- [ ] Remediate finding 95 (MED): U39 has no cycle-log entry — see /var/tmp/issue-96-30bf9430-5d2d-4d31-883c-c6528b741eb0/specs/002-shopify-domain/tdd/cycle-log.md
