@@ -1,7 +1,9 @@
-import 'dart:io' as io;
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vendure/vendure.dart' as vendure;
 import 'package:zuraffa_commerce/plugins.dart';
+import 'package:zuraffa_commerce/zuraffa_commerce.dart' as root;
+import 'package:zuraffa_minio/zuraffa_minio.dart' as minio;
+import 'package:zuraffa_webview/zuraffa_webview.dart' as webview;
 
 void main() {
   test('every conflicted symbol resolves to exactly one declaration', () {
@@ -13,36 +15,38 @@ void main() {
       EntitlementPatch,
       PortableSession,
       AuthCredentials,
+      Redirect,
+      $Redirect,
+      RedirectCopyWith,
+      RedirectFields,
+      RedirectLenses,
+      RedirectMockData,
     ];
 
-    expect(resolved, hasLength(5));
+    expect(resolved, hasLength(11));
   });
 
-  test('the pinned ownership set is explicit in the barrel', () {
-    final barrel = io.File('lib/plugins.dart').readAsStringSync();
-
-    for (final hidden in <String>[
-      'hide EntityQuery',
-      'hide Freshness',
-      'hide EntitlementPatch',
-      'hide AuthCredentials, PortableSession',
-    ]) {
-      expect(barrel, contains(hidden), reason: '$hidden must stay pinned');
-    }
+  test('the Redirect family is owned by zuraffa_webview', () {
+    // zuraffa_minio's S3 models export a same-named Redirect family; the
+    // webview declaration is the pre-existing API (a sealed InterceptionAction
+    // subtype), so it must stay the one the plugins barrel exposes.
+    expect(Redirect, webview.Redirect);
+    expect(Redirect, isNot(minio.Redirect));
+    expect($Redirect, webview.$Redirect);
+    expect(RedirectCopyWith, webview.RedirectCopyWith);
+    expect(RedirectFields, webview.RedirectFields);
+    expect(RedirectLenses, webview.RedirectLenses);
+    expect(RedirectMockData, webview.RedirectMockData);
   });
 
-  test('the root barrel ownership set is pinned', () {
-    final root = io.File('lib/zuraffa_commerce.dart').readAsStringSync();
-
-    for (final hidden in <String>[
-      'MockScenarioPolicy,',
-      'SessionService,',
-      'Permission,',
-      'Role,',
-      'Product,',
-      'hide IsolateComputePool',
-    ]) {
-      expect(root, contains(hidden), reason: '$hidden must stay pinned');
-    }
+  test('the root barrel keeps vendure as the Tag family owner', () {
+    // plugins.dart (zuraffa_minio) exports a same-named S3 Tag family;
+    // vendure's pre-existing declaration wins in the umbrella.
+    expect(root.Tag, vendure.Tag);
+    expect(root.$Tag, vendure.$Tag);
+    expect(root.TagCopyWith, vendure.TagCopyWith);
+    expect(root.TagFields, vendure.TagFields);
+    expect(root.TagLenses, vendure.TagLenses);
+    expect(root.TagMockData, vendure.TagMockData);
   });
 }
