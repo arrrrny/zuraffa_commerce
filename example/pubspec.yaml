@@ -1,7 +1,7 @@
 name: zuraffa_commerce_example
 description: Shopify-like showcase app for zuraffa_commerce.
 publish_to: none
-version: 8.0.0-dev.58
+version: 8.0.0-dev.60
 environment:
   sdk: ^3.14.0
 dependencies:
@@ -33,3 +33,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+# Fleet dev policy: xml pinned to the latest release; sibling fleet
+# checkouts resolve not-yet-published constraints locally.
+# dependency_overrides are stripped on publish.
+dependency_overrides:
+  xml: 7.2.0

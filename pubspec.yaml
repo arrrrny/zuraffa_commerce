@@ -2,7 +2,7 @@ name: zuraffa_commerce
 description: >-
   Fat umbrella bundle barrel-exporting the entire Zuraffa v8 ecosystem plus a
   Shopify-like rich showcase example app.
-version: 8.0.0-dev.58
+version: 8.0.0-dev.60
 repository: https://github.com/arrrrny/zuraffa_commerce
 environment:
   sdk: ^3.14.0
@@ -49,11 +49,11 @@ dependencies:
 
   # AI, Native, WASM & Terminal
   zuraffa_agent: ^8.0.0-dev.58
-  zuraffa_markdown: ^8.0.0-dev.58
+  zuraffa_markdown: ^8.0.0-dev.60
   zuraffa_code_editor: ^8.0.0-dev.58
   zuraffa_ffi: ^8.0.0-dev.58
   zuraffa_html_to_markdown_ffi: ^8.0.0-dev.58
-  zuraffa_wasm: ^8.0.0-dev.58
+  zuraffa_wasm: ^8.0.0-dev.60
   zuraffa_ocr: ^8.0.0-dev.58
 
 dev_dependencies:
@@ -75,3 +75,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+# Fleet dev policy: xml pinned to the latest release; sibling fleet
+# checkouts resolve not-yet-published constraints locally.
+# dependency_overrides are stripped on publish.
+dependency_overrides:
+  xml: 7.2.0
