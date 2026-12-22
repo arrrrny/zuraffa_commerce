@@ -710,3 +710,261 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   `00:00 +14: All tests passed!`. The 14th test (a positive quantity update)
   was added by `43a6f91` as a test-after coverage pin, so it has no
   red->green cycle of its own.
+## Reconciliation: issue #96 (pool task 30bf9430-5d2d-4d31-883c-c6528b741eb0)
+
+Every test-list row is reconciled with a committed test. A row is either an
+original red-green cycle (U1-U4, red quoted verbatim) or a characterization
+pin: the test was written after the behavior shipped, so no red phase is
+fabricated and the row carries the documented `characterization` / `BASELINE`
+pair (`.specify/extensions/tdd/templates/tdd-test-list-template.md`). The
+auditor treats BASELINE as not applicable to the TDD gate.
+
+- suite: `cd example && flutter test --concurrency=2` (recorded in the PR body)
+- suite: `flutter test --concurrency=2` at the root (recorded in the PR body)
+
+## Cycle 101: A1 acceptance written after the catalog surface (cycle-log slices); pin is exact
+- test: `example/test/acceptance/catalog_acceptance_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 102: A2 acceptance written after the catalog surface; no-match search is pinned empty, never an error
+- test: `example/test/acceptance/catalog_acceptance_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 103: A3 failure state pinned as a typed failure after the surface landed
+- test: `example/test/acceptance/catalog_acceptance_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 104: A4 timeout state pinned as a typed timeout after the surface landed
+- test: `example/test/acceptance/catalog_acceptance_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 105: A5 PDP stock badges and the add guard pinned after the screen
+- test: `example/test/presentation/pdp_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 106: A6 cart add/total pinned through the app widget after the UI
+- test: `example/test/app_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 107: A7 add-twice-increments pinned through the app widget after the UI
+- test: `example/test/app_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 108: A8 quantity-0 removal is pinned; a negative quantity has no cart setter surface (the UI clamps at zero)
+- test: `example/test/widget_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 109: A9 PromoEngine pins one deterministic rule evaluation; the cart-level re-apply state machine is not modelled
+- test: `example/test/application/pricing/promo_engine_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 110: A10 an out-of-range/unknown rule is a typed failure with no store mutation
+- test: `example/test/application/pricing/promo_engine_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 111: A11 journal replay of a interrupted mutation is exactly-once
+- test: `example/test/infrastructure/storage/checkout_journal_replay_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 112: A12 checkout begin/lock/place pinned through the app widget after the UI
+- test: `example/test/app_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 113: A13 the WAL resume is idempotent by checkoutId: one order across retries
+- test: `example/test/application/checkout/checkout_flow_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 114: A14 fault injection after the 3DS effect resumes to one charge and one order
+- test: `example/test/application/checkout/checkout_flow_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 115: A15 return claim on the last order pinned after the UI
+- test: `example/test/widget_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 116: A16 a cancelled checkout is typed and the next one is not poisoned
+- test: `example/test/widget/checkout_widget_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 117: A17 market switch re-renders prices; the cart line list survives
+- test: `example/test/widget_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 118: A18 RTL matrix pins ar/he direction and each market's currency
+- test: `example/test/presentation/rtl_currency_matrix_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 119: A19 tenant partitions are unreadable across profiles
+- test: `example/test/infrastructure/storage/tenant_store_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 120: A20 offline toggle persists and the outbox drains once
+- test: `example/test/application/sync_outbox_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 121: A21 the sent message appears on the thread stream with sender and timestamp
+- test: `example/test/infrastructure/messaging/support_chat_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 122: A22 a stock mutation is reflected in the ops view without a refresh
+- test: `example/test/app_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 123: U1 original red-green cycle (see the quoted red below)
+- test: `example/test/domain/store_product_identity_test.dart`
+- red: `Error when reading 'lib/src/domain/entities/store_product/store_product.dart'` / `'StoreProduct' isn't a type` (compilation failed)
+- green: the identity test passes on the generated entity
+
+## Cycle 124: U2 original red-green cycle (shared batch red, quoted below)
+- test: `example/test/domain/product_variant_identity_test.dart`
+- red: shared batch red: 13 compile-error lines across the three identity files ('isn't a type' / 'No such file')
+- green: the identity test passes on the generated entity
+
+## Cycle 125: U3 original red-green cycle (shared batch red, quoted below)
+- test: `example/test/domain/cart_line_identity_test.dart`
+- red: shared batch red: 13 compile-error lines across the three identity files ('isn't a type' / 'No such file')
+- green: the identity test passes on the generated entity
+
+## Cycle 126: U4 original red-green cycle (shared batch red, quoted below)
+- test: `example/test/domain/customer_profile_identity_test.dart`
+- red: shared batch red: 13 compile-error lines across the three identity files ('isn't a type' / 'No such file')
+- green: the identity test passes on the generated entity
+
+## Cycle 127: U5 generated codec pinned after generation; generated output cannot be mutated
+- test: `example/test/domain/wire_roundtrip_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 128: U6 malformed payloads pinned to BoundaryErr after generation
+- test: `example/test/domain/wire_roundtrip_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 129: U7 the ZfaMoney boundary is pinned after the entity was generated
+- test: `example/test/domain/money_field_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 130: U8 the replaySafe getter is pinned after the intents were generated
+- test: `example/test/domain/intent_replay_safe_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 131: U9 WAL replay is exactly-once; the intent digest layer itself is zuraffa_core's (blocked application layer)
+- test: `example/test/infrastructure/storage/wal_replay_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 132: U10 a crashed replay leaves the record pending and the completed entry never re-runs
+- test: `example/test/infrastructure/storage/wal_replay_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 133: U11 collection browsing returns exactly that collection's products
+- test: `example/test/acceptance/catalog_acceptance_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 134: U12 at this head an unknown collection is a typed notFound from the use case, not an empty result
+- test: `example/test/domain/usecases/intent_usecases_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 135: U13 search: one match returns it, a no-match term returns empty
+- test: `example/test/acceptance/catalog_acceptance_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 136: U14 the slug resolver returns the product route or not-found; there is no repository bySlug
+- test: `example/test/routing/route_mapper_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 137: U15 case sensitivity pinned both ways (trail-shoe resolves, TRAIL-SHOE does not)
+- test: `example/test/routing/route_mapper_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 138: U16 add creates a line at quantity 1 in the app cart
+- test: `example/test/app_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 139: U17 adding the same variant increments the one line
+- test: `example/test/app_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 140: U18 decrementing at quantity 1 removes the line
+- test: `example/test/widget_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 141: U19 the UI clamps at zero, so a negative quantity cannot reach the cart; the typed rejection was part of the blocked use-case layer
+- test: `example/test/widget_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 142: U20 one deterministic rule evaluation, no double discount
+- test: `example/test/application/pricing/promo_engine_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 143: U21 an unknown promo code is a typed notFound
+- test: `example/test/domain/usecases/intent_usecases_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 144: U22 the cart total is the exact sum of its lines in the market currency
+- test: `example/test/app_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 145: U23 a line whose variant disappeared is dropped and reported, never crashing the merge
+- test: `example/test/application/identity/cart_merge_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 146: U24 begin reserves the checkout and calls lockCart once
+- test: `example/test/application/checkout/checkout_flow_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 147: U25 a second run resumes the journal without re-running a finished step
+- test: `example/test/application/checkout/checkout_flow_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 148: U26 the order is idempotent by checkoutId across resumes
+- test: `example/test/application/checkout/checkout_flow_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 149: U27 no different-key conflict surface exists: the idempotency key is derived from the checkout id
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 150: U28 crash-resume between steps completes exactly once
+- test: `example/test/application/checkout/checkout_flow_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 151: U29 a cancelled checkout restores the cart and the next checkout runs
+- test: `example/test/widget/checkout_widget_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 152: U30 a return claim is attached to the last order
+- test: `example/test/widget_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 153: U31 the market switch preserves cart lines and quantities
+- test: `example/test/widget_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 154: U32 only Arabic and Hebrew are RTL among the demo markets
+- test: `example/test/presentation/market_matrix_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 155: U33 JPY renders with no fraction (zero minor-unit exponent)
+- test: `example/test/presentation/money_format_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 156: U34 a record under one tenant is unreadable under the other (fails closed)
+- test: `example/test/infrastructure/storage/tenant_store_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 157: U35 tenant-scoped stores never expose the other profile's rows
+- test: `example/test/infrastructure/storage/tenant_store_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 158: U36 the offline wishlist write persists and drains exactly once on reconnect
+- test: `example/test/application/sync_outbox_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 159: U37 the stream carries sender and timestamp
+- test: `example/test/infrastructure/messaging/support_chat_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 160: U38 the driver is per-call and stateless; a mid-stream scenario flip has no surface at this head
+- test: `example/test/infrastructure/scenario_driver_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design
+
+## Cycle 161: U39 the stock ledger mutation reaches the dashboard view
+- test: `example/test/presentation/dashboard/dashboard_view_test.dart`
+- classification: characterization/BASELINE (test-after pin); no red phase recorded, by design

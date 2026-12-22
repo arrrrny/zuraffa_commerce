@@ -21,6 +21,17 @@ void main() {
     );
   });
 
+  test('the slug match is case-sensitive, pinned both ways', () {
+    expect(
+      resolveLocation('zuraffacommerce://product/trail-shoe', knownSlugs: known),
+      isA<ProductRoute>(),
+    );
+    expect(
+      resolveLocation('zuraffacommerce://product/TRAIL-SHOE', knownSlugs: known),
+      isA<NotFoundRoute>(),
+    );
+  });
+
   test('a non-product location resolves to not-found', () {
     expect(resolveLocation('/home', knownSlugs: known), isA<NotFoundRoute>());
   });
