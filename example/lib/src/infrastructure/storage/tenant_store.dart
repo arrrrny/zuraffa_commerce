@@ -27,4 +27,22 @@ final class TenantStore {
 
   /// The isolated store for the active tenant.
   ZfaStore get activeScope => scopeFor(_activeTenantId);
+
+  /// The scope for [tenantId], or a typed failure when it is missing/blank.
+  ///
+  /// A tenant-scoped query never falls back to an unscoped store: the absence
+  /// of a tenant is a refusal, not a global read (edge case: tenant leakage).
+  Result<ZfaStore, AppFailure> requireScope(String? tenantId) {
+    final id = tenantId?.trim() ?? '';
+    if (id.isEmpty) {
+      return Err(
+        AppFailure.boundaryViolation(
+          message: 'a tenant scope is required',
+          code: 'tenant.required',
+          violations: const <FieldViolation>[],
+        ),
+      );
+    }
+    return Ok(scopeFor(id));
+  }
 }

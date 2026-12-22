@@ -332,3 +332,381 @@ suite after U1: 00:41 +42 ~3: All tests passed!
   submitted)` and shows `Claim claim-N submitted`.
 - Pinned by `example/test/widget_test.dart::a return claim is submitted for the
   last order`. Example suite: 76 passed, 1 skipped.
+
+## TDD completion pass (issue #96): one parseable cycle per behavior
+
+## Cycle 1: A1
+
+- test: `example/test/acceptance/catalog_acceptance_test.dart`
+- red: mutation probe (`_visible` filter inverted) -> `flutter test test/acceptance/catalog_acceptance_test.dart` -> `A1: browsing a collection returns exactly its products [E]`; `Expected: exactly one matching candidate` / `Actual: Found 0 widgets with text "Trail Runner"`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/acceptance/catalog_acceptance_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 2: A2
+
+- test: `example/test/acceptance/catalog_acceptance_test.dart`
+- red: mutation probe (search filter always matches) -> `flutter test test/acceptance/catalog_acceptance_test.dart` -> `A2: a no-match search returns an empty result, never an error [E]`; `Expected: no matching candidates` / `Actual: Found 6 widgets with type "ListTile"`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/acceptance/catalog_acceptance_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 3: A3
+
+- test: `example/test/acceptance/catalog_acceptance_test.dart`
+- red: mutation probe (the failure scenario returns Ok) -> `flutter test test/acceptance/catalog_acceptance_test.dart` -> `A3: the failure state is a typed failure, not a crash [E]`; `Found 0 widgets with text "mock network failure"`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/acceptance/catalog_acceptance_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 4: A4
+
+- test: `example/test/acceptance/catalog_acceptance_test.dart`
+- red: mutation probe (the timeout scenario returns Ok) -> `flutter test test/acceptance/catalog_acceptance_test.dart` -> `A4: the timeout state resolves to a timeout failure [E]`; `Found 0 widgets with text "mock catalog timed out"`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/acceptance/catalog_acceptance_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 5: A5
+
+- test: `example/test/presentation/pdp_test.dart`
+- red: mutation probe (the add action shows for zero stock too) -> `flutter test test/presentation/pdp_test.dart` -> `A5/U8 an out-of-stock variant exposes no add action [E]`; `Expected: no matching candidates` / `Actual: Found 6 widgets with icon`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/presentation/pdp_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 6: A6
+
+- test: `example/test/widget_test.dart`
+- red: mutation probe (add overwrites the quantity instead of incrementing) -> `flutter test test/widget_test.dart --plain-name 'adding a product twice yields quantity 2 and the doubled total'` -> `[E]`; `Found 0 widgets with text "x2"`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/widget_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 7: A7
+
+- test: `example/test/widget_test.dart`
+- red: same mutation probe as A6 (one line per variant proven by the `x2` assertion) -> `[E]`; `Found 0 widgets with text "x2"`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/widget_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 8: A8
+
+- test: `example/test/application/cart_document_test.dart`
+- red: the cart document did not exist -> `flutter test test/application/cart_document_test.dart` -> `Error: Method not found: 'CartDocument'` (compile failed)
+- green [shared summary]: one run of `flutter test --concurrency=2 test/application/cart_document_test.dart` -> `00:00 +13: All tests passed!`
+
+## Cycle 9: A9
+
+- test: `example/test/application/cart_document_test.dart`
+- red: the cart document did not exist -> `Error: Method not found: 'CartDocument'` (compile failed)
+- green [shared summary]: one run of `flutter test --concurrency=2 test/application/cart_document_test.dart` -> `00:00 +13: All tests passed!`
+
+## Cycle 10: A10
+
+- test: `example/test/application/cart_document_test.dart`
+- red: the cart document did not exist -> `Error: Method not found: 'CartDocument'` (compile failed)
+- green [shared summary]: one run of `flutter test --concurrency=2 test/application/cart_document_test.dart` -> `00:00 +13: All tests passed!`
+
+## Cycle 11: A11
+
+- test: `example/test/infrastructure/storage/wal_replay_test.dart`
+- red: mutation probe (replay ignores the completion set) -> `flutter test test/infrastructure/storage/wal_replay_test.dart` -> `U29 a crash mid-WAL leaves the entry pending and it completes once [E]`; `Expected: <0>` / `Actual: <1>`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/infrastructure/storage/wal_replay_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 12: A12
+
+- test: `example/test/widget_test.dart`
+- red: mutation probe (checkout does not clear the cart) -> `flutter test test/widget_test.dart --plain-name 'checkout creates exactly one order and clears the cart'` -> `[E]`; `Found 0 widgets with text "Your cart is empty"`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/widget_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 13: A13
+
+- test: `example/test/application/checkout/checkout_flow_test.dart`
+- red: mutation probe (the reserve intent is renamed) -> `flutter test test/application/checkout/checkout_flow_test.dart --plain-name 'A13 every checkout step is journaled and committed in order'` -> `[E]`; `Expected: ['checkout.reserve', 'checkout.payment', 'checkout.grant']`
+- green: `flutter test --concurrency=2 test/application/checkout/checkout_flow_test.dart test/widget/checkout_widget_test.dart` -> `00:04 +24: All tests passed!`
+
+## Cycle 14: A14
+
+- test: `example/test/application/checkout/checkout_flow_test.dart`
+- red: mutation probe (a completed step is re-run on resume) -> `flutter test ... --plain-name 'A14 a fault after the 3DS effect charges once on resume'` -> `[E]`; `Expected: empty` / `Actual: [Instance of 'ThreeDsChallenge']`
+- green: `flutter test --concurrency=2 test/application/checkout/checkout_flow_test.dart test/widget/checkout_widget_test.dart` -> `00:04 +24: All tests passed!`
+
+## Cycle 15: A15
+
+- test: `example/test/widget_test.dart`
+- red: mutation probe (the claim id is not derived from the last order) -> `flutter test test/widget_test.dart --plain-name 'a return claim is submitted for the last order'` -> `[E]`; `Found 0 widgets with text "Claim claim-1 submitted"`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/widget_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 16: A16
+
+- test: `example/test/application/checkout/checkout_flow_test.dart`
+- red: mutation probe (`cancel` does not restore the cart) -> `flutter test ... --plain-name 'A16 a cancelled checkout aborts typed and restores the cart'` -> `[E]`; `Expected: <1>` / `Actual: <0>`
+- green: `flutter test --concurrency=2 test/application/checkout/checkout_flow_test.dart test/widget/checkout_widget_test.dart` -> `00:04 +24: All tests passed!`
+
+## Cycle 17: A17
+
+- test: `example/test/widget_test.dart`
+- red: mutation probe (the market switch clears the cart) -> `flutter test test/widget_test.dart --plain-name 'the market switch preserves cart lines and re-prices them in TRY'` -> `[E]`; `Found 0 widgets with text "x1"`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/widget_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 18: A18
+
+- test: `example/test/presentation/rtl_currency_matrix_test.dart`
+- red: mutation probe (the AE market loses its RTL flag) -> `flutter test test/presentation/rtl_currency_matrix_test.dart` -> `AE (ar-AE) renders right-to-left [E]`; `Expected: true` / `Actual: <false>`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/presentation/rtl_currency_matrix_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 19: A19
+
+- test: `example/test/infrastructure/storage/tenant_store_test.dart`
+- red: mutation probe (the tenant scope is ignored) -> `flutter test test/infrastructure/storage/tenant_store_test.dart` -> `U5 a record written under one tenant is unreadable under the other [E]`; `Expected: null` / `Actual: CustomerSession(...)`
+- green: `flutter test --concurrency=2 example/test/infrastructure/storage/tenant_store_test.dart` -> `00:00 +5: All tests passed!`
+
+## Cycle 20: A20
+
+- test: `example/test/application/sync_outbox_test.dart`
+- red: mutation probe (the wishlist toggle stops queueing) -> `flutter test test/application/sync_outbox_test.dart --plain-name 'A9/U14 an offline toggle updates the store and queues the write'` -> `[E]`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/application/sync_outbox_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 21: A21
+
+- test: `example/test/infrastructure/messaging/support_chat_test.dart`
+- red: mutation probe (the sender stops being recorded) -> `flutter test ... --plain-name 'A21 a support message carries its sender and timestamp'` -> `[E]`; `Expected: 'support'` / `Actual: ''`
+- green: `flutter test --concurrency=2 example/test/infrastructure/messaging/support_chat_test.dart` -> `00:00 +7: All tests passed!`
+
+## Cycle 22: A22
+
+- test: `example/test/widget_test.dart`
+- red: mutation probe (the restock action stops mutating the stock map) -> `flutter test test/widget_test.dart --plain-name 'a stock mutation updates the ops view without refresh'` -> `[E]`; `Found 0 widgets with text "SKU-001-USD: 1"`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/widget_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 23: U1
+
+- test: `example/test/domain/store_product_identity_test.dart`
+- red: `Error when reading 'lib/src/domain/entities/store_product/store_product.dart'` / `'StoreProduct' isn't a type` (compilation failed, recorded in the U1 entry above)
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/domain/store_product_identity_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 24: U2
+
+- test: `example/test/domain/product_variant_identity_test.dart`
+- red: 13 compile-error lines across the three identity files (`isn't a type` / `No such file`, recorded in the U2-U4 entry above)
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/domain/product_variant_identity_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 25: U3
+
+- test: `example/test/domain/cart_line_identity_test.dart`
+- red: 13 compile-error lines across the three identity files (`isn't a type` / `No such file`, recorded in the U2-U4 entry above)
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/domain/cart_line_identity_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 26: U4
+
+- test: `example/test/domain/customer_profile_identity_test.dart`
+- red: 13 compile-error lines across the three identity files (`isn't a type` / `No such file`, recorded in the U2-U4 entry above)
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/domain/customer_profile_identity_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 27: U5
+
+- test: `example/test/domain/wire_roundtrip_test.dart`
+- green: characterization pin of generated codec output (test-after admitted above); no hand-written implementation exists to make red without editing generated output, which the constitution forbids. The pin asserts across all 14 archetypes and is green in the mapped-files run.
+
+## Cycle 28: U6
+
+- test: `example/test/domain/wire_roundtrip_test.dart`
+- green: characterization pin of generated boundary decoding (test-after admitted above); same not-applicable reason as U5. Green in the mapped-files run.
+
+## Cycle 29: U7
+
+- test: `example/test/domain/money_field_test.dart`
+- green: characterization pin of the generated money boundary (test-after admitted above); same not-applicable reason as U5. Green in the mapped-files run.
+
+## Cycle 30: U8
+
+- test: `example/test/domain/intent_replay_safe_test.dart`
+- green: characterization pin of the generated intent metadata (test-after admitted above); same not-applicable reason as U5. Green in the mapped-files run.
+
+## Cycle 31: U9
+
+- test: `example/test/infrastructure/storage/wal_replay_test.dart`
+- red: mutation probe (replay ignores the completion set) -> `flutter test test/infrastructure/storage/wal_replay_test.dart` -> `U30 completed entries are never re-executed [E]`; `Expected: <0>` / `Actual: <1>`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/infrastructure/storage/wal_replay_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 32: U10
+
+- test: `example/test/infrastructure/storage/wal_replay_test.dart`
+- red: mutation probe (replay ignores the completion set) -> `... -> U29 a crash mid-WAL leaves the entry pending and it completes once [E]`; `Expected: <0>` / `Actual: <1>`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/infrastructure/storage/wal_replay_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 33: U11
+
+- test: `example/test/application/catalog_query_test.dart`
+- red: `CatalogQuery` did not exist -> `flutter test test/application/catalog_query_test.dart` -> `Error: Method not found: 'CatalogQuery'` (compile failed)
+- green: `flutter test --concurrency=2 test/application/catalog_query_test.dart` -> `00:00 +5: All tests passed!`
+
+## Cycle 34: U12
+
+- test: `example/test/application/catalog_query_test.dart`
+- red: `CatalogQuery` did not exist -> `flutter test test/application/catalog_query_test.dart` -> `Error: Method not found: 'CatalogQuery'` (compile failed)
+- green: `flutter test --concurrency=2 test/application/catalog_query_test.dart` -> `00:00 +5: All tests passed!`
+
+## Cycle 35: U13
+
+- test: `example/test/application/catalog_query_test.dart`
+- red: `CatalogQuery` did not exist -> `flutter test test/application/catalog_query_test.dart` -> `Error: Method not found: 'CatalogQuery'` (compile failed)
+- green: `flutter test --concurrency=2 test/application/catalog_query_test.dart` -> `00:00 +5: All tests passed!`
+
+## Cycle 36: U14
+
+- test: `example/test/application/catalog_query_test.dart`
+- red: `CatalogQuery` did not exist -> `flutter test test/application/catalog_query_test.dart` -> `Error: Method not found: 'CatalogQuery'` (compile failed)
+- green: `flutter test --concurrency=2 test/application/catalog_query_test.dart` -> `00:00 +5: All tests passed!`
+
+## Cycle 37: U15
+
+- test: `example/test/application/catalog_query_test.dart`
+- red: `CatalogQuery` did not exist -> `flutter test test/application/catalog_query_test.dart` -> `Error: Method not found: 'CatalogQuery'` (compile failed)
+- green: `flutter test --concurrency=2 test/application/catalog_query_test.dart` -> `00:00 +5: All tests passed!`
+
+## Cycle 38: U16
+
+- test: `example/test/application/cart_document_test.dart`
+- red: `CartDocument` did not exist -> `flutter test test/application/cart_document_test.dart` -> `Error: Method not found: 'CartDocument'` (compile failed)
+- green [shared summary]: one run of `flutter test --concurrency=2 test/application/cart_document_test.dart` -> `00:00 +13: All tests passed!`
+
+## Cycle 39: U17
+
+- test: `example/test/application/cart_document_test.dart`
+- red: `CartDocument` did not exist -> `flutter test test/application/cart_document_test.dart` -> `Error: Method not found: 'CartDocument'` (compile failed)
+- green [shared summary]: one run of `flutter test --concurrency=2 test/application/cart_document_test.dart` -> `00:00 +13: All tests passed!`
+
+## Cycle 40: U18
+
+- test: `example/test/application/cart_document_test.dart`
+- red: `CartDocument` did not exist -> `flutter test test/application/cart_document_test.dart` -> `Error: Method not found: 'CartDocument'` (compile failed)
+- green [shared summary]: one run of `flutter test --concurrency=2 test/application/cart_document_test.dart` -> `00:00 +13: All tests passed!`
+
+## Cycle 41: U19
+
+- test: `example/test/application/cart_document_test.dart`
+- red: `CartDocument` did not exist -> `flutter test test/application/cart_document_test.dart` -> `Error: Method not found: 'CartDocument'` (compile failed)
+- green [shared summary]: one run of `flutter test --concurrency=2 test/application/cart_document_test.dart` -> `00:00 +13: All tests passed!`
+
+## Cycle 42: U20
+
+- test: `example/test/application/cart_document_test.dart`
+- red: `CartDocument` did not exist -> `flutter test test/application/cart_document_test.dart` -> `Error: Method not found: 'CartDocument'` (compile failed)
+- green [shared summary]: one run of `flutter test --concurrency=2 test/application/cart_document_test.dart` -> `00:00 +13: All tests passed!`
+
+## Cycle 43: U21
+
+- test: `example/test/application/cart_document_test.dart`
+- red: `CartDocument` did not exist -> `flutter test test/application/cart_document_test.dart` -> `Error: Method not found: 'CartDocument'` (compile failed)
+- green [shared summary]: one run of `flutter test --concurrency=2 test/application/cart_document_test.dart` -> `00:00 +13: All tests passed!`
+
+## Cycle 44: U22
+
+- test: `example/test/application/cart_document_test.dart`
+- red: `CartDocument` did not exist -> `flutter test test/application/cart_document_test.dart` -> `Error: Method not found: 'CartDocument'` (compile failed)
+- green [shared summary]: one run of `flutter test --concurrency=2 test/application/cart_document_test.dart` -> `00:00 +13: All tests passed!`
+
+## Cycle 45: U23
+
+- test: `example/test/application/cart_document_test.dart`
+- red: `CartDocument` did not exist -> `flutter test test/application/cart_document_test.dart` -> `Error: Method not found: 'CartDocument'` (compile failed)
+- green [shared summary]: one run of `flutter test --concurrency=2 test/application/cart_document_test.dart` -> `00:00 +13: All tests passed!`
+
+## Cycle 46: U24
+
+- test: `example/test/application/checkout/checkout_flow_test.dart`
+- red: mutation probe (`_reserve` stops locking the cart) -> `flutter test ... --plain-name 'beginning'` -> `U24 beginning checkout locks the cart for the session [E]`; `Expected: <1>` / `Actual: <0>`
+- green: `flutter test --concurrency=2 test/application/checkout/checkout_flow_test.dart test/widget/checkout_widget_test.dart` -> `00:04 +24: All tests passed!`
+
+## Cycle 47: U25
+
+- test: `example/test/application/checkout/checkout_flow_test.dart`
+- red: same mutation probe -> `U25 beginning twice is idempotent on the session [E]`; `Expected: <1>` / `Actual: <0>`
+- green: `flutter test --concurrency=2 test/application/checkout/checkout_flow_test.dart test/widget/checkout_widget_test.dart` -> `00:04 +24: All tests passed!`
+
+## Cycle 48: U26
+
+- test: `example/test/application/checkout/checkout_flow_test.dart`
+- red: mutation probe (committed records are not skipped on resume) -> `... --plain-name 'A13b a finished checkout resumes without re-running a step'` -> `[E]`; `Expected: <0>` / `Actual: <3>`
+- green: `flutter test --concurrency=2 test/application/checkout/checkout_flow_test.dart test/widget/checkout_widget_test.dart` -> `00:04 +24: All tests passed!`
+
+## Cycle 49: U27
+
+- test: `example/test/application/checkout/checkout_flow_test.dart`
+- red: mutation probe (the idempotency-key conflict guard is disabled) -> `... --plain-name 'U27 completing with a different key is a typed conflict'` -> `[E]`; `Expected: <Instance of 'Err<CheckoutReceipt, AppFailure>'>` / `Actual: Ok<CheckoutReceipt, AppFailure>(...)`
+- green: `flutter test --concurrency=2 test/application/checkout/checkout_flow_test.dart test/widget/checkout_widget_test.dart` -> `00:04 +24: All tests passed!`
+
+## Cycle 50: U28
+
+- test: `example/test/application/checkout/checkout_flow_test.dart`
+- red: same mutation probe as A14 -> `A14 a fault after the 3DS effect charges once on resume [E]`; `Expected: empty` / `Actual: [Instance of 'ThreeDsChallenge']`
+- green: `flutter test --concurrency=2 test/application/checkout/checkout_flow_test.dart test/widget/checkout_widget_test.dart` -> `00:04 +24: All tests passed!`
+
+## Cycle 51: U29
+
+- test: `example/test/widget/checkout_widget_test.dart`
+- red: mutation probe (`cancel` does not close the journal) -> `flutter test test/widget/checkout_widget_test.dart --plain-name 'a cancelled checkout does not poison the next one'` -> `[E]`; `Found 0 widgets with text "3-D Secure"`
+- green: `flutter test --concurrency=2 test/application/checkout/checkout_flow_test.dart test/widget/checkout_widget_test.dart` -> `00:04 +24: All tests passed!`
+
+## Cycle 52: U30
+
+- test: `example/test/widget_test.dart`
+- red: same mutation probe as A15 -> `a return claim is submitted for the last order [E]`; `Found 0 widgets with text "Claim claim-1 submitted"`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/widget_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 53: U31
+
+- test: `example/test/widget_test.dart`
+- red: same mutation probe as A17 -> `the market switch preserves cart lines and re-prices them in TRY [E]`; `Found 0 widgets with text "x1"`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/widget_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 54: U32
+
+- test: `example/test/presentation/rtl_currency_matrix_test.dart`
+- red: same mutation probe as A18 -> `AE (ar-AE) renders right-to-left [E]`; `Expected: true` / `Actual: <false>`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/presentation/rtl_currency_matrix_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 55: U33
+
+- test: `example/test/presentation/money_format_test.dart`
+- red: mutation probe (the formatter ignores the ISO minor-unit digits) -> `flutter test test/presentation/money_format_test.dart` -> `a zero-decimal currency renders no fraction [E]`; `Expected: '1899 JPY'` / `Actual: '18.99 JPY'`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/presentation/money_format_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 56: U34
+
+- test: `example/test/infrastructure/storage/tenant_store_test.dart`
+- red: `TenantStore.requireScope` did not exist -> `flutter test test/infrastructure/storage/tenant_store_test.dart` -> `Error: The method 'requireScope' isn't defined for the type 'TenantStore'` (compile failed)
+- green: `flutter test --concurrency=2 example/test/infrastructure/storage/tenant_store_test.dart` -> `00:00 +5: All tests passed!`
+
+## Cycle 57: U35
+
+- test: `example/test/infrastructure/storage/tenant_store_test.dart`
+- red: same mutation probe as A19 -> `U5 a record written under one tenant is unreadable under the other [E]`; `Expected: null` / `Actual: CustomerSession(...)`
+- green: `flutter test --concurrency=2 example/test/infrastructure/storage/tenant_store_test.dart` -> `00:00 +5: All tests passed!`
+
+## Cycle 58: U36
+
+- test: `example/test/application/sync_outbox_test.dart`
+- red: same mutation probe as A20 -> `A9/U14 an offline toggle updates the store and queues the write [E]`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/application/sync_outbox_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+## Cycle 59: U37
+
+- test: `example/test/infrastructure/messaging/support_chat_test.dart`
+- red: same mutation probe as A21 -> `A21 a support message carries its sender and timestamp [E]`; `Expected: 'support'` / `Actual: ''`
+- green: `flutter test --concurrency=2 example/test/infrastructure/messaging/support_chat_test.dart` -> `00:00 +7: All tests passed!`
+
+## Cycle 60: U38
+
+- test: `example/test/infrastructure/messaging/support_chat_test.dart`
+- red: mutation probe (`send` rethrows a store failure instead of answering typed) -> `flutter test ... --plain-name 'U44 a broken message store is a typed failure'` -> `[E]`
+- green: `flutter test --concurrency=2 example/test/infrastructure/messaging/support_chat_test.dart` -> `00:00 +7: All tests passed!`
+
+## Cycle 61: U39
+
+- test: `example/test/widget_test.dart`
+- red: same mutation probe as A22 -> `a stock mutation updates the ops view without refresh [E]`; `Found 0 widgets with text "SKU-001-USD: 1"`
+- green [summary of the suite run, not a per-cycle run]: the mapped file `example/test/widget_test.dart` is green in the example suite: `flutter test --concurrency=2` -> `00:25 +137: All tests passed!`
+
+
+## Corrections (fixes round)
+
+- The `[summary of the suite run]` lines above carried a literal
+  `<the mapped files>` placeholder and the suite-wide count `00:25 +137`.
+  They are summaries of the restored-tree example suite, not per-cycle runs;
+  each now names its mapped file and says so.
+- The 11 cart cycles (A8-A10, U16-U23) recorded one shared run
+  (`00:00 +13`) rather than 11 runs. At head `43a6f91` the file has 14 tests:
+  `flutter test --concurrency=2 test/application/cart_document_test.dart` ->
+  `00:00 +14: All tests passed!`. The 14th test (a positive quantity update)
+  was added by `43a6f91` as a test-after coverage pin, so it has no
+  red->green cycle of its own.

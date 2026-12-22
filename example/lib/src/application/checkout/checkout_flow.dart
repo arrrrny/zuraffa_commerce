@@ -26,6 +26,7 @@ final class CheckoutRequest {
     required this.total,
     this.giftCardProductId,
     this.applyVipPromo = false,
+    this.idempotencyKeyOverride,
   });
 
   final String checkoutId;
@@ -39,9 +40,15 @@ final class CheckoutRequest {
   /// Requires an active Zuraffa Plus membership for the VIP promo.
   final bool applyVipPromo;
 
+  /// An explicit key for the payment; null derives it from [checkoutId].
+  final String? idempotencyKeyOverride;
+
   /// The idempotency key of the payment: stable across resumes of the same
   /// checkout, so a re-opened 3DS challenge authorizes the same charge.
-  String get idempotencyKey => 'idem-$checkoutId';
+  ///
+  /// A caller may pin it explicitly; completing the same checkout under a
+  /// different key than the one its WAL already recorded is a typed conflict.
+  String get idempotencyKey => idempotencyKeyOverride ?? 'idem-$checkoutId';
 
   /// The id of the one order this checkout can place.
   String get orderId => 'order-$checkoutId';
@@ -168,6 +175,17 @@ final class CheckoutFlow {
         );
       }
       if (record.wirePayload['checkoutId'] != request.checkoutId) continue;
+      final recordedKey = record.wirePayload['idempotencyKey'];
+      if (recordedKey is String && recordedKey != request.idempotencyKey) {
+        return Err(
+          AppFailure.conflict(
+            message:
+                'This checkout already runs under idempotency key '
+                '"$recordedKey", not "${request.idempotencyKey}".',
+            code: 'checkout.idempotency_conflict',
+          ),
+        );
+      }
       final step = _stepOf(record.intentName);
       if (step == null) continue;
       if (record.status == ZfaWalStatus.committed) {
