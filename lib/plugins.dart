@@ -10,7 +10,7 @@
 // - EntitlementPatch: zuraffa_purchase wins; zuraffa_subscriptions hides it
 // - PortableSession:  zuraffa_session wins; zuraffa_webview hides it
 // - AuthCredentials:  zuraffa_auth wins; zuraffa_webview hides it
-// - Redirect (+ companions): zuraffa_minio wins; zuraffa_webview hides it
+// - Redirect (+ companions): zuraffa_webview wins; zuraffa_minio hides it
 library;
 
 export 'package:zuraffa_auth/zuraffa_auth.dart';
@@ -18,7 +18,16 @@ export 'package:zuraffa_dashboard/zuraffa_dashboard.dart';
 export 'package:zuraffa_file_picker/zuraffa_file_picker.dart';
 export 'package:zuraffa_intents/zuraffa_intents.dart';
 export 'package:zuraffa_messaging/zuraffa_messaging.dart';
-export 'package:zuraffa_minio/zuraffa_minio.dart';
+export 'package:zuraffa_webview/zuraffa_webview.dart'
+    hide AuthCredentials, PortableSession;
+export 'package:zuraffa_minio/zuraffa_minio.dart'
+    hide
+        $Redirect,
+        Redirect,
+        RedirectCopyWith,
+        RedirectFields,
+        RedirectLenses,
+        RedirectMockData;
 export 'package:zuraffa_notifications/zuraffa_notifications.dart';
 export 'package:zuraffa_observability/zuraffa_observability.dart';
 export 'package:zuraffa_permissions/zuraffa_permissions.dart' hide EntityQuery;
@@ -27,13 +36,3 @@ export 'package:zuraffa_session/zuraffa_session.dart';
 export 'package:zuraffa_storage/zuraffa_storage.dart' hide Freshness;
 export 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
     hide EntitlementPatch;
-export 'package:zuraffa_webview/zuraffa_webview.dart'
-    hide
-        AuthCredentials,
-        PortableSession,
-        $Redirect,
-        Redirect,
-        RedirectCopyWith,
-        RedirectFields,
-        RedirectLenses,
-        RedirectMockData;
