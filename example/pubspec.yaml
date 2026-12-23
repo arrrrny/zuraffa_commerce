@@ -1,7 +1,7 @@
 name: zuraffa_commerce_example
 description: Shopify-like showcase app for zuraffa_commerce.
 publish_to: none
-version: 8.0.0-dev.60
+version: 8.0.0-dev.61
 environment:
   sdk: ^3.14.0
 dependencies:
@@ -11,25 +11,25 @@ dependencies:
   zuraffa_commerce:
     path: ../
   sqlite3: ^3.0.0
-  zuraffa_tui: ^8.0.0-dev.58
-  zuraffa_flutter: ^8.0.0-dev.58
-  zuraffa_ui: ^8.0.0-dev.58
+  zuraffa_tui: ^8.0.0-dev.61
+  zuraffa_flutter: ^8.0.0-dev.61
+  zuraffa_ui: ^8.0.0-dev.61
   # Same dev.58 train as the root (vendure's bounded cart documents need
   # core ^8.0.0-dev.58; the old HiveCe hold, arrrrny/zuraffa#2507, is closed).
   zuraffa_core: ^8.0.0-dev.58
-  zorphy_annotation: ^3.9.5
+  zorphy_annotation: ^3.11.1
 dev_dependencies:
-  zorphy: ^3.9.5
+  zorphy: ^3.11.1
   build_runner: ^2.17.1
   flutter_test:
     sdk: flutter
   lints: ^6.1.0
   test: ^1.32.0
-  mutation_test: ^1.8.1
-  zuraffa_ci: ^1.5.0
-  zuraffa_webview: ^8.0.0-dev.58
-  zuraffa_mutation_gate: ^0.18.0
-  zuraffa_mutation_test: ^2.0.0
+  zuraffa_mutation_test: ^2.0.4
+  zuraffa_ci: ^1.5.5
+  zuraffa_webview: ^8.0.0-dev.61
+  zuraffa_mutation_gate: ^0.18.6
+  zuraffa_mutation_test: ^2.0.4
 
 flutter:
   uses-material-design: true
@@ -39,3 +39,4 @@ flutter:
 # dependency_overrides are stripped on publish.
 dependency_overrides:
   xml: 7.2.0
+

@@ -2,7 +2,7 @@ name: zuraffa_commerce
 description: >-
   Fat umbrella bundle barrel-exporting the entire Zuraffa v8 ecosystem plus a
   Shopify-like rich showcase example app.
-version: 8.0.0-dev.60
+version: 8.0.0-dev.61
 repository: https://github.com/arrrrny/zuraffa_commerce
 environment:
   sdk: ^3.14.0
@@ -12,19 +12,19 @@ dependencies:
     sdk: flutter
 
   # Core & UI
-  zorphy_annotation: ^3.9.6
+  zorphy_annotation: ^3.11.1
   # The dev.58 fleet train: vendure 8.0.0-dev.58 (the bounded cart mutation
   # documents, zuraffa_vendure#53) requires zuraffa_core ^8.0.0-dev.58. The
   # old dev.51 hold existed because core dev.52 removed
   # HiveCePersistenceDescriptor while the facade still referenced it
   # (arrrrny/zuraffa#2507, now closed and dropped from the facade).
   zuraffa_core: ^8.0.0-dev.58
-  zuraffa_flutter: ^8.0.0-dev.58
-  zuraffa_ui: ^8.0.0-dev.58
+  zuraffa_flutter: ^8.0.0-dev.61
+  zuraffa_ui: ^8.0.0-dev.61
 
   # Commerce & GraphQL
-  zuraffa_graphql: ^8.0.0-dev.58
-  vendure: ^8.0.0-dev.58
+  zuraffa_graphql: ^8.0.0-dev.61
+  vendure: ^8.0.0-dev.61
 
   # Identity, Storage & Ops
   # The dev.58+ fleet train, held together as one set: zuraffa_auth
@@ -32,44 +32,44 @@ dependencies:
   # fromTrusted/fromWire API it now calls), and zuraffa_storage 8.0.0-dev.59
   # consumes the zuraffa_minio 8.0.0-dev.59 Result API.
   # Held-set chore: arrrrny/zuraffa_commerce#84.
-  zuraffa_auth: ^8.0.0-dev.59
-  zuraffa_session: ^8.0.0-dev.58
-  zuraffa_purchase: ^8.0.0-dev.58
-  zuraffa_subscriptions: ^8.0.0-dev.58
-  zuraffa_storage: ^8.0.0-dev.59
-  zuraffa_minio: ^8.0.0-dev.59
-  zuraffa_permissions: ^8.0.0-dev.58
-  zuraffa_notifications: ^8.0.0-dev.58
-  zuraffa_messaging: ^8.0.0-dev.58
-  zuraffa_file_picker: ^8.0.0-dev.58
-  zuraffa_intents: ^8.0.0-dev.58
-  zuraffa_webview: ^8.0.0-dev.58
-  zuraffa_observability: ^8.0.0-dev.58
-  zuraffa_dashboard: ^8.0.0-dev.58
+  zuraffa_auth: ^8.0.0-dev.61
+  zuraffa_session: ^8.0.0-dev.61
+  zuraffa_purchase: ^8.0.0-dev.61
+  zuraffa_subscriptions: ^8.0.0-dev.61
+  zuraffa_storage: ^8.0.0-dev.61
+  zuraffa_minio: ^8.0.0-dev.61
+  zuraffa_permissions: ^8.0.0-dev.61
+  zuraffa_notifications: ^8.0.0-dev.61
+  zuraffa_messaging: ^8.0.0-dev.61
+  zuraffa_file_picker: ^8.0.0-dev.61
+  zuraffa_intents: ^8.0.0-dev.61
+  zuraffa_webview: ^8.0.0-dev.61
+  zuraffa_observability: ^8.0.0-dev.61
+  zuraffa_dashboard: ^8.0.0-dev.61
 
   # AI, Native, WASM & Terminal
-  zuraffa_agent: ^8.0.0-dev.58
-  zuraffa_markdown: ^8.0.0-dev.60
-  zuraffa_code_editor: ^8.0.0-dev.58
-  zuraffa_ffi: ^8.0.0-dev.58
-  zuraffa_html_to_markdown_ffi: ^8.0.0-dev.58
-  zuraffa_wasm: ^8.0.0-dev.60
-  zuraffa_ocr: ^8.0.0-dev.58
+  zuraffa_agent: ^8.0.0-dev.61
+  zuraffa_markdown: ^8.0.0-dev.61
+  zuraffa_code_editor: ^8.0.0-dev.61
+  zuraffa_ffi: ^8.0.0-dev.61
+  zuraffa_html_to_markdown_ffi: ^8.0.0-dev.61
+  zuraffa_wasm: ^8.0.0-dev.61
+  zuraffa_ocr: ^8.0.0-dev.61
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  zorphy: ^3.9.6
+  zorphy: ^3.11.1
   # Keep codegen on the same dev.58 train as the pinned core above.
   zuraffa_codegen: ^8.0.0-dev.58
   build_runner: ^2.17.2
   api_summary: ^1.3.1
-  zuraffa_ci: ^1.5.2
-  zuraffa_mutation_gate: ^0.18.2
+  zuraffa_ci: ^1.5.5
+  zuraffa_mutation_gate: ^0.18.6
   # zuraffa_mutation_gate 0.18.0 runs `dart run zuraffa_mutation_test` as its
   # sweep engine; mutation_test stays while the pinned reusable workflow runs it.
-  zuraffa_mutation_test: ^2.0.2
-  mutation_test: ^1.8.1
+  zuraffa_mutation_test: ^2.0.4
+  zuraffa_mutation_test: ^2.0.4
   lints: ^6.1.0
   test: ^1.32.0
 
@@ -81,3 +81,4 @@ flutter:
 # dependency_overrides are stripped on publish.
 dependency_overrides:
   xml: 7.2.0
+
