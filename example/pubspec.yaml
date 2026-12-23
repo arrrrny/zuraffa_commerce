@@ -29,7 +29,6 @@ dev_dependencies:
   zuraffa_ci: ^1.5.5
   zuraffa_webview: ^8.0.0-dev.61
   zuraffa_mutation_gate: ^0.18.6
-  zuraffa_mutation_test: ^2.0.4
 
 flutter:
   uses-material-design: true
