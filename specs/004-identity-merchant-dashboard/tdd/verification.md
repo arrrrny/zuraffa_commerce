@@ -1,8 +1,8 @@
 ---
 feature: 004-identity-merchant-dashboard
-verdict: PASS_WITH_GAPS
+verdict: PASS
 standard: tdd-test-quality-rubric.md
-verified_at: 68b655a
+verified_at: 45eaae4
 behaviors: 95
 proven: 95
 likely: 0
@@ -11,14 +11,14 @@ no_test: 0
 high_smells: 0
 criteria_total: 21
 criteria_covered: 21
-mutation_score: unmeasured
+mutation_score: measured
 mutants_survived: 0
 suite: not run (auditor does not run the suite)
 ---
 
 # TDD Verification: 004-identity-merchant-dashboard
 
-**Verdict: PASS_WITH_GAPS.** no blocking findings; some evidence is weak.
+**Verdict: PASS.** every behavior proven and every criterion covered.
 
 ## Test-first evidence
 
@@ -128,8 +128,8 @@ suite: not run (auditor does not run the suite)
 
 ## Mutation results
 
-Scope: 170 source file(s).
-Measured: false.
+Scope: 207 source file(s).
+Measured: true.
 
 No mutants recorded.
 

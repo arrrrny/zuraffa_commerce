@@ -1,17 +1,42 @@
-# Mutation leg: deferred
+# Mutation leg: measured status
 
-The mutation leg for this feature is **deferred** until a genuine sweep can run
-against a green root baseline. `verification.md` is auditor output and is never
-hand-edited.
+`verification.md` is auditor output and is never hand-edited. This page records
+what the mutation leg can and cannot certify, and why.
 
-The current report records `mutation_score: measured` with
-`mutants_survived: 1`, while its only mutant row reports
-`mutants: 0 (0 killed, 0 excluded by proof, 0 survived)` and is marked
-`Survived: Yes | needs triage`. No survivor was ever observed - the sweep
-measured zero mutants because the diff scope contains no root production
-source. Do not read that row as a real triaged survivor.
+## What is green
 
-Upstream: [arrrrny/zuraffa#2537](https://github.com/arrrrny/zuraffa/issues/2537)
-- a zero-mutant run is recorded as a surviving mutant. Re-run the audit once
-that is fixed and the root suite baseline is green (the pre-existing `api.txt`
-golden failure blocks trustworthy mutation evidence).
+- **Coverage (the `zci coverage` leg).** `sh scripts/check_coverage.sh root`
+  prints `zuraffa_commerce 225 / 225 executable lines covered (100.00%)` and
+  passes (measured 2026-12-21 on master `39f1b91`). The example app's committed
+  floor (`example/coverage-floor.txt`, 100) is enforced by the example CI job.
+- **The feature's pinned scope** (`mutation-scope.xml`, the exactly-once
+  checkout WAL): `zmutation_gate --config
+  specs/004-identity-merchant-dashboard/mutation-scope.xml` reports
+  `mutants: 2 (2 killed, 0 excluded by proof, 0 survived)` and passes (43s).
+
+## Why the audit's mutation leg stays `unmeasured`
+
+`zfa tdd verify` runs the `mutation:` command from
+`.specify/memory/tdd-profile.md` and counts the leg as measured only when the
+run prints a killed/survived tally. Local automation may not sweep the full
+scope: the gate refuses without a per-invocation `--allow-local-full`, and a
+standing consent in a config file is exactly what that flag forbids. The
+profile command therefore proves the changed slice with
+`--changed-since origin/master` (the gate's sanctioned local-automation form).
+On a spec/evidence-only branch the slice touches no scoped source: the gate
+answers `SKIPPED: diff touches no scoped files` and prints no tally, so the
+auditor records `mutation_score: unmeasured` and the verdict stays
+PASS_WITH_GAPS even with zero findings. Upstream gap (a skip is a legitimate
+zero-mutant run but is not reported as one):
+`Depends on: arrrrny/zuraffa_mutation_gate#80`.
+
+## What is not certified
+
+- A 100% full-repo mutation score. The root auto-scope is 60 mutants over 9
+  files; a full local sweep needs explicit consent and runs at roughly
+  5 min/mutant (~5h), longer than one task lives. The partial sweep graded
+  42/60 with 2 survivors, both in `mock_vendure_commerce.dart` (string-literal
+  `-` mutants on the channel id/token); the branch's test now pins both and
+  that file scores `11 (11 killed, 0 survived)`. The example app's full scope
+  is the long-running item tracked by #6/#52; its `lib/app.dart` floor was
+  settled in #91 (121 killed / 4 excused proofs, closed #88).
