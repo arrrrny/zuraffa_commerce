@@ -12,7 +12,7 @@ dependencies:
     sdk: flutter
 
   # Core & UI
-  zorphy_annotation: ^3.11.2
+  zorphy_annotation: ^3.11.3
   # The dev.58 fleet train: vendure 8.0.0-dev.58 (the bounded cart mutation
   # documents, zuraffa_vendure#53) requires zuraffa_core ^8.0.0-dev.58. The
   # old dev.51 hold existed because core dev.52 removed
@@ -59,7 +59,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  zorphy: ^3.11.2
+  zorphy: ^3.11.3
   # Keep codegen on the same dev.58 train as the pinned core above.
   zuraffa_codegen: ^8.0.0-dev.58
   build_runner: ^2.17.2
@@ -68,7 +68,7 @@ dev_dependencies:
   zuraffa_mutation_gate: ^0.18.7
   # zuraffa_mutation_gate 0.18.0 runs `dart run zuraffa_mutation_test` as its
   # sweep engine; mutation_test stays while the pinned reusable workflow runs it.
-  zuraffa_mutation_test: ^2.0.5
+  zuraffa_mutation_test: ^2.0.6
   lints: ^6.1.0
   test: ^1.32.0
 
@@ -80,6 +80,7 @@ flutter:
 # dependency_overrides are stripped on publish.
 dependency_overrides:
   xml: 7.2.0
+
 
 
 
