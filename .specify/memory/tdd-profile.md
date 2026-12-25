@@ -11,7 +11,7 @@ stacks:
     suite: flutter test
     watch: null
     coverage: flutter test --coverage
-    mutation: 'dart run zuraffa_mutation_gate:zmutation_gate --auto-scope --auto-workspace --out .dart_tool/mutation'
+    mutation: 'dart run zuraffa_mutation_gate:zmutation_gate --auto-scope --auto-workspace --changed-since origin/master --out .dart_tool/mutation'
     acceptance: flutter test --tags acceptance --run-skipped {file}
     property: null
     approval: null

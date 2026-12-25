@@ -118,9 +118,7 @@ void main() {
         store: store,
         descriptor: CheckoutSession.descriptor,
       );
-      useCase = CompleteOrderUseCase(
-        StoreCheckoutSessionDataSource(adapter),
-      );
+      useCase = CompleteOrderUseCase(StoreCheckoutSessionDataSource(adapter));
     });
 
     test('reads the checkout session the intent names', () async {

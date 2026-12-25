@@ -33,7 +33,11 @@ void main() {
         context,
       );
       final error = dispatched.errorOrNull;
-      expect(error, isNotNull, reason: '${entry.key} ran against an empty store');
+      expect(
+        error,
+        isNotNull,
+        reason: '${entry.key} ran against an empty store',
+      );
       expect(
         error!.code,
         'store.missing',

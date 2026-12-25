@@ -158,10 +158,13 @@ void main() {
         (await mock.commerce.customer.currentUser()).valueOrNull,
         isNotNull,
       );
-      expect(
-        (await mock.commerce.system.activeChannel()).valueOrNull?.code,
-        'default',
-      );
+      final channel = (await mock.commerce.system.activeChannel()).valueOrNull;
+      expect(channel?.code, 'default');
+      // The wire identity, not only the code: the id and token are what a
+      // caller forwards on every later request, so a mutated literal there
+      // would silently mis-route the whole session.
+      expect(channel?.id, 'channel-1');
+      expect(channel?.token, 'channel-token');
       final applied = await mock.commerce.order.addVariant(
         'variant-1',
         1,
