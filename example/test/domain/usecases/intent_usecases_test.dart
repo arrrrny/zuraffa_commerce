@@ -352,19 +352,21 @@ void main() {
       );
     });
 
-    test('a store read failure propagates as the typed storage failure',
-        () async {
-      adapter.readFails = true;
+    test(
+      'a store read failure propagates as the typed storage failure',
+      () async {
+        adapter.readFails = true;
 
-      await expectLater(
-        useCase.execute(SearchCatalogIntent(term: 'shoe'), context),
-        throwsA(
-          isA<AppFailure>()
-              .having((f) => f.message, 'message', 'read broke')
-              .having((f) => f.isRetryable, 'isRetryable', isTrue),
-        ),
-      );
-    });
+        await expectLater(
+          useCase.execute(SearchCatalogIntent(term: 'shoe'), context),
+          throwsA(
+            isA<AppFailure>()
+                .having((f) => f.message, 'message', 'read broke')
+                .having((f) => f.isRetryable, 'isRetryable', isTrue),
+          ),
+        );
+      },
+    );
   });
 
   group('ToggleWishlistUseCase', () {

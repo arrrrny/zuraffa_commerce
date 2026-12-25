@@ -95,7 +95,8 @@ class ZuraffaCommerceExampleApp extends StatefulWidget {
 
     bootstrap.registerUseCase<BrowseCollectionIntent, Collection>(
       intentName: 'browse_collection_intent',
-      decodeIntent: (wire) => BrowseCollectionIntent.fromWire(wire).getOrThrow(),
+      decodeIntent: (wire) =>
+          BrowseCollectionIntent.fromWire(wire).getOrThrow(),
       useCase: BrowseCollectionUseCase(
         StoreCollectionDataSource(collectionAdapter),
       ),

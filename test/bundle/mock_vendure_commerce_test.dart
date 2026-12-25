@@ -158,8 +158,7 @@ void main() {
         (await mock.commerce.customer.currentUser()).valueOrNull,
         isNotNull,
       );
-      final channel =
-          (await mock.commerce.system.activeChannel()).valueOrNull;
+      final channel = (await mock.commerce.system.activeChannel()).valueOrNull;
       expect(channel?.code, 'default');
       // The wire identity, not only the code: the id and token are what a
       // caller forwards on every later request, so a mutated literal there
