@@ -2,7 +2,7 @@
 feature: 004-identity-merchant-dashboard
 verdict: PASS
 standard: tdd-test-quality-rubric.md
-verified_at: 45eaae4
+verified_at: 2864688
 behaviors: 95
 proven: 95
 likely: 0

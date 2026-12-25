@@ -45,9 +45,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   factory (static const getter: Object)
   ffiPlatformPorts (static getter: ZfaPlatformPortRegistry<FfiPort>)
   filePickerPorts (static getter: ZfaPlatformPortRegistry<FilePickerPort>)
-  getActiveChannelApqHash (static const getter: String = '28b3ab7bf9d922ea2b8fd70179f5e02fbe99d3be9879060285164016a740139e')
-  getActiveChannelDocument (static const getter: String = 'query GetActiveChannel {\n  activeChannel {\n    ...Channel\n  }\n}\n\nfragment Channel on Channel {\n  __typename\n  id\n  createdAt\n  updatedAt\n  code\n  token\n  currencyCode\n  defaultTaxZone {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n  defaultShippingZone {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n  defaultLanguageCode\n  availableLanguageCodes\n  defaultCurrencyCode\n  availableCurrencyCodes\n  trackInventory\n  outOfStockThreshold\n  pricesIncludeTax\n  seller {\n    id\n    createdAt\n    updatedAt\n    name\n  }\n}\n')
-  getActiveChannelOperation (static const getter: GraphqlOperation@1<Map<String, Object?>, GetActiveChannelData> = GraphqlOperation(decodeData: GetActiveChannelData.fromWire, document: 'query GetActiveChannel {\n  activeChannel {\n    ...Channel\n  }\n}\n\nfragment Channel on Channel {\n  __typename\n  id\n  createdAt\n  updatedAt\n  code\n  token\n  currencyCode\n  defaultTaxZone {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n  defaultShippingZone {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n  defaultLanguageCode\n  availableLanguageCodes\n  defaultCurrencyCode\n  availableCurrencyCodes\n  trackInventory\n  outOfStockThreshold\n  pricesIncludeTax\n  seller {\n    id\n    createdAt\n    updatedAt\n    name\n  }\n}\n', operationName: 'GetActiveChannel'))
+  getActiveChannelApqHash (static const getter: String = 'a1bed49a068013c0565f713a0659cb309dd31d908c6f614d41a7cdce670c8caf')
+  getActiveChannelDocument (static const getter: String = 'query GetActiveChannel {\n  activeChannel {\n    ...Channel\n  }\n}\n\nfragment Channel on Channel {\n  __typename\n  id\n  createdAt\n  updatedAt\n  code\n  token\n  currencyCode\n  defaultTaxZone {\n    id\n    name\n    createdAt\n    updatedAt\n    members {\n      ...Region\n    }\n  }\n  defaultShippingZone {\n    id\n    name\n    createdAt\n    updatedAt\n    members {\n      ...Region\n    }\n  }\n  defaultLanguageCode\n  availableLanguageCodes\n  defaultCurrencyCode\n  availableCurrencyCodes\n  trackInventory\n  outOfStockThreshold\n  pricesIncludeTax\n  seller {\n    id\n    createdAt\n    updatedAt\n    name\n  }\n}\n\nfragment Region on Region {\n  __typename\n  id\n  name\n  code\n  type\n  enabled\n  languageCode\n  createdAt\n  updatedAt\n  parentId\n  translations {\n    id\n    languageCode\n    name\n    createdAt\n    updatedAt\n  }\n}\n')
+  getActiveChannelOperation (static const getter: GraphqlOperation@1<Map<String, Object?>, GetActiveChannelData> = GraphqlOperation(decodeData: GetActiveChannelData.fromWire, document: 'query GetActiveChannel {\n  activeChannel {\n    ...Channel\n  }\n}\n\nfragment Channel on Channel {\n  __typename\n  id\n  createdAt\n  updatedAt\n  code\n  token\n  currencyCode\n  defaultTaxZone {\n    id\n    name\n    createdAt\n    updatedAt\n    members {\n      ...Region\n    }\n  }\n  defaultShippingZone {\n    id\n    name\n    createdAt\n    updatedAt\n    members {\n      ...Region\n    }\n  }\n  defaultLanguageCode\n  availableLanguageCodes\n  defaultCurrencyCode\n  availableCurrencyCodes\n  trackInventory\n  outOfStockThreshold\n  pricesIncludeTax\n  seller {\n    id\n    createdAt\n    updatedAt\n    name\n  }\n}\n\nfragment Region on Region {\n  __typename\n  id\n  name\n  code\n  type\n  enabled\n  languageCode\n  createdAt\n  updatedAt\n  parentId\n  translations {\n    id\n    languageCode\n    name\n    createdAt\n    updatedAt\n  }\n}\n', operationName: 'GetActiveChannel'))
   getActiveCustomerApqHash (static const getter: String = 'de0576484a991d2e51a57a55c0adf60fd9c490eeed76461f9025c45356cc6c93')
   getActiveCustomerDocument (static const getter: String = 'query GetActiveCustomer {\n  activeCustomer {\n    ...Customer\n  }\n}\n\nfragment Customer on Customer {\n  __typename\n  id\n  createdAt\n  updatedAt\n  title\n  firstName\n  lastName\n  phoneNumber\n  emailAddress\n}\n')
   getActiveCustomerOperation (static const getter: GraphqlOperation@1<Map<String, Object?>, GetActiveCustomerData> = GraphqlOperation(decodeData: GetActiveCustomerData.fromWire, document: 'query GetActiveCustomer {\n  activeCustomer {\n    ...Customer\n  }\n}\n\nfragment Customer on Customer {\n  __typename\n  id\n  createdAt\n  updatedAt\n  title\n  firstName\n  lastName\n  phoneNumber\n  emailAddress\n}\n', operationName: 'GetActiveCustomer'))
@@ -139,7 +139,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   notificationTapRouter (static getter: NotificationTapRouter)
   notificationTapRouters (static getter: ZfaPlatformPortRegistry<NotificationTapRouter>)
   optionalTypeArgs (static const getter: Object)
-  packageVersion (static const getter: String = '8.0.0-dev.63')
+  packageVersion (static const getter: String = '8.0.0-dev.65')
   permissionPlatformPorts (static getter: ZfaPlatformPortRegistry<PermissionPort>)
   piContextMessageRetention (static const getter: int = 1024)
   piSessionProjectionVersion (static const getter: int = 1)
@@ -215,7 +215,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   verifyCustomerAccountApqHash (static const getter: String = '46ad952853baf299a6d33f419e5c43f9d618d12ee7928cba12003d6a14c50737')
   verifyCustomerAccountDocument (static const getter: String = 'mutation VerifyCustomerAccount(\$token: String!, \$password: String) {\n  verifyCustomerAccount(token: \$token, password: \$password) {\n    ... on CurrentUser {\n      id\n      identifier\n      channels {\n        id\n        token\n        code\n      }\n    }\n    ... on VerificationTokenInvalidError {\n      errorCode\n      message\n    }\n    ... on VerificationTokenExpiredError {\n      errorCode\n      message\n    }\n    ... on MissingPasswordError {\n      errorCode\n      message\n    }\n    ... on PasswordValidationError {\n      errorCode\n      message\n      validationErrorMessage\n    }\n    ... on PasswordAlreadySetError {\n      errorCode\n      message\n    }\n    ... on NativeAuthStrategyError {\n      errorCode\n      message\n    }\n    ... on ErrorResult {\n      errorCode\n      message\n    }\n  }\n}\n')
   verifyCustomerAccountOperation (static const getter: GraphqlOperation@1<VerifyCustomerAccountVariables, VerifyCustomerAccountData>)
-  version (static const getter: String = '8.0.0-dev.63')
+  version (static const getter: String = '8.0.0-dev.65')
   visibleForOverriding (static const getter: Object)
   visibleForTesting (static const getter: Object)
   wkWebViewPlatformViewType (static const getter: String = 'dev.zuraffa.webview/wkwebview')
@@ -262,32 +262,32 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   createMacosWebViewAdapter (function: WebViewPlatformPort Function({MethodChannel? channel, InjectionContentResolver? injectionResolver}))
   createWebViewAdapterForPlatform (function: WebViewPlatformPort? Function())
   createWindowsWebViewAdapter (function: WebViewPlatformPort Function({WebviewWindowsContentHost? host}))
-  decodeActiveOrderResultFromGraphqlWire (function: ZorphyBoundaryResult<ActiveOrderResult> Function(Map<String, Object?>))
-  decodeAddPaymentToOrderResultFromGraphqlWire (function: ZorphyBoundaryResult<AddPaymentToOrderResult> Function(Map<String, Object?>))
+  decodeActiveOrderResultFromGraphqlWire (function: ZorphyBoundaryResult<ActiveOrderResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeAddPaymentToOrderResultFromGraphqlWire (function: ZorphyBoundaryResult<AddPaymentToOrderResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
   decodeAgentSessionPatch (function: AgentSessionDocumentPatch Function(Map<String, Object?>))
-  decodeApplyCouponCodeResultFromGraphqlWire (function: ZorphyBoundaryResult<ApplyCouponCodeResult> Function(Map<String, Object?>))
-  decodeAuthenticationResultFromGraphqlWire (function: ZorphyBoundaryResult<AuthenticationResult> Function(Map<String, Object?>))
+  decodeApplyCouponCodeResultFromGraphqlWire (function: ZorphyBoundaryResult<ApplyCouponCodeResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeAuthenticationResultFromGraphqlWire (function: ZorphyBoundaryResult<AuthenticationResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
   decodeConnection (function: ({List<T> items, int totalItems}) Function<T>(Map<String, Object?>, {required T Function(Map<String, Object?>, String) decodeItem, required String path}))
   decodeCurrentUserUnion (function: CurrentUser Function(Map<String, Object?>, String, String))
-  decodeCustomFieldConfigFromGraphqlWire (function: ZorphyBoundaryResult<CustomFieldConfig> Function(Map<String, Object?>))
-  decodeNativeAuthenticationResultFromGraphqlWire (function: ZorphyBoundaryResult<NativeAuthenticationResult> Function(Map<String, Object?>))
-  decodeRefreshCustomerVerificationResultFromGraphqlWire (function: ZorphyBoundaryResult<RefreshCustomerVerificationResult> Function(Map<String, Object?>))
-  decodeRegisterCustomerAccountResultFromGraphqlWire (function: ZorphyBoundaryResult<RegisterCustomerAccountResult> Function(Map<String, Object?>))
-  decodeRemoveOrderItemsResultFromGraphqlWire (function: ZorphyBoundaryResult<RemoveOrderItemsResult> Function(Map<String, Object?>))
-  decodeRequestPasswordResetResultFromGraphqlWire (function: ZorphyBoundaryResult<RequestPasswordResetResult> Function(Map<String, Object?>))
-  decodeRequestUpdateCustomerEmailAddressResultFromGraphqlWire (function: ZorphyBoundaryResult<RequestUpdateCustomerEmailAddressResult> Function(Map<String, Object?>))
-  decodeResetPasswordResultFromGraphqlWire (function: ZorphyBoundaryResult<ResetPasswordResult> Function(Map<String, Object?>))
-  decodeSearchResultPriceFromGraphqlWire (function: ZorphyBoundaryResult<SearchResultPrice> Function(Map<String, Object?>))
-  decodeSetCustomerForOrderResultFromGraphqlWire (function: ZorphyBoundaryResult<SetCustomerForOrderResult> Function(Map<String, Object?>))
-  decodeSetOrderShippingMethodResultFromGraphqlWire (function: ZorphyBoundaryResult<SetOrderShippingMethodResult> Function(Map<String, Object?>))
+  decodeCustomFieldConfigFromGraphqlWire (function: ZorphyBoundaryResult<CustomFieldConfig> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeNativeAuthenticationResultFromGraphqlWire (function: ZorphyBoundaryResult<NativeAuthenticationResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeRefreshCustomerVerificationResultFromGraphqlWire (function: ZorphyBoundaryResult<RefreshCustomerVerificationResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeRegisterCustomerAccountResultFromGraphqlWire (function: ZorphyBoundaryResult<RegisterCustomerAccountResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeRemoveOrderItemsResultFromGraphqlWire (function: ZorphyBoundaryResult<RemoveOrderItemsResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeRequestPasswordResetResultFromGraphqlWire (function: ZorphyBoundaryResult<RequestPasswordResetResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeRequestUpdateCustomerEmailAddressResultFromGraphqlWire (function: ZorphyBoundaryResult<RequestUpdateCustomerEmailAddressResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeResetPasswordResultFromGraphqlWire (function: ZorphyBoundaryResult<ResetPasswordResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeSearchResultPriceFromGraphqlWire (function: ZorphyBoundaryResult<SearchResultPrice> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeSetCustomerForOrderResultFromGraphqlWire (function: ZorphyBoundaryResult<SetCustomerForOrderResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeSetOrderShippingMethodResultFromGraphqlWire (function: ZorphyBoundaryResult<SetOrderShippingMethodResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
   decodeSharedMedia (function: SharedMedia Function(Object?, {bool Function()? isAppleLikeUriPath}))
   decodeToolExecutionPatch (function: ToolExecutionRecordPatch Function(Map<String, Object?>))
-  decodeTransitionOrderToStateResultFromGraphqlWire (function: ZorphyBoundaryResult<TransitionOrderToStateResult> Function(Map<String, Object?>))
+  decodeTransitionOrderToStateResultFromGraphqlWire (function: ZorphyBoundaryResult<TransitionOrderToStateResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
   decodeUnionSuccess (function: bool Function(Map<String, Object?>, String, String))
-  decodeUpdateCustomerEmailAddressResultFromGraphqlWire (function: ZorphyBoundaryResult<UpdateCustomerEmailAddressResult> Function(Map<String, Object?>))
-  decodeUpdateCustomerPasswordResultFromGraphqlWire (function: ZorphyBoundaryResult<UpdateCustomerPasswordResult> Function(Map<String, Object?>))
-  decodeUpdateOrderItemsResultFromGraphqlWire (function: ZorphyBoundaryResult<UpdateOrderItemsResult> Function(Map<String, Object?>))
-  decodeVerifyCustomerAccountResultFromGraphqlWire (function: ZorphyBoundaryResult<VerifyCustomerAccountResult> Function(Map<String, Object?>))
+  decodeUpdateCustomerEmailAddressResultFromGraphqlWire (function: ZorphyBoundaryResult<UpdateCustomerEmailAddressResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeUpdateCustomerPasswordResultFromGraphqlWire (function: ZorphyBoundaryResult<UpdateCustomerPasswordResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeUpdateOrderItemsResultFromGraphqlWire (function: ZorphyBoundaryResult<UpdateOrderItemsResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+  decodeVerifyCustomerAccountResultFromGraphqlWire (function: ZorphyBoundaryResult<VerifyCustomerAccountResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
   decodeWasmValues (function: Result@1<List<WasmValue>, AppFailure> Function(Result@1<Map<String, Object?>?, AppFailure>))
   defaultFilePickerPort (function: FilePickerPort Function())
   defaultIsAppleLikeUriPath (function: bool Function())
@@ -439,7 +439,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $AccessControlTranslation (class extends Object, abstract):
     new (constructor: $AccessControlTranslation Function())
     owner (getter: String?)
-  $ActiveOrderResult (class extends Object, abstract):
+  $ActiveOrderResult (class extends Object implements ActiveOrderResultGraphqlWire, abstract):
     new (constructor: $ActiveOrderResult Function())
   $ActiveOrderResult$NoActiveOrderError (class extends Object implements $ActiveOrderResult, abstract):
     new (constructor: $ActiveOrderResult$NoActiveOrderError Function())
@@ -457,7 +457,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $AddPaymentToOrderData (class extends Object, abstract):
     new (constructor: $AddPaymentToOrderData Function())
     addPaymentToOrder (getter: Object)
-  $AddPaymentToOrderResult (class extends Object, abstract):
+  $AddPaymentToOrderResult (class extends Object implements AddPaymentToOrderResultGraphqlWire, abstract):
     new (constructor: $AddPaymentToOrderResult Function())
   $AddPaymentToOrderResult$IneligiblePaymentMethodError (class extends Object implements $AddPaymentToOrderResult, abstract):
     new (constructor: $AddPaymentToOrderResult$IneligiblePaymentMethodError Function())
@@ -680,7 +680,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $ApplyCouponCodeData (class extends Object, abstract):
     new (constructor: $ApplyCouponCodeData Function())
     applyCouponCode (getter: Object)
-  $ApplyCouponCodeResult (class extends Object, abstract):
+  $ApplyCouponCodeResult (class extends Object implements ApplyCouponCodeResultGraphqlWire, abstract):
     new (constructor: $ApplyCouponCodeResult Function())
   $ApplyCouponCodeResult$CouponCodeExpiredError (class extends Object implements $ApplyCouponCodeResult, abstract):
     new (constructor: $ApplyCouponCodeResult$CouponCodeExpiredError Function())
@@ -784,7 +784,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     id (getter: String)
     strategy (getter: String)
     updatedAt (getter: DateTime)
-  $AuthenticationResult (class extends Object, abstract):
+  $AuthenticationResult (class extends Object implements AuthenticationResultGraphqlWire, abstract):
     new (constructor: $AuthenticationResult Function())
   $AuthenticationResult$CurrentUser (class extends Object implements $AuthenticationResult, abstract):
     new (constructor: $AuthenticationResult$CurrentUser Function())
@@ -1470,7 +1470,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     readonly (getter: bool?)
     type (getter: String)
     ui (getter: Object?)
-  $CustomFieldConfig (class extends Object, abstract):
+  $CustomFieldConfig (class extends Object implements CustomFieldConfigGraphqlWire, abstract):
     new (constructor: $CustomFieldConfig Function())
   $CustomFieldConfig$BooleanCustomFieldConfig (class extends Object implements $CustomFieldConfig, abstract):
     new (constructor: $CustomFieldConfig$BooleanCustomFieldConfig Function())
@@ -1839,14 +1839,14 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     or (getter: List<String>?)
   $FacetValueFilterParameter (class extends Object, abstract):
     new (constructor: $FacetValueFilterParameter Function())
-    and (getter: List<$FacetValueFilterParameter?>?)
+    and (getter: List<$FacetValueFilterParameter>?)
     code (getter: $StringOperators?)
     createdAt (getter: $DateOperators?)
     facetId (getter: $IDOperators?)
     id (getter: $IDOperators?)
     languageCode (getter: $StringOperators?)
     name (getter: $StringOperators?)
-    or (getter: List<$FacetValueFilterParameter?>?)
+    or (getter: List<$FacetValueFilterParameter>?)
     updatedAt (getter: $DateOperators?)
   $FacetValueList (class extends Object, abstract):
     new (constructor: $FacetValueList Function())
@@ -1981,12 +1981,52 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     new (constructor: $GetActiveChannelDataActiveChannelDefaultShippingZone Function())
     createdAt (getter: DateTime)
     id (getter: String)
+    members (getter: List<$GetActiveChannelDataActiveChannelDefaultShippingZoneMembers>)
+    name (getter: String)
+    updatedAt (getter: DateTime)
+  $GetActiveChannelDataActiveChannelDefaultShippingZoneMembers (class extends Object, abstract):
+    new (constructor: $GetActiveChannelDataActiveChannelDefaultShippingZoneMembers Function())
+    code (getter: String)
+    createdAt (getter: DateTime)
+    enabled (getter: bool)
+    id (getter: String)
+    languageCode (getter: LanguageCode)
+    name (getter: String)
+    parentId (getter: String?)
+    translations (getter: List<$GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations>)
+    type (getter: String)
+    updatedAt (getter: DateTime)
+  $GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations (class extends Object, abstract):
+    new (constructor: $GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations Function())
+    createdAt (getter: DateTime)
+    id (getter: String)
+    languageCode (getter: LanguageCode)
     name (getter: String)
     updatedAt (getter: DateTime)
   $GetActiveChannelDataActiveChannelDefaultTaxZone (class extends Object, abstract):
     new (constructor: $GetActiveChannelDataActiveChannelDefaultTaxZone Function())
     createdAt (getter: DateTime)
     id (getter: String)
+    members (getter: List<$GetActiveChannelDataActiveChannelDefaultTaxZoneMembers>)
+    name (getter: String)
+    updatedAt (getter: DateTime)
+  $GetActiveChannelDataActiveChannelDefaultTaxZoneMembers (class extends Object, abstract):
+    new (constructor: $GetActiveChannelDataActiveChannelDefaultTaxZoneMembers Function())
+    code (getter: String)
+    createdAt (getter: DateTime)
+    enabled (getter: bool)
+    id (getter: String)
+    languageCode (getter: LanguageCode)
+    name (getter: String)
+    parentId (getter: String?)
+    translations (getter: List<$GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations>)
+    type (getter: String)
+    updatedAt (getter: DateTime)
+  $GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations (class extends Object, abstract):
+    new (constructor: $GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations Function())
+    createdAt (getter: DateTime)
+    id (getter: String)
+    languageCode (getter: LanguageCode)
     name (getter: String)
     updatedAt (getter: DateTime)
   $GetActiveChannelDataActiveChannelSeller (class extends Object, abstract):
@@ -5322,7 +5362,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     new (constructor: $NativeAuthStrategyError Function())
     errorCode (getter: ErrorCode)
     message (getter: String)
-  $NativeAuthenticationResult (class extends Object, abstract):
+  $NativeAuthenticationResult (class extends Object implements NativeAuthenticationResultGraphqlWire, abstract):
     new (constructor: $NativeAuthenticationResult Function())
   $NativeAuthenticationResult$CurrentUser (class extends Object implements $NativeAuthenticationResult, abstract):
     new (constructor: $NativeAuthenticationResult$CurrentUser Function())
@@ -6399,7 +6439,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $RefreshCustomerVerificationData (class extends Object, abstract):
     new (constructor: $RefreshCustomerVerificationData Function())
     refreshCustomerVerification (getter: Object)
-  $RefreshCustomerVerificationResult (class extends Object, abstract):
+  $RefreshCustomerVerificationResult (class extends Object implements RefreshCustomerVerificationResultGraphqlWire, abstract):
     new (constructor: $RefreshCustomerVerificationResult Function())
   $RefreshCustomerVerificationResult$NativeAuthStrategyError (class extends Object implements $RefreshCustomerVerificationResult, abstract):
     new (constructor: $RefreshCustomerVerificationResult$NativeAuthStrategyError Function())
@@ -6456,7 +6496,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $RegisterCustomerAccountData (class extends Object, abstract):
     new (constructor: $RegisterCustomerAccountData Function())
     registerCustomerAccount (getter: Object)
-  $RegisterCustomerAccountResult (class extends Object, abstract):
+  $RegisterCustomerAccountResult (class extends Object implements RegisterCustomerAccountResultGraphqlWire, abstract):
     new (constructor: $RegisterCustomerAccountResult Function())
   $RegisterCustomerAccountResult$MissingPasswordError (class extends Object implements $RegisterCustomerAccountResult, abstract):
     new (constructor: $RegisterCustomerAccountResult$MissingPasswordError Function())
@@ -6977,7 +7017,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $RemoveCouponCodeVariables (class extends Object, abstract):
     new (constructor: $RemoveCouponCodeVariables Function())
     couponCode (getter: String)
-  $RemoveOrderItemsResult (class extends Object, abstract):
+  $RemoveOrderItemsResult (class extends Object implements RemoveOrderItemsResultGraphqlWire, abstract):
     new (constructor: $RemoveOrderItemsResult Function())
   $RemoveOrderItemsResult$Order (class extends Object implements $RemoveOrderItemsResult, abstract):
     new (constructor: $RemoveOrderItemsResult$Order Function())
@@ -7029,7 +7069,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $RequestPasswordResetData (class extends Object, abstract):
     new (constructor: $RequestPasswordResetData Function())
     requestPasswordReset (getter: Object?)
-  $RequestPasswordResetResult (class extends Object, abstract):
+  $RequestPasswordResetResult (class extends Object implements RequestPasswordResetResultGraphqlWire, abstract):
     new (constructor: $RequestPasswordResetResult Function())
   $RequestPasswordResetResult$NativeAuthStrategyError (class extends Object implements $RequestPasswordResetResult, abstract):
     new (constructor: $RequestPasswordResetResult$NativeAuthStrategyError Function())
@@ -7049,7 +7089,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $RequestUpdateCustomerEmailAddressData (class extends Object, abstract):
     new (constructor: $RequestUpdateCustomerEmailAddressData Function())
     requestUpdateCustomerEmailAddress (getter: Object)
-  $RequestUpdateCustomerEmailAddressResult (class extends Object, abstract):
+  $RequestUpdateCustomerEmailAddressResult (class extends Object implements RequestUpdateCustomerEmailAddressResultGraphqlWire, abstract):
     new (constructor: $RequestUpdateCustomerEmailAddressResult Function())
   $RequestUpdateCustomerEmailAddressResult$EmailAddressConflictError (class extends Object implements $RequestUpdateCustomerEmailAddressResult, abstract):
     new (constructor: $RequestUpdateCustomerEmailAddressResult$EmailAddressConflictError Function())
@@ -7075,7 +7115,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $ResetPasswordData (class extends Object, abstract):
     new (constructor: $ResetPasswordData Function())
     resetPassword (getter: Object)
-  $ResetPasswordResult (class extends Object, abstract):
+  $ResetPasswordResult (class extends Object implements ResetPasswordResultGraphqlWire, abstract):
     new (constructor: $ResetPasswordResult Function())
   $ResetPasswordResult$CurrentUser (class extends Object implements $ResetPasswordResult, abstract):
     new (constructor: $ResetPasswordResult$CurrentUser Function())
@@ -7413,8 +7453,8 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     facetIds (getter: List<String>)
     facetValueIds (getter: List<String>)
     inStock (getter: bool)
-    price (getter: $SearchResultPrice)
-    priceWithTax (getter: $SearchResultPrice)
+    price (getter: SearchResultPrice)
+    priceWithTax (getter: SearchResultPrice)
     productAsset (getter: $SearchResultAsset?)
     productId (getter: String)
     productName (getter: String)
@@ -7429,7 +7469,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     focalPoint (getter: $Coordinate?)
     id (getter: String)
     preview (getter: String)
-  $SearchResultPrice (class extends Object, abstract):
+  $SearchResultPrice (class extends Object implements SearchResultPriceGraphqlWire, abstract):
     new (constructor: $SearchResultPrice Function())
   $SearchResultPrice$PriceRange (class extends Object implements $SearchResultPrice, abstract):
     new (constructor: $SearchResultPrice$PriceRange Function())
@@ -7540,7 +7580,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $SetCustomerForOrderData (class extends Object, abstract):
     new (constructor: $SetCustomerForOrderData Function())
     setCustomerForOrder (getter: Object)
-  $SetCustomerForOrderResult (class extends Object, abstract):
+  $SetCustomerForOrderResult (class extends Object implements SetCustomerForOrderResultGraphqlWire, abstract):
     new (constructor: $SetCustomerForOrderResult Function())
   $SetCustomerForOrderResult$AlreadyLoggedInError (class extends Object implements $SetCustomerForOrderResult, abstract):
     new (constructor: $SetCustomerForOrderResult$AlreadyLoggedInError Function())
@@ -7575,7 +7615,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $SetOrderShippingMethodData (class extends Object, abstract):
     new (constructor: $SetOrderShippingMethodData Function())
     setOrderShippingMethod (getter: Object)
-  $SetOrderShippingMethodResult (class extends Object, abstract):
+  $SetOrderShippingMethodResult (class extends Object implements SetOrderShippingMethodResultGraphqlWire, abstract):
     new (constructor: $SetOrderShippingMethodResult Function())
   $SetOrderShippingMethodResult$IneligibleShippingMethodError (class extends Object implements $SetOrderShippingMethodResult, abstract):
     new (constructor: $SetOrderShippingMethodResult$IneligibleShippingMethodError Function())
@@ -7993,7 +8033,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $TransitionOrderToStateData (class extends Object, abstract):
     new (constructor: $TransitionOrderToStateData Function())
     transitionOrderToState (getter: Object?)
-  $TransitionOrderToStateResult (class extends Object, abstract):
+  $TransitionOrderToStateResult (class extends Object implements TransitionOrderToStateResultGraphqlWire, abstract):
     new (constructor: $TransitionOrderToStateResult Function())
   $TransitionOrderToStateResult$Order (class extends Object implements $TransitionOrderToStateResult, abstract):
     new (constructor: $TransitionOrderToStateResult$Order Function())
@@ -8108,7 +8148,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $UpdateCustomerEmailAddressData (class extends Object, abstract):
     new (constructor: $UpdateCustomerEmailAddressData Function())
     updateCustomerEmailAddress (getter: Object)
-  $UpdateCustomerEmailAddressResult (class extends Object, abstract):
+  $UpdateCustomerEmailAddressResult (class extends Object implements UpdateCustomerEmailAddressResultGraphqlWire, abstract):
     new (constructor: $UpdateCustomerEmailAddressResult Function())
   $UpdateCustomerEmailAddressResult$IdentifierChangeTokenExpiredError (class extends Object implements $UpdateCustomerEmailAddressResult, abstract):
     new (constructor: $UpdateCustomerEmailAddressResult$IdentifierChangeTokenExpiredError Function())
@@ -8135,7 +8175,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $UpdateCustomerPasswordData (class extends Object, abstract):
     new (constructor: $UpdateCustomerPasswordData Function())
     updateCustomerPassword (getter: Object)
-  $UpdateCustomerPasswordResult (class extends Object, abstract):
+  $UpdateCustomerPasswordResult (class extends Object implements UpdateCustomerPasswordResultGraphqlWire, abstract):
     new (constructor: $UpdateCustomerPasswordResult Function())
   $UpdateCustomerPasswordResult$InvalidCredentialsError (class extends Object implements $UpdateCustomerPasswordResult, abstract):
     new (constructor: $UpdateCustomerPasswordResult$InvalidCredentialsError Function())
@@ -8159,7 +8199,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $UpdateOrderInput (class extends Object, abstract):
     new (constructor: $UpdateOrderInput Function())
     customFields (getter: Object?)
-  $UpdateOrderItemsResult (class extends Object, abstract):
+  $UpdateOrderItemsResult (class extends Object implements UpdateOrderItemsResultGraphqlWire, abstract):
     new (constructor: $UpdateOrderItemsResult Function())
   $UpdateOrderItemsResult$InsufficientStockError (class extends Object implements $UpdateOrderItemsResult, abstract):
     new (constructor: $UpdateOrderItemsResult$InsufficientStockError Function())
@@ -8466,7 +8506,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   $VerifyCustomerAccountData (class extends Object, abstract):
     new (constructor: $VerifyCustomerAccountData Function())
     verifyCustomerAccount (getter: Object)
-  $VerifyCustomerAccountResult (class extends Object, abstract):
+  $VerifyCustomerAccountResult (class extends Object implements VerifyCustomerAccountResultGraphqlWire, abstract):
     new (constructor: $VerifyCustomerAccountResult Function())
   $VerifyCustomerAccountResult$CurrentUser (class extends Object implements $VerifyCustomerAccountResult, abstract):
     new (constructor: $VerifyCustomerAccountResult$CurrentUser Function())
@@ -9160,13 +9200,16 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<AccessControlTranslation> Function({int count = 10}))
     maybeSingle (static method: AccessControlTranslation? Function({int depth = 0, int seed = 0}))
     single (static method: AccessControlTranslation Function({int depth = 0, int seed = 0}))
-  ActiveOrderResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: ActiveOrderResultNoActiveOrderError, ActiveOrderResultOrder)):
+  ActiveOrderResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, ActiveOrderResultGraphqlWire, sealed (immediate subtypes: ActiveOrderResultNoActiveOrderError, ActiveOrderResultOrder)):
     noActiveOrderErrorPointer (static const getter: String = '/noActiveOrderError')
     orderPointer (static const getter: String = '/order')
     fromJson (static method: ZorphyBoundaryResult<ActiveOrderResult> Function(Map<String, dynamic>))
     fromWire (static method: ZorphyBoundaryResult<ActiveOrderResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<ActiveOrderResult, Object?>? Function(String))
     toJson (method: Map<String, dynamic> Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  ActiveOrderResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<ActiveOrderResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ActiveOrderResultMockData (class extends Object):
     list (static method: List<ActiveOrderResult> Function({int count = 10}))
@@ -9313,7 +9356,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<AddPaymentToOrderData> Function({int count = 10}))
     maybeSingle (static method: AddPaymentToOrderData? Function({int depth = 0, int seed = 0}))
     single (static method: AddPaymentToOrderData Function({int depth = 0, int seed = 0}))
-  AddPaymentToOrderResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: AddPaymentToOrderResultIneligiblePaymentMethodError, AddPaymentToOrderResultNoActiveOrderError, AddPaymentToOrderResultOrder, AddPaymentToOrderResultOrderPaymentStateError, AddPaymentToOrderResultOrderStateTransitionError, AddPaymentToOrderResultPaymentDeclinedError, AddPaymentToOrderResultPaymentFailedError)):
+  AddPaymentToOrderResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, AddPaymentToOrderResultGraphqlWire, sealed (immediate subtypes: AddPaymentToOrderResultIneligiblePaymentMethodError, AddPaymentToOrderResultNoActiveOrderError, AddPaymentToOrderResultOrder, AddPaymentToOrderResultOrderPaymentStateError, AddPaymentToOrderResultOrderStateTransitionError, AddPaymentToOrderResultPaymentDeclinedError, AddPaymentToOrderResultPaymentFailedError)):
     ineligiblePaymentMethodErrorPointer (static const getter: String = '/ineligiblePaymentMethodError')
     noActiveOrderErrorPointer (static const getter: String = '/noActiveOrderError')
     orderPaymentStateErrorPointer (static const getter: String = '/orderPaymentStateError')
@@ -9325,6 +9368,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     fromWire (static method: ZorphyBoundaryResult<AddPaymentToOrderResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<AddPaymentToOrderResult, Object?>? Function(String))
     toJson (method: Map<String, dynamic> Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  AddPaymentToOrderResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<AddPaymentToOrderResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   AddPaymentToOrderResultIneligiblePaymentMethodError (class extends AddPaymentToOrderResult implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<AddPaymentToOrderResultIneligiblePaymentMethodError>)
@@ -11448,7 +11494,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<ApplyCouponCodeData> Function({int count = 10}))
     maybeSingle (static method: ApplyCouponCodeData? Function({int depth = 0, int seed = 0}))
     single (static method: ApplyCouponCodeData Function({int depth = 0, int seed = 0}))
-  ApplyCouponCodeResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: ApplyCouponCodeResultCouponCodeExpiredError, ApplyCouponCodeResultCouponCodeInvalidError, ApplyCouponCodeResultCouponCodeLimitError, ApplyCouponCodeResultOrder)):
+  ApplyCouponCodeResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, ApplyCouponCodeResultGraphqlWire, sealed (immediate subtypes: ApplyCouponCodeResultCouponCodeExpiredError, ApplyCouponCodeResultCouponCodeInvalidError, ApplyCouponCodeResultCouponCodeLimitError, ApplyCouponCodeResultOrder)):
     couponCodeExpiredErrorPointer (static const getter: String = '/couponCodeExpiredError')
     couponCodeInvalidErrorPointer (static const getter: String = '/couponCodeInvalidError')
     couponCodeLimitErrorPointer (static const getter: String = '/couponCodeLimitError')
@@ -11539,6 +11585,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<ApplyCouponCodeResultCouponCodeLimitError> Function({int count = 10}))
     maybeSingle (static method: ApplyCouponCodeResultCouponCodeLimitError? Function({int depth = 0, int seed = 0}))
     single (static method: ApplyCouponCodeResultCouponCodeLimitError Function({int depth = 0, int seed = 0}))
+  ApplyCouponCodeResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<ApplyCouponCodeResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ApplyCouponCodeResultMockData (class extends Object):
     list (static method: List<ApplyCouponCodeResult> Function({int count = 10}))
     maybeSingle (static method: ApplyCouponCodeResult? Function({int depth = 0, int seed = 0}))
@@ -12432,7 +12481,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   AuthenticationMethodWireFixtures (class extends Object):
     corruptMaps (static method: List<Map<String, Object?>> Function())
     validMap (static method: Map<String, Object?> Function({int seed = 0}))
-  AuthenticationResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: AuthenticationResultCurrentUser, AuthenticationResultInvalidCredentialsError, AuthenticationResultNotVerifiedError)):
+  AuthenticationResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, AuthenticationResultGraphqlWire, sealed (immediate subtypes: AuthenticationResultCurrentUser, AuthenticationResultInvalidCredentialsError, AuthenticationResultNotVerifiedError)):
     currentUserPointer (static const getter: String = '/currentUser')
     invalidCredentialsErrorPointer (static const getter: String = '/invalidCredentialsError')
     notVerifiedErrorPointer (static const getter: String = '/notVerifiedError')
@@ -12468,6 +12517,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<AuthenticationResultCurrentUser> Function({int count = 10}))
     maybeSingle (static method: AuthenticationResultCurrentUser? Function({int depth = 0, int seed = 0}))
     single (static method: AuthenticationResultCurrentUser Function({int depth = 0, int seed = 0}))
+  AuthenticationResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<AuthenticationResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   AuthenticationResultInvalidCredentialsError (class extends AuthenticationResult implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<AuthenticationResultInvalidCredentialsError>)
     invalidCredentialsErrorPointer (static const getter: String = '/invalidCredentialsError')
@@ -17968,7 +18020,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     toJson (method: Map<String, dynamic> Function())
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
-  CustomFieldConfig (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: CustomFieldConfigBooleanCustomFieldConfig, CustomFieldConfigDateTimeCustomFieldConfig, CustomFieldConfigFloatCustomFieldConfig, CustomFieldConfigIntCustomFieldConfig, CustomFieldConfigLocaleStringCustomFieldConfig, CustomFieldConfigLocaleTextCustomFieldConfig, CustomFieldConfigRelationCustomFieldConfig, CustomFieldConfigStringCustomFieldConfig, CustomFieldConfigTextCustomFieldConfig)):
+  CustomFieldConfig (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, CustomFieldConfigGraphqlWire, sealed (immediate subtypes: CustomFieldConfigBooleanCustomFieldConfig, CustomFieldConfigDateTimeCustomFieldConfig, CustomFieldConfigFloatCustomFieldConfig, CustomFieldConfigIntCustomFieldConfig, CustomFieldConfigLocaleStringCustomFieldConfig, CustomFieldConfigLocaleTextCustomFieldConfig, CustomFieldConfigRelationCustomFieldConfig, CustomFieldConfigStringCustomFieldConfig, CustomFieldConfigTextCustomFieldConfig)):
     booleanCustomFieldConfigPointer (static const getter: String = '/booleanCustomFieldConfig')
     dateTimeCustomFieldConfigPointer (static const getter: String = '/dateTimeCustomFieldConfig')
     floatCustomFieldConfigPointer (static const getter: String = '/floatCustomFieldConfig')
@@ -18064,6 +18116,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<CustomFieldConfigFloatCustomFieldConfig> Function({int count = 10}))
     maybeSingle (static method: CustomFieldConfigFloatCustomFieldConfig? Function({int depth = 0, int seed = 0}))
     single (static method: CustomFieldConfigFloatCustomFieldConfig Function({int depth = 0, int seed = 0}))
+  CustomFieldConfigGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<CustomFieldConfigGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   CustomFieldConfigIntCustomFieldConfig (class extends CustomFieldConfig implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<CustomFieldConfigIntCustomFieldConfig>)
     intCustomFieldConfigPointer (static const getter: String = '/intCustomFieldConfig')
@@ -20992,8 +21047,8 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     fromJson (static method: ZorphyBoundaryResult<FacetValueFilterParameter> Function(Map<String, dynamic>))
     fromWire (static method: ZorphyBoundaryResult<FacetValueFilterParameter> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<FacetValueFilterParameter, Object?>? Function(String))
-    fromTrusted (constructor: FacetValueFilterParameter Function({List<FacetValueFilterParameter?>? and, StringOperators? code, DateOperators? createdAt, IDOperators? facetId, IDOperators? id, StringOperators? languageCode, StringOperators? name, List<FacetValueFilterParameter?>? or, DateOperators? updatedAt}))
-    and (getter: List<FacetValueFilterParameter?>?)
+    fromTrusted (constructor: FacetValueFilterParameter Function({List<FacetValueFilterParameter>? and, StringOperators? code, DateOperators? createdAt, IDOperators? facetId, IDOperators? id, StringOperators? languageCode, StringOperators? name, List<FacetValueFilterParameter>? or, DateOperators? updatedAt}))
+    and (getter: List<FacetValueFilterParameter>?)
     code (getter: StringOperators?)
     copyWith (getter: FacetValueFilterParameterCopyWith)
     createdAt (getter: DateOperators?)
@@ -21002,35 +21057,35 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     id (getter: IDOperators?)
     languageCode (getter: StringOperators?)
     name (getter: StringOperators?)
-    or (getter: List<FacetValueFilterParameter?>?)
+    or (getter: List<FacetValueFilterParameter>?)
     updatedAt (getter: DateOperators?)
     == (method: bool Function(Object))
     toJson (method: Map<String, dynamic> Function())
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   FacetValueFilterParameterCopyWith (class extends Object, abstract, interface):
-    call (method: FacetValueFilterParameter Function({List<FacetValueFilterParameter?>? and, StringOperators? code, DateOperators? createdAt, IDOperators? facetId, IDOperators? id, StringOperators? languageCode, StringOperators? name, List<FacetValueFilterParameter?>? or, DateOperators? updatedAt}))
+    call (method: FacetValueFilterParameter Function({List<FacetValueFilterParameter>? and, StringOperators? code, DateOperators? createdAt, IDOperators? facetId, IDOperators? id, StringOperators? languageCode, StringOperators? name, List<FacetValueFilterParameter>? or, DateOperators? updatedAt}))
   FacetValueFilterParameterFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<FacetValueFilterParameter, Object?>>)
-    and (static const getter: ZorphyField<FacetValueFilterParameter, List<FacetValueFilterParameter?>?>)
+    and (static const getter: ZorphyField<FacetValueFilterParameter, List<FacetValueFilterParameter>?>)
     code (static const getter: ZorphyField<FacetValueFilterParameter, StringOperators?>)
     createdAt (static const getter: ZorphyField<FacetValueFilterParameter, DateOperators?>)
     facetId (static const getter: ZorphyField<FacetValueFilterParameter, IDOperators?>)
     id (static const getter: ZorphyField<FacetValueFilterParameter, IDOperators?>)
     languageCode (static const getter: ZorphyField<FacetValueFilterParameter, StringOperators?>)
     name (static const getter: ZorphyField<FacetValueFilterParameter, StringOperators?>)
-    or (static const getter: ZorphyField<FacetValueFilterParameter, List<FacetValueFilterParameter?>?>)
+    or (static const getter: ZorphyField<FacetValueFilterParameter, List<FacetValueFilterParameter>?>)
     updatedAt (static const getter: ZorphyField<FacetValueFilterParameter, DateOperators?>)
   FacetValueFilterParameterLenses (class extends Object, final):
     new (const constructor: FacetValueFilterParameterLenses Function())
-    and (getter: ZorphyLens<FacetValueFilterParameter, List<FacetValueFilterParameter?>?>)
+    and (getter: ZorphyLens<FacetValueFilterParameter, List<FacetValueFilterParameter>?>)
     code (getter: ZorphyLens<FacetValueFilterParameter, StringOperators?>)
     createdAt (getter: ZorphyLens<FacetValueFilterParameter, DateOperators?>)
     facetId (getter: ZorphyLens<FacetValueFilterParameter, IDOperators?>)
     id (getter: ZorphyLens<FacetValueFilterParameter, IDOperators?>)
     languageCode (getter: ZorphyLens<FacetValueFilterParameter, StringOperators?>)
     name (getter: ZorphyLens<FacetValueFilterParameter, StringOperators?>)
-    or (getter: ZorphyLens<FacetValueFilterParameter, List<FacetValueFilterParameter?>?>)
+    or (getter: ZorphyLens<FacetValueFilterParameter, List<FacetValueFilterParameter>?>)
     updatedAt (getter: ZorphyLens<FacetValueFilterParameter, DateOperators?>)
   FacetValueFilterParameterMockData (class extends Object):
     list (static method: List<FacetValueFilterParameter> Function({int count = 10}))
@@ -22378,16 +22433,18 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     descriptor (static const getter: ZorphyValueDescriptor<GetActiveChannelDataActiveChannelDefaultShippingZone>)
     idPointer (static const getter: String = '/id')
     lenses (static const getter: GetActiveChannelDataActiveChannelDefaultShippingZoneLenses = GetActiveChannelDataActiveChannelDefaultShippingZoneLenses())
+    membersPointer (static const getter: String = '/members')
     namePointer (static const getter: String = '/name')
     updatedAtPointer (static const getter: String = '/updatedAt')
     fromJson (static method: ZorphyBoundaryResult<GetActiveChannelDataActiveChannelDefaultShippingZone> Function(Map<String, dynamic>))
     fromWire (static method: ZorphyBoundaryResult<GetActiveChannelDataActiveChannelDefaultShippingZone> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZone, Object?>? Function(String))
-    fromTrusted (const constructor: GetActiveChannelDataActiveChannelDefaultShippingZone Function({required DateTime createdAt, required String id, required String name, required DateTime updatedAt}))
+    fromTrusted (constructor: GetActiveChannelDataActiveChannelDefaultShippingZone Function({required DateTime createdAt, required String id, required List<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers> members, required String name, required DateTime updatedAt}))
     copyWith (getter: GetActiveChannelDataActiveChannelDefaultShippingZoneCopyWith)
     createdAt (getter: DateTime)
     hashCode (getter: int)
     id (getter: String)
+    members (getter: List<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers>)
     name (getter: String)
     updatedAt (getter: DateTime)
     == (method: bool Function(Object))
@@ -22395,19 +22452,127 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   GetActiveChannelDataActiveChannelDefaultShippingZoneCopyWith (class extends Object, abstract, interface):
-    call (method: GetActiveChannelDataActiveChannelDefaultShippingZone Function({DateTime? createdAt, String? id, String? name, DateTime? updatedAt}))
+    call (method: GetActiveChannelDataActiveChannelDefaultShippingZone Function({DateTime? createdAt, String? id, List<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers>? members, String? name, DateTime? updatedAt}))
   GetActiveChannelDataActiveChannelDefaultShippingZoneFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZone, Object?>>)
     createdAt (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZone, DateTime>)
     id (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZone, String>)
+    members (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZone, List<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers>>)
     name (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZone, String>)
     updatedAt (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZone, DateTime>)
   GetActiveChannelDataActiveChannelDefaultShippingZoneLenses (class extends Object, final):
     new (const constructor: GetActiveChannelDataActiveChannelDefaultShippingZoneLenses Function())
     createdAt (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZone, DateTime>)
     id (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZone, String>)
+    members (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZone, List<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers>>)
     name (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZone, String>)
     updatedAt (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZone, DateTime>)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembers (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    codePointer (static const getter: String = '/code')
+    createdAtPointer (static const getter: String = '/createdAt')
+    descriptor (static const getter: ZorphyValueDescriptor<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers>)
+    enabledPointer (static const getter: String = '/enabled')
+    idPointer (static const getter: String = '/id')
+    languageCodePointer (static const getter: String = '/languageCode')
+    lenses (static const getter: GetActiveChannelDataActiveChannelDefaultShippingZoneMembersLenses = GetActiveChannelDataActiveChannelDefaultShippingZoneMembersLenses())
+    namePointer (static const getter: String = '/name')
+    parentIdPointer (static const getter: String = '/parentId')
+    translationsPointer (static const getter: String = '/translations')
+    typePointer (static const getter: String = '/type')
+    updatedAtPointer (static const getter: String = '/updatedAt')
+    fromJson (static method: ZorphyBoundaryResult<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, Object?>? Function(String))
+    fromTrusted (constructor: GetActiveChannelDataActiveChannelDefaultShippingZoneMembers Function({required String code, required DateTime createdAt, required bool enabled, required String id, required LanguageCode languageCode, required String name, String? parentId, required List<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations> translations, required String type, required DateTime updatedAt}))
+    code (getter: String)
+    copyWith (getter: GetActiveChannelDataActiveChannelDefaultShippingZoneMembersCopyWith)
+    createdAt (getter: DateTime)
+    enabled (getter: bool)
+    hashCode (getter: int)
+    id (getter: String)
+    languageCode (getter: LanguageCode)
+    name (getter: String)
+    parentId (getter: String?)
+    translations (getter: List<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations>)
+    type (getter: String)
+    updatedAt (getter: DateTime)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersCopyWith (class extends Object, abstract, interface):
+    call (method: GetActiveChannelDataActiveChannelDefaultShippingZoneMembers Function({String? code, DateTime? createdAt, bool? enabled, String? id, LanguageCode? languageCode, String? name, String? parentId, List<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations>? translations, String? type, DateTime? updatedAt}))
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, Object?>>)
+    code (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, String>)
+    createdAt (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, DateTime>)
+    enabled (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, bool>)
+    id (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, String>)
+    languageCode (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, LanguageCode>)
+    name (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, String>)
+    parentId (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, String?>)
+    translations (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, List<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations>>)
+    type (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, String>)
+    updatedAt (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, DateTime>)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersLenses (class extends Object, final):
+    new (const constructor: GetActiveChannelDataActiveChannelDefaultShippingZoneMembersLenses Function())
+    code (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, String>)
+    createdAt (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, DateTime>)
+    enabled (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, bool>)
+    id (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, String>)
+    languageCode (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, LanguageCode>)
+    name (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, String>)
+    parentId (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, String?>)
+    translations (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, List<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations>>)
+    type (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, String>)
+    updatedAt (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers, DateTime>)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersMockData (class extends Object):
+    list (static method: List<GetActiveChannelDataActiveChannelDefaultShippingZoneMembers> Function({int count = 10}))
+    maybeSingle (static method: GetActiveChannelDataActiveChannelDefaultShippingZoneMembers? Function({int depth = 0, int seed = 0}))
+    single (static method: GetActiveChannelDataActiveChannelDefaultShippingZoneMembers Function({int depth = 0, int seed = 0}))
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    createdAtPointer (static const getter: String = '/createdAt')
+    descriptor (static const getter: ZorphyValueDescriptor<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations>)
+    idPointer (static const getter: String = '/id')
+    languageCodePointer (static const getter: String = '/languageCode')
+    lenses (static const getter: GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsLenses = GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsLenses())
+    namePointer (static const getter: String = '/name')
+    updatedAtPointer (static const getter: String = '/updatedAt')
+    fromJson (static method: ZorphyBoundaryResult<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations, Object?>? Function(String))
+    fromTrusted (const constructor: GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations Function({required DateTime createdAt, required String id, required LanguageCode languageCode, required String name, required DateTime updatedAt}))
+    copyWith (getter: GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsCopyWith)
+    createdAt (getter: DateTime)
+    hashCode (getter: int)
+    id (getter: String)
+    languageCode (getter: LanguageCode)
+    name (getter: String)
+    updatedAt (getter: DateTime)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsCopyWith (class extends Object, abstract, interface):
+    call (method: GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations Function({DateTime? createdAt, String? id, LanguageCode? languageCode, String? name, DateTime? updatedAt}))
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations, Object?>>)
+    createdAt (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations, DateTime>)
+    id (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations, String>)
+    languageCode (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations, LanguageCode>)
+    name (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations, String>)
+    updatedAt (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations, DateTime>)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsLenses (class extends Object, final):
+    new (const constructor: GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsLenses Function())
+    createdAt (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations, DateTime>)
+    id (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations, String>)
+    languageCode (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations, LanguageCode>)
+    name (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations, String>)
+    updatedAt (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations, DateTime>)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsMockData (class extends Object):
+    list (static method: List<GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations> Function({int count = 10}))
+    maybeSingle (static method: GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations? Function({int depth = 0, int seed = 0}))
+    single (static method: GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations Function({int depth = 0, int seed = 0}))
   GetActiveChannelDataActiveChannelDefaultShippingZoneMockData (class extends Object):
     list (static method: List<GetActiveChannelDataActiveChannelDefaultShippingZone> Function({int count = 10}))
     maybeSingle (static method: GetActiveChannelDataActiveChannelDefaultShippingZone? Function({int depth = 0, int seed = 0}))
@@ -22417,16 +22582,18 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     descriptor (static const getter: ZorphyValueDescriptor<GetActiveChannelDataActiveChannelDefaultTaxZone>)
     idPointer (static const getter: String = '/id')
     lenses (static const getter: GetActiveChannelDataActiveChannelDefaultTaxZoneLenses = GetActiveChannelDataActiveChannelDefaultTaxZoneLenses())
+    membersPointer (static const getter: String = '/members')
     namePointer (static const getter: String = '/name')
     updatedAtPointer (static const getter: String = '/updatedAt')
     fromJson (static method: ZorphyBoundaryResult<GetActiveChannelDataActiveChannelDefaultTaxZone> Function(Map<String, dynamic>))
     fromWire (static method: ZorphyBoundaryResult<GetActiveChannelDataActiveChannelDefaultTaxZone> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZone, Object?>? Function(String))
-    fromTrusted (const constructor: GetActiveChannelDataActiveChannelDefaultTaxZone Function({required DateTime createdAt, required String id, required String name, required DateTime updatedAt}))
+    fromTrusted (constructor: GetActiveChannelDataActiveChannelDefaultTaxZone Function({required DateTime createdAt, required String id, required List<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers> members, required String name, required DateTime updatedAt}))
     copyWith (getter: GetActiveChannelDataActiveChannelDefaultTaxZoneCopyWith)
     createdAt (getter: DateTime)
     hashCode (getter: int)
     id (getter: String)
+    members (getter: List<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers>)
     name (getter: String)
     updatedAt (getter: DateTime)
     == (method: bool Function(Object))
@@ -22434,19 +22601,127 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   GetActiveChannelDataActiveChannelDefaultTaxZoneCopyWith (class extends Object, abstract, interface):
-    call (method: GetActiveChannelDataActiveChannelDefaultTaxZone Function({DateTime? createdAt, String? id, String? name, DateTime? updatedAt}))
+    call (method: GetActiveChannelDataActiveChannelDefaultTaxZone Function({DateTime? createdAt, String? id, List<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers>? members, String? name, DateTime? updatedAt}))
   GetActiveChannelDataActiveChannelDefaultTaxZoneFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZone, Object?>>)
     createdAt (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZone, DateTime>)
     id (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZone, String>)
+    members (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZone, List<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers>>)
     name (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZone, String>)
     updatedAt (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZone, DateTime>)
   GetActiveChannelDataActiveChannelDefaultTaxZoneLenses (class extends Object, final):
     new (const constructor: GetActiveChannelDataActiveChannelDefaultTaxZoneLenses Function())
     createdAt (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZone, DateTime>)
     id (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZone, String>)
+    members (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZone, List<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers>>)
     name (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZone, String>)
     updatedAt (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZone, DateTime>)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembers (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    codePointer (static const getter: String = '/code')
+    createdAtPointer (static const getter: String = '/createdAt')
+    descriptor (static const getter: ZorphyValueDescriptor<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers>)
+    enabledPointer (static const getter: String = '/enabled')
+    idPointer (static const getter: String = '/id')
+    languageCodePointer (static const getter: String = '/languageCode')
+    lenses (static const getter: GetActiveChannelDataActiveChannelDefaultTaxZoneMembersLenses = GetActiveChannelDataActiveChannelDefaultTaxZoneMembersLenses())
+    namePointer (static const getter: String = '/name')
+    parentIdPointer (static const getter: String = '/parentId')
+    translationsPointer (static const getter: String = '/translations')
+    typePointer (static const getter: String = '/type')
+    updatedAtPointer (static const getter: String = '/updatedAt')
+    fromJson (static method: ZorphyBoundaryResult<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, Object?>? Function(String))
+    fromTrusted (constructor: GetActiveChannelDataActiveChannelDefaultTaxZoneMembers Function({required String code, required DateTime createdAt, required bool enabled, required String id, required LanguageCode languageCode, required String name, String? parentId, required List<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations> translations, required String type, required DateTime updatedAt}))
+    code (getter: String)
+    copyWith (getter: GetActiveChannelDataActiveChannelDefaultTaxZoneMembersCopyWith)
+    createdAt (getter: DateTime)
+    enabled (getter: bool)
+    hashCode (getter: int)
+    id (getter: String)
+    languageCode (getter: LanguageCode)
+    name (getter: String)
+    parentId (getter: String?)
+    translations (getter: List<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations>)
+    type (getter: String)
+    updatedAt (getter: DateTime)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersCopyWith (class extends Object, abstract, interface):
+    call (method: GetActiveChannelDataActiveChannelDefaultTaxZoneMembers Function({String? code, DateTime? createdAt, bool? enabled, String? id, LanguageCode? languageCode, String? name, String? parentId, List<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations>? translations, String? type, DateTime? updatedAt}))
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, Object?>>)
+    code (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, String>)
+    createdAt (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, DateTime>)
+    enabled (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, bool>)
+    id (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, String>)
+    languageCode (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, LanguageCode>)
+    name (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, String>)
+    parentId (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, String?>)
+    translations (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, List<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations>>)
+    type (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, String>)
+    updatedAt (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, DateTime>)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersLenses (class extends Object, final):
+    new (const constructor: GetActiveChannelDataActiveChannelDefaultTaxZoneMembersLenses Function())
+    code (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, String>)
+    createdAt (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, DateTime>)
+    enabled (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, bool>)
+    id (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, String>)
+    languageCode (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, LanguageCode>)
+    name (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, String>)
+    parentId (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, String?>)
+    translations (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, List<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations>>)
+    type (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, String>)
+    updatedAt (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers, DateTime>)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersMockData (class extends Object):
+    list (static method: List<GetActiveChannelDataActiveChannelDefaultTaxZoneMembers> Function({int count = 10}))
+    maybeSingle (static method: GetActiveChannelDataActiveChannelDefaultTaxZoneMembers? Function({int depth = 0, int seed = 0}))
+    single (static method: GetActiveChannelDataActiveChannelDefaultTaxZoneMembers Function({int depth = 0, int seed = 0}))
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    createdAtPointer (static const getter: String = '/createdAt')
+    descriptor (static const getter: ZorphyValueDescriptor<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations>)
+    idPointer (static const getter: String = '/id')
+    languageCodePointer (static const getter: String = '/languageCode')
+    lenses (static const getter: GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsLenses = GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsLenses())
+    namePointer (static const getter: String = '/name')
+    updatedAtPointer (static const getter: String = '/updatedAt')
+    fromJson (static method: ZorphyBoundaryResult<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations, Object?>? Function(String))
+    fromTrusted (const constructor: GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations Function({required DateTime createdAt, required String id, required LanguageCode languageCode, required String name, required DateTime updatedAt}))
+    copyWith (getter: GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsCopyWith)
+    createdAt (getter: DateTime)
+    hashCode (getter: int)
+    id (getter: String)
+    languageCode (getter: LanguageCode)
+    name (getter: String)
+    updatedAt (getter: DateTime)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsCopyWith (class extends Object, abstract, interface):
+    call (method: GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations Function({DateTime? createdAt, String? id, LanguageCode? languageCode, String? name, DateTime? updatedAt}))
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations, Object?>>)
+    createdAt (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations, DateTime>)
+    id (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations, String>)
+    languageCode (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations, LanguageCode>)
+    name (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations, String>)
+    updatedAt (static const getter: ZorphyField<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations, DateTime>)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsLenses (class extends Object, final):
+    new (const constructor: GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsLenses Function())
+    createdAt (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations, DateTime>)
+    id (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations, String>)
+    languageCode (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations, LanguageCode>)
+    name (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations, String>)
+    updatedAt (getter: ZorphyLens<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations, DateTime>)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsMockData (class extends Object):
+    list (static method: List<GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations> Function({int count = 10}))
+    maybeSingle (static method: GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations? Function({int depth = 0, int seed = 0}))
+    single (static method: GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations Function({int depth = 0, int seed = 0}))
   GetActiveChannelDataActiveChannelDefaultTaxZoneMockData (class extends Object):
     list (static method: List<GetActiveChannelDataActiveChannelDefaultTaxZone> Function({int count = 10}))
     maybeSingle (static method: GetActiveChannelDataActiveChannelDefaultTaxZone? Function({int depth = 0, int seed = 0}))
@@ -44993,7 +45268,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<NativeAuthStrategyError> Function({int count = 10}))
     maybeSingle (static method: NativeAuthStrategyError? Function({int depth = 0, int seed = 0}))
     single (static method: NativeAuthStrategyError Function({int depth = 0, int seed = 0}))
-  NativeAuthenticationResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: NativeAuthenticationResultCurrentUser, NativeAuthenticationResultInvalidCredentialsError, NativeAuthenticationResultNativeAuthStrategyError, NativeAuthenticationResultNotVerifiedError)):
+  NativeAuthenticationResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, NativeAuthenticationResultGraphqlWire, sealed (immediate subtypes: NativeAuthenticationResultCurrentUser, NativeAuthenticationResultInvalidCredentialsError, NativeAuthenticationResultNativeAuthStrategyError, NativeAuthenticationResultNotVerifiedError)):
     currentUserPointer (static const getter: String = '/currentUser')
     invalidCredentialsErrorPointer (static const getter: String = '/invalidCredentialsError')
     nativeAuthStrategyErrorPointer (static const getter: String = '/nativeAuthStrategyError')
@@ -45030,6 +45305,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<NativeAuthenticationResultCurrentUser> Function({int count = 10}))
     maybeSingle (static method: NativeAuthenticationResultCurrentUser? Function({int depth = 0, int seed = 0}))
     single (static method: NativeAuthenticationResultCurrentUser Function({int depth = 0, int seed = 0}))
+  NativeAuthenticationResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<NativeAuthenticationResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   NativeAuthenticationResultInvalidCredentialsError (class extends NativeAuthenticationResult implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<NativeAuthenticationResultInvalidCredentialsError>)
     invalidCredentialsErrorPointer (static const getter: String = '/invalidCredentialsError')
@@ -54133,13 +54411,16 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<RefreshCustomerVerificationData> Function({int count = 10}))
     maybeSingle (static method: RefreshCustomerVerificationData? Function({int depth = 0, int seed = 0}))
     single (static method: RefreshCustomerVerificationData Function({int depth = 0, int seed = 0}))
-  RefreshCustomerVerificationResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: RefreshCustomerVerificationResultNativeAuthStrategyError, RefreshCustomerVerificationResultSuccess)):
+  RefreshCustomerVerificationResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, RefreshCustomerVerificationResultGraphqlWire, sealed (immediate subtypes: RefreshCustomerVerificationResultNativeAuthStrategyError, RefreshCustomerVerificationResultSuccess)):
     nativeAuthStrategyErrorPointer (static const getter: String = '/nativeAuthStrategyError')
     successPointer (static const getter: String = '/success')
     fromJson (static method: ZorphyBoundaryResult<RefreshCustomerVerificationResult> Function(Map<String, dynamic>))
     fromWire (static method: ZorphyBoundaryResult<RefreshCustomerVerificationResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<RefreshCustomerVerificationResult, Object?>? Function(String))
     toJson (method: Map<String, dynamic> Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  RefreshCustomerVerificationResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<RefreshCustomerVerificationResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   RefreshCustomerVerificationResultMockData (class extends Object):
     list (static method: List<RefreshCustomerVerificationResult> Function({int count = 10}))
@@ -54598,7 +54879,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<RegisterCustomerAccountData> Function({int count = 10}))
     maybeSingle (static method: RegisterCustomerAccountData? Function({int depth = 0, int seed = 0}))
     single (static method: RegisterCustomerAccountData Function({int depth = 0, int seed = 0}))
-  RegisterCustomerAccountResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: RegisterCustomerAccountResultMissingPasswordError, RegisterCustomerAccountResultNativeAuthStrategyError, RegisterCustomerAccountResultPasswordValidationError, RegisterCustomerAccountResultSuccess)):
+  RegisterCustomerAccountResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, RegisterCustomerAccountResultGraphqlWire, sealed (immediate subtypes: RegisterCustomerAccountResultMissingPasswordError, RegisterCustomerAccountResultNativeAuthStrategyError, RegisterCustomerAccountResultPasswordValidationError, RegisterCustomerAccountResultSuccess)):
     missingPasswordErrorPointer (static const getter: String = '/missingPasswordError')
     nativeAuthStrategyErrorPointer (static const getter: String = '/nativeAuthStrategyError')
     passwordValidationErrorPointer (static const getter: String = '/passwordValidationError')
@@ -54607,6 +54888,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     fromWire (static method: ZorphyBoundaryResult<RegisterCustomerAccountResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<RegisterCustomerAccountResult, Object?>? Function(String))
     toJson (method: Map<String, dynamic> Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  RegisterCustomerAccountResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<RegisterCustomerAccountResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   RegisterCustomerAccountResultMissingPasswordError (class extends RegisterCustomerAccountResult implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<RegisterCustomerAccountResultMissingPasswordError>)
@@ -57754,13 +58038,16 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<RemoveCouponCodeVariables> Function({int count = 10}))
     maybeSingle (static method: RemoveCouponCodeVariables? Function({int depth = 0, int seed = 0}))
     single (static method: RemoveCouponCodeVariables Function({int depth = 0, int seed = 0}))
-  RemoveOrderItemsResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: RemoveOrderItemsResultOrder, RemoveOrderItemsResultOrderModificationError)):
+  RemoveOrderItemsResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, RemoveOrderItemsResultGraphqlWire, sealed (immediate subtypes: RemoveOrderItemsResultOrder, RemoveOrderItemsResultOrderModificationError)):
     orderModificationErrorPointer (static const getter: String = '/orderModificationError')
     orderPointer (static const getter: String = '/order')
     fromJson (static method: ZorphyBoundaryResult<RemoveOrderItemsResult> Function(Map<String, dynamic>))
     fromWire (static method: ZorphyBoundaryResult<RemoveOrderItemsResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<RemoveOrderItemsResult, Object?>? Function(String))
     toJson (method: Map<String, dynamic> Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  RemoveOrderItemsResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<RemoveOrderItemsResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   RemoveOrderItemsResultMockData (class extends Object):
     list (static method: List<RemoveOrderItemsResult> Function({int count = 10}))
@@ -58162,13 +58449,16 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<RequestPasswordResetData> Function({int count = 10}))
     maybeSingle (static method: RequestPasswordResetData? Function({int depth = 0, int seed = 0}))
     single (static method: RequestPasswordResetData Function({int depth = 0, int seed = 0}))
-  RequestPasswordResetResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: RequestPasswordResetResultNativeAuthStrategyError, RequestPasswordResetResultSuccess)):
+  RequestPasswordResetResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, RequestPasswordResetResultGraphqlWire, sealed (immediate subtypes: RequestPasswordResetResultNativeAuthStrategyError, RequestPasswordResetResultSuccess)):
     nativeAuthStrategyErrorPointer (static const getter: String = '/nativeAuthStrategyError')
     successPointer (static const getter: String = '/success')
     fromJson (static method: ZorphyBoundaryResult<RequestPasswordResetResult> Function(Map<String, dynamic>))
     fromWire (static method: ZorphyBoundaryResult<RequestPasswordResetResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<RequestPasswordResetResult, Object?>? Function(String))
     toJson (method: Map<String, dynamic> Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  RequestPasswordResetResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<RequestPasswordResetResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   RequestPasswordResetResultMockData (class extends Object):
     list (static method: List<RequestPasswordResetResult> Function({int count = 10}))
@@ -58345,7 +58635,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<RequestUpdateCustomerEmailAddressData> Function({int count = 10}))
     maybeSingle (static method: RequestUpdateCustomerEmailAddressData? Function({int depth = 0, int seed = 0}))
     single (static method: RequestUpdateCustomerEmailAddressData Function({int depth = 0, int seed = 0}))
-  RequestUpdateCustomerEmailAddressResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: RequestUpdateCustomerEmailAddressResultEmailAddressConflictError, RequestUpdateCustomerEmailAddressResultInvalidCredentialsError, RequestUpdateCustomerEmailAddressResultNativeAuthStrategyError, RequestUpdateCustomerEmailAddressResultSuccess)):
+  RequestUpdateCustomerEmailAddressResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, RequestUpdateCustomerEmailAddressResultGraphqlWire, sealed (immediate subtypes: RequestUpdateCustomerEmailAddressResultEmailAddressConflictError, RequestUpdateCustomerEmailAddressResultInvalidCredentialsError, RequestUpdateCustomerEmailAddressResultNativeAuthStrategyError, RequestUpdateCustomerEmailAddressResultSuccess)):
     emailAddressConflictErrorPointer (static const getter: String = '/emailAddressConflictError')
     invalidCredentialsErrorPointer (static const getter: String = '/invalidCredentialsError')
     nativeAuthStrategyErrorPointer (static const getter: String = '/nativeAuthStrategyError')
@@ -58382,6 +58672,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<RequestUpdateCustomerEmailAddressResultEmailAddressConflictError> Function({int count = 10}))
     maybeSingle (static method: RequestUpdateCustomerEmailAddressResultEmailAddressConflictError? Function({int depth = 0, int seed = 0}))
     single (static method: RequestUpdateCustomerEmailAddressResultEmailAddressConflictError Function({int depth = 0, int seed = 0}))
+  RequestUpdateCustomerEmailAddressResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<RequestUpdateCustomerEmailAddressResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   RequestUpdateCustomerEmailAddressResultInvalidCredentialsError (class extends RequestUpdateCustomerEmailAddressResult implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<RequestUpdateCustomerEmailAddressResultInvalidCredentialsError>)
     invalidCredentialsErrorPointer (static const getter: String = '/invalidCredentialsError')
@@ -58589,7 +58882,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<ResetPasswordData> Function({int count = 10}))
     maybeSingle (static method: ResetPasswordData? Function({int depth = 0, int seed = 0}))
     single (static method: ResetPasswordData Function({int depth = 0, int seed = 0}))
-  ResetPasswordResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: ResetPasswordResultCurrentUser, ResetPasswordResultNativeAuthStrategyError, ResetPasswordResultNotVerifiedError, ResetPasswordResultPasswordResetTokenExpiredError, ResetPasswordResultPasswordResetTokenInvalidError, ResetPasswordResultPasswordValidationError)):
+  ResetPasswordResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, ResetPasswordResultGraphqlWire, sealed (immediate subtypes: ResetPasswordResultCurrentUser, ResetPasswordResultNativeAuthStrategyError, ResetPasswordResultNotVerifiedError, ResetPasswordResultPasswordResetTokenExpiredError, ResetPasswordResultPasswordResetTokenInvalidError, ResetPasswordResultPasswordValidationError)):
     currentUserPointer (static const getter: String = '/currentUser')
     nativeAuthStrategyErrorPointer (static const getter: String = '/nativeAuthStrategyError')
     notVerifiedErrorPointer (static const getter: String = '/notVerifiedError')
@@ -58628,6 +58921,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<ResetPasswordResultCurrentUser> Function({int count = 10}))
     maybeSingle (static method: ResetPasswordResultCurrentUser? Function({int depth = 0, int seed = 0}))
     single (static method: ResetPasswordResultCurrentUser Function({int depth = 0, int seed = 0}))
+  ResetPasswordResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<ResetPasswordResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ResetPasswordResultMockData (class extends Object):
     list (static method: List<ResetPasswordResult> Function({int count = 10}))
     maybeSingle (static method: ResetPasswordResult? Function({int depth = 0, int seed = 0}))
@@ -61103,13 +61399,16 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<SearchResult@2> Function({int count = 10}))
     maybeSingle (static method: SearchResult@2? Function({int depth = 0, int seed = 0}))
     single (static method: SearchResult@2 Function({int depth = 0, int seed = 0}))
-  SearchResultPrice (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: SearchResultPricePriceRange, SearchResultPriceSinglePrice)):
+  SearchResultPrice (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, SearchResultPriceGraphqlWire, sealed (immediate subtypes: SearchResultPricePriceRange, SearchResultPriceSinglePrice)):
     priceRangePointer (static const getter: String = '/priceRange')
     singlePricePointer (static const getter: String = '/singlePrice')
     fromJson (static method: ZorphyBoundaryResult<SearchResultPrice> Function(Map<String, dynamic>))
     fromWire (static method: ZorphyBoundaryResult<SearchResultPrice> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<SearchResultPrice, Object?>? Function(String))
     toJson (method: Map<String, dynamic> Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  SearchResultPriceGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<SearchResultPriceGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   SearchResultPriceMockData (class extends Object):
     list (static method: List<SearchResultPrice> Function({int count = 10}))
@@ -62111,7 +62410,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<SetCustomerForOrderData> Function({int count = 10}))
     maybeSingle (static method: SetCustomerForOrderData? Function({int depth = 0, int seed = 0}))
     single (static method: SetCustomerForOrderData Function({int depth = 0, int seed = 0}))
-  SetCustomerForOrderResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: SetCustomerForOrderResultAlreadyLoggedInError, SetCustomerForOrderResultEmailAddressConflictError, SetCustomerForOrderResultGuestCheckoutError, SetCustomerForOrderResultNoActiveOrderError, SetCustomerForOrderResultOrder)):
+  SetCustomerForOrderResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, SetCustomerForOrderResultGraphqlWire, sealed (immediate subtypes: SetCustomerForOrderResultAlreadyLoggedInError, SetCustomerForOrderResultEmailAddressConflictError, SetCustomerForOrderResultGuestCheckoutError, SetCustomerForOrderResultNoActiveOrderError, SetCustomerForOrderResultOrder)):
     alreadyLoggedInErrorPointer (static const getter: String = '/alreadyLoggedInError')
     emailAddressConflictErrorPointer (static const getter: String = '/emailAddressConflictError')
     guestCheckoutErrorPointer (static const getter: String = '/guestCheckoutError')
@@ -62176,6 +62475,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<SetCustomerForOrderResultEmailAddressConflictError> Function({int count = 10}))
     maybeSingle (static method: SetCustomerForOrderResultEmailAddressConflictError? Function({int depth = 0, int seed = 0}))
     single (static method: SetCustomerForOrderResultEmailAddressConflictError Function({int depth = 0, int seed = 0}))
+  SetCustomerForOrderResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<SetCustomerForOrderResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   SetCustomerForOrderResultGuestCheckoutError (class extends SetCustomerForOrderResult implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<SetCustomerForOrderResultGuestCheckoutError>)
     guestCheckoutErrorPointer (static const getter: String = '/guestCheckoutError')
@@ -62425,7 +62727,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<SetOrderShippingMethodData> Function({int count = 10}))
     maybeSingle (static method: SetOrderShippingMethodData? Function({int depth = 0, int seed = 0}))
     single (static method: SetOrderShippingMethodData Function({int depth = 0, int seed = 0}))
-  SetOrderShippingMethodResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: SetOrderShippingMethodResultIneligibleShippingMethodError, SetOrderShippingMethodResultNoActiveOrderError, SetOrderShippingMethodResultOrder, SetOrderShippingMethodResultOrderModificationError)):
+  SetOrderShippingMethodResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, SetOrderShippingMethodResultGraphqlWire, sealed (immediate subtypes: SetOrderShippingMethodResultIneligibleShippingMethodError, SetOrderShippingMethodResultNoActiveOrderError, SetOrderShippingMethodResultOrder, SetOrderShippingMethodResultOrderModificationError)):
     ineligibleShippingMethodErrorPointer (static const getter: String = '/ineligibleShippingMethodError')
     noActiveOrderErrorPointer (static const getter: String = '/noActiveOrderError')
     orderModificationErrorPointer (static const getter: String = '/orderModificationError')
@@ -62434,6 +62736,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     fromWire (static method: ZorphyBoundaryResult<SetOrderShippingMethodResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<SetOrderShippingMethodResult, Object?>? Function(String))
     toJson (method: Map<String, dynamic> Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  SetOrderShippingMethodResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<SetOrderShippingMethodResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   SetOrderShippingMethodResultIneligibleShippingMethodError (class extends SetOrderShippingMethodResult implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<SetOrderShippingMethodResultIneligibleShippingMethodError>)
@@ -66213,13 +66518,16 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<TransitionOrderToStateData> Function({int count = 10}))
     maybeSingle (static method: TransitionOrderToStateData? Function({int depth = 0, int seed = 0}))
     single (static method: TransitionOrderToStateData Function({int depth = 0, int seed = 0}))
-  TransitionOrderToStateResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: TransitionOrderToStateResultOrder, TransitionOrderToStateResultOrderStateTransitionError)):
+  TransitionOrderToStateResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, TransitionOrderToStateResultGraphqlWire, sealed (immediate subtypes: TransitionOrderToStateResultOrder, TransitionOrderToStateResultOrderStateTransitionError)):
     orderPointer (static const getter: String = '/order')
     orderStateTransitionErrorPointer (static const getter: String = '/orderStateTransitionError')
     fromJson (static method: ZorphyBoundaryResult<TransitionOrderToStateResult> Function(Map<String, dynamic>))
     fromWire (static method: ZorphyBoundaryResult<TransitionOrderToStateResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<TransitionOrderToStateResult, Object?>? Function(String))
     toJson (method: Map<String, dynamic> Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  TransitionOrderToStateResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<TransitionOrderToStateResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   TransitionOrderToStateResultMockData (class extends Object):
     list (static method: List<TransitionOrderToStateResult> Function({int count = 10}))
@@ -66995,7 +67303,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<UpdateCustomerEmailAddressData> Function({int count = 10}))
     maybeSingle (static method: UpdateCustomerEmailAddressData? Function({int depth = 0, int seed = 0}))
     single (static method: UpdateCustomerEmailAddressData Function({int depth = 0, int seed = 0}))
-  UpdateCustomerEmailAddressResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: UpdateCustomerEmailAddressResultIdentifierChangeTokenExpiredError, UpdateCustomerEmailAddressResultIdentifierChangeTokenInvalidError, UpdateCustomerEmailAddressResultNativeAuthStrategyError, UpdateCustomerEmailAddressResultSuccess)):
+  UpdateCustomerEmailAddressResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, UpdateCustomerEmailAddressResultGraphqlWire, sealed (immediate subtypes: UpdateCustomerEmailAddressResultIdentifierChangeTokenExpiredError, UpdateCustomerEmailAddressResultIdentifierChangeTokenInvalidError, UpdateCustomerEmailAddressResultNativeAuthStrategyError, UpdateCustomerEmailAddressResultSuccess)):
     identifierChangeTokenExpiredErrorPointer (static const getter: String = '/identifierChangeTokenExpiredError')
     identifierChangeTokenInvalidErrorPointer (static const getter: String = '/identifierChangeTokenInvalidError')
     nativeAuthStrategyErrorPointer (static const getter: String = '/nativeAuthStrategyError')
@@ -67004,6 +67312,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     fromWire (static method: ZorphyBoundaryResult<UpdateCustomerEmailAddressResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<UpdateCustomerEmailAddressResult, Object?>? Function(String))
     toJson (method: Map<String, dynamic> Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  UpdateCustomerEmailAddressResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<UpdateCustomerEmailAddressResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   UpdateCustomerEmailAddressResultIdentifierChangeTokenExpiredError (class extends UpdateCustomerEmailAddressResult implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<UpdateCustomerEmailAddressResultIdentifierChangeTokenExpiredError>)
@@ -67216,7 +67527,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<UpdateCustomerPasswordData> Function({int count = 10}))
     maybeSingle (static method: UpdateCustomerPasswordData? Function({int depth = 0, int seed = 0}))
     single (static method: UpdateCustomerPasswordData Function({int depth = 0, int seed = 0}))
-  UpdateCustomerPasswordResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: UpdateCustomerPasswordResultInvalidCredentialsError, UpdateCustomerPasswordResultNativeAuthStrategyError, UpdateCustomerPasswordResultPasswordValidationError, UpdateCustomerPasswordResultSuccess)):
+  UpdateCustomerPasswordResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, UpdateCustomerPasswordResultGraphqlWire, sealed (immediate subtypes: UpdateCustomerPasswordResultInvalidCredentialsError, UpdateCustomerPasswordResultNativeAuthStrategyError, UpdateCustomerPasswordResultPasswordValidationError, UpdateCustomerPasswordResultSuccess)):
     invalidCredentialsErrorPointer (static const getter: String = '/invalidCredentialsError')
     nativeAuthStrategyErrorPointer (static const getter: String = '/nativeAuthStrategyError')
     passwordValidationErrorPointer (static const getter: String = '/passwordValidationError')
@@ -67225,6 +67536,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     fromWire (static method: ZorphyBoundaryResult<UpdateCustomerPasswordResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<UpdateCustomerPasswordResult, Object?>? Function(String))
     toJson (method: Map<String, dynamic> Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  UpdateCustomerPasswordResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<UpdateCustomerPasswordResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   UpdateCustomerPasswordResultInvalidCredentialsError (class extends UpdateCustomerPasswordResult implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<UpdateCustomerPasswordResultInvalidCredentialsError>)
@@ -67425,7 +67739,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<UpdateOrderInput> Function({int count = 10}))
     maybeSingle (static method: UpdateOrderInput? Function({int depth = 0, int seed = 0}))
     single (static method: UpdateOrderInput Function({int depth = 0, int seed = 0}))
-  UpdateOrderItemsResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: UpdateOrderItemsResultInsufficientStockError, UpdateOrderItemsResultNegativeQuantityError, UpdateOrderItemsResultOrder, UpdateOrderItemsResultOrderLimitError, UpdateOrderItemsResultOrderModificationError)):
+  UpdateOrderItemsResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, UpdateOrderItemsResultGraphqlWire, sealed (immediate subtypes: UpdateOrderItemsResultInsufficientStockError, UpdateOrderItemsResultNegativeQuantityError, UpdateOrderItemsResultOrder, UpdateOrderItemsResultOrderLimitError, UpdateOrderItemsResultOrderModificationError)):
     insufficientStockErrorPointer (static const getter: String = '/insufficientStockError')
     negativeQuantityErrorPointer (static const getter: String = '/negativeQuantityError')
     orderLimitErrorPointer (static const getter: String = '/orderLimitError')
@@ -67435,6 +67749,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     fromWire (static method: ZorphyBoundaryResult<UpdateOrderItemsResult> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     resolvePath (static method: ZorphyLens<UpdateOrderItemsResult, Object?>? Function(String))
     toJson (method: Map<String, dynamic> Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  UpdateOrderItemsResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<UpdateOrderItemsResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   UpdateOrderItemsResultInsufficientStockError (class extends UpdateOrderItemsResult implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<UpdateOrderItemsResultInsufficientStockError>)
@@ -69812,7 +70129,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<VerifyCustomerAccountData> Function({int count = 10}))
     maybeSingle (static method: VerifyCustomerAccountData? Function({int depth = 0, int seed = 0}))
     single (static method: VerifyCustomerAccountData Function({int depth = 0, int seed = 0}))
-  VerifyCustomerAccountResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: VerifyCustomerAccountResultCurrentUser, VerifyCustomerAccountResultMissingPasswordError, VerifyCustomerAccountResultNativeAuthStrategyError, VerifyCustomerAccountResultPasswordAlreadySetError, VerifyCustomerAccountResultPasswordValidationError, VerifyCustomerAccountResultVerificationTokenExpiredError, VerifyCustomerAccountResultVerificationTokenInvalidError)):
+  VerifyCustomerAccountResult (class extends Object implements ZorphyUnionBase, ZorphyBoundedWireEncodable, VerifyCustomerAccountResultGraphqlWire, sealed (immediate subtypes: VerifyCustomerAccountResultCurrentUser, VerifyCustomerAccountResultMissingPasswordError, VerifyCustomerAccountResultNativeAuthStrategyError, VerifyCustomerAccountResultPasswordAlreadySetError, VerifyCustomerAccountResultPasswordValidationError, VerifyCustomerAccountResultVerificationTokenExpiredError, VerifyCustomerAccountResultVerificationTokenInvalidError)):
     currentUserPointer (static const getter: String = '/currentUser')
     missingPasswordErrorPointer (static const getter: String = '/missingPasswordError')
     nativeAuthStrategyErrorPointer (static const getter: String = '/nativeAuthStrategyError')
@@ -69852,6 +70169,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     list (static method: List<VerifyCustomerAccountResultCurrentUser> Function({int count = 10}))
     maybeSingle (static method: VerifyCustomerAccountResultCurrentUser? Function({int depth = 0, int seed = 0}))
     single (static method: VerifyCustomerAccountResultCurrentUser Function({int depth = 0, int seed = 0}))
+  VerifyCustomerAccountResultGraphqlWire (class extends Object, abstract, interface):
+    fromWire (static method: ZorphyBoundaryResult<VerifyCustomerAccountResultGraphqlWire> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   VerifyCustomerAccountResultMissingPasswordError (class extends VerifyCustomerAccountResult implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<VerifyCustomerAccountResultMissingPasswordError>)
     lenses (static const getter: VerifyCustomerAccountResultMissingPasswordErrorLenses = VerifyCustomerAccountResultMissingPasswordErrorLenses())
@@ -74838,6 +75158,9 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   ZfaWorldDifferentialGate (class extends Object, final):
     new (const constructor: ZfaWorldDifferentialGate Function())
     run (method: ZfaDiffReport Function(List<ZfaDifferentialBehavior>))
+  ZfaXrayUiRegistrar (class extends Object, abstract, interface):
+    attach (method: void Function())
+    detach (method: void Function())
   ZikZakCacheEntry (class extends Object):
     new (const constructor: ZikZakCacheEntry Function({required Freshness@2 freshness, required ZikZakPrice price}))
     freshness (getter: Freshness@2)
@@ -75306,12 +75629,13 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     createState (method: State<ZuraffaApp> Function())
   ZuraffaAppRunner (class extends StatefulWidget, final):
     containerOf (static method: ZfaContainer Function(BuildContext))
-    new (const constructor: ZuraffaAppRunner Function({required Future<Result@1<ZuraffaBootstrap, AppFailure>> Function() bootstrap, Widget Function(BuildContext, ZuraffaBootstrap)? builder, Widget Function(BuildContext, AppFailure, void Function())? error, Key? key, Widget Function(BuildContext)? loading, Widget Function(BuildContext, ZuraffaBootstrap)? router}))
+    new (const constructor: ZuraffaAppRunner Function({required Future<Result@1<ZuraffaBootstrap, AppFailure>> Function() bootstrap, Widget Function(BuildContext, ZuraffaBootstrap)? builder, Widget Function(BuildContext, AppFailure, void Function())? error, Key? key, Widget Function(BuildContext)? loading, Widget Function(BuildContext, ZuraffaBootstrap)? router, ZfaXrayUiRegistrar? xrayRegistrar}))
     bootstrap (getter: Future<Result@1<ZuraffaBootstrap, AppFailure>> Function())
     builder (getter: Widget Function(BuildContext, ZuraffaBootstrap)?)
     error (getter: Widget Function(BuildContext, AppFailure, void Function())?)
     loading (getter: Widget Function(BuildContext)?)
     router (getter: Widget Function(BuildContext, ZuraffaBootstrap)?)
+    xrayRegistrar (getter: ZfaXrayUiRegistrar?)
     createState (method: State<ZuraffaAppRunner> Function())
   ZuraffaBootstrap (class extends Object, final):
     expectedDurableTaskNames (static const getter: List<String> = [])
@@ -79840,7 +80164,11 @@ package:zuraffa_commerce/commerce.dart:
   $GetActiveChannelData (see above)
   $GetActiveChannelDataActiveChannel (see above)
   $GetActiveChannelDataActiveChannelDefaultShippingZone (see above)
+  $GetActiveChannelDataActiveChannelDefaultShippingZoneMembers (see above)
+  $GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations (see above)
   $GetActiveChannelDataActiveChannelDefaultTaxZone (see above)
+  $GetActiveChannelDataActiveChannelDefaultTaxZoneMembers (see above)
+  $GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations (see above)
   $GetActiveChannelDataActiveChannelSeller (see above)
   $GetActiveCustomerData (see above)
   $GetActiveCustomerDataActiveCustomer (see above)
@@ -80570,6 +80898,7 @@ package:zuraffa_commerce/commerce.dart:
   $Zone (see above)
   $ZuraffaCommerceConfig (see above)
   ActiveOrderResult (see above)
+  ActiveOrderResultGraphqlWire (see above)
   ActiveOrderResultMockData (see above)
   ActiveOrderResultNoActiveOrderError (see above)
   ActiveOrderResultNoActiveOrderErrorCopyWith (see above)
@@ -80598,6 +80927,7 @@ package:zuraffa_commerce/commerce.dart:
   AddPaymentToOrderDataLenses (see above)
   AddPaymentToOrderDataMockData (see above)
   AddPaymentToOrderResult (see above)
+  AddPaymentToOrderResultGraphqlWire (see above)
   AddPaymentToOrderResultIneligiblePaymentMethodError (see above)
   AddPaymentToOrderResultIneligiblePaymentMethodErrorCopyWith (see above)
   AddPaymentToOrderResultIneligiblePaymentMethodErrorFields (see above)
@@ -80697,6 +81027,7 @@ package:zuraffa_commerce/commerce.dart:
   ApplyCouponCodeResultCouponCodeLimitErrorFields (see above)
   ApplyCouponCodeResultCouponCodeLimitErrorLenses (see above)
   ApplyCouponCodeResultCouponCodeLimitErrorMockData (see above)
+  ApplyCouponCodeResultGraphqlWire (see above)
   ApplyCouponCodeResultMockData (see above)
   ApplyCouponCodeResultOrder (see above)
   ApplyCouponCodeResultOrderCopyWith (see above)
@@ -80760,6 +81091,7 @@ package:zuraffa_commerce/commerce.dart:
   AuthenticationResultCurrentUserFields (see above)
   AuthenticationResultCurrentUserLenses (see above)
   AuthenticationResultCurrentUserMockData (see above)
+  AuthenticationResultGraphqlWire (see above)
   AuthenticationResultInvalidCredentialsError (see above)
   AuthenticationResultInvalidCredentialsErrorCopyWith (see above)
   AuthenticationResultInvalidCredentialsErrorFields (see above)
@@ -81042,6 +81374,7 @@ package:zuraffa_commerce/commerce.dart:
   CustomFieldConfigFloatCustomFieldConfigFields (see above)
   CustomFieldConfigFloatCustomFieldConfigLenses (see above)
   CustomFieldConfigFloatCustomFieldConfigMockData (see above)
+  CustomFieldConfigGraphqlWire (see above)
   CustomFieldConfigIntCustomFieldConfig (see above)
   CustomFieldConfigIntCustomFieldConfigCopyWith (see above)
   CustomFieldConfigIntCustomFieldConfigFields (see above)
@@ -81291,11 +81624,31 @@ package:zuraffa_commerce/commerce.dart:
   GetActiveChannelDataActiveChannelDefaultShippingZoneCopyWith (see above)
   GetActiveChannelDataActiveChannelDefaultShippingZoneFields (see above)
   GetActiveChannelDataActiveChannelDefaultShippingZoneLenses (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembers (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersCopyWith (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersFields (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersLenses (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersMockData (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsCopyWith (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsFields (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsLenses (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsMockData (see above)
   GetActiveChannelDataActiveChannelDefaultShippingZoneMockData (see above)
   GetActiveChannelDataActiveChannelDefaultTaxZone (see above)
   GetActiveChannelDataActiveChannelDefaultTaxZoneCopyWith (see above)
   GetActiveChannelDataActiveChannelDefaultTaxZoneFields (see above)
   GetActiveChannelDataActiveChannelDefaultTaxZoneLenses (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembers (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersCopyWith (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersFields (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersLenses (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersMockData (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsCopyWith (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsFields (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsLenses (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsMockData (see above)
   GetActiveChannelDataActiveChannelDefaultTaxZoneMockData (see above)
   GetActiveChannelDataActiveChannelFields (see above)
   GetActiveChannelDataActiveChannelLenses (see above)
@@ -83266,6 +83619,7 @@ package:zuraffa_commerce/commerce.dart:
   NativeAuthenticationResultCurrentUserFields (see above)
   NativeAuthenticationResultCurrentUserLenses (see above)
   NativeAuthenticationResultCurrentUserMockData (see above)
+  NativeAuthenticationResultGraphqlWire (see above)
   NativeAuthenticationResultInvalidCredentialsError (see above)
   NativeAuthenticationResultInvalidCredentialsErrorCopyWith (see above)
   NativeAuthenticationResultInvalidCredentialsErrorFields (see above)
@@ -83689,6 +84043,7 @@ package:zuraffa_commerce/commerce.dart:
   RefreshCustomerVerificationDataLenses (see above)
   RefreshCustomerVerificationDataMockData (see above)
   RefreshCustomerVerificationResult (see above)
+  RefreshCustomerVerificationResultGraphqlWire (see above)
   RefreshCustomerVerificationResultMockData (see above)
   RefreshCustomerVerificationResultNativeAuthStrategyError (see above)
   RefreshCustomerVerificationResultNativeAuthStrategyErrorCopyWith (see above)
@@ -83738,6 +84093,7 @@ package:zuraffa_commerce/commerce.dart:
   RegisterCustomerAccountDataLenses (see above)
   RegisterCustomerAccountDataMockData (see above)
   RegisterCustomerAccountResult (see above)
+  RegisterCustomerAccountResultGraphqlWire (see above)
   RegisterCustomerAccountResultMissingPasswordError (see above)
   RegisterCustomerAccountResultMissingPasswordErrorCopyWith (see above)
   RegisterCustomerAccountResultMissingPasswordErrorFields (see above)
@@ -84071,6 +84427,7 @@ package:zuraffa_commerce/commerce.dart:
   RemoveCouponCodeVariablesLenses (see above)
   RemoveCouponCodeVariablesMockData (see above)
   RemoveOrderItemsResult (see above)
+  RemoveOrderItemsResultGraphqlWire (see above)
   RemoveOrderItemsResultMockData (see above)
   RemoveOrderItemsResultOrder (see above)
   RemoveOrderItemsResultOrderCopyWith (see above)
@@ -84099,6 +84456,7 @@ package:zuraffa_commerce/commerce.dart:
   RequestPasswordResetDataLenses (see above)
   RequestPasswordResetDataMockData (see above)
   RequestPasswordResetResult (see above)
+  RequestPasswordResetResultGraphqlWire (see above)
   RequestPasswordResetResultMockData (see above)
   RequestPasswordResetResultNativeAuthStrategyError (see above)
   RequestPasswordResetResultNativeAuthStrategyErrorCopyWith (see above)
@@ -84128,6 +84486,7 @@ package:zuraffa_commerce/commerce.dart:
   RequestUpdateCustomerEmailAddressResultEmailAddressConflictErrorFields (see above)
   RequestUpdateCustomerEmailAddressResultEmailAddressConflictErrorLenses (see above)
   RequestUpdateCustomerEmailAddressResultEmailAddressConflictErrorMockData (see above)
+  RequestUpdateCustomerEmailAddressResultGraphqlWire (see above)
   RequestUpdateCustomerEmailAddressResultInvalidCredentialsError (see above)
   RequestUpdateCustomerEmailAddressResultInvalidCredentialsErrorCopyWith (see above)
   RequestUpdateCustomerEmailAddressResultInvalidCredentialsErrorFields (see above)
@@ -84161,6 +84520,7 @@ package:zuraffa_commerce/commerce.dart:
   ResetPasswordResultCurrentUserFields (see above)
   ResetPasswordResultCurrentUserLenses (see above)
   ResetPasswordResultCurrentUserMockData (see above)
+  ResetPasswordResultGraphqlWire (see above)
   ResetPasswordResultMockData (see above)
   ResetPasswordResultNativeAuthStrategyError (see above)
   ResetPasswordResultNativeAuthStrategyErrorCopyWith (see above)
@@ -84356,6 +84716,7 @@ package:zuraffa_commerce/commerce.dart:
   SearchResultLenses (see above)
   SearchResultMockData (see above)
   SearchResultPrice (see above)
+  SearchResultPriceGraphqlWire (see above)
   SearchResultPriceMockData (see above)
   SearchResultPricePriceRange (see above)
   SearchResultPricePriceRangeCopyWith (see above)
@@ -84410,6 +84771,7 @@ package:zuraffa_commerce/commerce.dart:
   SetCustomerForOrderResultEmailAddressConflictErrorFields (see above)
   SetCustomerForOrderResultEmailAddressConflictErrorLenses (see above)
   SetCustomerForOrderResultEmailAddressConflictErrorMockData (see above)
+  SetCustomerForOrderResultGraphqlWire (see above)
   SetCustomerForOrderResultGuestCheckoutError (see above)
   SetCustomerForOrderResultGuestCheckoutErrorCopyWith (see above)
   SetCustomerForOrderResultGuestCheckoutErrorFields (see above)
@@ -84458,6 +84820,7 @@ package:zuraffa_commerce/commerce.dart:
   SetOrderShippingMethodDataLenses (see above)
   SetOrderShippingMethodDataMockData (see above)
   SetOrderShippingMethodResult (see above)
+  SetOrderShippingMethodResultGraphqlWire (see above)
   SetOrderShippingMethodResultIneligibleShippingMethodError (see above)
   SetOrderShippingMethodResultIneligibleShippingMethodErrorCopyWith (see above)
   SetOrderShippingMethodResultIneligibleShippingMethodErrorFields (see above)
@@ -84645,6 +85008,7 @@ package:zuraffa_commerce/commerce.dart:
   TransitionOrderToStateDataLenses (see above)
   TransitionOrderToStateDataMockData (see above)
   TransitionOrderToStateResult (see above)
+  TransitionOrderToStateResultGraphqlWire (see above)
   TransitionOrderToStateResultMockData (see above)
   TransitionOrderToStateResultOrder (see above)
   TransitionOrderToStateResultOrderCopyWith (see above)
@@ -84723,6 +85087,7 @@ package:zuraffa_commerce/commerce.dart:
   UpdateCustomerEmailAddressDataLenses (see above)
   UpdateCustomerEmailAddressDataMockData (see above)
   UpdateCustomerEmailAddressResult (see above)
+  UpdateCustomerEmailAddressResultGraphqlWire (see above)
   UpdateCustomerEmailAddressResultIdentifierChangeTokenExpiredError (see above)
   UpdateCustomerEmailAddressResultIdentifierChangeTokenExpiredErrorCopyWith (see above)
   UpdateCustomerEmailAddressResultIdentifierChangeTokenExpiredErrorFields (see above)
@@ -84761,6 +85126,7 @@ package:zuraffa_commerce/commerce.dart:
   UpdateCustomerPasswordDataLenses (see above)
   UpdateCustomerPasswordDataMockData (see above)
   UpdateCustomerPasswordResult (see above)
+  UpdateCustomerPasswordResultGraphqlWire (see above)
   UpdateCustomerPasswordResultInvalidCredentialsError (see above)
   UpdateCustomerPasswordResultInvalidCredentialsErrorCopyWith (see above)
   UpdateCustomerPasswordResultInvalidCredentialsErrorFields (see above)
@@ -84799,6 +85165,7 @@ package:zuraffa_commerce/commerce.dart:
   UpdateOrderInputLenses (see above)
   UpdateOrderInputMockData (see above)
   UpdateOrderItemsResult (see above)
+  UpdateOrderItemsResultGraphqlWire (see above)
   UpdateOrderItemsResultInsufficientStockError (see above)
   UpdateOrderItemsResultInsufficientStockErrorCopyWith (see above)
   UpdateOrderItemsResultInsufficientStockErrorFields (see above)
@@ -84987,6 +85354,7 @@ package:zuraffa_commerce/commerce.dart:
   VerifyCustomerAccountResultCurrentUserFields (see above)
   VerifyCustomerAccountResultCurrentUserLenses (see above)
   VerifyCustomerAccountResultCurrentUserMockData (see above)
+  VerifyCustomerAccountResultGraphqlWire (see above)
   VerifyCustomerAccountResultMissingPasswordError (see above)
   VerifyCustomerAccountResultMissingPasswordErrorCopyWith (see above)
   VerifyCustomerAccountResultMissingPasswordErrorFields (see above)
@@ -89904,6 +90272,7 @@ package:zuraffa_commerce/ui.dart:
   ZfaWidgetBridgeDescriptorLenses (see above)
   ZfaWidgetBridgeDescriptorMockData (see above)
   ZfaWindowScope (see above)
+  ZfaXrayUiRegistrar (see above)
   ZorphyBoundaryResult (see above)
   ZorphyBoundedWireEncodable (see above)
   ZorphyEntity (see above)
@@ -90625,7 +90994,11 @@ package:vendure/src/domain/entities/operations/get_active_channel_operation.dart
   $GetActiveChannelData (see above)
   $GetActiveChannelDataActiveChannel (see above)
   $GetActiveChannelDataActiveChannelDefaultShippingZone (see above)
+  $GetActiveChannelDataActiveChannelDefaultShippingZoneMembers (see above)
+  $GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations (see above)
   $GetActiveChannelDataActiveChannelDefaultTaxZone (see above)
+  $GetActiveChannelDataActiveChannelDefaultTaxZoneMembers (see above)
+  $GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations (see above)
   $GetActiveChannelDataActiveChannelSeller (see above)
   GetActiveChannelData (see above)
   GetActiveChannelDataActiveChannel (see above)
@@ -90634,11 +91007,31 @@ package:vendure/src/domain/entities/operations/get_active_channel_operation.dart
   GetActiveChannelDataActiveChannelDefaultShippingZoneCopyWith (see above)
   GetActiveChannelDataActiveChannelDefaultShippingZoneFields (see above)
   GetActiveChannelDataActiveChannelDefaultShippingZoneLenses (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembers (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersCopyWith (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersFields (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersLenses (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersMockData (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslations (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsCopyWith (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsFields (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsLenses (see above)
+  GetActiveChannelDataActiveChannelDefaultShippingZoneMembersTranslationsMockData (see above)
   GetActiveChannelDataActiveChannelDefaultShippingZoneMockData (see above)
   GetActiveChannelDataActiveChannelDefaultTaxZone (see above)
   GetActiveChannelDataActiveChannelDefaultTaxZoneCopyWith (see above)
   GetActiveChannelDataActiveChannelDefaultTaxZoneFields (see above)
   GetActiveChannelDataActiveChannelDefaultTaxZoneLenses (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembers (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersCopyWith (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersFields (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersLenses (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersMockData (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslations (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsCopyWith (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsFields (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsLenses (see above)
+  GetActiveChannelDataActiveChannelDefaultTaxZoneMembersTranslationsMockData (see above)
   GetActiveChannelDataActiveChannelDefaultTaxZoneMockData (see above)
   GetActiveChannelDataActiveChannelFields (see above)
   GetActiveChannelDataActiveChannelLenses (see above)
@@ -93688,6 +94081,7 @@ package:vendure/src/domain/entities/types/active_order_result.dart (^8.0.0-dev.6
   $ActiveOrderResult$NoActiveOrderError (see above)
   $ActiveOrderResult$Order (see above)
   ActiveOrderResult (see above)
+  ActiveOrderResultGraphqlWire (see above)
   ActiveOrderResultMockData (see above)
   ActiveOrderResultNoActiveOrderError (see above)
   ActiveOrderResultNoActiveOrderErrorCopyWith (see above)
@@ -93714,6 +94108,7 @@ package:vendure/src/domain/entities/types/add_payment_to_order_result.dart (^8.0
   $AddPaymentToOrderResult$PaymentDeclinedError (see above)
   $AddPaymentToOrderResult$PaymentFailedError (see above)
   AddPaymentToOrderResult (see above)
+  AddPaymentToOrderResultGraphqlWire (see above)
   AddPaymentToOrderResultIneligiblePaymentMethodError (see above)
   AddPaymentToOrderResultIneligiblePaymentMethodErrorCopyWith (see above)
   AddPaymentToOrderResultIneligiblePaymentMethodErrorFields (see above)
@@ -93807,6 +94202,7 @@ package:vendure/src/domain/entities/types/apply_coupon_code_result.dart (^8.0.0-
   ApplyCouponCodeResultCouponCodeLimitErrorFields (see above)
   ApplyCouponCodeResultCouponCodeLimitErrorLenses (see above)
   ApplyCouponCodeResultCouponCodeLimitErrorMockData (see above)
+  ApplyCouponCodeResultGraphqlWire (see above)
   ApplyCouponCodeResultMockData (see above)
   ApplyCouponCodeResultOrder (see above)
   ApplyCouponCodeResultOrderCopyWith (see above)
@@ -93865,6 +94261,7 @@ package:vendure/src/domain/entities/types/authentication_result.dart (^8.0.0-dev
   AuthenticationResultCurrentUserFields (see above)
   AuthenticationResultCurrentUserLenses (see above)
   AuthenticationResultCurrentUserMockData (see above)
+  AuthenticationResultGraphqlWire (see above)
   AuthenticationResultInvalidCredentialsError (see above)
   AuthenticationResultInvalidCredentialsErrorCopyWith (see above)
   AuthenticationResultInvalidCredentialsErrorFields (see above)
@@ -94169,6 +94566,7 @@ package:vendure/src/domain/entities/types/custom_field_config.dart (^8.0.0-dev.6
   CustomFieldConfigFloatCustomFieldConfigFields (see above)
   CustomFieldConfigFloatCustomFieldConfigLenses (see above)
   CustomFieldConfigFloatCustomFieldConfigMockData (see above)
+  CustomFieldConfigGraphqlWire (see above)
   CustomFieldConfigIntCustomFieldConfig (see above)
   CustomFieldConfigIntCustomFieldConfigCopyWith (see above)
   CustomFieldConfigIntCustomFieldConfigFields (see above)
@@ -94622,6 +95020,7 @@ package:vendure/src/domain/entities/types/native_authentication_result.dart (^8.
   NativeAuthenticationResultCurrentUserFields (see above)
   NativeAuthenticationResultCurrentUserLenses (see above)
   NativeAuthenticationResultCurrentUserMockData (see above)
+  NativeAuthenticationResultGraphqlWire (see above)
   NativeAuthenticationResultInvalidCredentialsError (see above)
   NativeAuthenticationResultInvalidCredentialsErrorCopyWith (see above)
   NativeAuthenticationResultInvalidCredentialsErrorFields (see above)
@@ -95116,6 +95515,7 @@ package:vendure/src/domain/entities/types/refresh_customer_verification_result.d
   $RefreshCustomerVerificationResult$NativeAuthStrategyError (see above)
   $RefreshCustomerVerificationResult$Success (see above)
   RefreshCustomerVerificationResult (see above)
+  RefreshCustomerVerificationResultGraphqlWire (see above)
   RefreshCustomerVerificationResultMockData (see above)
   RefreshCustomerVerificationResultNativeAuthStrategyError (see above)
   RefreshCustomerVerificationResultNativeAuthStrategyErrorCopyWith (see above)
@@ -95173,6 +95573,7 @@ package:vendure/src/domain/entities/types/register_customer_account_result.dart 
   $RegisterCustomerAccountResult$PasswordValidationError (see above)
   $RegisterCustomerAccountResult$Success (see above)
   RegisterCustomerAccountResult (see above)
+  RegisterCustomerAccountResultGraphqlWire (see above)
   RegisterCustomerAccountResultMissingPasswordError (see above)
   RegisterCustomerAccountResultMissingPasswordErrorCopyWith (see above)
   RegisterCustomerAccountResultMissingPasswordErrorFields (see above)
@@ -95220,6 +95621,7 @@ package:vendure/src/domain/entities/types/remove_order_items_result.dart (^8.0.0
   $RemoveOrderItemsResult$Order (see above)
   $RemoveOrderItemsResult$OrderModificationError (see above)
   RemoveOrderItemsResult (see above)
+  RemoveOrderItemsResultGraphqlWire (see above)
   RemoveOrderItemsResultMockData (see above)
   RemoveOrderItemsResultOrder (see above)
   RemoveOrderItemsResultOrderCopyWith (see above)
@@ -95241,6 +95643,7 @@ package:vendure/src/domain/entities/types/request_password_reset_result.dart (^8
   $RequestPasswordResetResult$NativeAuthStrategyError (see above)
   $RequestPasswordResetResult$Success (see above)
   RequestPasswordResetResult (see above)
+  RequestPasswordResetResultGraphqlWire (see above)
   RequestPasswordResetResultMockData (see above)
   RequestPasswordResetResultNativeAuthStrategyError (see above)
   RequestPasswordResetResultNativeAuthStrategyErrorCopyWith (see above)
@@ -95271,6 +95674,7 @@ package:vendure/src/domain/entities/types/request_update_customer_email_address_
   RequestUpdateCustomerEmailAddressResultEmailAddressConflictErrorFields (see above)
   RequestUpdateCustomerEmailAddressResultEmailAddressConflictErrorLenses (see above)
   RequestUpdateCustomerEmailAddressResultEmailAddressConflictErrorMockData (see above)
+  RequestUpdateCustomerEmailAddressResultGraphqlWire (see above)
   RequestUpdateCustomerEmailAddressResultInvalidCredentialsError (see above)
   RequestUpdateCustomerEmailAddressResultInvalidCredentialsErrorCopyWith (see above)
   RequestUpdateCustomerEmailAddressResultInvalidCredentialsErrorFields (see above)
@@ -95308,6 +95712,7 @@ package:vendure/src/domain/entities/types/reset_password_result.dart (^8.0.0-dev
   ResetPasswordResultCurrentUserFields (see above)
   ResetPasswordResultCurrentUserLenses (see above)
   ResetPasswordResultCurrentUserMockData (see above)
+  ResetPasswordResultGraphqlWire (see above)
   ResetPasswordResultMockData (see above)
   ResetPasswordResultNativeAuthStrategyError (see above)
   ResetPasswordResultNativeAuthStrategyErrorCopyWith (see above)
@@ -95401,6 +95806,7 @@ package:vendure/src/domain/entities/types/search_result_price.dart (^8.0.0-dev.6
   $SearchResultPrice$PriceRange (see above)
   $SearchResultPrice$SinglePrice (see above)
   SearchResultPrice (see above)
+  SearchResultPriceGraphqlWire (see above)
   SearchResultPriceMockData (see above)
   SearchResultPricePriceRange (see above)
   SearchResultPricePriceRangeCopyWith (see above)
@@ -95467,6 +95873,7 @@ package:vendure/src/domain/entities/types/set_customer_for_order_result.dart (^8
   SetCustomerForOrderResultEmailAddressConflictErrorFields (see above)
   SetCustomerForOrderResultEmailAddressConflictErrorLenses (see above)
   SetCustomerForOrderResultEmailAddressConflictErrorMockData (see above)
+  SetCustomerForOrderResultGraphqlWire (see above)
   SetCustomerForOrderResultGuestCheckoutError (see above)
   SetCustomerForOrderResultGuestCheckoutErrorCopyWith (see above)
   SetCustomerForOrderResultGuestCheckoutErrorFields (see above)
@@ -95498,6 +95905,7 @@ package:vendure/src/domain/entities/types/set_order_shipping_method_result.dart 
   $SetOrderShippingMethodResult$Order (see above)
   $SetOrderShippingMethodResult$OrderModificationError (see above)
   SetOrderShippingMethodResult (see above)
+  SetOrderShippingMethodResultGraphqlWire (see above)
   SetOrderShippingMethodResultIneligibleShippingMethodError (see above)
   SetOrderShippingMethodResultIneligibleShippingMethodErrorCopyWith (see above)
   SetOrderShippingMethodResultIneligibleShippingMethodErrorFields (see above)
@@ -95684,6 +96092,7 @@ package:vendure/src/domain/entities/types/transition_order_to_state_result.dart 
   $TransitionOrderToStateResult$Order (see above)
   $TransitionOrderToStateResult$OrderStateTransitionError (see above)
   TransitionOrderToStateResult (see above)
+  TransitionOrderToStateResultGraphqlWire (see above)
   TransitionOrderToStateResultMockData (see above)
   TransitionOrderToStateResultOrder (see above)
   TransitionOrderToStateResultOrderCopyWith (see above)
@@ -95714,6 +96123,7 @@ package:vendure/src/domain/entities/types/update_customer_email_address_result.d
   $UpdateCustomerEmailAddressResult$NativeAuthStrategyError (see above)
   $UpdateCustomerEmailAddressResult$Success (see above)
   UpdateCustomerEmailAddressResult (see above)
+  UpdateCustomerEmailAddressResultGraphqlWire (see above)
   UpdateCustomerEmailAddressResultIdentifierChangeTokenExpiredError (see above)
   UpdateCustomerEmailAddressResultIdentifierChangeTokenExpiredErrorCopyWith (see above)
   UpdateCustomerEmailAddressResultIdentifierChangeTokenExpiredErrorFields (see above)
@@ -95756,6 +96166,7 @@ package:vendure/src/domain/entities/types/update_customer_password_result.dart (
   $UpdateCustomerPasswordResult$PasswordValidationError (see above)
   $UpdateCustomerPasswordResult$Success (see above)
   UpdateCustomerPasswordResult (see above)
+  UpdateCustomerPasswordResultGraphqlWire (see above)
   UpdateCustomerPasswordResultInvalidCredentialsError (see above)
   UpdateCustomerPasswordResultInvalidCredentialsErrorCopyWith (see above)
   UpdateCustomerPasswordResultInvalidCredentialsErrorFields (see above)
@@ -95799,6 +96210,7 @@ package:vendure/src/domain/entities/types/update_order_items_result.dart (^8.0.0
   $UpdateOrderItemsResult$OrderLimitError (see above)
   $UpdateOrderItemsResult$OrderModificationError (see above)
   UpdateOrderItemsResult (see above)
+  UpdateOrderItemsResultGraphqlWire (see above)
   UpdateOrderItemsResultInsufficientStockError (see above)
   UpdateOrderItemsResultInsufficientStockErrorCopyWith (see above)
   UpdateOrderItemsResultInsufficientStockErrorFields (see above)
@@ -95932,6 +96344,7 @@ package:vendure/src/domain/entities/types/verify_customer_account_result.dart (^
   VerifyCustomerAccountResultCurrentUserFields (see above)
   VerifyCustomerAccountResultCurrentUserLenses (see above)
   VerifyCustomerAccountResultCurrentUserMockData (see above)
+  VerifyCustomerAccountResultGraphqlWire (see above)
   VerifyCustomerAccountResultMissingPasswordError (see above)
   VerifyCustomerAccountResultMissingPasswordErrorCopyWith (see above)
   VerifyCustomerAccountResultMissingPasswordErrorFields (see above)
@@ -98092,6 +98505,7 @@ package:zuraffa_flutter/src/bridges/zfa_task_progress_builder.dart (^8.0.0-dev.6
 package:zuraffa_flutter/src/bridges/zfa_window_scope.dart (^8.0.0-dev.63):
   ZfaWindowScope (see above)
 package:zuraffa_flutter/src/bridges/zuraffa_app_runner.dart (^8.0.0-dev.63):
+  ZfaXrayUiRegistrar (see above)
   ZuraffaAppRunner (see above)
 package:zuraffa_flutter/src/navigation/zfa_navigation.dart (^8.0.0-dev.63):
   ZfaAppRouter (see above)
