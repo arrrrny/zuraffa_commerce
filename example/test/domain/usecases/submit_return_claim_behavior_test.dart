@@ -19,12 +19,9 @@ final class _ScriptedAdapter<T extends ZorphyEntityBase<Object?>>
   final ZorphyEntityDescriptor<T> descriptor;
 
   T? readValue;
-  bool readFails = false;
 
   @override
-  Future<Result<T?, AppFailure>> read(Object key) async => readFails
-      ? Err(AppFailure.storage(message: 'read broke'))
-      : Ok(readValue);
+  Future<Result<T?, AppFailure>> read(Object key) async => Ok(readValue);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
