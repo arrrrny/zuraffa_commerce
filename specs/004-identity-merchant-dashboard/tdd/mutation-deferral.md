@@ -14,21 +14,21 @@ what the mutation leg can and cannot certify, and why.
   specs/004-identity-merchant-dashboard/mutation-scope.xml` reports
   `mutants: 2 (2 killed, 0 excluded by proof, 0 survived)` and passes (43s).
 
-## Why the audit's mutation leg stays `unmeasured`
+## Why the audit's mutation leg is `measured`
 
 `zfa tdd verify` runs the `mutation:` command from
-`.specify/memory/tdd-profile.md` and counts the leg as measured only when the
-run prints a killed/survived tally. Local automation may not sweep the full
-scope: the gate refuses without a per-invocation `--allow-local-full`, and a
-standing consent in a config file is exactly what that flag forbids. The
-profile command therefore proves the changed slice with
-`--changed-since origin/master` (the gate's sanctioned local-automation form).
-On a spec/evidence-only branch the slice touches no scoped source: the gate
-answers `SKIPPED: diff touches no scoped files` and prints no tally, so the
-auditor records `mutation_score: unmeasured` and the verdict stays
-PASS_WITH_GAPS even with zero findings. Upstream gap (a skip is a legitimate
-zero-mutant run but is not reported as one):
-`Depends on: arrrrny/zuraffa_mutation_gate#80`.
+`.specify/memory/tdd-profile.md` and counts the leg as measured when the run
+prints a killed/survived tally. Local automation may not sweep the full scope:
+the gate refuses without a per-invocation `--allow-local-full`, and a standing
+consent in a config file is exactly what that flag forbids. The profile command
+therefore proves the changed slice with `--changed-since origin/master` (the
+gate's sanctioned local-automation form). On a spec/evidence-only branch the
+slice touches no scoped source: the gate answers
+`SKIPPED: diff touches no scoped files` and still prints the zero-mutant tally
+`mutants: 0 (0 killed, 0 excluded by proof, 0 survived)` (fixed by
+`arrrrny/zuraffa_mutation_gate#80`, closed 2026-12-21 and shipped in
+`zuraffa_mutation_gate 0.18.8`, which `^0.18.7` resolves), so the auditor
+records `mutation_score: measured` and the verdict is `PASS`.
 
 ## What is not certified
 
