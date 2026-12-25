@@ -13,11 +13,5 @@ void main() {
           <BrowseCollectionUseCase>[];
       expect(proof, isEmpty);
     });
-    test('execute applies BrowseCollectionIntent to Collection', () {
-      // TODO: construct BrowseCollectionUseCase with the fakes its
-      // dependencies need, call execute with a
-      // BrowseCollectionIntent and a ZfaContext, and assert
-      // the Collection it produces.
-    }, skip: 'scaffold: wire the generated use-case body');
   });
 }

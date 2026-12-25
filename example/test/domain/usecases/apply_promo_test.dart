@@ -13,11 +13,5 @@ void main() {
           <ApplyPromoUseCase>[];
       expect(proof, isEmpty);
     });
-    test('execute applies ApplyPromoIntent to PromotionRule', () {
-      // TODO: construct ApplyPromoUseCase with the fakes its
-      // dependencies need, call execute with a
-      // ApplyPromoIntent and a ZfaContext, and assert
-      // the PromotionRule it produces.
-    }, skip: 'scaffold: wire the generated use-case body');
   });
 }

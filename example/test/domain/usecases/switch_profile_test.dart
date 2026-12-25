@@ -13,11 +13,5 @@ void main() {
           <SwitchProfileUseCase>[];
       expect(proof, isEmpty);
     });
-    test('execute applies SwitchProfileIntent to CustomerProfile', () {
-      // TODO: construct SwitchProfileUseCase with the fakes its
-      // dependencies need, call execute with a
-      // SwitchProfileIntent and a ZfaContext, and assert
-      // the CustomerProfile it produces.
-    }, skip: 'scaffold: wire the generated use-case body');
   });
 }

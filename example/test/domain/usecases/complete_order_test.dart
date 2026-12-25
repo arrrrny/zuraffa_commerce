@@ -13,11 +13,5 @@ void main() {
           <CompleteOrderUseCase>[];
       expect(proof, isEmpty);
     });
-    test('execute applies CompleteOrderIntent to CheckoutSession', () {
-      // TODO: construct CompleteOrderUseCase with the fakes its
-      // dependencies need, call execute with a
-      // CompleteOrderIntent and a ZfaContext, and assert
-      // the CheckoutSession it produces.
-    }, skip: 'scaffold: wire the generated use-case body');
   });
 }
