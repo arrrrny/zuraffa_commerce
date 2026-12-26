@@ -1,0 +1,6 @@
+# coverage-floor.txt — root package (zuraffa_commerce umbrella) lib/ line-coverage floor
+# Calibrated on ubuntu-latest (linux) at ff5bb50994f0005a005dda2725467700ac82a710 on 2026-12-26.
+# Measured: 225/225 executable lines covered (100.00%) with zci coverage on lib/.
+# Ratchet-only: raise only, never lower. CI (zci coverage via scripts/check_coverage.sh
+# root) fails if lib/ drops below this, or if the measurement is vacuous/total==0.
+100.00
