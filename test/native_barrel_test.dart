@@ -12,6 +12,7 @@ void main() {
       HtmlToMarkdownModule,
       WasmModule,
       OcrModule,
+      TesseractModule,
     ];
 
     // The real assertion: every bundled package is resolved into the
@@ -23,6 +24,7 @@ void main() {
         'zuraffa_ffi',
         'zuraffa_html_to_markdown_ffi',
         'zuraffa_ocr',
+        'zuraffa_tesseract',
         'zuraffa_wasm',
       ]),
     );

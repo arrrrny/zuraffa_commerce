@@ -1,10 +1,68 @@
+import 'dart:typed_data';
+
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/ocr/tesseract_ocr_engine.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/ocr/zuraffa_ocr_engine.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/telemetry/telemetry.dart';
+import 'package:zuraffa_ocr/zuraffa_ocr.dart';
+import 'package:zuraffa_tesseract/zuraffa_tesseract.dart';
 
 /// The OCR engine seam: image bytes in, extracted text out.
 abstract interface class OcrEnginePort {
   Future<Result<String, AppFailure>> extractText(List<int> image);
+}
+
+/// Which OCR engine the scanner uses.
+enum OcrEngineKind {
+  /// Canned text — deterministic previews and UI tests, no OCR.
+  fixture,
+
+  /// The zuraffa_ocr platform adapter.
+  zuraffaOcr,
+
+  /// The Tesseract engine from zuraffa_tesseract.
+  zuraffaTesseract,
+}
+
+/// Builds the [OcrEnginePort] for [kind], so the scanner UI can switch engines
+/// without touching the parsing logic.
+///
+/// Adapters are injected so the selector stays pure Dart and headless CI can
+/// exercise every branch without a native OCR binary. Missing adapters fall
+/// back to typed unwired ports, so the factory is total and never throws.
+OcrEnginePort createOcrEngine(
+  OcrEngineKind kind, {
+  OcrPort? ocrPort,
+  TesseractPort? tesseractPort,
+  Uint8List? tesseractModelBytes,
+  String modelId = 'eng',
+  String language = 'eng',
+  String fixtureText = 'ACME STORE\nTOTAL 129.99',
+}) {
+  return switch (kind) {
+    OcrEngineKind.fixture => _FixtureOcrEngine(fixtureText),
+    OcrEngineKind.zuraffaOcr => ZuraffaAocrEngine(
+      port: ocrPort ?? UnwiredOcrPort(),
+    ),
+    OcrEngineKind.zuraffaTesseract => TesseractOcrEngine(
+      port: tesseractPort ?? UnwiredTesseractPort(),
+      modelBytes: tesseractModelBytes ?? Uint8List(0),
+      modelId: modelId,
+      language: language,
+    ),
+  };
+}
+
+/// A fixture engine: canned text, no OCR, for previews and UI tests.
+final class _FixtureOcrEngine implements OcrEnginePort {
+  _FixtureOcrEngine(this.text);
+
+  final String text;
+
+  @override
+  Future<Result<String, AppFailure>> extractText(List<int> image) async =>
+      Ok<String, AppFailure>(text);
 }
 
 /// Extracts text from a scan and routes it: a receipt total to the claim

@@ -378,6 +378,7 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
   substituteArgs (function: String Function(String, List<String>))
   summarizeMessages (function: Future<String> Function(List<AgentMessage>, Model, {Completer<void>? abortSignal, String? apiKey, String? instructions, required Stream<AgentEvent> Function({required Completer<void>? abortSignal, required String apiKey, required AgentLoopConfig config, required AgentContext context}) loopStreamFn}))
   telemetryOf (function: SessionTelemetry Function(SessionSnapshot))
+  tesseractAppFailure (function: AppFailure Function(String, String))
   truncateHead (function: String Function(String, {int? maxBytes, int? maxLines}))
   truncateTail (function: String Function(String, {int? maxBytes, int? maxLines}))
   tryDecodePluginContract (function: ZfaPluginContract? Function(Object?))
@@ -65809,6 +65810,60 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     ok (enum constant: TelemetryStatus)
     unset (enum constant: TelemetryStatus)
     values (static const getter: List<TelemetryStatus>)
+  TesseractEngine (enum):
+    defaultEngine (enum constant: TesseractEngine)
+    tesseract (enum constant: TesseractEngine)
+    values (static const getter: List<TesseractEngine>)
+    vision (enum constant: TesseractEngine)
+    tryParse (static method: TesseractEngine? Function(Object?))
+    wireValue (getter: String)
+    toString (method: String Function())
+  TesseractModel (class extends Object):
+    new (const constructor: TesseractModel Function({required int byteLength, required String id}))
+    byteLength (getter: int)
+    hashCode (getter: int)
+    id (getter: String)
+    == (method: bool Function(Object))
+    toString (method: String Function())
+  TesseractModule (class extends ZfaModule):
+    new (constructor: TesseractModule Function({TesseractPort? port}))
+    id (getter: String)
+    service (getter: TesseractService?)
+    start (method: Future<Result@1<void, AppFailure>> Function(ZfaContext))
+    stop (method: Future<void> Function())
+  TesseractPort (class extends Object implements ZfaPlatformPort, abstract):
+    new (const constructor: TesseractPort Function())
+    isSupported (method: Future<Result@1<bool, AppFailure>> Function(ZfaContext))
+    loadModel (method: Future<Result@1<TesseractModel, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
+    recognize (method: Future<Result@1<TesseractText, AppFailure>> Function({required ZfaContext context, required String modelId, required TesseractRequest request}))
+    unloadModel (method: Future<Result@1<void, AppFailure>> Function({required ZfaContext context, required String id}))
+  TesseractRequest (class extends Object):
+    new (const constructor: TesseractRequest Function({TesseractEngine engine = TesseractEngine.defaultEngine, required String image, String language = 'eng', Map<String, String> options = {}, String? tessDataPath}))
+    engine (getter: TesseractEngine)
+    image (getter: String)
+    language (getter: String)
+    options (getter: Map<String, String>)
+    tessDataPath (getter: String?)
+    usesVision (getter: bool)
+    encode (method: Map<String, Object?> Function())
+    toString (method: String Function())
+  TesseractService (class extends Object):
+    new (constructor: TesseractService Function({required TesseractPort port}))
+    loadedModels (getter: Set<String>)
+    port (getter: TesseractPort)
+    loadModel (method: Future<Result@1<TesseractModel, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
+    recognize (method: Future<Result@1<TesseractText, AppFailure>> Function({required ZfaContext context, required String modelId, required TesseractRequest request}))
+    supported (method: Future<Result@1<bool, AppFailure>> Function(ZfaContext))
+    unloadModel (method: Future<Result@1<void, AppFailure>> Function({required ZfaContext context, required String id}))
+  TesseractText (class extends Object):
+    decode (static method: Result@1<TesseractText, AppFailure> Function(Object?))
+    new (const constructor: TesseractText Function(String))
+    hashCode (getter: int)
+    isEmpty (getter: bool)
+    text (getter: String)
+    == (method: bool Function(Object))
+    encode (method: Object Function())
+    toString (method: String Function())
   TextBlock (class extends ContentBlock):
     new (const constructor: TextBlock Function(String))
     text (getter: String)
@@ -66844,6 +66899,13 @@ package:zuraffa_commerce/zuraffa_commerce.dart:
     products (method: Future<Result@1<List<CatalogProduct>, AppFailure>> Function(List<String>, ZfaContext))
     purchase (method: Future<Result@1<PurchaseOutcome, AppFailure>> Function(PurchaseIntent, ZfaContext))
     restore (method: Future<Result@1<List<PurchaseOutcome>, AppFailure>> Function(ZfaContext))
+  UnwiredTesseractPort (class extends Object implements TesseractPort):
+    new (const constructor: UnwiredTesseractPort Function())
+    dispose (method: Future<void> Function())
+    isSupported (method: Future<Result@1<bool, AppFailure>> Function(ZfaContext))
+    loadModel (method: Future<Result@1<TesseractModel, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
+    recognize (method: Future<Result@1<TesseractText, AppFailure>> Function({required ZfaContext context, required String modelId, required TesseractRequest request}))
+    unloadModel (method: Future<Result@1<void, AppFailure>> Function({required ZfaContext context, required String id}))
   UnwiredWasmPort (class extends Object implements WasmPort):
     new (const constructor: UnwiredWasmPort Function())
     compile (method: Future<Result@1<CompiledWasmModule, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
@@ -86036,6 +86098,7 @@ package:zuraffa_commerce/native.dart:
   registerFfiDependencies (see above)
   registerIosFfiDependencies (see above)
   registerMacosFfiDependencies (see above)
+  tesseractAppFailure (see above)
   unloadWasmModule (see above)
   $OcrRequest (see above)
   $OcrResult (see above)
@@ -86110,11 +86173,19 @@ package:zuraffa_commerce/native.dart:
   Result@1 (see above)
   StorageFailure (see above)
   SyncCursorRejectedFailure (see above)
+  TesseractEngine (see above)
+  TesseractModel (see above)
+  TesseractModule (see above)
+  TesseractPort (see above)
+  TesseractRequest (see above)
+  TesseractService (see above)
+  TesseractText (see above)
   TimeoutFailure (see above)
   UnauthenticatedFailure (see above)
   UnavailableMarkdownConversionPort (see above)
   UnexpectedFailure (see above)
   UnwiredOcrPort (see above)
+  UnwiredTesseractPort (see above)
   UnwiredWasmPort (see above)
   WasmCallConfig (see above)
   WasmCallConfigCopyWith (see above)
@@ -100610,6 +100681,22 @@ package:zuraffa_subscriptions/src/subscription_service.dart (^8.0.0-dev.66):
   EntitlementSnapshotActive (see above)
 package:zuraffa_subscriptions/src/subscriptions_module.dart (^8.0.0-dev.66):
   SubscriptionsModule (see above)
+package:zuraffa_tesseract/src/tesseract_engine.dart (^8.0.0-dev.66):
+  TesseractEngine (see above)
+package:zuraffa_tesseract/src/tesseract_failure.dart (^8.0.0-dev.66):
+  tesseractAppFailure (see above)
+package:zuraffa_tesseract/src/tesseract_model.dart (^8.0.0-dev.66):
+  TesseractModel (see above)
+  TesseractRequest (see above)
+package:zuraffa_tesseract/src/tesseract_module.dart (^8.0.0-dev.66):
+  TesseractModule (see above)
+package:zuraffa_tesseract/src/tesseract_port.dart (^8.0.0-dev.66):
+  TesseractPort (see above)
+package:zuraffa_tesseract/src/tesseract_service.dart (^8.0.0-dev.66):
+  TesseractService (see above)
+  UnwiredTesseractPort (see above)
+package:zuraffa_tesseract/src/tesseract_value.dart (^8.0.0-dev.66):
+  TesseractText (see above)
 package:zuraffa_ui/src/ast/ui_theme_tokens.dart (^8.0.0-dev.66):
   ZfaThemeTokens (referenced)
 package:zuraffa_ui/src/components/button.dart (^8.0.0-dev.66):
