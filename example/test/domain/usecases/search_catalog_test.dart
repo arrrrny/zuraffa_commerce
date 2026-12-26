@@ -13,11 +13,5 @@ void main() {
           <SearchCatalogUseCase>[];
       expect(proof, isEmpty);
     });
-    test('execute applies SearchCatalogIntent to StoreProduct', () {
-      // TODO: construct SearchCatalogUseCase with the fakes its
-      // dependencies need, call execute with a
-      // SearchCatalogIntent and a ZfaContext, and assert
-      // the StoreProduct it produces.
-    }, skip: 'scaffold: wire the generated use-case body');
   });
 }
