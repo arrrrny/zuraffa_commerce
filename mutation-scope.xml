@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  mutation-scope.xml - the root zuraffa_commerce umbrella package sweep.
+
+  One command, import-graph test selection: per mutant only the test files that
+  transitively import the mutated source run; the gate appends them to the
+  command and fail-fast stops a killed mutant at its first failing test.
+
+  Scope = every hand-written .dart source under lib/src/ (9 files).
+
+  GENERATED FILES ARE EXPLICITLY EXCLUDED and must never appear in <files>:
+  *.g.dart, *.zorphy.dart, *.g.theme.dart. The umbrella's generated
+  lib/src/bundle/zuraffa_commerce_config/zuraffa_commerce_config.zorphy.dart
+  is deliberately absent (it is regenerated; see the codegen-integrity rule).
+
+  Runner note: this package is a Flutter package (it depends on the Flutter
+  SDK and its tests import flutter_test), so the scoped command is
+  the repo's canonical root runner: flutter test at concurrency 2
+  (reusable-flutter.yml, check_coverage.sh root). The issue's literal
+  `dart test -j 2` was measured red on this package: the bare `dart test`
+  runner cannot compile the flutter_test/Flutter-framework tests here
+  (e.g. "Type 'PlatformDispatcher' not found" in flutter_test/window.dart,
+  32 load failures), while `flutter test` is green and is what CI/coverage
+  runs. See the PR body for the measured evidence.
+-->
+<mutations version="1.2">
+  <files>
+    <file>lib/src/bundle/dedupe_key.dart</file>
+    <file>lib/src/bundle/fake_graphql_transport.dart</file>
+    <file>lib/src/bundle/mock_vendure_commerce.dart</file>
+    <file>lib/src/bundle/zuraffa_commerce_bundle.dart</file>
+    <file>lib/src/bundle/zuraffa_commerce_config/zuraffa_commerce_config.dart</file>
+    <file>lib/src/bundle/zuraffa_commerce_config/zuraffa_commerce_config_x.dart</file>
+    <file>lib/src/ports/commerce_browser_agent_port.dart</file>
+    <file>lib/src/ports/mock_commerce_browser_agent_port.dart</file>
+    <file>lib/src/testing/fake_graphql_port.dart</file>
+  </files>
+  <commands>
+    <command group="test" select-tests="imports" expected-return="0" working-directory="." timeout="1200">flutter test --concurrency=2</command>
+  </commands>
+</mutations>
