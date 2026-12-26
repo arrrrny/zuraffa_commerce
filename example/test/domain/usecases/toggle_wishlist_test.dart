@@ -13,11 +13,5 @@ void main() {
           <ToggleWishlistUseCase>[];
       expect(proof, isEmpty);
     });
-    test('execute applies ToggleWishlistIntent to StoreProduct', () {
-      // TODO: construct ToggleWishlistUseCase with the fakes its
-      // dependencies need, call execute with a
-      // ToggleWishlistIntent and a ZfaContext, and assert
-      // the StoreProduct it produces.
-    }, skip: 'scaffold: wire the generated use-case body');
   });
 }

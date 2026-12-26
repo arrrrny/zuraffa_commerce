@@ -13,11 +13,5 @@ void main() {
           <SubmitReturnClaimUseCase>[];
       expect(proof, isEmpty);
     });
-    test('execute applies SubmitReturnClaimIntent to ReturnClaim', () {
-      // TODO: construct SubmitReturnClaimUseCase with the fakes its
-      // dependencies need, call execute with a
-      // SubmitReturnClaimIntent and a ZfaContext, and assert
-      // the ReturnClaim it produces.
-    }, skip: 'scaffold: wire the generated use-case body');
   });
 }

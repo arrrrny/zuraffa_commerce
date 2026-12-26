@@ -13,11 +13,5 @@ void main() {
           <AddToCartUseCase>[];
       expect(proof, isEmpty);
     });
-    test('execute applies AddToCartIntent to Cart', () {
-      // TODO: construct AddToCartUseCase with the fakes its
-      // dependencies need, call execute with a
-      // AddToCartIntent and a ZfaContext, and assert
-      // the Cart it produces.
-    }, skip: 'scaffold: wire the generated use-case body');
   });
 }

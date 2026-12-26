@@ -13,11 +13,5 @@ void main() {
           <BeginCheckoutUseCase>[];
       expect(proof, isEmpty);
     });
-    test('execute applies BeginCheckoutIntent to Cart', () {
-      // TODO: construct BeginCheckoutUseCase with the fakes its
-      // dependencies need, call execute with a
-      // BeginCheckoutIntent and a ZfaContext, and assert
-      // the Cart it produces.
-    }, skip: 'scaffold: wire the generated use-case body');
   });
 }
