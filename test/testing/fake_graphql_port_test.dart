@@ -127,6 +127,52 @@ void main() {
       expect(result.valueOrNull, isEmpty);
     });
 
+    // Kills the `_seed` mutants in fake_graphql_port.dart: the seeded
+    // `collections` connection ([collectionWire()]) and the seeded
+    // `nextOrderStates` list (['AddingItems', 'ArrangingPayment']) must be
+    // served with their real contents by the default policy, so emptying
+    // either (==> []) is detected.
+    test(
+      'seeded collections serves the collection wire (not emptied)',
+      () async {
+        final port = FakeGraphQLPort(); // default serves the seeds
+
+        final result = await port.execute(
+          GraphqlOperation<Map<String, Object?>, Map<String, Object?>>(
+            document:
+                'query Collections { collections { items { id } totalItems } }',
+            operationName: 'Collections',
+            decodeData: (data) => BoundaryOk<Map<String, Object?>>(data),
+          ),
+          context: context,
+        );
+
+        expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+        final data = result.valueOrNull!.data!;
+        final collections = data['collections']! as Map<String, Object?>;
+        final items = collections['items']! as List<Object?>;
+        expect(items, hasLength(1), reason: 'seeded collectionWire');
+        expect(collections['totalItems'], 1);
+      },
+    );
+
+    test('seeded nextOrderStates serves both states (not emptied)', () async {
+      final port = FakeGraphQLPort(); // default serves the seeds
+
+      final result = await VendureCommerce.create(port: port).order
+          .getNextOrderStates(
+            VendureCommerceIntent(
+              refresh: false,
+              operation: VendureCommerceOperation.nextOrderStates,
+              variables: const <String, Object?>{},
+            ),
+            context,
+          );
+
+      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+      expect(result.valueOrNull, ['AddingItems', 'ArrangingPayment']);
+    });
+
     test('empty serves an absent result for a nullable read', () async {
       final port = FakeGraphQLPort(policy: MockScenarioPolicy.empty);
 
