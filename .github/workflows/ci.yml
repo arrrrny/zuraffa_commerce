@@ -9,7 +9,7 @@ jobs:
   ci:
     uses: arrrrny/zuraffa_ci/.github/workflows/reusable-flutter.yml@a9b1963098fcc9e8cdf2e864f9015345b4405a52
     with:
-      test-concurrency: 2
+      test-concurrency: 1
       manifest-profile: ecosystem-flutter
   # `example/` is a separate pub package (no workspace), so the root caller's
   # `flutter test` never reaches example/test/**. Gate those tests here.
