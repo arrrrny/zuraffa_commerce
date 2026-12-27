@@ -132,31 +132,31 @@ void main() {
     // `nextOrderStates` list (['AddingItems', 'ArrangingPayment']) must be
     // served with their real contents by the default policy, so emptying
     // either (==> []) is detected.
-    test('seeded collections serves the collection wire (not emptied)',
-        () async {
-      final port = FakeGraphQLPort(); // default serves the seeds
+    test(
+      'seeded collections serves the collection wire (not emptied)',
+      () async {
+        final port = FakeGraphQLPort(); // default serves the seeds
 
-      final result = await port.execute(
-        GraphqlOperation<Map<String, Object?>, Map<String, Object?>>(
-          document:
-              'query Collections { collections { items { id } totalItems } }',
-          operationName: 'Collections',
-          decodeData: (data) => BoundaryOk<Map<String, Object?>>(data),
-        ),
-        context: context,
-      );
+        final result = await port.execute(
+          GraphqlOperation<Map<String, Object?>, Map<String, Object?>>(
+            document:
+                'query Collections { collections { items { id } totalItems } }',
+            operationName: 'Collections',
+            decodeData: (data) => BoundaryOk<Map<String, Object?>>(data),
+          ),
+          context: context,
+        );
 
-      expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
-      final data = result.valueOrNull!.data!;
-      final collections =
-          data['collections']! as Map<String, Object?>;
-      final items = collections['items']! as List<Object?>;
-      expect(items, hasLength(1), reason: 'seeded collectionWire');
-      expect(collections['totalItems'], 1);
-    });
+        expect(result.errorOrNull, isNull, reason: '${result.errorOrNull}');
+        final data = result.valueOrNull!.data!;
+        final collections = data['collections']! as Map<String, Object?>;
+        final items = collections['items']! as List<Object?>;
+        expect(items, hasLength(1), reason: 'seeded collectionWire');
+        expect(collections['totalItems'], 1);
+      },
+    );
 
-    test('seeded nextOrderStates serves both states (not emptied)',
-        () async {
+    test('seeded nextOrderStates serves both states (not emptied)', () async {
       final port = FakeGraphQLPort(); // default serves the seeds
 
       final result = await VendureCommerce.create(port: port).order
