@@ -32,6 +32,7 @@ import '../presentation/pdp/product_detail_screen.dart';
 import '../presentation/media/demo_gallery_picker.dart';
 import '../presentation/search/search_view.dart';
 import '../presentation/support/support_chat_view.dart';
+import '../presentation/tools/tools_view.dart';
 import '../xray/zfa_xray.dart';
 import 'commerce_tab_shell.dart';
 import 'commerce_tab_shell_seeding.dart';
@@ -183,6 +184,7 @@ class CommerceTabShellState extends State<CommerceTabShell> {
     ZcMessages.of(_locale, ZcMessage.cart),
     ZcMessages.of(_locale, ZcMessage.dashboard),
     ZcMessages.of(_locale, ZcMessage.account),
+    'Tools',
   ];
 
   Future<Result<List<StoreProduct>, AppFailure>> _loadCatalog() =>
@@ -364,6 +366,8 @@ class CommerceTabShellState extends State<CommerceTabShell> {
             ),
           ],
         );
+      case 5:
+        return const ToolsView();
       default:
         return AccountView(
           session: _session,
@@ -396,6 +400,15 @@ class CommerceTabShellState extends State<CommerceTabShell> {
   void selectTab(int index) => _selectTab(index);
   void selectTabFromShortcut(int index) => _selectTabFromShortcut(index);
 
+  static final SupportMessage _welcomeSupport = SupportMessage.fromTrusted(
+    threadId: 'thread-1',
+    messageId: 'welcome',
+    sender: 'support',
+    body: 'Hi! How can we help with your order?',
+    sentAt: DateTime.utc(2026, 12, 17, 12),
+    reactions: <String>[],
+  );
+
   /// The app bar actions (notifications + support chat), built here so the
   /// widget's chrome stays a thin composition over the state.
   List<Widget> appBarActions(BuildContext context) => <Widget>[
@@ -426,6 +439,7 @@ class CommerceTabShellState extends State<CommerceTabShell> {
           builder: (_) => SupportChatView(
             chat: _supportChat,
             threadId: 'thread-1',
+            initialMessages: <SupportMessage>[_welcomeSupport],
           ),
         ),
       ),

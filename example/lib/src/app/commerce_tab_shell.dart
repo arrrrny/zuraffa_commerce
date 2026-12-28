@@ -47,7 +47,7 @@ class CommerceTabShell extends StatefulWidget {
   /// The notification center seam; the shell builds the app's when null.
   final NotificationCenter? notificationCenter;
 
-  /// The five tabs, in tab order (Home, Search, Cart, Dashboard, Account).
+  /// The six tabs, in tab order (Home, Search, Cart, Dashboard, Account, Tools).
   static const List<({String label, IconData icon})> tabs =
       <({String label, IconData icon})>[
         (label: 'Home', icon: Icons.storefront),
@@ -55,15 +55,17 @@ class CommerceTabShell extends StatefulWidget {
         (label: 'Cart', icon: Icons.shopping_cart),
         (label: 'Dashboard', icon: Icons.dashboard),
         (label: 'Account', icon: Icons.person),
+        (label: 'Tools', icon: Icons.build),
       ];
 
-  /// The digit shortcuts for the five tabs, in tab order.
+  /// The digit shortcuts for the six tabs, in tab order.
   static const List<LogicalKeyboardKey> tabKeys = <LogicalKeyboardKey>[
     LogicalKeyboardKey.digit1,
     LogicalKeyboardKey.digit2,
     LogicalKeyboardKey.digit3,
     LogicalKeyboardKey.digit4,
     LogicalKeyboardKey.digit5,
+    LogicalKeyboardKey.digit6,
   ];
 
   /// Builds the shell chrome (shortcuts, Scaffold, app bar, navigation bar)

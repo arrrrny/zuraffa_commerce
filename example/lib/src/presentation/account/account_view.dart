@@ -91,15 +91,18 @@ class AccountView extends StatelessWidget {
         ),
         const Divider(),
         Center(
-          child: DropdownButton<ZfaMarketContext>(
-            value: market,
-            onChanged: (selected) {
-              if (selected != null) onMarketChanged(selected);
+          child: DropdownButton<String>(
+            value: market?.countryCode ?? 'US',
+            onChanged: (country) {
+              final picked = markets.firstWhere(
+                (candidate) => candidate.countryCode == country,
+              );
+              onMarketChanged(picked);
             },
-            items: <DropdownMenuItem<ZfaMarketContext>>[
+            items: <DropdownMenuItem<String>>[
               for (final candidate in markets)
-                DropdownMenuItem<ZfaMarketContext>(
-                  value: candidate,
+                DropdownMenuItem<String>(
+                  value: candidate.countryCode,
                   child: Text(
                     '${candidate.currencyCode} · ${candidate.countryCode}'
                     '${candidate.isRtl ? ' (RTL)' : ''}',
