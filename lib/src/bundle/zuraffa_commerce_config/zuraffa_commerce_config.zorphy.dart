@@ -37,6 +37,9 @@ final class ZuraffaCommerceConfig
   static const ZuraffaCommerceConfigLenses lenses =
       ZuraffaCommerceConfigLenses();
 
+  static const ZorphyValueDescriptor<ZuraffaCommerceConfig> descriptor =
+      _ZuraffaCommerceConfigDescriptor._();
+
   static const String initialMarketPointer = '/initialMarket';
 
   static const String vendureEndpointPointer = '/vendureEndpoint';
@@ -258,8 +261,17 @@ class ZuraffaCommerceConfigMockData {
   ZuraffaCommerceConfigMockData._();
 
   static ZuraffaCommerceConfig single({int seed = 0, int depth = 0}) {
-    throw UnsupportedError(
-      'ZuraffaCommerceConfigMockData has no seedable value: initialMarket is ZfaMarketContext, which this emitter cannot seed',
+    if (depth > 8) {
+      throw UnsupportedError(
+        'ZuraffaCommerceConfigMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
+    return ZuraffaCommerceConfig.fromTrusted(
+      initialMarket: ZfaMarketContextMockData.single(
+        seed: seed,
+        depth: depth + 1,
+      ),
+      vendureEndpoint: Uri.parse('https://example.com/${seed}'),
     );
   }
 
@@ -424,4 +436,51 @@ abstract final class ZuraffaCommerceConfigFields {
     ZuraffaCommerceConfig root,
     Uri? value,
   ) => root.copyWith(vendureEndpoint: value);
+}
+
+/// The reflection-free value descriptor for [ZuraffaCommerceConfig] (arrrrny/zorphy#1167).
+final class _ZuraffaCommerceConfigDescriptor
+    implements ZorphyValueDescriptor<ZuraffaCommerceConfig> {
+  const _ZuraffaCommerceConfigDescriptor._();
+
+  String get typeName {
+    return 'ZuraffaCommerceConfig';
+  }
+
+  List<Field<ZuraffaCommerceConfig, Object?>> get fields {
+    return [
+      Field<ZuraffaCommerceConfig, Object?>(
+        'initialMarket',
+        (entity) => entity.initialMarket,
+        (entity, value) =>
+            entity.copyWith(initialMarket: value as ZfaMarketContext),
+      ),
+      Field<ZuraffaCommerceConfig, Object?>(
+        'vendureEndpoint',
+        (entity) => entity.vendureEndpoint,
+        (entity, value) => entity.copyWith(vendureEndpoint: value as Uri?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(ZuraffaCommerceConfig entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<ZuraffaCommerceConfig> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return ZuraffaCommerceConfig.fromWire(raw, mode: mode);
+  }
+
+  Field<ZuraffaCommerceConfig, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
 }

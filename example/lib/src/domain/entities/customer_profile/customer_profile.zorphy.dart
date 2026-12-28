@@ -816,7 +816,10 @@ final class CustomerProfileKeyField {
 /// The reflection-free descriptor for [CustomerProfile] (issue #251).
 final class _CustomerProfileDescriptor
     implements
-        ZorphyCompositeKeyDescriptor<CustomerProfile, CustomerProfileKey> {
+        ZorphyCompositeKeyDescriptor<CustomerProfile, CustomerProfileKey>,
+        ZorphyPatchWireDecodable<CustomerProfile>,
+        ZorphyKeyMapDigestible<CustomerProfile>,
+        ZorphyCompositeKeyDigestible<CustomerProfile, CustomerProfileKey> {
   const _CustomerProfileDescriptor._();
 
   String get typeName {
@@ -872,6 +875,11 @@ final class _CustomerProfileDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(CustomerProfileKey key) {
+    return _keySegment('tenantId', key.tenantId) +
+        _keySegment('customerId', key.customerId);
   }
 
   Object? keyComponent(CustomerProfile entity, String field) {
@@ -969,6 +977,33 @@ final class _CustomerProfileDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return CustomerProfile.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<CustomerProfile>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return CustomerProfilePatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<CustomerProfile>>>(
+          (value) => BoundaryOk<ZorphyPatch<CustomerProfile>>(value),
+          (error) => BoundaryErr<ZorphyPatch<CustomerProfile>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(
+        _keySegment('tenantId', value.tenantId) +
+            _keySegment('customerId', value.customerId),
+      ),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Field<CustomerProfile, Object?>? fieldByPath(String jsonPointer) {
