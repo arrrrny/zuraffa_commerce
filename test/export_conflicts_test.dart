@@ -71,6 +71,8 @@ void main() {
     expect(root.ZuraffaBootstrap, isNot(flutter.ZuraffaBootstrap));
     expect(root.ZfaStartupReport, core.ZfaStartupReport);
     expect(root.ZfaStartupReport, isNot(flutter.ZfaStartupReport));
+    expect(root.ZfaContainer, core.ZfaContainer);
+    expect(root.ZfaContainer, isNot(flutter.ZfaContainer));
     expect(root.EntityQuery, notif.EntityQuery);
     expect(EntityQuery, notif.EntityQuery); // bare, via plugins.dart
   });
