@@ -1095,7 +1095,11 @@ abstract final class ConsoleReportFields {
 
 /// The reflection-free descriptor for [ConsoleReport] (issue #251).
 final class _ConsoleReportDescriptor
-    implements ZorphySingleKeyDescriptor<ConsoleReport> {
+    implements
+        ZorphySingleKeyDescriptor<ConsoleReport>,
+        ZorphyPatchWireDecodable<ConsoleReport>,
+        ZorphyKeyMapDigestible<ConsoleReport>,
+        ZorphySingleKeyDigestible<ConsoleReport> {
   const _ConsoleReportDescriptor._();
 
   String get typeName {
@@ -1146,6 +1150,13 @@ final class _ConsoleReportDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'reportId', 'expected String');
+    }
+    return _keySegment('reportId', key);
   }
 
   Object? keyComponent(ConsoleReport entity, String field) {
@@ -1237,6 +1248,30 @@ final class _ConsoleReportDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return ConsoleReport.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<ConsoleReport>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return ConsoleReportPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<ConsoleReport>>>(
+          (value) => BoundaryOk<ZorphyPatch<ConsoleReport>>(value),
+          (error) => BoundaryErr<ZorphyPatch<ConsoleReport>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('reportId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(ConsoleReport entity) {

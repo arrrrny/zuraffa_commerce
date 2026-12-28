@@ -278,3 +278,20 @@ class SwitchMarketIntentWireFixtures {
     return maps;
   }
 }
+
+final class SwitchMarketIntentWireCodecs {
+  SwitchMarketIntentWireCodecs._();
+
+  static final ZorphyWireCodecTable<SwitchMarketIntent> table =
+      ZorphyWireCodecTable<SwitchMarketIntent>(
+        <ZorphyWireCodecEntry<SwitchMarketIntent>>[
+          ZorphyWireCodecEntry<SwitchMarketIntent>(
+            typeName: 'switch_market_intent',
+            matches: (Object? value) => value is SwitchMarketIntent,
+            encode: (SwitchMarketIntent value) => value.toWire(),
+            decode: (Map<String, Object?> wire) =>
+                SwitchMarketIntent.fromWire(wire).valueOrNull,
+          ),
+        ],
+      );
+}

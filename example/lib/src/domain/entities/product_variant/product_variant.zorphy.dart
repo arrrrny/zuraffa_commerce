@@ -155,11 +155,22 @@ final class ProductVariant
       violations,
     );
     final Object? raw_price = rawMap['price'];
-    final ZfaMoney? _price = _boundaryAs<ZfaMoney>(
-      raw_price,
-      pricePointer,
-      violations,
-    );
+    ZfaMoney? _price;
+    final map_price = _boundaryObject(raw_price, pricePointer, violations);
+    if (map_price != null) {
+      ZfaMoney.fromWire(
+        map_price,
+        mode: mode,
+        depth: depth + 1,
+        maxDepth: maxDepth,
+      ).fold(
+        (value) {
+          _price = value;
+        },
+        (error) =>
+            violations.addAll(_boundaryPrefix(error.violations, pricePointer)),
+      );
+    }
     final Object? raw_stock = rawMap['stock'];
     final int? _stock = _boundaryAs<int>(raw_stock, stockPointer, violations);
     if (violations.isNotEmpty) {
@@ -191,7 +202,7 @@ final class ProductVariant
     map['sku'] = this.sku;
     map['variantId'] = this.variantId;
     map['name'] = this.name;
-    map['price'] = this.price;
+    map['price'] = this.price.toWire(depth: depth + 1, maxDepth: maxDepth);
     map['stock'] = this.stock;
     return map;
   }
@@ -511,7 +522,7 @@ final class ProductVariantPatch implements ZorphyPatch<ProductVariant> {
     if (this.sku.isSet) wire['sku'] = this.sku.valueOrNull;
     if (this.variantId.isSet) wire['variantId'] = this.variantId.valueOrNull;
     if (this.name.isSet) wire['name'] = this.name.valueOrNull;
-    if (this.price.isSet) wire['price'] = this.price.valueOrNull;
+    if (this.price.isSet) wire['price'] = this.price.valueOrNull?.toWire();
     if (this.stock.isSet) wire['stock'] = this.stock.valueOrNull;
     return wire;
   }
@@ -640,11 +651,23 @@ final class ProductVariantPatch implements ZorphyPatch<ProductVariant> {
         violations,
       );
       priceValue = (() {
-        final priceDecoded = ZorphyPatchWire.as<ZfaMoney>(
-          rawValue,
-          '$prefix/price',
-          violations,
-        );
+        final priceDecoded = (() {
+          final map = ZorphyPatchWire.asObject(
+            rawValue,
+            '$prefix/price',
+            violations,
+          );
+          return map == null
+              ? null
+              : ZfaMoney.fromWire(map).fold<ZfaMoney?>((decoded) => decoded, (
+                  error,
+                ) {
+                  violations.addAll(
+                    ZorphyPatchWire.prefix(error.violations, '$prefix/price'),
+                  );
+                  return null;
+                });
+        })();
         return priceDecoded == null
             ? null
             : PatchValue<ZfaMoney>.set(priceDecoded);
@@ -765,6 +788,22 @@ String _boundaryDescribe(Object? value) {
   return '${value.runtimeType} ("$clipped")';
 }
 
+List<FieldViolation> _boundaryPrefix(
+  List<FieldViolation> violations,
+  String path,
+) {
+  return violations
+      .map(
+        (violation) => FieldViolation(
+          path: path + violation.path,
+          expected: violation.expected,
+          actual: violation.actual,
+          code: violation.code,
+        ),
+      )
+      .toList();
+}
+
 T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
   if (value is T) {
     return value;
@@ -773,6 +812,24 @@ T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
     FieldViolation(
       path: path,
       expected: '$T',
+      actual: _boundaryDescribe(value),
+    ),
+  );
+  return null;
+}
+
+Map<String, Object?>? _boundaryObject(
+  Object? value,
+  String path,
+  List<FieldViolation> violations,
+) {
+  if (value is Map<String, Object?>) {
+    return value;
+  }
+  violations.add(
+    FieldViolation(
+      path: path,
+      expected: 'Map<String, Object?>',
       actual: _boundaryDescribe(value),
     ),
   );
@@ -1014,7 +1071,11 @@ final class ProductVariantKeyField {
 
 /// The reflection-free descriptor for [ProductVariant] (issue #251).
 final class _ProductVariantDescriptor
-    implements ZorphyCompositeKeyDescriptor<ProductVariant, ProductVariantKey> {
+    implements
+        ZorphyCompositeKeyDescriptor<ProductVariant, ProductVariantKey>,
+        ZorphyPatchWireDecodable<ProductVariant>,
+        ZorphyKeyMapDigestible<ProductVariant>,
+        ZorphyCompositeKeyDigestible<ProductVariant, ProductVariantKey> {
   const _ProductVariantDescriptor._();
 
   String get typeName {
@@ -1077,6 +1138,12 @@ final class _ProductVariantDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(ProductVariantKey key) {
+    return _keySegment('sellerId', key.sellerId) +
+        _keySegment('sku', key.sku) +
+        _keySegment('variantId', key.variantId);
   }
 
   Object? keyComponent(ProductVariant entity, String field) {
@@ -1201,6 +1268,34 @@ final class _ProductVariantDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return ProductVariant.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<ProductVariant>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return ProductVariantPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<ProductVariant>>>(
+          (value) => BoundaryOk<ZorphyPatch<ProductVariant>>(value),
+          (error) => BoundaryErr<ZorphyPatch<ProductVariant>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(
+        _keySegment('sellerId', value.sellerId) +
+            _keySegment('sku', value.sku) +
+            _keySegment('variantId', value.variantId),
+      ),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Field<ProductVariant, Object?>? fieldByPath(String jsonPointer) {

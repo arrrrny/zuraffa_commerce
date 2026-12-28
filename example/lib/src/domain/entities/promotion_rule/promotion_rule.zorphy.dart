@@ -118,11 +118,27 @@ final class PromotionRule
       violations,
     );
     final Object? raw_minSubtotal = rawMap['minSubtotal'];
-    final ZfaMoney? _minSubtotal = _boundaryAs<ZfaMoney>(
+    ZfaMoney? _minSubtotal;
+    final map_minSubtotal = _boundaryObject(
       raw_minSubtotal,
       minSubtotalPointer,
       violations,
     );
+    if (map_minSubtotal != null) {
+      ZfaMoney.fromWire(
+        map_minSubtotal,
+        mode: mode,
+        depth: depth + 1,
+        maxDepth: maxDepth,
+      ).fold(
+        (value) {
+          _minSubtotal = value;
+        },
+        (error) => violations.addAll(
+          _boundaryPrefix(error.violations, minSubtotalPointer),
+        ),
+      );
+    }
     if (violations.isNotEmpty) {
       return BoundaryErr<PromotionRule>(
         targetType: 'PromotionRule',
@@ -147,7 +163,10 @@ final class PromotionRule
     final map = <String, Object?>{};
     map['promoCode'] = this.promoCode;
     map['percentOff'] = this.percentOff;
-    map['minSubtotal'] = this.minSubtotal;
+    map['minSubtotal'] = this.minSubtotal.toWire(
+      depth: depth + 1,
+      maxDepth: maxDepth,
+    );
     return map;
   }
 
@@ -356,7 +375,7 @@ final class PromotionRulePatch implements ZorphyPatch<PromotionRule> {
     if (this.promoCode.isSet) wire['promoCode'] = this.promoCode.valueOrNull;
     if (this.percentOff.isSet) wire['percentOff'] = this.percentOff.valueOrNull;
     if (this.minSubtotal.isSet)
-      wire['minSubtotal'] = this.minSubtotal.valueOrNull;
+      wire['minSubtotal'] = this.minSubtotal.valueOrNull?.toWire();
     return wire;
   }
 
@@ -437,11 +456,25 @@ final class PromotionRulePatch implements ZorphyPatch<PromotionRule> {
         violations,
       );
       minSubtotalValue = (() {
-        final minSubtotalDecoded = ZorphyPatchWire.as<ZfaMoney>(
-          rawValue,
-          '$prefix/minSubtotal',
-          violations,
-        );
+        final minSubtotalDecoded = (() {
+          final map = ZorphyPatchWire.asObject(
+            rawValue,
+            '$prefix/minSubtotal',
+            violations,
+          );
+          return map == null
+              ? null
+              : ZfaMoney.fromWire(map)
+                    .fold<ZfaMoney?>((decoded) => decoded, (error) {
+                      violations.addAll(
+                        ZorphyPatchWire.prefix(
+                          error.violations,
+                          '$prefix/minSubtotal',
+                        ),
+                      );
+                      return null;
+                    });
+        })();
         return minSubtotalDecoded == null
             ? null
             : PatchValue<ZfaMoney>.set(minSubtotalDecoded);
@@ -527,6 +560,22 @@ String _boundaryDescribe(Object? value) {
   return '${value.runtimeType} ("$clipped")';
 }
 
+List<FieldViolation> _boundaryPrefix(
+  List<FieldViolation> violations,
+  String path,
+) {
+  return violations
+      .map(
+        (violation) => FieldViolation(
+          path: path + violation.path,
+          expected: violation.expected,
+          actual: violation.actual,
+          code: violation.code,
+        ),
+      )
+      .toList();
+}
+
 T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
   if (value is T) {
     return value;
@@ -535,6 +584,24 @@ T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
     FieldViolation(
       path: path,
       expected: '$T',
+      actual: _boundaryDescribe(value),
+    ),
+  );
+  return null;
+}
+
+Map<String, Object?>? _boundaryObject(
+  Object? value,
+  String path,
+  List<FieldViolation> violations,
+) {
+  if (value is Map<String, Object?>) {
+    return value;
+  }
+  violations.add(
+    FieldViolation(
+      path: path,
+      expected: 'Map<String, Object?>',
       actual: _boundaryDescribe(value),
     ),
   );
@@ -645,7 +712,11 @@ abstract final class PromotionRuleFields {
 
 /// The reflection-free descriptor for [PromotionRule] (issue #251).
 final class _PromotionRuleDescriptor
-    implements ZorphySingleKeyDescriptor<PromotionRule> {
+    implements
+        ZorphySingleKeyDescriptor<PromotionRule>,
+        ZorphyPatchWireDecodable<PromotionRule>,
+        ZorphyKeyMapDigestible<PromotionRule>,
+        ZorphySingleKeyDigestible<PromotionRule> {
   const _PromotionRuleDescriptor._();
 
   String get typeName {
@@ -696,6 +767,13 @@ final class _PromotionRuleDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'promoCode', 'expected String');
+    }
+    return _keySegment('promoCode', key);
   }
 
   Object? keyComponent(PromotionRule entity, String field) {
@@ -772,6 +850,30 @@ final class _PromotionRuleDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return PromotionRule.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<PromotionRule>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return PromotionRulePatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<PromotionRule>>>(
+          (value) => BoundaryOk<ZorphyPatch<PromotionRule>>(value),
+          (error) => BoundaryErr<ZorphyPatch<PromotionRule>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('promoCode', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(PromotionRule entity) {

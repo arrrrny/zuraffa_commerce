@@ -1103,7 +1103,11 @@ final class SupportMessageKeyField {
 
 /// The reflection-free descriptor for [SupportMessage] (issue #251).
 final class _SupportMessageDescriptor
-    implements ZorphyCompositeKeyDescriptor<SupportMessage, SupportMessageKey> {
+    implements
+        ZorphyCompositeKeyDescriptor<SupportMessage, SupportMessageKey>,
+        ZorphyPatchWireDecodable<SupportMessage>,
+        ZorphyKeyMapDigestible<SupportMessage>,
+        ZorphyCompositeKeyDigestible<SupportMessage, SupportMessageKey> {
   const _SupportMessageDescriptor._();
 
   String get typeName {
@@ -1159,6 +1163,11 @@ final class _SupportMessageDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(SupportMessageKey key) {
+    return _keySegment('threadId', key.threadId) +
+        _keySegment('messageId', key.messageId);
   }
 
   Object? keyComponent(SupportMessage entity, String field) {
@@ -1266,6 +1275,33 @@ final class _SupportMessageDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return SupportMessage.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<SupportMessage>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return SupportMessagePatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<SupportMessage>>>(
+          (value) => BoundaryOk<ZorphyPatch<SupportMessage>>(value),
+          (error) => BoundaryErr<ZorphyPatch<SupportMessage>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(
+        _keySegment('threadId', value.threadId) +
+            _keySegment('messageId', value.messageId),
+      ),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Field<SupportMessage, Object?>? fieldByPath(String jsonPointer) {

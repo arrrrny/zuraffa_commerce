@@ -1095,7 +1095,11 @@ abstract final class CartMergeRecordFields {
 
 /// The reflection-free descriptor for [CartMergeRecord] (issue #251).
 final class _CartMergeRecordDescriptor
-    implements ZorphySingleKeyDescriptor<CartMergeRecord> {
+    implements
+        ZorphySingleKeyDescriptor<CartMergeRecord>,
+        ZorphyPatchWireDecodable<CartMergeRecord>,
+        ZorphyKeyMapDigestible<CartMergeRecord>,
+        ZorphySingleKeyDigestible<CartMergeRecord> {
   const _CartMergeRecordDescriptor._();
 
   String get typeName {
@@ -1146,6 +1150,13 @@ final class _CartMergeRecordDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'guestSessionId', 'expected String');
+    }
+    return _keySegment('guestSessionId', key);
   }
 
   Object? keyComponent(CartMergeRecord entity, String field) {
@@ -1241,6 +1252,30 @@ final class _CartMergeRecordDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return CartMergeRecord.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<CartMergeRecord>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return CartMergeRecordPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<CartMergeRecord>>>(
+          (value) => BoundaryOk<ZorphyPatch<CartMergeRecord>>(value),
+          (error) => BoundaryErr<ZorphyPatch<CartMergeRecord>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('guestSessionId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(CartMergeRecord entity) {

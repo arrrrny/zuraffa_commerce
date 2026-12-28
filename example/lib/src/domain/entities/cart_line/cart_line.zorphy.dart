@@ -137,11 +137,27 @@ final class CartLine
       violations,
     );
     final Object? raw_unitPrice = rawMap['unitPrice'];
-    final ZfaMoney? _unitPrice = _boundaryAs<ZfaMoney>(
+    ZfaMoney? _unitPrice;
+    final map_unitPrice = _boundaryObject(
       raw_unitPrice,
       unitPricePointer,
       violations,
     );
+    if (map_unitPrice != null) {
+      ZfaMoney.fromWire(
+        map_unitPrice,
+        mode: mode,
+        depth: depth + 1,
+        maxDepth: maxDepth,
+      ).fold(
+        (value) {
+          _unitPrice = value;
+        },
+        (error) => violations.addAll(
+          _boundaryPrefix(error.violations, unitPricePointer),
+        ),
+      );
+    }
     if (violations.isNotEmpty) {
       return BoundaryErr<CartLine>(
         targetType: 'CartLine',
@@ -168,7 +184,10 @@ final class CartLine
     map['cartId'] = this.cartId;
     map['variantKey'] = this.variantKey;
     map['quantity'] = this.quantity;
-    map['unitPrice'] = this.unitPrice;
+    map['unitPrice'] = this.unitPrice.toWire(
+      depth: depth + 1,
+      maxDepth: maxDepth,
+    );
     return map;
   }
 
@@ -408,7 +427,8 @@ final class CartLinePatch implements ZorphyPatch<CartLine> {
     if (this.cartId.isSet) wire['cartId'] = this.cartId.valueOrNull;
     if (this.variantKey.isSet) wire['variantKey'] = this.variantKey.valueOrNull;
     if (this.quantity.isSet) wire['quantity'] = this.quantity.valueOrNull;
-    if (this.unitPrice.isSet) wire['unitPrice'] = this.unitPrice.valueOrNull;
+    if (this.unitPrice.isSet)
+      wire['unitPrice'] = this.unitPrice.valueOrNull?.toWire();
     return wire;
   }
 
@@ -511,11 +531,25 @@ final class CartLinePatch implements ZorphyPatch<CartLine> {
         violations,
       );
       unitPriceValue = (() {
-        final unitPriceDecoded = ZorphyPatchWire.as<ZfaMoney>(
-          rawValue,
-          '$prefix/unitPrice',
-          violations,
-        );
+        final unitPriceDecoded = (() {
+          final map = ZorphyPatchWire.asObject(
+            rawValue,
+            '$prefix/unitPrice',
+            violations,
+          );
+          return map == null
+              ? null
+              : ZfaMoney.fromWire(map)
+                    .fold<ZfaMoney?>((decoded) => decoded, (error) {
+                      violations.addAll(
+                        ZorphyPatchWire.prefix(
+                          error.violations,
+                          '$prefix/unitPrice',
+                        ),
+                      );
+                      return null;
+                    });
+        })();
         return unitPriceDecoded == null
             ? null
             : PatchValue<ZfaMoney>.set(unitPriceDecoded);
@@ -606,6 +640,22 @@ String _boundaryDescribe(Object? value) {
   return '${value.runtimeType} ("$clipped")';
 }
 
+List<FieldViolation> _boundaryPrefix(
+  List<FieldViolation> violations,
+  String path,
+) {
+  return violations
+      .map(
+        (violation) => FieldViolation(
+          path: path + violation.path,
+          expected: violation.expected,
+          actual: violation.actual,
+          code: violation.code,
+        ),
+      )
+      .toList();
+}
+
 T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
   if (value is T) {
     return value;
@@ -614,6 +664,24 @@ T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
     FieldViolation(
       path: path,
       expected: '$T',
+      actual: _boundaryDescribe(value),
+    ),
+  );
+  return null;
+}
+
+Map<String, Object?>? _boundaryObject(
+  Object? value,
+  String path,
+  List<FieldViolation> violations,
+) {
+  if (value is Map<String, Object?>) {
+    return value;
+  }
+  violations.add(
+    FieldViolation(
+      path: path,
+      expected: 'Map<String, Object?>',
       actual: _boundaryDescribe(value),
     ),
   );
@@ -793,7 +861,11 @@ final class CartLineKeyField {
 
 /// The reflection-free descriptor for [CartLine] (issue #251).
 final class _CartLineDescriptor
-    implements ZorphyCompositeKeyDescriptor<CartLine, CartLineKey> {
+    implements
+        ZorphyCompositeKeyDescriptor<CartLine, CartLineKey>,
+        ZorphyPatchWireDecodable<CartLine>,
+        ZorphyKeyMapDigestible<CartLine>,
+        ZorphyCompositeKeyDigestible<CartLine, CartLineKey> {
   const _CartLineDescriptor._();
 
   String get typeName {
@@ -849,6 +921,11 @@ final class _CartLineDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(CartLineKey key) {
+    return _keySegment('cartId', key.cartId) +
+        _keySegment('variantKey', key.variantKey);
   }
 
   Object? keyComponent(CartLine entity, String field) {
@@ -940,6 +1017,33 @@ final class _CartLineDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return CartLine.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<CartLine>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return CartLinePatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<CartLine>>>(
+          (value) => BoundaryOk<ZorphyPatch<CartLine>>(value),
+          (error) => BoundaryErr<ZorphyPatch<CartLine>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(
+        _keySegment('cartId', value.cartId) +
+            _keySegment('variantKey', value.variantKey),
+      ),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Field<CartLine, Object?>? fieldByPath(String jsonPointer) {

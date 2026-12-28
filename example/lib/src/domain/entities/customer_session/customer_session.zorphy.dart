@@ -959,7 +959,11 @@ abstract final class CustomerSessionFields {
 
 /// The reflection-free descriptor for [CustomerSession] (issue #251).
 final class _CustomerSessionDescriptor
-    implements ZorphySingleKeyDescriptor<CustomerSession> {
+    implements
+        ZorphySingleKeyDescriptor<CustomerSession>,
+        ZorphyPatchWireDecodable<CustomerSession>,
+        ZorphyKeyMapDigestible<CustomerSession>,
+        ZorphySingleKeyDigestible<CustomerSession> {
   const _CustomerSessionDescriptor._();
 
   String get typeName {
@@ -1010,6 +1014,13 @@ final class _CustomerSessionDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'customerSessionId', 'expected String');
+    }
+    return _keySegment('customerSessionId', key);
   }
 
   Object? keyComponent(CustomerSession entity, String field) {
@@ -1099,6 +1110,30 @@ final class _CustomerSessionDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return CustomerSession.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<CustomerSession>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return CustomerSessionPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<CustomerSession>>>(
+          (value) => BoundaryOk<ZorphyPatch<CustomerSession>>(value),
+          (error) => BoundaryErr<ZorphyPatch<CustomerSession>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('customerSessionId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(CustomerSession entity) {
