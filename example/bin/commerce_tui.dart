@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:zuraffa_commerce/commerce.dart' hide Order;
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_commerce_example/src/application/console/console_commands.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 
