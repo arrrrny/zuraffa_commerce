@@ -74,7 +74,10 @@ final class TuiSession {
   final ZfaXray probe;
   final InMemoryZfaStore<Order> orders;
 
-  Future<void> dispose() => bootstrap.dispose();
+  Future<void> dispose() async {
+    probe.dispose();
+    await bootstrap.dispose();
+  }
 }
 
 /// Boots the shared commerce composition and wires the console over it.
