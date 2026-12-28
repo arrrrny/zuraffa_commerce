@@ -460,6 +460,20 @@ void main() {
       );
       expect(result.valueOrNull, 3);
     });
+
+    test('the markdown converter reports support', () async {
+      final supported =
+          await const ScriptedMarkdownConversionPort().isSupported(
+            ZfaContext.root(),
+          );
+      expect(supported.valueOrNull, isTrue);
+    });
+
+    test('the promo and tools views construct directly', () {
+      expect(PromoSandboxView(), isA<PromoSandboxView>());
+      expect(ToolsView(), isA<ToolsView>());
+      expect(SupplierImportView(), isA<SupplierImportView>());
+    });
   });
 }
 

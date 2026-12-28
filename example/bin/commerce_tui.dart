@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:zuraffa_commerce/commerce.dart' hide Order;
 import 'package:zuraffa_commerce_example/src/application/console/console_commands.dart';
+import 'package:zuraffa_commerce_example/src/app/zuraffa_commerce_example_bootstrap.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
 
