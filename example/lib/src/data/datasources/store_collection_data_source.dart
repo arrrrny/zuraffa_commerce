@@ -2,7 +2,6 @@
 
 import 'dart:async';
 
-import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../domain/entities/collection/collection.dart';
@@ -23,6 +22,8 @@ final class StoreCollectionDataSource implements CollectionRepository {
     String id,
     ZfaContext ctx,
   ) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     final result = await adapter.read(id);
     switch (result) {
       case Ok(:final value):
@@ -45,6 +46,8 @@ final class StoreCollectionDataSource implements CollectionRepository {
     ZfaQuery<Collection> query,
     ZfaContext ctx,
   ) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     return _snapshot(query);
   }
 
@@ -53,6 +56,12 @@ final class StoreCollectionDataSource implements CollectionRepository {
     ZfaQuery<Collection> query,
     ZfaContext ctx,
   ) {
+    final abort = ctx.abortFailure;
+    if (abort != null) {
+      return Stream<Result<List<Collection>, AppFailure>>.value(
+        Result.err(abort),
+      );
+    }
     final controller = StreamController<Result<List<Collection>, AppFailure>>();
     late final StreamSubscription<void> subscription;
     controller.onListen = () {
@@ -113,6 +122,8 @@ final class StoreCollectionDataSource implements CollectionRepository {
     Collection Function(Collection? current) next,
     ZfaContext ctx,
   ) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     final result = await adapter.compareAndSet(id, predicate, next);
     switch (result) {
       case Ok(:final value):
@@ -127,6 +138,8 @@ final class StoreCollectionDataSource implements CollectionRepository {
 
   @override
   Future<Result<void, AppFailure>> delete(String id, ZfaContext ctx) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     final result = await adapter.delete(id);
     switch (result) {
       case Ok():
@@ -152,6 +165,7 @@ final class StoreCollectionDataSource implements CollectionRepository {
     _changes.add(null);
   }
 
+  @override
   Future<void> dispose() {
     return _changes.close();
   }

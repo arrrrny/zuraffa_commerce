@@ -11,6 +11,7 @@
 // - PortableSession:  zuraffa_session wins; zuraffa_webview hides it
 // - AuthCredentials:  zuraffa_auth wins; zuraffa_webview hides it
 // - Redirect (+ companions): zuraffa_webview wins; zuraffa_minio hides it
+// - MinioClient:    zuraffa_minio wins; zuraffa_storage hides it
 library;
 
 export 'package:zuraffa_auth/zuraffa_auth.dart';
@@ -33,6 +34,7 @@ export 'package:zuraffa_observability/zuraffa_observability.dart';
 export 'package:zuraffa_permissions/zuraffa_permissions.dart' hide EntityQuery;
 export 'package:zuraffa_purchase/zuraffa_purchase.dart';
 export 'package:zuraffa_session/zuraffa_session.dart';
-export 'package:zuraffa_storage/zuraffa_storage.dart' hide Freshness;
+export 'package:zuraffa_storage/zuraffa_storage.dart'
+    hide Freshness, MinioClient;
 export 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
     hide EntitlementPatch;
