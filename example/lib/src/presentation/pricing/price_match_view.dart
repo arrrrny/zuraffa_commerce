@@ -41,7 +41,18 @@ class _PriceMatchViewState extends State<PriceMatchView> {
   }
 
   Future<void> _match() async {
-    final result = await _service.competitorPrice(Uri.parse(_url.text));
+    final Uri uri;
+    try {
+      uri = Uri.parse(_url.text);
+    } on FormatException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Malformed URL: ${e.message}';
+        _result = null;
+      });
+      return;
+    }
+    final result = await _service.competitorPrice(uri);
     if (!mounted) return;
     switch (result) {
       case Ok(:final value):

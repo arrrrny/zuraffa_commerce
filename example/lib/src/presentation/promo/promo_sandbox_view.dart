@@ -36,7 +36,15 @@ class _PromoSandboxViewState extends State<PromoSandboxView> {
   }
 
   Future<void> _evaluate() async {
-    final subtotal = int.tryParse(_subtotal.text) ?? 0;
+    final subtotal = int.tryParse(_subtotal.text.trim());
+    if (subtotal == null) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Subtotal must be a number';
+        _result = null;
+      });
+      return;
+    }
     final result = await _engine.evaluate(
       source: _source.text,
       subtotalMinor: subtotal,
