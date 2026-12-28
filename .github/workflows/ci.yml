@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   ci:
-    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-flutter.yml@a9b1963098fcc9e8cdf2e864f9015345b4405a52
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-flutter.yml@2af131dc382db674da319dc224f14d3a6f2ce0c4
     with:
       test-concurrency: 1
       manifest-profile: ecosystem-flutter
