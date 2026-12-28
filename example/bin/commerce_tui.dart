@@ -4,6 +4,7 @@ import 'package:zuraffa_commerce/commerce.dart' hide Order;
 import 'package:zuraffa_commerce_example/src/application/console/console_commands.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
+import 'package:zuraffa_commerce_example/src/app/zuraffa_commerce_example_bootstrap.dart';
 
 /// Runs one console command and returns the process exit code
 /// (0 success, 2 typed command failure).
