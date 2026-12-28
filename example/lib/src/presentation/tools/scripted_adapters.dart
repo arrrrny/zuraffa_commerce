@@ -95,9 +95,18 @@ final class ScriptedMarkdownConversionPort extends MarkdownConversionPort {
 }
 
 String _htmlToMarkdown(String html) => html
-    .replaceAll(RegExp(r'<h1>(.*?)</h1>'), r'# $1')
-    .replaceAll(RegExp(r'<h2>(.*?)</h2>'), r'## $1')
-    .replaceAll(RegExp(r'<p>(.*?)</p>'), r'$1')
+    .replaceAllMapped(
+      RegExp(r'<h1>(.*?)</h1>'),
+      (match) => '# ${match.group(1)}',
+    )
+    .replaceAllMapped(
+      RegExp(r'<h2>(.*?)</h2>'),
+      (match) => '## ${match.group(1)}',
+    )
+    .replaceAllMapped(
+      RegExp(r'<p>(.*?)</p>'),
+      (match) => match.group(1)!,
+    )
     .replaceAll(RegExp(r'<br\s*/?>'), '\n')
     .replaceAll(RegExp(r'<[^>]+>'), '');
 
@@ -120,5 +129,4 @@ Map<String, dynamic>? _tryParse(String json) {
   }
 }
 
-String _canonical(Map<String, dynamic> map) =>
-    map.entries.map((e) => '${e.key}: ${e.value}').join('\n');
+String _canonical(Map<String, dynamic> map) => jsonEncode(map);

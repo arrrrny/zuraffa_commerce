@@ -62,6 +62,15 @@ class _StudioViewState extends State<StudioView> {
           _changed = <String>[];
         });
       case Ok(:final value):
+        if (!value.valid) {
+          setState(() {
+            _draft = value;
+            _error = value.validationPath ?? 'invalid document';
+            _changed = <String>[];
+            _previewTotalMinor = null;
+          });
+          return;
+        }
         final diff = _service.diff(previous ?? value.lastValidTreeJson ?? '',
             value.lastValidTreeJson ?? '');
         setState(() {

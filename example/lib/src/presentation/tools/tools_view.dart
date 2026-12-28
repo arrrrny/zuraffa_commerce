@@ -38,7 +38,9 @@ class ToolsView extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.push<void>(
                 context,
-                MaterialPageRoute<void>(builder: (_) => tool.builder()),
+                MaterialPageRoute<void>(
+                  builder: (_) => Scaffold(body: tool.builder()),
+                ),
               ),
             ),
           ),
