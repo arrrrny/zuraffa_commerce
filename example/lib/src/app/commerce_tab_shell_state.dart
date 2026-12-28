@@ -43,9 +43,8 @@ import 'commerce_tab_shell_seeding.dart';
 class CommerceTabShellState extends State<CommerceTabShell> {
   int _index = 0;
   final ZfaContext _ctx = ZfaContext.root();
-  late final MonetizationService _monetization = monetizationFrom(
-    MonetizationService.demo(context: _ctx),
-  );
+  late final MonetizationService _monetization = widget.monetization ??
+      monetizationFrom(MonetizationService.demo(context: _ctx));
   final Map<String, int> _stock = <String, int>{
     for (final variant in FakeCatalog.variants())
       variant.variantId: variant.stock,
