@@ -11,19 +11,23 @@ import '../../infrastructure/browser/price_match.dart';
 /// (`MockCommerceBrowserAgentPort`, the same seam the price-match test uses)
 /// and shows the matched price or the typed failure.
 class PriceMatchView extends StatefulWidget {
-  const PriceMatchView({super.key});
+  const PriceMatchView({super.key, this.service});
+
+  /// The probe service; defaults to the mock browser-agent happy path.
+  final PriceMatchService? service;
 
   @override
   State<PriceMatchView> createState() => _PriceMatchViewState();
 }
 
 class _PriceMatchViewState extends State<PriceMatchView> {
-  final PriceMatchService _service = PriceMatchService(
-    agent: MockCommerceBrowserAgentPort(
-      state: CommerceScenarioState.happyPath,
-      now: () => DateTime.utc(2026, 12, 18),
-    ),
-  );
+  late final PriceMatchService _service = widget.service ??
+      PriceMatchService(
+        agent: MockCommerceBrowserAgentPort(
+          state: CommerceScenarioState.happyPath,
+          now: () => DateTime.utc(2026, 12, 18),
+        ),
+      );
   final TextEditingController _url = TextEditingController(
     text: 'https://shop.example/product/1',
   );

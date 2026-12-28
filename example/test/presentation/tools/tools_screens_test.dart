@@ -1,9 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_commerce/src/ports/commerce_browser_agent_port.dart';
 import 'package:zuraffa_commerce/plugins.dart' show PickedFile;
+import 'package:zuraffa_commerce_example/src/application/agent/approval_service.dart';
+import 'package:zuraffa_commerce_example/src/application/agent/concierge_service.dart';
 import 'package:zuraffa_commerce_example/src/application/scanning/scan_service.dart';
 import 'package:zuraffa_commerce_example/src/application/media/return_photo_service.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/browser/price_match.dart';
+import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+import 'package:zuraffa_commerce_example/src/infrastructure/vendure/fake_catalog.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/presentation/pricing/price_match_view.dart';
 import 'package:zuraffa_commerce_example/src/presentation/promo/promo_sandbox_view.dart';
@@ -90,6 +97,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Competitor price (minor)'), findsOneWidget);
     });
+
+    testWidgets('a failed probe shows the typed error', (tester) async {
+      await tester.pumpWidget(_host(PriceMatchView(
+        service: PriceMatchService(agent: _ErrAgent()),
+      )));
+      await tester.tap(find.text('Match price'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('no competitor price'), findsOneWidget);
+    });
   });
 
   group('ScannerView', () {
@@ -152,6 +168,13 @@ void main() {
       await tester.tap(find.text('Scan image'));
       await tester.pumpAndSettle();
       expect(find.textContaining('scan receipt failed'), findsOneWidget);
+    });
+
+    testWidgets('a picker failure surfaces as an error', (tester) async {
+      await tester.pumpWidget(_host(ScannerView(picker: _ErrorPicker())));
+      await tester.tap(find.text('Scan image'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('picker unavailable'), findsOneWidget);
     });
   });
 
@@ -256,6 +279,30 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Rejected'), findsOneWidget);
     });
+
+    testWidgets('a negative ceiling makes search fail with a typed error', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host(const AgentAssistantView(maxPriceMinor: -1)));
+      await tester.enterText(find.byType(TextField), 'summit');
+      await tester.tap(find.text('Send'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('max price must be non-negative'), findsOneWidget);
+    });
+
+    testWidgets('a failing add-to-cart surfaces on approve', (tester) async {
+      await tester.pumpWidget(_host(
+        AgentAssistantView(concierge: _failingAddToCartConcierge()),
+      ));
+      await tester.enterText(find.byType(TextField), 'summit');
+      await tester.tap(find.text('Send'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Propose').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Approve'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Could not add'), findsOneWidget);
+    });
   });
 
   group('ToolsView', () {
@@ -353,4 +400,50 @@ final class _FailingOcrEngine implements OcrEnginePort {
         message: 'ocr boom',
         violations: const <FieldViolation>[],
       ));
+}
+
+final class _ErrAgent implements CommerceBrowserAgentPort {
+  @override
+  Future<Result<CompetitorPrice?, AppFailure>> checkCompetitorPrice(
+    Uri productUrl,
+  ) async =>
+      Err(AppFailure.notFound(message: 'no competitor price'));
+
+  @override
+  Future<Result<SupplierStock?, AppFailure>> probeSupplierStock({
+    required String sku,
+  }) async =>
+      const Ok(null);
+}
+
+final class _ErrorPicker implements FilePickPort {
+  @override
+  Future<Result<({PickedFile file, List<int> bytes})?, AppFailure>> pick() async =>
+      Err(AppFailure.boundaryViolation(
+        message: 'picker unavailable',
+        violations: const <FieldViolation>[],
+      ));
+}
+
+ConciergeService _failingAddToCartConcierge() {
+  final calls = InMemoryZfaStore<ToolCall>(
+    store: ZfaStore(registry: ZfaTypeRegistry([ToolCall.descriptor])),
+    descriptor: ToolCall.descriptor,
+  );
+  final prices = <String, int>{
+    for (final variant in FakeCatalog.variants()) variant.sku: variant.price.amountMinor,
+  };
+  final stocks = <String, int>{
+    for (final variant in FakeCatalog.variants()) variant.sku: variant.stock,
+  };
+  return ConciergeService(
+    approvals: ToolApprovalService(
+      toolCalls: calls,
+      addToCart: (_) async => Err(AppFailure.unexpected(message: 'cart down')),
+      stockOf: (sku) => stocks[sku] ?? 0,
+      transcript: (_) {},
+    ),
+    priceOf: (sku) => prices[sku] ?? 0,
+    stockOf: (sku) => stocks[sku] ?? 0,
+  );
 }
