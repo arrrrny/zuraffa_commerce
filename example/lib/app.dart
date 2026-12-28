@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite3;
 import 'package:zuraffa_commerce/ai.dart';
 import 'package:zuraffa_commerce/commerce.dart'
     hide Collection, Order, ProductVariant;
@@ -42,12 +43,30 @@ import 'src/presentation/notifications/notification_center_view.dart';
 import 'src/presentation/notifications/notification_queue_feedback.dart';
 import 'src/xray/zfa_xray.dart';
 
+const String _appVersion = '8.0.0-dev.70';
+
+const String _defaultDatabasePath = 'zuraffa_durable.db';
+
 /// The application composition root.
 class ZuraffaCommerceExampleApp extends StatefulWidget {
-  const ZuraffaCommerceExampleApp({super.key});
+  const ZuraffaCommerceExampleApp({super.key, this.persistence});
 
-  /// Boots the application root and registers the commerce use cases.
-  static Future<Result<ZuraffaBootstrap, AppFailure>> boot() async {
+  /// Overrides the boot persistence. Null (default) boots the real file-backed
+  /// sqlite durable storage. Tests running in the fake-async zone pass an
+  /// in-memory descriptor — the file bootstrap cannot complete there.
+  final ZfaPersistenceDescriptor? persistence;
+
+  /// Boots the application root on the real sqlite durable storage and
+  /// registers the commerce use cases. Use [bootWith] to inject the storage
+  /// (path or an open sqlite connection) for pure-Dart tests.
+  static Future<Result<ZuraffaBootstrap, AppFailure>> boot() =>
+      bootWith(persistence: const SqlitePersistenceDescriptor());
+
+  static Future<Result<ZuraffaBootstrap, AppFailure>> bootWith({
+    ZfaPersistenceDescriptor persistence = const SqlitePersistenceDescriptor(),
+    String sqliteDatabasePath = _defaultDatabasePath,
+    sqlite3.Database? sqliteDatabase,
+  }) async {
     final booted = await ZuraffaBootstrap.run(
       descriptors: const <ZorphyEntityDescriptor>[
         Cart.descriptor,
@@ -58,7 +77,9 @@ class ZuraffaCommerceExampleApp extends StatefulWidget {
       modules: <ZfaModule>[
         ZuraffaCommerceBundle(config: ZuraffaCommerceConfig()),
       ],
-      persistence: const ZfaPersistenceDescriptor.inMemory(),
+      persistence: persistence,
+      sqliteDatabasePath: sqliteDatabasePath,
+      sqliteDatabase: sqliteDatabase,
     );
     final bootstrap = booted.valueOrNull;
     if (bootstrap != null) {
@@ -131,27 +152,34 @@ class _ZuraffaCommerceExampleAppState extends State<ZuraffaCommerceExampleApp> {
   ZfaMarketContext _market = FakeCatalog.marketContexts().first;
 
   @override
-  Widget build(BuildContext context) => ZuraffaAppRunner(
-    bootstrap: ZuraffaCommerceExampleApp.boot,
-    builder: (context, bootstrap) => ZfaMarketScope(
-      market: _market,
-      child: MaterialApp(
-        title: 'zuraffa_commerce_example',
-        home: Directionality(
-          textDirection: _market.isRtl ? TextDirection.rtl : TextDirection.ltr,
-          child: CommerceTabShell(
-            onMarketChanged: (market) => setState(() => _market = market),
+  Widget build(BuildContext context) {
+    final boot = widget.persistence == null
+        ? ZuraffaCommerceExampleApp.boot
+        : () => ZuraffaCommerceExampleApp.bootWith(persistence: widget.persistence!);
+    return ZuraffaAppRunner(
+      bootstrap: boot,
+      builder: (context, bootstrap) => ZfaMarketScope(
+        market: _market,
+        child: MaterialApp(
+          title: 'zuraffa_commerce_example',
+          home: Directionality(
+            textDirection: _market.isRtl ? TextDirection.rtl : TextDirection.ltr,
+            child: CommerceTabShell(
+              bootstrap: bootstrap,
+              onMarketChanged: (market) => setState(() => _market = market),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// The five-tab commerce shell: Home, Search, Cart, Dashboard, Account.
 class CommerceTabShell extends StatefulWidget {
   const CommerceTabShell({
     super.key,
+    this.bootstrap,
     this.onMarketChanged,
     this.permissionDialogs = const _AlwaysGrantedDialogs(),
     this.session,
@@ -159,6 +187,10 @@ class CommerceTabShell extends StatefulWidget {
     this.notificationInbox,
     this.notificationCenter,
   });
+
+  /// The real composition root when the app boots it; null in the standalone
+  /// shell (tests), which falls back to real in-memory storage.
+  final ZuraffaBootstrap? bootstrap;
 
   /// Called from the Account tab when the shopper picks another market.
   final ValueChanged<ZfaMarketContext>? onMarketChanged;
@@ -193,6 +225,8 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
         (label: 'Account', icon: Icons.person),
       ];
 
+  ZfaMarketContext _market = FakeCatalog.marketContexts().first;
+
   int _index = 0;
   String _query = '';
   final List<CartLine> _lines = <CartLine>[];
@@ -212,7 +246,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   );
   late final CheckoutFlow _checkoutFlow = CheckoutFlow(
     journal: CheckoutJournal(
-      journal: ZfaWalJournal(InMemoryJournalStorage()),
+      journal: _walJournal,
       completed: <String>{},
     ),
     placeOrder: _placeOrder,
@@ -276,8 +310,35 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     profiles: _profiles,
   );
   final Map<String, bool> _flags = <String, bool>{'checkout_v2': false};
-  final int _walPending = 0;
-  final int _outboxPending = 0;
+
+  // Real storage and services: the bootstrap's sqlite-backed journal/outbox
+  // when the app boots it, otherwise real in-memory implementations for the
+  // standalone shell (tests). Nothing here is a hardcoded stub.
+  late final ZuraffaBootstrap? _bootstrap = widget.bootstrap;
+  late final ZfaClock _clock = ZfaSystemClock();
+  late final ZfaWalJournal _walJournal =
+      _bootstrap?.walJournal ?? ZfaWalJournal(InMemoryJournalStorage());
+  late final ZfaOutboxStorage _outboxStorage =
+      _bootstrap?.outboxStorage ?? InMemoryOutboxStorage();
+  late final ZfaConnectivityService _connectivity = ZfaConnectivityService();
+  late final AppVersionGateService _versionGate = AppVersionGateService(
+    market: _market,
+    currentVersion: _appVersion,
+  );
+  late final CircuitBreakerMiddleware<Object?, Object?> _breaker =
+      CircuitBreakerMiddleware(clock: _clock, channel: 'commerce-dashboard');
+  late final ZfaFlightRecorder _flightRecorder = ZfaFlightRecorder(
+    clock: _clock,
+    maxEntries: 200,
+    maxBytes: 256 * 1024,
+  );
+  late final String _bootId = DateTime.now().toUtc().toIso8601String();
+
+  // Live counters, refreshed from the real journal/outbox before each snapshot
+  // (see _refreshCounters) — never hardcoded.
+  late int _walPending;
+  late int _outboxPending;
+
   late final DashboardService _dashboard = DashboardService(
     trackedFlags: _flags.keys.toList(),
     flagEnabled: (flag) => _flags[flag] ?? false,
@@ -285,9 +346,9 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       _flags[flag] = enabled;
       return Ok<bool, AppFailure>(enabled);
     },
-    versionGate: () => 'allowed',
-    breakerState: () => 'closed',
-    connectivity: () => 'online',
+    versionGate: () => _gateLabel(),
+    breakerState: () => _breakerLabel(),
+    connectivity: () => _connectivityLabel(),
     walPending: () => _walPending,
     outboxPending: () => _outboxPending,
   );
@@ -313,7 +374,10 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   void initState() {
     super.initState();
     _probe = ZfaXray()..attach(routeStack: _routes, tree: _tree, store: _store);
-    _snapshot = _dashboard.snapshot(_ctx).valueOrNull;
+    _flightRecorder.recordBootMilestone('commerce_example_boot');
+    _flightRecorder.recordMarketContext(_market);
+    _flightRecorder.recordConnectivity(_connectivity.current);
+    unawaited(_refreshDashboard());
     _seedInspector();
     unawaited(_seedNotifications());
     _refreshPlus();
@@ -363,6 +427,61 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   Map<String, Object?> get _store => <String, Object?>{
     'StoreProduct': FakeCatalog.products().length,
   };
+
+  /// Refreshes the live dashboard counters from the real WAL and outbox
+  /// storage, then captures a fresh snapshot.
+  Future<void> _refreshDashboard() async {
+    await _refreshCounters();
+    if (!mounted) return;
+    setState(() => _snapshot = _dashboard.snapshot(_ctx).valueOrNull);
+  }
+
+  /// Reads the pending WAL records and outbox entries from the real storage.
+  Future<void> _refreshCounters() async {
+    _walPending = (await _walJournal.readUncommitted()).length;
+    _outboxPending = (await _outboxStorage.readPending()).length;
+  }
+
+  String _gateLabel() => switch (_versionGate.status) {
+        AppVersionStatus.supported => 'allowed',
+        AppVersionStatus.softUpgradeAvailable => 'updateRequired',
+        AppVersionStatus.forceUpgradeRequired => 'blocked',
+        AppVersionStatus.regionalMaintenance => 'blocked',
+      };
+
+  String _breakerLabel() => switch (_breaker.state) {
+        ZfaCircuitState.closed => 'closed',
+        ZfaCircuitState.open => 'open',
+        ZfaCircuitState.halfOpen => 'halfOpen',
+      };
+
+  String _connectivityLabel() =>
+      _connectivity.current.isOnline ? 'online' : 'offline';
+
+  /// One-tap diagnostic export: freezes the recorder's ring into a PII-safe
+  /// incident bundle and shows its canonical `.zfa.trace.json` artifact.
+  Future<void> _exportDiagnosticBundle() async {
+    final bundle = _flightRecorder.export(
+      appVersion: _appVersion,
+      bootId: _bootId,
+    );
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('ZfaFlightRecorder diagnostic bundle'),
+        content: SingleChildScrollView(
+          child: SelectableText(bundle.toTraceJson()),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -691,9 +810,17 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
               ),
               subtitle: Text(
                 'WAL ${snapshot.walPending} · outbox '
-                '${snapshot.outboxPending} (demo data)',
+                '${snapshot.outboxPending}',
               ),
             ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: FilledButton(
+              onPressed: _exportDiagnosticBundle,
+              child: const Text('Export diagnostic bundle (ZfaFlightRecorder)'),
+            ),
+          ),
           for (final flag in _flags.entries)
             SwitchListTile(
               dense: true,
@@ -701,9 +828,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
               value: flag.value,
               onChanged: (enabled) async {
                 await _dashboard.toggleFlag(flag.key, _ctx);
-                setState(
-                  () => _snapshot = _dashboard.snapshot(_ctx).valueOrNull,
-                );
+                await _refreshDashboard();
               },
             ),
           FutureBuilder<Result<List<String>, AppFailure>>(
@@ -1045,9 +1170,9 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   void _selectTab(int index) {
     setState(() {
       _index = index;
-      if (_index == 3) _snapshot = _dashboard.snapshot(_ctx).valueOrNull;
       _probe.attach(routeStack: _routes, tree: _tree, store: _store);
     });
+    if (index == 3) unawaited(_refreshDashboard());
   }
 
   /// The digit shortcuts for the five tabs, in tab order.
@@ -1073,6 +1198,12 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
 
   @override
   Widget build(BuildContext context) {
+    final scopeMarket = ZfaMarketScope.maybeOf(context);
+    if (scopeMarket != null && scopeMarket != _market) {
+      _market = scopeMarket;
+      _versionGate.market = scopeMarket;
+      _flightRecorder.recordMarketContext(scopeMarket);
+    }
     assert(_tabs.length == _tabKeys.length, 'every tab has a digit shortcut');
     return _buildShell(context);
   }
