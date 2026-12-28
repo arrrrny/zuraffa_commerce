@@ -2,7 +2,6 @@
 
 import 'dart:async';
 
-import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../domain/entities/order/order.dart';
@@ -20,6 +19,8 @@ final class StoreOrderDataSource implements OrderRepository {
 
   @override
   Future<Result<Order, AppFailure>> getById(String id, ZfaContext ctx) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     final result = await adapter.read(id);
     switch (result) {
       case Ok(:final value):
@@ -42,6 +43,8 @@ final class StoreOrderDataSource implements OrderRepository {
     ZfaQuery<Order> query,
     ZfaContext ctx,
   ) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     return _snapshot(query);
   }
 
@@ -50,6 +53,10 @@ final class StoreOrderDataSource implements OrderRepository {
     ZfaQuery<Order> query,
     ZfaContext ctx,
   ) {
+    final abort = ctx.abortFailure;
+    if (abort != null) {
+      return Stream<Result<List<Order>, AppFailure>>.value(Result.err(abort));
+    }
     final controller = StreamController<Result<List<Order>, AppFailure>>();
     late final StreamSubscription<void> subscription;
     controller.onListen = () {
@@ -107,6 +114,8 @@ final class StoreOrderDataSource implements OrderRepository {
     Order Function(Order? current) next,
     ZfaContext ctx,
   ) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     final result = await adapter.compareAndSet(id, predicate, next);
     switch (result) {
       case Ok(:final value):
@@ -121,6 +130,8 @@ final class StoreOrderDataSource implements OrderRepository {
 
   @override
   Future<Result<void, AppFailure>> delete(String id, ZfaContext ctx) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     final result = await adapter.delete(id);
     switch (result) {
       case Ok():
@@ -146,6 +157,7 @@ final class StoreOrderDataSource implements OrderRepository {
     _changes.add(null);
   }
 
+  @override
   Future<void> dispose() {
     return _changes.close();
   }
