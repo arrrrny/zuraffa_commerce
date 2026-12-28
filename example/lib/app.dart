@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/ai.dart';
 import 'package:zuraffa_commerce/commerce.dart'
-    hide Collection, Order, ProductVariant;
+    hide Collection, Order, ProductVariant, ZuraffaBootstrap;
 import 'package:zuraffa_commerce/plugins.dart' show PickedFile;
 import 'package:zuraffa_commerce/ui.dart';
 

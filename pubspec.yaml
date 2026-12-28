@@ -13,12 +13,19 @@ dependencies:
 
   # Core & UI
   zorphy_annotation: ^3.11.4
-  # The dev.58 fleet train: vendure 8.0.0-dev.58 (the bounded cart mutation
-  # documents, zuraffa_vendure#53) requires zuraffa_core ^8.0.0-dev.58. The
-  # old dev.51 hold existed because core dev.52 removed
-  # HiveCePersistenceDescriptor while the facade still referenced it
-  # (arrrrny/zuraffa#2507, now closed and dropped from the facade).
-  zuraffa_core: ^8.0.0-dev.58
+  # The dev.66/68 fleet train. vendure 8.0.0-dev.58 requires zuraffa_core
+  # ^8.0.0-dev.58 (satisfied by 68); the old dev.51 hold (core dev.52 removed
+  # HiveCePersistenceDescriptor, arrrrny/zuraffa#2507) is closed and dropped
+  # from the facade.
+  # Pinned to 8.0.0-dev.68 as the issue #149 workaround: dev.69 newly exports
+  # the runtime EntityQuery (zuraffa_core#598) and re-exports the DI bootstrap,
+  # which breaks the dev.66 notification/permission plugins internally
+  # (upstream #73/#56 not landed) and re-creates the umbrella ambiguity.
+  # dev.68 is the last core that stays plugin-66-compatible and still exports
+  # ZuraffaBootstrap from the barrel (commerce_tui needs it). Remove this pin
+  # and let the constraints float once aligned notifications/permissions
+  # releases land.
+  zuraffa_core: 8.0.0-dev.68
   zuraffa_flutter: ^8.0.0-dev.66
   zuraffa_ui: ^8.0.0-dev.66
 

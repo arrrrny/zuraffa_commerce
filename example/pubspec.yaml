@@ -16,9 +16,15 @@ dependencies:
   zuraffa_tui: ^8.0.0-dev.66
   zuraffa_flutter: ^8.0.0-dev.66
   zuraffa_ui: ^8.0.0-dev.66
-  # Same dev.58 train as the root (vendure's bounded cart documents need
-  # core ^8.0.0-dev.58; the old HiveCe hold, arrrrny/zuraffa#2507, is closed).
-  zuraffa_core: ^8.0.0-dev.58
+  # Same dev.66/68 train as the root (vendure's bounded cart documents need
+  # core ^8.0.0-dev.58, satisfied by 68; the old HiveCe hold,
+  # arrrrny/zuraffa#2507, is closed).
+  # Pinned to 8.0.0-dev.68 as the issue #149 workaround — see the root
+  # pubspec.yaml comment (core dev.69 breaks the dev.66 notification/
+  # permission plugins via the runtime EntityQuery, upstream #73/#56; 68 is
+  # the last plugin-66-compatible core that still exports ZuraffaBootstrap).
+  # Remove when aligned releases land.
+  zuraffa_core: 8.0.0-dev.68
   zorphy_annotation: ^3.11.4
 dev_dependencies:
   zorphy: ^3.11.4

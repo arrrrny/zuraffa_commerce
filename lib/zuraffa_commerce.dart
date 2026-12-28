@@ -11,7 +11,16 @@
 library;
 
 export 'commerce.dart';
-export 'ui.dart';
+// Issue #149: core (commerce.dart, exported first) owns the DI names that also
+// exist in zuraffa — ZuraffaBootstrap, ZfaStartupReport,
+// ProcessIdempotencyOwnerProvider, ZfaContainer — so hide the zuraffa copies
+// in ui.dart and keep core's. Pinned by test/export_conflicts_test.dart.
+export 'ui.dart'
+    hide
+        ZuraffaBootstrap,
+        ZfaStartupReport,
+        ProcessIdempotencyOwnerProvider,
+        ZfaContainer;
 export 'plugins.dart'
     hide
         Asset,
