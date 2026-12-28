@@ -199,6 +199,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Path: document must be a JSON object'), findsOneWidget);
     });
+
+    testWidgets('a failing edit surfaces the error', (tester) async {
+      await tester.pumpWidget(_host(StudioView(
+        editOverride: (draftId, doc, rule, ctx) =>
+            Err(AppFailure.unexpected(message: 'edit down')),
+      )));
+      await tester.tap(find.text('Edit & save'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('edit down'), findsOneWidget);
+    });
+
+    testWidgets('a failing diff shows the error as changed nodes', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host(StudioView(
+        diffOverride: (before, after) =>
+            Err(AppFailure.unexpected(message: 'diff down')),
+      )));
+      await tester.tap(find.text('Edit & save'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('diff down'), findsOneWidget);
+    });
   });
 
   group('SupplierImportView', () {
@@ -232,6 +254,30 @@ void main() {
       await tester.tap(find.text('Import'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Errors:'), findsOneWidget);
+    });
+
+    testWidgets('a failing HTML import shows the error', (tester) async {
+      await tester.pumpWidget(_host(SupplierImportView(
+        htmlImportOverride: (id, html, ctx) =>
+            Err(AppFailure.unexpected(message: 'html down')),
+      )));
+      await tester.enterText(find.byType(TextField), '<h1>x</h1>');
+      await tester.tap(find.text('Import'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('html down'), findsOneWidget);
+    });
+
+    testWidgets('a failing CSV import shows the error', (tester) async {
+      await tester.pumpWidget(_host(SupplierImportView(
+        csvImportOverride: (csv) =>
+            Err(AppFailure.unexpected(message: 'csv down')),
+      )));
+      await tester.tap(find.text('CSV'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'a,b,c,d,e');
+      await tester.tap(find.text('Import'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('csv down'), findsOneWidget);
     });
   });
 
@@ -302,6 +348,29 @@ void main() {
       await tester.tap(find.text('Approve'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Could not add'), findsOneWidget);
+    });
+
+    testWidgets('a failed propose surfaces the error', (tester) async {
+      await tester.pumpWidget(_host(AgentAssistantView(
+        proposeOverride: (_) => Err(AppFailure.unexpected(message: 'propose down')),
+      )));
+      await tester.enterText(find.byType(TextField), 'summit');
+      await tester.tap(find.text('Send'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Propose').first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('propose down'), findsOneWidget);
+    });
+
+    testWidgets('submitting via the field onSubmitted sends the query', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host(const AgentAssistantView()));
+      await tester.enterText(find.byType(TextField), 'summit');
+      final input = tester.widget<TextField>(find.byType(TextField));
+      input.onSubmitted!('summit');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Found'), findsOneWidget);
     });
   });
 
@@ -376,10 +445,11 @@ void main() {
     test('the markdown converter turns a tiny HTML subset into Markdown', () async {
       final result = await const ScriptedMarkdownConversionPort().convert(
         id: 'd',
-        html: '<h1>T</h1><p>B</p><br/>',
+        html: '<h1>T</h1><h2>H</h2><p>B</p><br/>',
         context: ZfaContext.root(),
       );
       expect(result.valueOrNull?.markdown, contains('# T'));
+      expect(result.valueOrNull?.markdown, contains('## H'));
       expect(result.valueOrNull?.markdown, contains('B'));
     });
 

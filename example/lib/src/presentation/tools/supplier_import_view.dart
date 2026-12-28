@@ -10,24 +10,49 @@ import '../tools/scripted_adapters.dart';
 /// (compute pool) and CSV through the catalog importer, each reporting its
 /// typed outcome.
 class SupplierImportView extends StatefulWidget {
-  const SupplierImportView({super.key});
+  const SupplierImportView({super.key, this.htmlService, this.csvImporter, this.htmlImportOverride, this.csvImportOverride});
+
+  /// Injected HTML service; a failing one pins the HTML error arm.
+  final SupplierImportService? htmlService;
+
+  /// Injected CSV importer; a failing one pins the CSV error arm.
+  final CatalogCsvImporter? csvImporter;
+
+  /// Overrides the HTML import; an error pins the HTML error arm.
+  final Result<SupplierDocument, AppFailure> Function(
+    String documentId,
+    String html,
+    ZfaContext context,
+  )? htmlImportOverride;
+
+  /// Overrides the CSV import; an error pins the CSV error arm.
+  final Result<
+      ({
+        int imported,
+        List<({int row, String reason})> errors,
+        List<String> conflicts,
+      }), AppFailure>
+  Function(String csv)?
+      csvImportOverride;
 
   @override
   State<SupplierImportView> createState() => _SupplierImportViewState();
 }
 
 class _SupplierImportViewState extends State<SupplierImportView> {
-  late final SupplierImportService _htmlService = SupplierImportService(
-    converter: const ScriptedMarkdownConversionPort(),
-    pool: const ScriptedComputePool(),
-  );
+  late final SupplierImportService _htmlService = widget.htmlService ??
+      SupplierImportService(
+        converter: const ScriptedMarkdownConversionPort(),
+        pool: const ScriptedComputePool(),
+      );
 
-  late final CatalogCsvImporter _csvImporter = CatalogCsvImporter(
-    products: InMemoryZfaStore<StoreProduct>(
-      store: ZfaStore(registry: ZfaTypeRegistry([StoreProduct.descriptor])),
-      descriptor: StoreProduct.descriptor,
-    ),
-  );
+  late final CatalogCsvImporter _csvImporter = widget.csvImporter ??
+      CatalogCsvImporter(
+        products: InMemoryZfaStore<StoreProduct>(
+          store: ZfaStore(registry: ZfaTypeRegistry([StoreProduct.descriptor])),
+          descriptor: StoreProduct.descriptor,
+        ),
+      );
 
   String _mode = 'html';
   final TextEditingController _input = TextEditingController();
@@ -44,11 +69,17 @@ class _SupplierImportViewState extends State<SupplierImportView> {
     final documentId = 'doc-${DateTime.now().microsecondsSinceEpoch}';
     switch (_mode) {
       case 'html':
-        final result = await _htmlService.import(
-          documentId: documentId,
-          html: _input.text,
-          context: ZfaContext.root(),
-        );
+        final result = widget.htmlImportOverride != null
+            ? widget.htmlImportOverride!(
+                documentId,
+                _input.text,
+                ZfaContext.root(),
+              )
+            : await _htmlService.import(
+                documentId: documentId,
+                html: _input.text,
+                context: ZfaContext.root(),
+              );
         if (!mounted) return;
         switch (result) {
           case Err(:final failure):
@@ -60,7 +91,9 @@ class _SupplierImportViewState extends State<SupplierImportView> {
             });
         }
       case _:
-        final result = await _csvImporter.import(_input.text);
+        final result = widget.csvImportOverride != null
+            ? widget.csvImportOverride!(_input.text)
+            : await _csvImporter.import(_input.text);
         if (!mounted) return;
         switch (result) {
           case Err(:final failure):

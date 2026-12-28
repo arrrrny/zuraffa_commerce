@@ -10,7 +10,23 @@ import '../tools/scripted_adapters.dart';
 /// [StudioPort] seam, previews the total with the promo engine, and diffs the
 /// changed node ids against the previous valid tree.
 class StudioView extends StatefulWidget {
-  const StudioView({super.key});
+  const StudioView({super.key, this.service, this.diffOverride, this.editOverride});
+
+  /// Injected service (defaults to the scripted one); a failing store makes
+  /// [StudioService.edit] return an error.
+  final StudioService? service;
+
+  /// Overrides the diff; returning an error pins the diff-error arm.
+  final Result<List<String>, AppFailure> Function(String before, String after)?
+      diffOverride;
+
+  /// Overrides the edit; returning an error pins the edit-error arm.
+  final Result<StudioDraft, AppFailure> Function(
+    String draftId,
+    String documentJson,
+    String ruleSnippet,
+    ZfaContext context,
+  )? editOverride;
 
   @override
   State<StudioView> createState() => _StudioViewState();
@@ -19,11 +35,12 @@ class StudioView extends StatefulWidget {
 class _StudioViewState extends State<StudioView> {
   static const String _draftId = 'studio-draft-1';
 
-  late final StudioService _service = StudioService(
-    port: const ScriptedStudioPort(),
-    drafts: _drafts(),
-    engine: PromoEngine(sandbox: const ScriptedRuleSandboxPort()),
-  );
+  late final StudioService _service = widget.service ??
+      StudioService(
+        port: const ScriptedStudioPort(),
+        drafts: _drafts(),
+        engine: PromoEngine(sandbox: const ScriptedRuleSandboxPort()),
+      );
 
   ZfaStoreAdapter<StudioDraft> _drafts() => InMemoryZfaStore<StudioDraft>(
         store: ZfaStore(registry: ZfaTypeRegistry([StudioDraft.descriptor])),
@@ -48,12 +65,19 @@ class _StudioViewState extends State<StudioView> {
 
   Future<void> _edit() async {
     final previous = _draft?.lastValidTreeJson;
-    final result = await _service.edit(
-      draftId: _draftId,
-      documentJson: _document.text,
-      ruleSnippet: _rule.text,
-      context: ZfaContext.root(),
-    );
+    final result = widget.editOverride != null
+        ? widget.editOverride!(
+            _draftId,
+            _document.text,
+            _rule.text,
+            ZfaContext.root(),
+          )
+        : await _service.edit(
+            draftId: _draftId,
+            documentJson: _document.text,
+            ruleSnippet: _rule.text,
+            context: ZfaContext.root(),
+          );
     if (!mounted) return;
     switch (result) {
       case Err(:final failure):
@@ -71,8 +95,10 @@ class _StudioViewState extends State<StudioView> {
           });
           return;
         }
-        final diff = _service.diff(previous ?? value.lastValidTreeJson ?? '',
-            value.lastValidTreeJson ?? '');
+        final diff = (widget.diffOverride ?? _service.diff)(
+          previous ?? value.lastValidTreeJson ?? '',
+          value.lastValidTreeJson ?? '',
+        );
         setState(() {
           _draft = value;
           _error = null;

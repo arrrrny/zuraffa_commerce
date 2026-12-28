@@ -11,7 +11,7 @@ import '../../infrastructure/vendure/fake_catalog.dart';
 /// real [ConciergeService]; proposals stay pending until the shopper approves
 /// them, which runs the guarded add-to-cart.
 class AgentAssistantView extends StatefulWidget {
-  const AgentAssistantView({super.key, this.concierge, this.maxPriceMinor});
+  const AgentAssistantView({super.key, this.concierge, this.maxPriceMinor, this.proposeOverride});
 
   /// The concierge brain; defaults to one over the fake catalog and the
   /// approval gate.
@@ -20,6 +20,9 @@ class AgentAssistantView extends StatefulWidget {
   /// The price ceiling used by search; a negative value makes search fail
   /// with a typed boundary violation.
   final int? maxPriceMinor;
+
+  /// Overrides the propose step; an error pins the propose-error arm.
+  final Result<ToolCall, AppFailure> Function(StoreProduct)? proposeOverride;
 
   @override
   State<AgentAssistantView> createState() => _AgentAssistantViewState();
@@ -106,7 +109,9 @@ class _AgentAssistantViewState extends State<AgentAssistantView> {
   }
 
   Future<void> _propose(StoreProduct product) async {
-    final result = await _concierge.proposeAdd(product, ZfaContext.root());
+    final result = widget.proposeOverride != null
+        ? widget.proposeOverride!(product)
+        : await _concierge.proposeAdd(product, ZfaContext.root());
     if (!mounted) return;
     switch (result) {
       case Err(:final failure):
