@@ -288,6 +288,11 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     outboxPending: () => _outboxPending,
   );
   DashboardSnapshot? _snapshot;
+  // True while the dashboard tab is active. The delegate listener in
+  // _bindProbe refreshes _snapshot on entry (the monolith refreshed it on
+  // every tab select; the router version only refreshed in initState and on
+  // flag toggles).
+  bool _onDashboard = false;
   late final InMemoryZfaStore<ToolCall> _toolCalls = InMemoryZfaStore<ToolCall>(
     store: _tenantRoot,
     descriptor: ToolCall.descriptor,
@@ -343,6 +348,16 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     _probe.attach(routeStack: _routes, tree: _tree, store: _store);
     _router.delegate.addListener(() {
       _probe.attach(routeStack: _routes, tree: _tree, store: _store);
+      final index = _delegate.currentTab.clamp(0, commerceTabs.length - 1);
+      final onDashboard = commerceTabs[index].id == 'dashboard';
+      if (onDashboard && !_onDashboard) {
+        _onDashboard = true;
+        if (mounted) {
+          setState(() => _snapshot = _dashboard.snapshot(_ctx).valueOrNull);
+        }
+      } else if (!onDashboard) {
+        _onDashboard = false;
+      }
     });
   }
 
