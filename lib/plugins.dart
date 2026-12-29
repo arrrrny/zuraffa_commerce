@@ -33,6 +33,6 @@ export 'package:zuraffa_observability/zuraffa_observability.dart';
 export 'package:zuraffa_permissions/zuraffa_permissions.dart' hide EntityQuery;
 export 'package:zuraffa_purchase/zuraffa_purchase.dart';
 export 'package:zuraffa_session/zuraffa_session.dart';
-export 'package:zuraffa_storage/zuraffa_storage.dart' hide Freshness;
+export 'package:zuraffa_storage/zuraffa_storage.dart' hide Freshness, MinioClient;
 export 'package:zuraffa_subscriptions/zuraffa_subscriptions.dart'
     hide EntitlementPatch;
