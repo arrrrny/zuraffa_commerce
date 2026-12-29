@@ -5,7 +5,8 @@
 // packages hide it. The hidden declaration stays reachable by importing that
 // package directly. Pinned by `test/export_conflicts_test.dart`.
 //
-// - EntityQuery:    zuraffa_notifications wins; zuraffa_permissions hides it
+// - EntityQuery:    canonical zuraffa_core declaration; notifications and
+//                   permissions both re-export it (dev.70 train)
 // - Freshness:      zuraffa_observability wins; zuraffa_storage hides it
 // - EntitlementPatch: zuraffa_purchase wins; zuraffa_subscriptions hides it
 // - PortableSession:  zuraffa_session wins; zuraffa_webview hides it
@@ -31,7 +32,7 @@ export 'package:zuraffa_minio/zuraffa_minio.dart'
         RedirectMockData;
 export 'package:zuraffa_notifications/zuraffa_notifications.dart';
 export 'package:zuraffa_observability/zuraffa_observability.dart';
-export 'package:zuraffa_permissions/zuraffa_permissions.dart' hide EntityQuery;
+export 'package:zuraffa_permissions/zuraffa_permissions.dart';
 export 'package:zuraffa_purchase/zuraffa_purchase.dart';
 export 'package:zuraffa_session/zuraffa_session.dart';
 export 'package:zuraffa_storage/zuraffa_storage.dart'
