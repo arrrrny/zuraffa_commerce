@@ -16,12 +16,10 @@ dependencies:
   zuraffa_tui: ^8.0.0-dev.66
   zuraffa_flutter: ^8.0.0-dev.66
   zuraffa_ui: ^8.0.0-dev.66
-  # WORKAROUND(umbrella-di-dev68): https://github.com/arrrrny/zuraffa_commerce/issues/145 — .workarounds/umbrella-di-dev68/workaround.md
-  # Pin zuraffa_core to dev.67: the last pre-DI-move core release, matching
-  # the dev.67 proof headers in the generated durable stores, while
-  # zuraffa_flutter/zuraffa dev.66 still export their own DI declarations.
-  # Once the dev.68 facade re-emit lands, restore the caret constraint.
-  zuraffa_core: 8.0.0-dev.67
+  # On the mono-version dev.70 train (aligned in 789cc46); the dev.67 pin
+  # that worked around the pre-re-emit zuraffa facade DI ambiguity (#145) is
+  # retired now that zuraffa_flutter/zuraffa are on dev.70.
+  zuraffa_core: ^8.0.0-dev.70
   zorphy_annotation: ^3.11.4
 dev_dependencies:
   zorphy: ^3.11.4
