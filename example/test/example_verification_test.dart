@@ -98,10 +98,6 @@ void main() {
 
     passed.add('REQ-01');
     _pass('REQ-01', 'Umbrella Composition & Conflict Pinning');
-    stdout.writeln(
-      '[WORKAROUND arrrrny/zuraffa_commerce#145]: example pins '
-      'zuraffa_core 8.0.0-dev.67 until arrrrny/zuraffa#2614 lands',
-    );
   });
 
   test('REQ-02: Bundle, Config & Default Market', () async {

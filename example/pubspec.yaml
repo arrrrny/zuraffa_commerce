@@ -24,7 +24,7 @@ dependencies:
   # permission plugins via the runtime EntityQuery, upstream #73/#56; 68 is
   # the last plugin-66-compatible core that still exports ZuraffaBootstrap).
   # Remove when aligned releases land.
-  zuraffa_core: ^8.0.0-dev.70
+  zuraffa_core: ^8.0.0-dev.68
   zorphy_annotation: ^3.11.4
 dev_dependencies:
   zorphy: ^3.11.4

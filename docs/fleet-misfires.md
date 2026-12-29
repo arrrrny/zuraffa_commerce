@@ -43,3 +43,7 @@ that should remove it. Upstream issues are linked where one exists.
 - **M2** resolved by `zuraffa_vendure#35`: `lib/commerce.dart` exports `package:vendure/vendure.dart hide GraphqlOperation`, and `test/commerce_barrel_test.dart` pins the package in the resolved graph (`U37` DONE).
 - **M9** resolved by `zuraffa_ci` 1.4.0: `zci coverage --min 100` now reads the lcov it writes - `92 / 92 executable lines covered (100.00%)`, exit 0.
 - **M10** resolved by `zuraffa_codegen` 8.0.0-dev.51: `zfa audit` ships and reports `audit: OK` (the two `prefer_initializing_formals` suppressions it flagged were removed).
+
+## Resolved (2026-12-29)
+
+- **M18** resolved by the aligned `8.0.0-dev.70` fleet train: `zuraffa_flutter` re-exports `zuraffa_core`'s DI declarations and `zuraffa_notifications`/`zuraffa_permissions` re-export core's canonical `EntityQuery`. The `zuraffa_core` dev.68 pin and `.workarounds/umbrella-di-dev68` record were removed; root and example resolve cleanly on dev.70.
