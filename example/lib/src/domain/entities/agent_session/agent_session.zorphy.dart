@@ -1147,7 +1147,11 @@ abstract final class AgentSessionFields {
 
 /// The reflection-free descriptor for [AgentSession] (issue #251).
 final class _AgentSessionDescriptor
-    implements ZorphySingleKeyDescriptor<AgentSession> {
+    implements
+        ZorphySingleKeyDescriptor<AgentSession>,
+        ZorphyPatchWireDecodable<AgentSession>,
+        ZorphyKeyMapDigestible<AgentSession>,
+        ZorphySingleKeyDigestible<AgentSession> {
   const _AgentSessionDescriptor._();
 
   String get typeName {
@@ -1198,6 +1202,13 @@ final class _AgentSessionDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'agentSessionId', 'expected String');
+    }
+    return _keySegment('agentSessionId', key);
   }
 
   Object? keyComponent(AgentSession entity, String field) {
@@ -1294,6 +1305,30 @@ final class _AgentSessionDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return AgentSession.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<AgentSession>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return AgentSessionPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<AgentSession>>>(
+          (value) => BoundaryOk<ZorphyPatch<AgentSession>>(value),
+          (error) => BoundaryErr<ZorphyPatch<AgentSession>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('agentSessionId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(AgentSession entity) {

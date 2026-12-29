@@ -71,8 +71,18 @@ run_coverage() {
 status=0
 for package in "$@"; do
   case "$package" in
-    root) dir="$root" ;;
-    example) dir="$root/example" ;;
+    root)
+      dir="$root"
+      # #141 / #144: the root suite deadlocks at the default concurrency 2
+      # (gates_test.dart's api_summary subprocess) and zci coverage defaults
+      # to 2, so pin the coverage path to 1 exactly like the ci job. The
+      # root-coverage gate re-runs this same root suite.
+      cov_flags="--test-concurrency 1"
+      ;;
+    example)
+      dir="$root/example"
+      cov_flags=""
+      ;;
     *)
       echo "check_coverage: unknown package '$package' (root|example)" >&2
       exit 2
@@ -80,9 +90,9 @@ for package in "$@"; do
   esac
   echo "check_coverage: $package ($dir)"
   if [ -f "$dir/coverage-floor.txt" ]; then
-    run_coverage "$dir" --floor-file "$dir/coverage-floor.txt" || status=$?
+    run_coverage "$dir" $cov_flags --floor-file "$dir/coverage-floor.txt" || status=$?
   else
-    run_coverage "$dir" --min 100 || status=$?
+    run_coverage "$dir" $cov_flags --min 100 || status=$?
   fi
 done
 exit "$status"

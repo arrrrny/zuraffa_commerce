@@ -1,7 +1,7 @@
 name: zuraffa_commerce_example
 description: Shopify-like showcase app for zuraffa_commerce.
 publish_to: none
-version: 8.0.0-dev.66
+version: 8.0.0-dev.70
 environment:
   sdk: ^3.14.0
 dependencies:
@@ -10,8 +10,8 @@ dependencies:
   material_ui: ^1.14.0
   zuraffa_commerce:
     path: ../
-  zuraffa_tesseract: ^8.0.0-dev.63
-  zuraffa_ocr: ^8.0.0-dev.63
+  zuraffa_tesseract: ^8.0.0-dev.70
+  zuraffa_ocr: ^8.0.0-dev.70
   sqlite3: ^3.0.0
   zuraffa_tui: ^8.0.0-dev.66
   zuraffa_flutter: ^8.0.0-dev.66
@@ -39,3 +39,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+# Fleet dev policy: sibling fleet checkouts resolve
+# not-yet-published constraints locally (dev mode;
+# stripped on publish).

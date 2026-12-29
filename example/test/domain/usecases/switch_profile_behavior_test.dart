@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_commerce_example/src/data/datasources/store_customer_profile_data_source.dart';
 import 'package:zuraffa_commerce_example/src/domain/entities/customer_profile/customer_profile.dart';
 import 'package:zuraffa_commerce_example/src/domain/intents/switch_profile_intent/switch_profile_intent.dart';

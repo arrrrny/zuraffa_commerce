@@ -284,3 +284,20 @@ class ToggleWishlistIntentWireFixtures {
     return maps;
   }
 }
+
+final class ToggleWishlistIntentWireCodecs {
+  ToggleWishlistIntentWireCodecs._();
+
+  static final ZorphyWireCodecTable<ToggleWishlistIntent> table =
+      ZorphyWireCodecTable<ToggleWishlistIntent>(
+        <ZorphyWireCodecEntry<ToggleWishlistIntent>>[
+          ZorphyWireCodecEntry<ToggleWishlistIntent>(
+            typeName: 'toggle_wishlist_intent',
+            matches: (Object? value) => value is ToggleWishlistIntent,
+            encode: (ToggleWishlistIntent value) => value.toWire(),
+            decode: (Map<String, Object?> wire) =>
+                ToggleWishlistIntent.fromWire(wire).valueOrNull,
+          ),
+        ],
+      );
+}
