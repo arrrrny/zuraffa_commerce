@@ -335,9 +335,10 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   late final String _bootId = DateTime.now().toUtc().toIso8601String();
 
   // Live counters, refreshed from the real journal/outbox before each snapshot
-  // (see _refreshCounters) — never hardcoded.
-  late int _walPending;
-  late int _outboxPending;
+  // (see _refreshCounters) — never hardcoded. Default 0 so a read before the
+  // first refresh cannot throw LateInitializationError.
+  int _walPending = 0;
+  int _outboxPending = 0;
 
   late final DashboardService _dashboard = DashboardService(
     trackedFlags: _flags.keys.toList(),
@@ -429,17 +430,28 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   };
 
   /// Refreshes the live dashboard counters from the real WAL and outbox
-  /// storage, then captures a fresh snapshot.
+  /// storage, then captures a fresh snapshot. A transient read failure keeps
+  /// the previous snapshot — one bad read must not wedge the dashboard or
+  /// surface as an unhandled async error on the initState/toggle paths.
   Future<void> _refreshDashboard() async {
-    await _refreshCounters();
+    if (!await _refreshCounters()) return;
     if (!mounted) return;
     setState(() => _snapshot = _dashboard.snapshot(_ctx).valueOrNull);
   }
 
   /// Reads the pending WAL records and outbox entries from the real storage.
-  Future<void> _refreshCounters() async {
-    _walPending = (await _walJournal.readUncommitted()).length;
-    _outboxPending = (await _outboxStorage.readPending()).length;
+  /// Returns false, leaving the last-known counters untouched, when either read
+  /// fails, so a transient sqlite/disk error can't wedge the live counters.
+  Future<bool> _refreshCounters() async {
+    try {
+      final walPending = (await _walJournal.readUncommitted()).length;
+      final outboxPending = (await _outboxStorage.readPending()).length;
+      _walPending = walPending;
+      _outboxPending = outboxPending;
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   String _gateLabel() => switch (_versionGate.status) {

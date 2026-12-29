@@ -27,7 +27,20 @@ void main() {
   test(
       'the default boot composes real sqlite storage, not the in-memory stubs',
       () async {
-    await removeDefaultDatabase();
+    // The default path is the CWD-relative `zuraffa_durable.db` — the app's
+    // real default data file. Run this default-path assertion in a temp CWD so
+    // the cleanup can only ever delete test-owned state and never a
+    // developer's real database.
+    final tempDir =
+        await Directory.systemTemp.createTemp('zuraffa_durable_test_');
+    final previousCwd = Directory.current;
+    Directory.current = tempDir;
+    addTearDown(() => Directory.current = previousCwd);
+    addTearDown(() async {
+      await removeDefaultDatabase();
+      if (tempDir.existsSync()) await tempDir.delete(recursive: true);
+    });
+
     final booted = await ZuraffaCommerceExampleApp.boot();
     expect(booted.errorOrNull, isNull, reason: '${booted.errorOrNull}');
     final app = booted.valueOrNull!;
