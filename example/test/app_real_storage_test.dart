@@ -24,15 +24,14 @@ void main() {
     }
   }
 
-  test(
-      'the default boot composes real sqlite storage, not the in-memory stubs',
-      () async {
+  test('the default boot composes real sqlite storage, not the in-memory stubs', () async {
     // The default path is the CWD-relative `zuraffa_durable.db` — the app's
     // real default data file. Run this default-path assertion in a temp CWD so
     // the cleanup can only ever delete test-owned state and never a
     // developer's real database.
-    final tempDir =
-        await Directory.systemTemp.createTemp('zuraffa_durable_test_');
+    final tempDir = await Directory.systemTemp.createTemp(
+      'zuraffa_durable_test_',
+    );
     final previousCwd = Directory.current;
     Directory.current = tempDir;
     addTearDown(() => Directory.current = previousCwd);
@@ -61,27 +60,29 @@ void main() {
     expect(app.walJournal, isNotNull);
   });
 
-  test('bootWith injects an sqlite connection and wires the real journal',
-      () async {
-    final path =
-        '/tmp/issue131-override-${DateTime.now().microsecondsSinceEpoch}.db';
-    final connection = sqlite3.openInMemory();
-    addTearDown(connection.close);
-    final booted = await ZuraffaCommerceExampleApp.bootWith(
-      sqliteDatabase: connection,
-      sqliteDatabasePath: path,
-    );
-    expect(booted.errorOrNull, isNull, reason: '${booted.errorOrNull}');
-    final app = booted.valueOrNull!;
-    addTearDown(app.dispose);
+  test(
+    'bootWith injects an sqlite connection and wires the real journal',
+    () async {
+      final path =
+          '/tmp/issue131-override-${DateTime.now().microsecondsSinceEpoch}.db';
+      final connection = sqlite3.openInMemory();
+      addTearDown(connection.close);
+      final booted = await ZuraffaCommerceExampleApp.bootWith(
+        sqliteDatabase: connection,
+        sqliteDatabasePath: path,
+      );
+      expect(booted.errorOrNull, isNull, reason: '${booted.errorOrNull}');
+      final app = booted.valueOrNull!;
+      addTearDown(app.dispose);
 
-    expect(app.journalStorage, isNot(isA<InMemoryJournalStorage>()));
-    // Enqueue through the real journal: the record is pending and visible.
-    final record = await app.walJournal.appendWire(
-      intentName: 'override_probe',
-      wirePayload: <String, Object?>{'probe': true},
-      replaySafe: true,
-    );
-    expect(await app.walJournal.readUncommitted(), contains(record));
-  });
+      expect(app.journalStorage, isNot(isA<InMemoryJournalStorage>()));
+      // Enqueue through the real journal: the record is pending and visible.
+      final record = await app.walJournal.appendWire(
+        intentName: 'override_probe',
+        wirePayload: <String, Object?>{'probe': true},
+        replaySafe: true,
+      );
+      expect(await app.walJournal.readUncommitted(), contains(record));
+    },
+  );
 }

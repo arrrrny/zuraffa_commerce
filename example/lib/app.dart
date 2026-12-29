@@ -155,7 +155,9 @@ class _ZuraffaCommerceExampleAppState extends State<ZuraffaCommerceExampleApp> {
   Widget build(BuildContext context) {
     final boot = widget.persistence == null
         ? ZuraffaCommerceExampleApp.boot
-        : () => ZuraffaCommerceExampleApp.bootWith(persistence: widget.persistence!);
+        : () => ZuraffaCommerceExampleApp.bootWith(
+            persistence: widget.persistence!,
+          );
     return ZuraffaAppRunner(
       bootstrap: boot,
       builder: (context, bootstrap) => ZfaMarketScope(
@@ -163,7 +165,9 @@ class _ZuraffaCommerceExampleAppState extends State<ZuraffaCommerceExampleApp> {
         child: MaterialApp(
           title: 'zuraffa_commerce_example',
           home: Directionality(
-            textDirection: _market.isRtl ? TextDirection.rtl : TextDirection.ltr,
+            textDirection: _market.isRtl
+                ? TextDirection.rtl
+                : TextDirection.ltr,
             child: CommerceTabShell(
               bootstrap: bootstrap,
               onMarketChanged: (market) => setState(() => _market = market),
@@ -245,10 +249,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     MonetizationService.demo(context: _ctx),
   );
   late final CheckoutFlow _checkoutFlow = CheckoutFlow(
-    journal: CheckoutJournal(
-      journal: _walJournal,
-      completed: <String>{},
-    ),
+    journal: CheckoutJournal(journal: _walJournal, completed: <String>{}),
     placeOrder: _placeOrder,
     lockCart: () => _cartLocked = true,
     restoreCart: () => _cartLocked = false,
@@ -455,17 +456,17 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   }
 
   String _gateLabel() => switch (_versionGate.status) {
-        AppVersionStatus.supported => 'allowed',
-        AppVersionStatus.softUpgradeAvailable => 'updateRequired',
-        AppVersionStatus.forceUpgradeRequired => 'blocked',
-        AppVersionStatus.regionalMaintenance => 'blocked',
-      };
+    AppVersionStatus.supported => 'allowed',
+    AppVersionStatus.softUpgradeAvailable => 'updateRequired',
+    AppVersionStatus.forceUpgradeRequired => 'blocked',
+    AppVersionStatus.regionalMaintenance => 'blocked',
+  };
 
   String _breakerLabel() => switch (_breaker.state) {
-        ZfaCircuitState.closed => 'closed',
-        ZfaCircuitState.open => 'open',
-        ZfaCircuitState.halfOpen => 'halfOpen',
-      };
+    ZfaCircuitState.closed => 'closed',
+    ZfaCircuitState.open => 'open',
+    ZfaCircuitState.halfOpen => 'halfOpen',
+  };
 
   String _connectivityLabel() =>
       _connectivity.current.isOnline ? 'online' : 'offline';
