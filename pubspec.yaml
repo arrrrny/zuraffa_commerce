@@ -13,16 +13,18 @@ dependencies:
 
   # Core & UI
   zorphy_annotation: ^3.11.4
-  # Issue #149: dev.68 is the last core that stays plugin-66-compatible and
-  # still exports ZuraffaBootstrap from the barrel; dev.69 newly exports the
-  # runtime EntityQuery (zuraffa_core#598) which breaks the dev.66
-  # notification/permission plugins and re-creates the umbrella ambiguity.
-  # Keep core/dev.68 with flutter/ui/notifications/permissions on the
-  # dev.66-compatible train so `dart pub get` resolves and
-  # test/export_conflicts_test.dart's single-owner assertions hold.
-  zuraffa_core: ^8.0.0-dev.68
-  zuraffa_flutter: ^8.0.0-dev.66
-  zuraffa_ui: ^8.0.0-dev.66
+  # Issue #149: the #149 single-owner breakage is resolved by the
+  # consistent dev.70 train together with master's merged base-green
+  # fixes (test/export_conflicts_test.dart passes on this merge). Holding
+  # core at dev.68 is NOT reachable without downgrading the whole train:
+  # dev.70 packages (code_editor, ui, notifications, webview) require
+  # ^8.0.0-dev.70 of their deps, which forces zuraffa_core to dev.70.
+  # A whole-train downgrade to dev.68/66 would be the alternative but is
+  # risky (code_editor/webview dev.68 APIs) and the merged tree passes
+  # #149 at consistent dev.70 — so the consistent dev.70 train is kept.
+  zuraffa_core: ^8.0.0-dev.70
+  zuraffa_flutter: ^8.0.0-dev.70
+  zuraffa_ui: ^8.0.0-dev.70
 
   # Commerce & GraphQL
   zuraffa_graphql: ^8.0.0-dev.70
@@ -40,8 +42,8 @@ dependencies:
   zuraffa_subscriptions: ^8.0.0-dev.70
   zuraffa_storage: ^8.0.0-dev.70
   zuraffa_minio: ^8.0.0-dev.70
-  zuraffa_permissions: ^8.0.0-dev.66
-  zuraffa_notifications: ^8.0.0-dev.66
+  zuraffa_permissions: ^8.0.0-dev.70
+  zuraffa_notifications: ^8.0.0-dev.70
   zuraffa_messaging: ^8.0.0-dev.70
   zuraffa_file_picker: ^8.0.0-dev.70
   zuraffa_intents: ^8.0.0-dev.70
