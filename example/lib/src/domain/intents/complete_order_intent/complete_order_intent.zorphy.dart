@@ -326,3 +326,20 @@ class CompleteOrderIntentWireFixtures {
     return maps;
   }
 }
+
+final class CompleteOrderIntentWireCodecs {
+  CompleteOrderIntentWireCodecs._();
+
+  static final ZorphyWireCodecTable<CompleteOrderIntent> table =
+      ZorphyWireCodecTable<CompleteOrderIntent>(
+        <ZorphyWireCodecEntry<CompleteOrderIntent>>[
+          ZorphyWireCodecEntry<CompleteOrderIntent>(
+            typeName: 'complete_order_intent',
+            matches: (Object? value) => value is CompleteOrderIntent,
+            encode: (CompleteOrderIntent value) => value.toWire(),
+            decode: (Map<String, Object?> wire) =>
+                CompleteOrderIntent.fromWire(wire).valueOrNull,
+          ),
+        ],
+      );
+}

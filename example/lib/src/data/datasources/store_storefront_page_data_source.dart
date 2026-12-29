@@ -2,7 +2,6 @@
 
 import 'dart:async';
 
-import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../domain/entities/storefront_page/storefront_page.dart';
@@ -23,6 +22,8 @@ final class StoreStorefrontPageDataSource implements StorefrontPageRepository {
     String id,
     ZfaContext ctx,
   ) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     final result = await adapter.read(id);
     switch (result) {
       case Ok(:final value):
@@ -45,6 +46,8 @@ final class StoreStorefrontPageDataSource implements StorefrontPageRepository {
     ZfaQuery<StorefrontPage> query,
     ZfaContext ctx,
   ) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     return _snapshot(query);
   }
 
@@ -53,6 +56,12 @@ final class StoreStorefrontPageDataSource implements StorefrontPageRepository {
     ZfaQuery<StorefrontPage> query,
     ZfaContext ctx,
   ) {
+    final abort = ctx.abortFailure;
+    if (abort != null) {
+      return Stream<Result<List<StorefrontPage>, AppFailure>>.value(
+        Result.err(abort),
+      );
+    }
     final controller =
         StreamController<Result<List<StorefrontPage>, AppFailure>>();
     late final StreamSubscription<void> subscription;
@@ -114,6 +123,8 @@ final class StoreStorefrontPageDataSource implements StorefrontPageRepository {
     StorefrontPage Function(StorefrontPage? current) next,
     ZfaContext ctx,
   ) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     final result = await adapter.compareAndSet(id, predicate, next);
     switch (result) {
       case Ok(:final value):
@@ -128,6 +139,8 @@ final class StoreStorefrontPageDataSource implements StorefrontPageRepository {
 
   @override
   Future<Result<void, AppFailure>> delete(String id, ZfaContext ctx) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     final result = await adapter.delete(id);
     switch (result) {
       case Ok():
@@ -155,6 +168,7 @@ final class StoreStorefrontPageDataSource implements StorefrontPageRepository {
     _changes.add(null);
   }
 
+  @override
   Future<void> dispose() {
     return _changes.close();
   }

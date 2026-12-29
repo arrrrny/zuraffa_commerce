@@ -1015,7 +1015,11 @@ abstract final class StudioDraftFields {
 
 /// The reflection-free descriptor for [StudioDraft] (issue #251).
 final class _StudioDraftDescriptor
-    implements ZorphySingleKeyDescriptor<StudioDraft> {
+    implements
+        ZorphySingleKeyDescriptor<StudioDraft>,
+        ZorphyPatchWireDecodable<StudioDraft>,
+        ZorphyKeyMapDigestible<StudioDraft>,
+        ZorphySingleKeyDigestible<StudioDraft> {
   const _StudioDraftDescriptor._();
 
   String get typeName {
@@ -1066,6 +1070,13 @@ final class _StudioDraftDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'draftId', 'expected String');
+    }
+    return _keySegment('draftId', key);
   }
 
   Object? keyComponent(StudioDraft entity, String field) {
@@ -1154,6 +1165,30 @@ final class _StudioDraftDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return StudioDraft.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<StudioDraft>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return StudioDraftPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<StudioDraft>>>(
+          (value) => BoundaryOk<ZorphyPatch<StudioDraft>>(value),
+          (error) => BoundaryErr<ZorphyPatch<StudioDraft>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('draftId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(StudioDraft entity) {

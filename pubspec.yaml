@@ -2,7 +2,7 @@ name: zuraffa_commerce
 description: >-
   Fat umbrella bundle barrel-exporting the entire Zuraffa v8 ecosystem plus a
   Shopify-like rich showcase example app.
-version: 8.0.0-dev.66
+version: 8.0.0-dev.70
 repository: https://github.com/arrrrny/zuraffa_commerce
 environment:
   sdk: ^3.14.0
@@ -13,25 +13,20 @@ dependencies:
 
   # Core & UI
   zorphy_annotation: ^3.11.4
-  # The dev.66/68 fleet train. vendure 8.0.0-dev.58 requires zuraffa_core
-  # ^8.0.0-dev.58 (satisfied by 68); the old dev.51 hold (core dev.52 removed
-  # HiveCePersistenceDescriptor, arrrrny/zuraffa#2507) is closed and dropped
-  # from the facade.
-  # Pinned to 8.0.0-dev.68 as the issue #149 workaround: dev.69 newly exports
-  # the runtime EntityQuery (zuraffa_core#598) and re-exports the DI bootstrap,
-  # which breaks the dev.66 notification/permission plugins internally
-  # (upstream #73/#56 not landed) and re-creates the umbrella ambiguity.
-  # dev.68 is the last core that stays plugin-66-compatible and still exports
-  # ZuraffaBootstrap from the barrel (commerce_tui needs it). Remove this pin
-  # and let the constraints float once aligned notifications/permissions
-  # releases land.
+  # Issue #149: dev.68 is the last core that stays plugin-66-compatible and
+  # still exports ZuraffaBootstrap from the barrel; dev.69 newly exports the
+  # runtime EntityQuery (zuraffa_core#598) which breaks the dev.66
+  # notification/permission plugins and re-creates the umbrella ambiguity.
+  # Keep core/dev.68 with flutter/ui/notifications/permissions on the
+  # dev.66-compatible train so `dart pub get` resolves and
+  # test/export_conflicts_test.dart's single-owner assertions hold.
   zuraffa_core: 8.0.0-dev.68
   zuraffa_flutter: ^8.0.0-dev.66
   zuraffa_ui: ^8.0.0-dev.66
 
   # Commerce & GraphQL
-  zuraffa_graphql: ^8.0.0-dev.66
-  vendure: ^8.0.0-dev.66
+  zuraffa_graphql: ^8.0.0-dev.70
+  vendure: ^8.0.0-dev.70
 
   # Identity, Storage & Ops
   # The dev.58+ fleet train, held together as one set: zuraffa_auth
@@ -39,30 +34,30 @@ dependencies:
   # fromTrusted/fromWire API it now calls), and zuraffa_storage 8.0.0-dev.59
   # consumes the zuraffa_minio 8.0.0-dev.59 Result API.
   # Held-set chore: arrrrny/zuraffa_commerce#84.
-  zuraffa_auth: ^8.0.0-dev.66
-  zuraffa_session: ^8.0.0-dev.66
-  zuraffa_purchase: ^8.0.0-dev.66
-  zuraffa_subscriptions: ^8.0.0-dev.66
-  zuraffa_storage: ^8.0.0-dev.66
-  zuraffa_minio: ^8.0.0-dev.66
+  zuraffa_auth: ^8.0.0-dev.70
+  zuraffa_session: ^8.0.0-dev.70
+  zuraffa_purchase: ^8.0.0-dev.70
+  zuraffa_subscriptions: ^8.0.0-dev.70
+  zuraffa_storage: ^8.0.0-dev.70
+  zuraffa_minio: ^8.0.0-dev.70
   zuraffa_permissions: ^8.0.0-dev.66
   zuraffa_notifications: ^8.0.0-dev.66
-  zuraffa_messaging: ^8.0.0-dev.66
-  zuraffa_file_picker: ^8.0.0-dev.66
-  zuraffa_intents: ^8.0.0-dev.66
-  zuraffa_webview: ^8.0.0-dev.66
-  zuraffa_observability: ^8.0.0-dev.66
-  zuraffa_dashboard: ^8.0.0-dev.66
+  zuraffa_messaging: ^8.0.0-dev.70
+  zuraffa_file_picker: ^8.0.0-dev.70
+  zuraffa_intents: ^8.0.0-dev.70
+  zuraffa_webview: ^8.0.0-dev.70
+  zuraffa_observability: ^8.0.0-dev.70
+  zuraffa_dashboard: ^8.0.0-dev.70
 
   # AI, Native, WASM & Terminal
-  zuraffa_agent: ^8.0.0-dev.66
-  zuraffa_markdown: ^8.0.0-dev.66
-  zuraffa_code_editor: ^8.0.0-dev.66
-  zuraffa_ffi: ^8.0.0-dev.66
-  zuraffa_html_to_markdown_ffi: ^8.0.0-dev.66
-  zuraffa_wasm: ^8.0.0-dev.66
-  zuraffa_ocr: ^8.0.0-dev.66
-  zuraffa_tesseract: ^8.0.0-dev.66
+  zuraffa_agent: ^8.0.0-dev.70
+  zuraffa_markdown: ^8.0.0-dev.70
+  zuraffa_code_editor: ^8.0.0-dev.70
+  zuraffa_ffi: ^8.0.0-dev.70
+  zuraffa_html_to_markdown_ffi: ^8.0.0-dev.70
+  zuraffa_wasm: ^8.0.0-dev.70
+  zuraffa_ocr: ^8.0.0-dev.70
+  zuraffa_tesseract: ^8.0.0-dev.70
 
 dev_dependencies:
   flutter_test:
@@ -82,3 +77,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+# Fleet dev policy: sibling fleet checkouts resolve
+# not-yet-published constraints locally (dev mode;
+# stripped on publish).
