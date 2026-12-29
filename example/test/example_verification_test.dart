@@ -94,7 +94,7 @@ void main() {
     expect(umbrella.TagMockData, vendure.TagMockData);
     expect(umbrella.Redirect, webview.Redirect);
     expect(umbrella.Redirect, isNot(minio.Redirect));
-    expect(umbrella.IsolateComputePool, isNotNull);
+    expect(native_pkg.IsolateComputePool, isNotNull);
 
     passed.add('REQ-01');
     _pass('REQ-01', 'Umbrella Composition & Conflict Pinning');
@@ -433,8 +433,9 @@ void main() {
       native_pkg.WasmModule,
     ];
     expect(surface, hasLength(5));
-    // Verify IsolateComputePool remains unambiguously resolved from zuraffa_core.
-    expect(umbrella.IsolateComputePool, isNotNull);
+    // Verify IsolateComputePool remains unambiguously resolved — the commerce
+    // umbrella hides it from its barrel, so it is referenced from native.dart.
+    expect(native_pkg.IsolateComputePool, isNotNull);
 
     passed.add('REQ-07');
     _pass('REQ-07', 'Native, FFI, WASM & OCR Re-exports');

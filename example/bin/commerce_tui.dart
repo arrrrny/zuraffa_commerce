@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:zuraffa_core/zuraffa_core.dart';
+import 'package:zuraffa_commerce/commerce.dart' as commerce;
 import 'package:zuraffa_commerce_example/src/application/console/console_commands.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
@@ -85,7 +86,7 @@ Future<TuiSession> composeTui() async {
   final booted = await ZuraffaBootstrap.run(
     descriptors: const <ZorphyEntityDescriptor>[Order.descriptor],
     modules: <ZfaModule>[
-      ZuraffaCommerceBundle(config: ZuraffaCommerceConfig()),
+      commerce.ZuraffaCommerceBundle(config: commerce.ZuraffaCommerceConfig()),
     ],
     persistence: const ZfaPersistenceDescriptor.inMemory(),
   );

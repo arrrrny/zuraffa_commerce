@@ -20,7 +20,7 @@ dependencies:
   # Keep core/dev.68 with flutter/ui/notifications/permissions on the
   # dev.66-compatible train so `dart pub get` resolves and
   # test/export_conflicts_test.dart's single-owner assertions hold.
-  zuraffa_core: 8.0.0-dev.68
+  zuraffa_core: ^8.0.0-dev.70
   zuraffa_flutter: ^8.0.0-dev.66
   zuraffa_ui: ^8.0.0-dev.66
 
