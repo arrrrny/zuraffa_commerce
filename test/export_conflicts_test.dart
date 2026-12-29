@@ -5,6 +5,9 @@ import 'package:zuraffa_commerce/zuraffa_commerce.dart' as root;
 import 'package:zuraffa_minio/zuraffa_minio.dart' as minio;
 import 'package:zuraffa_storage/zuraffa_storage.dart' as storage;
 import 'package:zuraffa_webview/zuraffa_webview.dart' as webview;
+import 'package:zuraffa_core/zuraffa_core.dart' as core;
+import 'package:zuraffa_flutter/zuraffa_flutter.dart' as flutter;
+import 'package:zuraffa_notifications/zuraffa_notifications.dart' as notif;
 
 void main() {
   test('every conflicted symbol resolves to exactly one declaration', () {
@@ -57,5 +60,29 @@ void main() {
     expect(root.TagFields, vendure.TagFields);
     expect(root.TagLenses, vendure.TagLenses);
     expect(root.TagMockData, vendure.TagMockData);
+  });
+
+  // Issue #149: pin the single owner of every name that collides across the
+  // fleet. core (via commerce.dart, exported first) owns the DI providers; the
+  // root barrel hides the zuraffa copies. On the pinned dev.68 train the
+  // EntityQuery single owner is the notifications plugin (core 68 has no runtime
+  // EntityQuery export — the dev.69 runtime one is what the pubspec pin avoids).
+  test('issue #149: the umbrella owns core DI names and the notifications EntityQuery', () {
+    expect(
+      root.ProcessIdempotencyOwnerProvider,
+      core.ProcessIdempotencyOwnerProvider,
+    );
+    expect(
+      root.ProcessIdempotencyOwnerProvider,
+      isNot(flutter.ProcessIdempotencyOwnerProvider),
+    );
+    expect(root.ZuraffaBootstrap, core.ZuraffaBootstrap);
+    expect(root.ZuraffaBootstrap, isNot(flutter.ZuraffaBootstrap));
+    expect(root.ZfaStartupReport, core.ZfaStartupReport);
+    expect(root.ZfaStartupReport, isNot(flutter.ZfaStartupReport));
+    expect(root.ZfaContainer, core.ZfaContainer);
+    expect(root.ZfaContainer, isNot(flutter.ZfaContainer));
+    expect(root.EntityQuery, notif.EntityQuery);
+    expect(EntityQuery, notif.EntityQuery); // bare, via plugins.dart
   });
 }
