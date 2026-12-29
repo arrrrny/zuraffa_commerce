@@ -96,7 +96,7 @@ flutter test --concurrency=2 test/console/console_cli_test.dart
 - **Exit-code & output contract**: Prints `[PASS] REQ-XX: <title>` for each requirement, `[WORKAROUND arrrrny/<repo>#N]` or `[BLOCKED arrrrny/<repo>#N]` if an issue was filed, and ends with `ALL CHECKS PASSED` (exit 0). Any unexpected assertion failure exits non-zero.
 - **Offline determinism strategy**: Runs 100% offline using `FakeGraphQLPort`, `MockVendureCommerce`, `MockCommerceBrowserAgentPort`, `MockScenarioPolicy`, in-memory `ZfaStore`/WAL temp directories, loopback `HttpServer` for Vendure wire contract tests, and fake OCR/media/permission/notification/messaging ports. Live Vendure tests (`VENDURE_ENDPOINT` + `VENDURE_API_KEY`) auto-skip when env vars are absent.
 
-> **Clean-resolution note (2026-12-28):** A fresh root `flutter pub get` resolves `zuraffa_core 8.0.0-dev.68` and hits the duplicate DI export conflict tracked in [#145](https://github.com/arrrrny/zuraffa_commerce/issues/145). The example pins `zuraffa_core: 8.0.0-dev.67` per `.workarounds/umbrella-di-dev68/workaround.md` until the upstream dev.68 facade re-emit lands; the example gate below is green under that pin.
+> **Clean-resolution note (2026-12-29):** The fleet published the aligned `8.0.0-dev.70` train, so root and example resolve together with no duplicate DI/`EntityQuery` exports (the dev.68 pin and `.workarounds/umbrella-di-dev68` record were removed; [#145](https://github.com/arrrrny/zuraffa_commerce/issues/145) is resolved).
 
 ## 4. Exhaustive Requirements Matrix
 
@@ -117,7 +117,7 @@ flutter test --concurrency=2 test/console/console_cli_test.dart
 
 - **Package & Barrel(s)**: `zuraffa_commerce` — `package:zuraffa_commerce/zuraffa_commerce.dart`
 - **Target Example File(s)**: `example/test/example_verification_test.dart` (referencing root `test/export_conflicts_test.dart`)
-- **Public Surface Covered**: Umbrella re-exports of `commerce.dart`, `ui.dart`, `plugins.dart` (hiding `Asset`, `$Asset`, `AssetCopyWith`, `AssetMockData`, `MockScenarioPolicy`, `SessionService`, `Permission`, `$Role`, `Role` + companions, `$Product`, `Product` + companions, `$Tag`, `Tag` + companions), `ai.dart`, `native.dart` (hiding `IsolateComputePool`), `testing.dart` (total 31 external re-exports + 10 unique local primary symbols + 5 companions)
+- **Public Surface Covered**: Umbrella re-exports of `commerce.dart`, `ui.dart`, `plugins.dart` (hiding `Asset`, `$Asset`, `AssetCopyWith`, `AssetMockData`, `MockScenarioPolicy`, `SessionService`, `Permission`, `$Role`, `Role` + companions, `$Product`, `Product` + companions, `$Tag`, `Tag` + companions), `ai.dart`, `native.dart` (with `IsolateComputePool` unbundled after the dev.70 alignment), `testing.dart` (total 31 external re-exports + 10 unique local primary symbols + 5 companions)
 - **Scenario to Implement**: Import `package:zuraffa_commerce/zuraffa_commerce.dart` alone in a verification test and verify every owned conflict winner resolves unambiguously alongside all 10 local primary symbols.
 - **Assertions Required**:
   - Single umbrella import compiles with zero ambiguous export errors.
@@ -253,4 +253,4 @@ flutter test --concurrency=2 test/console/console_cli_test.dart
 
 | Req ID | Owning Repo | Misfire Summary | Issue (`/oracle-create-issue`) | Workaround / Status |
 | ------ | ----------- | --------------- | ------------------------------ | ------------------- |
-| REQ-01 | `arrrrny/zuraffa_commerce` (upstream `arrrrny/zuraffa#2614`) | Clean resolution picks `zuraffa_core 8.0.0-dev.68` alongside `zuraffa`/`zuraffa_flutter 8.0.0-dev.66`, producing duplicate DI exports (`ZfaContainer`, `ZuraffaBootstrap`, `ZfaStartupReport`, `ProcessIdempotencyOwnerProvider`) in `lib/zuraffa_commerce.dart` | [#145](https://github.com/arrrrny/zuraffa_commerce/issues/145) | WORKAROUND: `example/pubspec.yaml` pins `zuraffa_core: 8.0.0-dev.67`; record at `.workarounds/umbrella-di-dev68/workaround.md`; REQ-01 passes under the pin |
+| REQ-01 | `arrrrny/zuraffa_commerce` (upstream `arrrrny/zuraffa#2614`) | Clean resolution picks `zuraffa_core 8.0.0-dev.68` alongside `zuraffa`/`zuraffa_flutter 8.0.0-dev.66`, producing duplicate DI exports (`ZfaContainer`, `ZuraffaBootstrap`, `ZfaStartupReport`, `ProcessIdempotencyOwnerProvider`) in `lib/zuraffa_commerce.dart` | [#145](https://github.com/arrrrny/zuraffa_commerce/issues/145) | RESOLVED: aligned `8.0.0-dev.70` train re-exports core DI declarations and canonical `EntityQuery`; the dev.68 pin and `.workarounds/umbrella-di-dev68` record were removed |

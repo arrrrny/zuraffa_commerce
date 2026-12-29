@@ -62,27 +62,30 @@ void main() {
     expect(root.TagMockData, vendure.TagMockData);
   });
 
-  // Issue #149: pin the single owner of every name that collides across the
-  // fleet. core (via commerce.dart, exported first) owns the DI providers; the
-  // root barrel hides the zuraffa copies. On the pinned dev.68 train the
-  // EntityQuery single owner is the notifications plugin (core 68 has no runtime
-  // EntityQuery export — the dev.69 runtime one is what the pubspec pin avoids).
-  test('issue #149: the umbrella owns core DI names and the notifications EntityQuery', () {
-    expect(
-      root.ProcessIdempotencyOwnerProvider,
-      core.ProcessIdempotencyOwnerProvider,
-    );
-    expect(
-      root.ProcessIdempotencyOwnerProvider,
-      isNot(flutter.ProcessIdempotencyOwnerProvider),
-    );
-    expect(root.ZuraffaBootstrap, core.ZuraffaBootstrap);
-    expect(root.ZuraffaBootstrap, isNot(flutter.ZuraffaBootstrap));
-    expect(root.ZfaStartupReport, core.ZfaStartupReport);
-    expect(root.ZfaStartupReport, isNot(flutter.ZfaStartupReport));
-    expect(root.ZfaContainer, core.ZfaContainer);
-    expect(root.ZfaContainer, isNot(flutter.ZfaContainer));
-    expect(root.EntityQuery, notif.EntityQuery);
-    expect(EntityQuery, notif.EntityQuery); // bare, via plugins.dart
-  });
+  // On the aligned 8.0.0-dev.70 train zuraffa_flutter re-exports the
+  // zuraffa_core barrel and zuraffa_notifications/zuraffa_permissions
+  // re-export core's canonical EntityQuery, so every DI/query name resolves to
+  // exactly one declaration: core's.
+  test(
+    'the umbrella exposes the canonical core DI and EntityQuery declarations',
+    () {
+      expect(
+        root.ProcessIdempotencyOwnerProvider,
+        core.ProcessIdempotencyOwnerProvider,
+      );
+      expect(
+        root.ProcessIdempotencyOwnerProvider,
+        flutter.ProcessIdempotencyOwnerProvider,
+      );
+      expect(root.ZuraffaBootstrap, core.ZuraffaBootstrap);
+      expect(root.ZuraffaBootstrap, flutter.ZuraffaBootstrap);
+      expect(root.ZfaStartupReport, core.ZfaStartupReport);
+      expect(root.ZfaStartupReport, flutter.ZfaStartupReport);
+      expect(root.ZfaContainer, core.ZfaContainer);
+      expect(root.ZfaContainer, flutter.ZfaContainer);
+      expect(root.EntityQuery, core.EntityQuery);
+      expect(root.EntityQuery, notif.EntityQuery);
+      expect(EntityQuery, core.EntityQuery); // bare, via plugins.dart
+    },
+  );
 }
