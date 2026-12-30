@@ -10,7 +10,12 @@ import '../tools/scripted_adapters.dart';
 /// [StudioPort] seam, previews the total with the promo engine, and diffs the
 /// changed node ids against the previous valid tree.
 class StudioView extends StatefulWidget {
-  const StudioView({super.key, this.service, this.diffOverride, this.editOverride});
+  const StudioView({
+    super.key,
+    this.service,
+    this.diffOverride,
+    this.editOverride,
+  });
 
   /// Injected service (defaults to the scripted one); a failing store makes
   /// [StudioService.edit] return an error.
@@ -18,7 +23,7 @@ class StudioView extends StatefulWidget {
 
   /// Overrides the diff; returning an error pins the diff-error arm.
   final Result<List<String>, AppFailure> Function(String before, String after)?
-      diffOverride;
+  diffOverride;
 
   /// Overrides the edit; returning an error pins the edit-error arm.
   final Result<StudioDraft, AppFailure> Function(
@@ -26,7 +31,8 @@ class StudioView extends StatefulWidget {
     String documentJson,
     String ruleSnippet,
     ZfaContext context,
-  )? editOverride;
+  )?
+  editOverride;
 
   @override
   State<StudioView> createState() => _StudioViewState();
@@ -35,7 +41,8 @@ class StudioView extends StatefulWidget {
 class _StudioViewState extends State<StudioView> {
   static const String _draftId = 'studio-draft-1';
 
-  late final StudioService _service = widget.service ??
+  late final StudioService _service =
+      widget.service ??
       StudioService(
         port: const ScriptedStudioPort(),
         drafts: _drafts(),
@@ -43,9 +50,9 @@ class _StudioViewState extends State<StudioView> {
       );
 
   ZfaStoreAdapter<StudioDraft> _drafts() => InMemoryZfaStore<StudioDraft>(
-        store: ZfaStore(registry: ZfaTypeRegistry([StudioDraft.descriptor])),
-        descriptor: StudioDraft.descriptor,
-      );
+    store: ZfaStore(registry: ZfaTypeRegistry([StudioDraft.descriptor])),
+    descriptor: StudioDraft.descriptor,
+  );
 
   final TextEditingController _document = TextEditingController(
     text: '{"root":{"id":"root","type":"column","children":[]}}',
@@ -148,7 +155,8 @@ class _StudioViewState extends State<StudioView> {
                     Text('Path: ${draft.validationPath}'),
                   if (_previewTotalMinor != null)
                     Text('Preview total: $_previewTotalMinor minor'),
-                  if (_changed.isNotEmpty) Text('Changed nodes: ${_changed.join(', ')}'),
+                  if (_changed.isNotEmpty)
+                    Text('Changed nodes: ${_changed.join(', ')}'),
                 ],
               ),
             ),

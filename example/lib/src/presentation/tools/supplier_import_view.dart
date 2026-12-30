@@ -10,7 +10,13 @@ import '../tools/scripted_adapters.dart';
 /// (compute pool) and CSV through the catalog importer, each reporting its
 /// typed outcome.
 class SupplierImportView extends StatefulWidget {
-  const SupplierImportView({super.key, this.htmlService, this.csvImporter, this.htmlImportOverride, this.csvImportOverride});
+  const SupplierImportView({
+    super.key,
+    this.htmlService,
+    this.csvImporter,
+    this.htmlImportOverride,
+    this.csvImportOverride,
+  });
 
   /// Injected HTML service; a failing one pins the HTML error arm.
   final SupplierImportService? htmlService;
@@ -23,30 +29,35 @@ class SupplierImportView extends StatefulWidget {
     String documentId,
     String html,
     ZfaContext context,
-  )? htmlImportOverride;
+  )?
+  htmlImportOverride;
 
   /// Overrides the CSV import; an error pins the CSV error arm.
   final Result<
-      ({
-        int imported,
-        List<({int row, String reason})> errors,
-        List<String> conflicts,
-      }), AppFailure>
+    ({
+      int imported,
+      List<({int row, String reason})> errors,
+      List<String> conflicts,
+    }),
+    AppFailure
+  >
   Function(String csv)?
-      csvImportOverride;
+  csvImportOverride;
 
   @override
   State<SupplierImportView> createState() => _SupplierImportViewState();
 }
 
 class _SupplierImportViewState extends State<SupplierImportView> {
-  late final SupplierImportService _htmlService = widget.htmlService ??
+  late final SupplierImportService _htmlService =
+      widget.htmlService ??
       SupplierImportService(
         converter: const ScriptedMarkdownConversionPort(),
         pool: const ScriptedComputePool(),
       );
 
-  late final CatalogCsvImporter _csvImporter = widget.csvImporter ??
+  late final CatalogCsvImporter _csvImporter =
+      widget.csvImporter ??
       CatalogCsvImporter(
         products: InMemoryZfaStore<StoreProduct>(
           store: ZfaStore(registry: ZfaTypeRegistry([StoreProduct.descriptor])),
@@ -87,7 +98,8 @@ class _SupplierImportViewState extends State<SupplierImportView> {
           case Ok(:final value):
             setState(() {
               _error = null;
-              _result = 'Markdown: ${value.markdown}\nOutcome: ${value.outcome}';
+              _result =
+                  'Markdown: ${value.markdown}\nOutcome: ${value.outcome}';
             });
         }
       case _:
@@ -101,9 +113,12 @@ class _SupplierImportViewState extends State<SupplierImportView> {
           case Ok(:final value):
             setState(() {
               _error = null;
-              final errors = value.errors.map((e) => 'row ${e.row}: ${e.reason}');
-              _result = 'Imported: ${value.imported}\n'
-                  'Conflicts: ${value.conflicts.join(', ') }\n'
+              final errors = value.errors.map(
+                (e) => 'row ${e.row}: ${e.reason}',
+              );
+              _result =
+                  'Imported: ${value.imported}\n'
+                  'Conflicts: ${value.conflicts.join(', ')}\n'
                   'Errors: ${errors.isEmpty ? 'none' : errors.join('; ')}';
             });
         }
@@ -115,7 +130,10 @@ class _SupplierImportViewState extends State<SupplierImportView> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
-        Text('Supplier import', style: Theme.of(context).textTheme.headlineSmall),
+        Text(
+          'Supplier import',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
         const SizedBox(height: 12),
         SegmentedButton<String>(
           segments: const <ButtonSegment<String>>[

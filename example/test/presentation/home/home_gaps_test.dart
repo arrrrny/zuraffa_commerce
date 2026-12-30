@@ -5,32 +5,35 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/app/zuraffa_commerce_example.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
-import 'package:zuraffa_commerce_example/src/domain/intents/toggle_wishlist_intent/toggle_wishlist_intent.dart';
 import 'package:zuraffa_commerce_example/src/presentation/home/home_view.dart';
 import 'package:zuraffa_commerce_example/src/presentation/storefront/storefront_document.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
 Widget _host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
-String _price(StoreProduct product) => '${product.sku}';
+String _price(StoreProduct product) => product.sku;
 
 Future<Result<List<StoreProduct>, AppFailure>> _okCatalog() async =>
     Ok(const <StoreProduct>[]);
 
 void main() {
-  testWidgets('a throwing catalog future shows the failed slice', (tester) async {
+  testWidgets('a throwing catalog future shows the failed slice', (
+    tester,
+  ) async {
     // Drive the error through a Completer completed after mount: a pre-completed
     // Future.error is reported to the test framework as unhandled even though the
     // view catches it, so the error is delivered once the slice is listening.
     final catalog = Completer<Result<List<StoreProduct>, AppFailure>>();
-    await tester.pumpWidget(_host(
-      HomeView(
-        catalogFuture: catalog.future,
-        priceFor: _price,
-        onAdd: (_) {},
-        onOpenProduct: (_) {},
+    await tester.pumpWidget(
+      _host(
+        HomeView(
+          catalogFuture: catalog.future,
+          priceFor: _price,
+          onAdd: (_) {},
+          onOpenProduct: (_) {},
+        ),
       ),
-    ));
+    );
     await tester.pump(); // loading slice
     catalog.completeError(StateError('boom'));
     await tester.pump();
@@ -43,26 +46,30 @@ void main() {
   testWidgets('rebuilding with a new catalog future re-runs the slice', (
     tester,
   ) async {
-    await tester.pumpWidget(_host(
-      HomeView(
-        catalogFuture: _okCatalog(),
-        priceFor: _price,
-        onAdd: (_) {},
-        onOpenProduct: (_) {},
+    await tester.pumpWidget(
+      _host(
+        HomeView(
+          catalogFuture: _okCatalog(),
+          priceFor: _price,
+          onAdd: (_) {},
+          onOpenProduct: (_) {},
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     // Rebuild with a different future: didUpdateWidget re-runs the slice.
-    await tester.pumpWidget(_host(
-      HomeView(
-        catalogFuture: Future<Result<List<StoreProduct>, AppFailure>>.value(
-          Ok(const <StoreProduct>[]),
+    await tester.pumpWidget(
+      _host(
+        HomeView(
+          catalogFuture: Future<Result<List<StoreProduct>, AppFailure>>.value(
+            Ok(const <StoreProduct>[]),
+          ),
+          priceFor: _price,
+          onAdd: (_) {},
+          onOpenProduct: (_) {},
         ),
-        priceFor: _price,
-        onAdd: (_) {},
-        onOpenProduct: (_) {},
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
@@ -98,15 +105,17 @@ void main() {
       initialLocalParams: const <String, Object?>{},
     );
     final controller = _PreviewController();
-    await tester.pumpWidget(_host(
-      storefrontDocumentView(
-        document: document,
-        controller: controller,
-        store: ZfaStore(
-          registry: ZfaTypeRegistry(const <ZorphyEntityDescriptor>[]),
+    await tester.pumpWidget(
+      _host(
+        storefrontDocumentView(
+          document: document,
+          controller: controller,
+          store: ZfaStore(
+            registry: ZfaTypeRegistry(const <ZorphyEntityDescriptor>[]),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
@@ -117,7 +126,8 @@ void main() {
 }
 
 /// A minimal presentation controller the renderer accepts.
-final class _PreviewController extends ZfaController<Object, ZorphyIntentBase, Object> {
+final class _PreviewController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
   _PreviewController() : _state = ZfaSignal<Object>(Object(), Object());
 
   final ZfaSignal<Object> _state;
