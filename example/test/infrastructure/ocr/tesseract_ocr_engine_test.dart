@@ -75,13 +75,7 @@ final class _FakeTesseractPort implements TesseractPort {
   @override
   Future<void> dispose() async {}
 
-  // TesseractPort.verifyToken — required by the platform port contract under
-  // the resolved zuraffa_core; the fake answers with a canned token (no test
-  // dispatches on it).
-  // WORKAROUND(tesseract-verifytoken): https://github.com/arrrrny/zuraffa_commerce/issues/162 — .workarounds/tesseract-verifytoken/workaround.md
-  @override
-  String verifyToken() => 'tesseract';
-}
+  }
 
 /// A controllable [OcrPort] for the zuraffa_ocr selector branch.
 final class _FakeOcrPort implements OcrPort {
