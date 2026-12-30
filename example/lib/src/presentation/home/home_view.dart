@@ -70,7 +70,9 @@ class _HomeViewState extends State<HomeView> {
     super.dispose();
   }
 
-  Future<void> _run(Future<Result<List<StoreProduct>, AppFailure>> future) async {
+  Future<void> _run(
+    Future<Result<List<StoreProduct>, AppFailure>> future,
+  ) async {
     setState(() => _slice = AsyncSliceLoading());
     try {
       final result = await future;
@@ -80,7 +82,10 @@ class _HomeViewState extends State<HomeView> {
           Ok<List<StoreProduct>, AppFailure>(:final value) =>
             AsyncSliceReady<List<StoreProduct>>(data: value),
           Err<List<StoreProduct>, AppFailure>(:final failure) =>
-            AsyncSliceFailed<List<StoreProduct>>(failure: failure, staleData: null),
+            AsyncSliceFailed<List<StoreProduct>>(
+              failure: failure,
+              staleData: null,
+            ),
         };
       });
     } catch (_) {
@@ -134,7 +139,10 @@ class _HomeViewState extends State<HomeView> {
       return const Center(child: Text('No products in this scenario'));
     }
     final registry = ZfaWidgetRegistry.defaultRegistry()
-      ..registerSlot('product-grid', (context, node) => _productTiles(products));
+      ..registerSlot(
+        'product-grid',
+        (context, node) => _productTiles(products),
+      );
     return storefrontDocumentView(
       document: _document(products.length),
       controller: _controller,
@@ -218,7 +226,8 @@ class _HomeViewState extends State<HomeView> {
 /// The controller the storefront renderer is bound to. The grid uses plain
 /// buttons, so dispatch is a pass-through; it exists because
 /// [UiScreenRenderer.fromDocument] requires a controller.
-final class HomeController extends ZfaController<Object, ZorphyIntentBase, Object> {
+final class HomeController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
   final ZfaSignal<Object> _state = ZfaSignal<Object>(Object(), Object());
 
   @override

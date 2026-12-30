@@ -1,7 +1,5 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/commerce.dart';
-import 'package:zuraffa_commerce/ui.dart';
 
 import '../application/checkout/monetization.dart';
 import '../application/identity/profile_switch_service.dart';
@@ -14,10 +12,10 @@ import 'commerce_tab_shell_state.dart';
 
 /// The six-tab commerce shell: Home, Search, Cart, Dashboard, Account, Tools.
 ///
-/// The widget owns the shell chrome (tabs, shortcuts, Scaffold) via
-/// [buildShell]; [CommerceTabShellState] (in `commerce_tab_shell_state.dart`)
-/// owns the services, the [CartSession] and the tab bodies. The widget is the
-/// seam holder (market change, permission/session/profile/notification/monetization seams).
+/// The widget is the seam holder (market change, permission/session/profile/
+/// notification/monetization seams); [CommerceTabShellState] (in
+/// `commerce_tab_shell_state.dart`) owns the services, the [CartSession], the
+/// router bundle and the tab and route bodies.
 class CommerceTabShell extends StatefulWidget {
   const CommerceTabShell({
     super.key,
@@ -52,61 +50,6 @@ class CommerceTabShell extends StatefulWidget {
   /// The monetization seam; the shell builds the demo composition when null.
   /// Injecting a failing service exercises the redemption-failure snackbar.
   final MonetizationService? monetization;
-
-  /// The six tabs, in tab order (Home, Search, Cart, Dashboard, Account, Tools).
-  static const List<({String label, IconData icon})> tabs =
-      <({String label, IconData icon})>[
-        (label: 'Home', icon: Icons.storefront),
-        (label: 'Search', icon: Icons.search),
-        (label: 'Cart', icon: Icons.shopping_cart),
-        (label: 'Dashboard', icon: Icons.dashboard),
-        (label: 'Account', icon: Icons.person),
-        (label: 'Tools', icon: Icons.build),
-      ];
-
-  /// The digit shortcuts for the six tabs, in tab order.
-  static const List<LogicalKeyboardKey> tabKeys = <LogicalKeyboardKey>[
-    LogicalKeyboardKey.digit1,
-    LogicalKeyboardKey.digit2,
-    LogicalKeyboardKey.digit3,
-    LogicalKeyboardKey.digit4,
-    LogicalKeyboardKey.digit5,
-    LogicalKeyboardKey.digit6,
-  ];
-
-  /// Builds the shell chrome (shortcuts, Scaffold, app bar, navigation bar)
-  /// around [state]'s tab body and seams.
-  static Widget buildShell(CommerceTabShellState state, BuildContext context) {
-    assert(tabs.length == tabKeys.length, 'every tab has a digit shortcut');
-    return CallbackShortcuts(
-      bindings: <ShortcutActivator, VoidCallback>{
-        for (var index = 0; index < tabs.length; index++)
-          SingleActivator(tabKeys[index]):
-              () => state.selectTabFromShortcut(index),
-      },
-      child: Focus(
-        autofocus: true,
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text(state.tabLabels[state.index]),
-            actions: state.appBarActions(context),
-          ),
-          body: state.body,
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: state.index,
-            onDestinationSelected: state.selectTab,
-            destinations: <Widget>[
-              for (var index = 0; index < tabs.length; index++)
-                NavigationDestination(
-                  icon: Icon(tabs[index].icon),
-                  label: state.tabLabels[index],
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   @override
   State<CommerceTabShell> createState() => CommerceTabShellState();

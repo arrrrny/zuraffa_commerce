@@ -20,24 +20,23 @@ import 'package:zuraffa_commerce_example/src/presentation/tools/studio_view.dart
 import 'package:zuraffa_commerce_example/src/presentation/tools/supplier_import_view.dart';
 import 'package:zuraffa_commerce_example/src/presentation/tools/tools_view.dart';
 
-Widget _host(Widget child) =>
-    MaterialApp(home: Scaffold(body: child));
+Widget _host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
 final class _ScriptedPicker implements FilePickPort {
   _ScriptedPicker(this.bytes);
   final List<int> bytes;
 
   @override
-  Future<Result<({PickedFile file, List<int> bytes})?, AppFailure>> pick() async =>
-      bytes.isEmpty ? Ok(null) : Ok((file: _file(), bytes: bytes));
+  Future<Result<({PickedFile file, List<int> bytes})?, AppFailure>>
+  pick() async => bytes.isEmpty ? Ok(null) : Ok((file: _file(), bytes: bytes));
 }
 
 PickedFile _file() => PickedFile.fromTrusted(
-      path: 'memory/test.png',
-      name: 'test.png',
-      size: 1,
-      mimeType: 'image/png',
-    );
+  path: 'memory/test.png',
+  name: 'test.png',
+  size: 1,
+  mimeType: 'image/png',
+);
 
 final class _TextEngine implements OcrEnginePort {
   _TextEngine(this.text);
@@ -60,16 +59,15 @@ void main() {
 
     testWidgets('an unknown rule source shows the typed error', (tester) async {
       await tester.pumpWidget(_host(const PromoSandboxView()));
-      await tester.enterText(
-        find.byType(TextField).first,
-        'bogus:1',
-      );
+      await tester.enterText(find.byType(TextField).first, 'bogus:1');
       await tester.tap(find.text('Evaluate'));
       await tester.pumpAndSettle();
       expect(find.textContaining('unknown rule source'), findsOneWidget);
     });
 
-    testWidgets('a wasm rule runs through the scripted sandbox', (tester) async {
+    testWidgets('a wasm rule runs through the scripted sandbox', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host(const PromoSandboxView()));
       await tester.enterText(find.byType(TextField).first, 'wasm:rule');
       await tester.tap(find.text('Evaluate'));
@@ -85,6 +83,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('TR'), findsOneWidget);
     });
+
+    testWidgets('a non-numeric subtotal shows the typed error', (tester) async {
+      await tester.pumpWidget(_host(const PromoSandboxView()));
+      await tester.enterText(find.byType(TextField).last, 'not-a-number');
+      await tester.tap(find.text('Evaluate'));
+      await tester.pumpAndSettle();
+      expect(find.text('Subtotal must be a number'), findsOneWidget);
+    });
   });
 
   group('PriceMatchView', () {
@@ -98,35 +104,47 @@ void main() {
     });
 
     testWidgets('a failed probe shows the typed error', (tester) async {
-      await tester.pumpWidget(_host(PriceMatchView(
-        service: PriceMatchService(agent: _ErrAgent()),
-      )));
+      await tester.pumpWidget(
+        _host(PriceMatchView(service: PriceMatchService(agent: _ErrAgent()))),
+      );
       await tester.tap(find.text('Match price'));
       await tester.pumpAndSettle();
       expect(find.textContaining('no competitor price'), findsOneWidget);
+    });
+
+    testWidgets('a malformed URL shows the typed error', (tester) async {
+      await tester.pumpWidget(_host(const PriceMatchView()));
+      await tester.enterText(find.byType(TextField), 'http://[::1');
+      await tester.tap(find.text('Match price'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Malformed URL:'), findsOneWidget);
     });
   });
 
   group('ScannerView', () {
     testWidgets('scanning a receipt shows the parsed total', (tester) async {
-      await tester.pumpWidget(_host(
-        ScannerView(
-          picker: _ScriptedPicker(const <int>[1, 2, 3]),
-          engine: _TextEngine('ACME STORE\nTOTAL 129.99'),
+      await tester.pumpWidget(
+        _host(
+          ScannerView(
+            picker: _ScriptedPicker(const <int>[1, 2, 3]),
+            engine: _TextEngine('ACME STORE\nTOTAL 129.99'),
+          ),
         ),
-      ));
+      );
       await tester.tap(find.text('Scan image'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Total: 12999 minor'), findsOneWidget);
     });
 
     testWidgets('a barcode scan resolves the catalog title', (tester) async {
-      await tester.pumpWidget(_host(
-        ScannerView(
-          picker: _ScriptedPicker(const <int>[1, 2, 3]),
-          engine: _TextEngine('SKU-001'),
+      await tester.pumpWidget(
+        _host(
+          ScannerView(
+            picker: _ScriptedPicker(const <int>[1, 2, 3]),
+            engine: _TextEngine('SKU-001'),
+          ),
         ),
-      ));
+      );
       await tester.tap(find.text('barcode'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Scan image'));
@@ -135,12 +153,14 @@ void main() {
     });
 
     testWidgets('a gift-card scan shows the gift code', (tester) async {
-      await tester.pumpWidget(_host(
-        ScannerView(
-          picker: _ScriptedPicker(const <int>[1, 2, 3]),
-          engine: _TextEngine('CODE: GIFT-100'),
+      await tester.pumpWidget(
+        _host(
+          ScannerView(
+            picker: _ScriptedPicker(const <int>[1, 2, 3]),
+            engine: _TextEngine('CODE: GIFT-100'),
+          ),
         ),
-      ));
+      );
       await tester.tap(find.text('giftCard'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Scan image'));
@@ -149,21 +169,23 @@ void main() {
     });
 
     testWidgets('declining the picker shows a selection error', (tester) async {
-      await tester.pumpWidget(_host(
-        ScannerView(picker: _ScriptedPicker(const <int>[])),
-      ));
+      await tester.pumpWidget(
+        _host(ScannerView(picker: _ScriptedPicker(const <int>[]))),
+      );
       await tester.tap(find.text('Scan image'));
       await tester.pumpAndSettle();
       expect(find.text('no image selected'), findsOneWidget);
     });
 
     testWidgets('an OCR failure surfaces as an error', (tester) async {
-      await tester.pumpWidget(_host(
-        ScannerView(
-          picker: _ScriptedPicker(const <int>[1]),
-          engine: _FailingOcrEngine(),
+      await tester.pumpWidget(
+        _host(
+          ScannerView(
+            picker: _ScriptedPicker(const <int>[1]),
+            engine: _FailingOcrEngine(),
+          ),
         ),
-      ));
+      );
       await tester.tap(find.text('Scan image'));
       await tester.pumpAndSettle();
       expect(find.textContaining('scan receipt failed'), findsOneWidget);
@@ -188,22 +210,25 @@ void main() {
       expect(find.textContaining('Preview total:'), findsOneWidget);
     });
 
-    testWidgets('an invalid document shows the validation path', (tester) async {
+    testWidgets('an invalid document shows the validation path', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host(const StudioView()));
-      await tester.enterText(
-        find.byType(TextField).first,
-        'not json',
-      );
+      await tester.enterText(find.byType(TextField).first, 'not json');
       await tester.tap(find.text('Edit & save'));
       await tester.pumpAndSettle();
       expect(find.text('Path: document must be a JSON object'), findsOneWidget);
     });
 
     testWidgets('a failing edit surfaces the error', (tester) async {
-      await tester.pumpWidget(_host(StudioView(
-        editOverride: (draftId, doc, rule, ctx) =>
-            Err(AppFailure.unexpected(message: 'edit down')),
-      )));
+      await tester.pumpWidget(
+        _host(
+          StudioView(
+            editOverride: (draftId, doc, rule, ctx) =>
+                Err(AppFailure.unexpected(message: 'edit down')),
+          ),
+        ),
+      );
       await tester.tap(find.text('Edit & save'));
       await tester.pumpAndSettle();
       expect(find.textContaining('edit down'), findsOneWidget);
@@ -212,10 +237,14 @@ void main() {
     testWidgets('a failing diff shows the error as changed nodes', (
       tester,
     ) async {
-      await tester.pumpWidget(_host(StudioView(
-        diffOverride: (before, after) =>
-            Err(AppFailure.unexpected(message: 'diff down')),
-      )));
+      await tester.pumpWidget(
+        _host(
+          StudioView(
+            diffOverride: (before, after) =>
+                Err(AppFailure.unexpected(message: 'diff down')),
+          ),
+        ),
+      );
       await tester.tap(find.text('Edit & save'));
       await tester.pumpAndSettle();
       expect(find.textContaining('diff down'), findsOneWidget);
@@ -225,7 +254,10 @@ void main() {
   group('SupplierImportView', () {
     testWidgets('importing HTML shows the markdown outcome', (tester) async {
       await tester.pumpWidget(_host(const SupplierImportView()));
-      await tester.enterText(find.byType(TextField), '<h1>Hello</h1><p>Body</p>');
+      await tester.enterText(
+        find.byType(TextField),
+        '<h1>Hello</h1><p>Body</p>',
+      );
       await tester.tap(find.text('Import'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Markdown:'), findsOneWidget);
@@ -255,11 +287,33 @@ void main() {
       expect(find.textContaining('Errors:'), findsOneWidget);
     });
 
+    testWidgets('a CSV data row with the wrong column count is reported', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host(const SupplierImportView()));
+      await tester.tap(find.text('CSV'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextField),
+        'sku,title,brand,category,handle\nonly,three,cols',
+      );
+      await tester.tap(find.text('Import'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('row 2: expected 5 columns, got 3'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a failing HTML import shows the error', (tester) async {
-      await tester.pumpWidget(_host(SupplierImportView(
-        htmlImportOverride: (id, html, ctx) =>
-            Err(AppFailure.unexpected(message: 'html down')),
-      )));
+      await tester.pumpWidget(
+        _host(
+          SupplierImportView(
+            htmlImportOverride: (id, html, ctx) =>
+                Err(AppFailure.unexpected(message: 'html down')),
+          ),
+        ),
+      );
       await tester.enterText(find.byType(TextField), '<h1>x</h1>');
       await tester.tap(find.text('Import'));
       await tester.pumpAndSettle();
@@ -267,10 +321,14 @@ void main() {
     });
 
     testWidgets('a failing CSV import shows the error', (tester) async {
-      await tester.pumpWidget(_host(SupplierImportView(
-        csvImportOverride: (csv) =>
-            Err(AppFailure.unexpected(message: 'csv down')),
-      )));
+      await tester.pumpWidget(
+        _host(
+          SupplierImportView(
+            csvImportOverride: (csv) =>
+                Err(AppFailure.unexpected(message: 'csv down')),
+          ),
+        ),
+      );
       await tester.tap(find.text('CSV'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'a,b,c,d,e');
@@ -281,7 +339,9 @@ void main() {
   });
 
   group('AgentAssistantView', () {
-    testWidgets('asking searches and shows matches with propose', (tester) async {
+    testWidgets('asking searches and shows matches with propose', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host(const AgentAssistantView()));
       await tester.enterText(find.byType(TextField), 'summit');
       await tester.tap(find.text('Send'));
@@ -300,7 +360,9 @@ void main() {
       expect(find.textContaining('No products match'), findsOneWidget);
     });
 
-    testWidgets('approving a proposed add moves it to the cart', (tester) async {
+    testWidgets('approving a proposed add moves it to the cart', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host(const AgentAssistantView()));
       await tester.enterText(find.byType(TextField), 'summit');
       await tester.tap(find.text('Send'));
@@ -313,7 +375,9 @@ void main() {
       expect(find.textContaining('Cart:'), findsOneWidget);
     });
 
-    testWidgets('rejecting a proposed add leaves the cart empty', (tester) async {
+    testWidgets('rejecting a proposed add leaves the cart empty', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host(const AgentAssistantView()));
       await tester.enterText(find.byType(TextField), 'summit');
       await tester.tap(find.text('Send'));
@@ -328,17 +392,22 @@ void main() {
     testWidgets('a negative ceiling makes search fail with a typed error', (
       tester,
     ) async {
-      await tester.pumpWidget(_host(const AgentAssistantView(maxPriceMinor: -1)));
+      await tester.pumpWidget(
+        _host(const AgentAssistantView(maxPriceMinor: -1)),
+      );
       await tester.enterText(find.byType(TextField), 'summit');
       await tester.tap(find.text('Send'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('max price must be non-negative'), findsOneWidget);
+      expect(
+        find.textContaining('max price must be non-negative'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a failing add-to-cart surfaces on approve', (tester) async {
-      await tester.pumpWidget(_host(
-        AgentAssistantView(concierge: _failingAddToCartConcierge()),
-      ));
+      await tester.pumpWidget(
+        _host(AgentAssistantView(concierge: _failingAddToCartConcierge())),
+      );
       await tester.enterText(find.byType(TextField), 'summit');
       await tester.tap(find.text('Send'));
       await tester.pumpAndSettle();
@@ -350,9 +419,14 @@ void main() {
     });
 
     testWidgets('a failed propose surfaces the error', (tester) async {
-      await tester.pumpWidget(_host(AgentAssistantView(
-        proposeOverride: (_) => Err(AppFailure.unexpected(message: 'propose down')),
-      )));
+      await tester.pumpWidget(
+        _host(
+          AgentAssistantView(
+            proposeOverride: (_) =>
+                Err(AppFailure.unexpected(message: 'propose down')),
+          ),
+        ),
+      );
       await tester.enterText(find.byType(TextField), 'summit');
       await tester.tap(find.text('Send'));
       await tester.pumpAndSettle();
@@ -413,9 +487,7 @@ void main() {
     });
 
     test('the studio validator accepts a rooted document', () async {
-      final result = await const ScriptedStudioPort().validate(
-        '{"root":{}}',
-      );
+      final result = await const ScriptedStudioPort().validate('{"root":{}}');
       expect(result.isOk, isTrue);
       expect(result.valueOrNull, contains('root'));
     });
@@ -430,27 +502,34 @@ void main() {
       expect(result.isErr, isTrue);
     });
 
-    test('the OCR fixture returns canned text and rejects empty input', () async {
-      expect(
-        (await const FixtureOcrEngine().extractText(const <int>[1])).valueOrNull,
-        'ACME STORE\nSKU-001 TOTAL 12999',
-      );
-      expect(
-        (await const FixtureOcrEngine().extractText(const <int>[])).isErr,
-        isTrue,
-      );
-    });
+    test(
+      'the OCR fixture returns canned text and rejects empty input',
+      () async {
+        expect(
+          (await const FixtureOcrEngine().extractText(const <int>[1]))
+              .valueOrNull,
+          'ACME STORE\nSKU-001 TOTAL 12999',
+        );
+        expect(
+          (await const FixtureOcrEngine().extractText(const <int>[])).isErr,
+          isTrue,
+        );
+      },
+    );
 
-    test('the markdown converter turns a tiny HTML subset into Markdown', () async {
-      final result = await const ScriptedMarkdownConversionPort().convert(
-        id: 'd',
-        html: '<h1>T</h1><h2>H</h2><p>B</p><br/>',
-        context: ZfaContext.root(),
-      );
-      expect(result.valueOrNull?.markdown, contains('# T'));
-      expect(result.valueOrNull?.markdown, contains('## H'));
-      expect(result.valueOrNull?.markdown, contains('B'));
-    });
+    test(
+      'the markdown converter turns a tiny HTML subset into Markdown',
+      () async {
+        final result = await const ScriptedMarkdownConversionPort().convert(
+          id: 'd',
+          html: '<h1>T</h1><h2>H</h2><p>B</p><br/>',
+          context: ZfaContext.root(),
+        );
+        expect(result.valueOrNull?.markdown, contains('# T'));
+        expect(result.valueOrNull?.markdown, contains('## H'));
+        expect(result.valueOrNull?.markdown, contains('B'));
+      },
+    );
 
     test('the compute pool runs the work inline', () async {
       final result = await const ScriptedComputePool().run<String, int>(
@@ -461,10 +540,8 @@ void main() {
     });
 
     test('the markdown converter reports support', () async {
-      final supported =
-          await const ScriptedMarkdownConversionPort().isSupported(
-            ZfaContext.root(),
-          );
+      final supported = await const ScriptedMarkdownConversionPort()
+          .isSupported(ZfaContext.root());
       expect(supported.valueOrNull, isTrue);
     });
 
@@ -478,34 +555,35 @@ void main() {
 
 final class _FailingOcrEngine implements OcrEnginePort {
   @override
-  Future<Result<String, AppFailure>> extractText(List<int> image) async =>
-      Err(AppFailure.boundaryViolation(
-        message: 'ocr boom',
-        violations: const <FieldViolation>[],
-      ));
+  Future<Result<String, AppFailure>> extractText(List<int> image) async => Err(
+    AppFailure.boundaryViolation(
+      message: 'ocr boom',
+      violations: const <FieldViolation>[],
+    ),
+  );
 }
 
 final class _ErrAgent implements CommerceBrowserAgentPort {
   @override
   Future<Result<CompetitorPrice?, AppFailure>> checkCompetitorPrice(
     Uri productUrl,
-  ) async =>
-      Err(AppFailure.notFound(message: 'no competitor price'));
+  ) async => Err(AppFailure.notFound(message: 'no competitor price'));
 
   @override
   Future<Result<SupplierStock?, AppFailure>> probeSupplierStock({
     required String sku,
-  }) async =>
-      const Ok(null);
+  }) async => const Ok(null);
 }
 
 final class _ErrorPicker implements FilePickPort {
   @override
-  Future<Result<({PickedFile file, List<int> bytes})?, AppFailure>> pick() async =>
-      Err(AppFailure.boundaryViolation(
-        message: 'picker unavailable',
-        violations: const <FieldViolation>[],
-      ));
+  Future<Result<({PickedFile file, List<int> bytes})?, AppFailure>>
+  pick() async => Err(
+    AppFailure.boundaryViolation(
+      message: 'picker unavailable',
+      violations: const <FieldViolation>[],
+    ),
+  );
 }
 
 ConciergeService _failingAddToCartConcierge() {
@@ -514,7 +592,8 @@ ConciergeService _failingAddToCartConcierge() {
     descriptor: ToolCall.descriptor,
   );
   final prices = <String, int>{
-    for (final variant in FakeCatalog.variants()) variant.sku: variant.price.amountMinor,
+    for (final variant in FakeCatalog.variants())
+      variant.sku: variant.price.amountMinor,
   };
   final stocks = <String, int>{
     for (final variant in FakeCatalog.variants()) variant.sku: variant.stock,

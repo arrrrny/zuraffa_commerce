@@ -74,8 +74,7 @@ final class _FakeTesseractPort implements TesseractPort {
 
   @override
   Future<void> dispose() async {}
-
-  }
+}
 
 /// A controllable [OcrPort] for the zuraffa_ocr selector branch.
 final class _FakeOcrPort implements OcrPort {

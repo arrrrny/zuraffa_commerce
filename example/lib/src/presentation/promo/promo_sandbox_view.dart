@@ -20,9 +20,7 @@ class _PromoSandboxViewState extends State<PromoSandboxView> {
   final PromoEngine _engine = PromoEngine(
     sandbox: const ScriptedRuleSandboxPort(),
   );
-  final TextEditingController _source = TextEditingController(
-    text: 'tier:10',
-  );
+  final TextEditingController _source = TextEditingController(text: 'tier:10');
   final TextEditingController _subtotal = TextEditingController(text: '10000');
   String _region = 'DE';
   String? _result;
@@ -85,7 +83,9 @@ class _PromoSandboxViewState extends State<PromoSandboxView> {
               Expanded(
                 child: TextField(
                   controller: _subtotal,
-                  decoration: const InputDecoration(labelText: 'Subtotal (minor)'),
+                  decoration: const InputDecoration(
+                    labelText: 'Subtotal (minor)',
+                  ),
                   keyboardType: TextInputType.number,
                 ),
               ),
@@ -95,7 +95,13 @@ class _PromoSandboxViewState extends State<PromoSandboxView> {
                 onChanged: (region) =>
                     setState(() => _region = region ?? _region),
                 items: <DropdownMenuItem<String>>[
-                  for (final region in const <String>['DE', 'TR', 'GB', 'JP', 'US'])
+                  for (final region in const <String>[
+                    'DE',
+                    'TR',
+                    'GB',
+                    'JP',
+                    'US',
+                  ])
                     DropdownMenuItem<String>(
                       value: region,
                       child: Text(region),
