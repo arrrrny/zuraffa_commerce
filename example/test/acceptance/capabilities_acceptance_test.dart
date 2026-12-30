@@ -168,26 +168,22 @@ void main() {
       documentJson: validDocument(heading: 'A'),
       ruleSnippet: 'tier:10',
       context: ctx,
-    ))
-        .valueOrNull!;
+    )).valueOrNull!;
     final firstTotal = service.lastPreviewTotalMinor(ctx).valueOrNull;
     final second = (await service.edit(
       draftId: 'd1',
       documentJson: validDocument(heading: 'B'),
       ruleSnippet: 'tier:20',
       context: ctx,
-    ))
-        .valueOrNull!;
+    )).valueOrNull!;
 
     expect(first.valid, isTrue);
     expect(second.valid, isTrue);
     // one node (home.heading) changed, by stable contractId
     expect(
-      service.diff(
-        first.lastValidTreeJson!,
-        second.lastValidTreeJson!,
-        ctx,
-      ).valueOrNull,
+      service
+          .diff(first.lastValidTreeJson!, second.lastValidTreeJson!, ctx)
+          .valueOrNull,
       <String>['home.heading'],
     );
     expect(firstTotal, 9000);
@@ -199,11 +195,13 @@ void main() {
       documentJson: '{not json',
       ruleSnippet: 'tier:20',
       context: ctx,
-    ))
-        .valueOrNull!;
+    )).valueOrNull!;
     expect(invalid.valid, isFalse);
     expect(invalid.validationPath, isNotNull);
-    expect(invalid.lastValidTreeJson, second.lastValidTreeJson); // last valid kept
+    expect(
+      invalid.lastValidTreeJson,
+      second.lastValidTreeJson,
+    ); // last valid kept
   });
 
   test(

@@ -23,25 +23,27 @@ final class UiScreenDocumentStudioAdapter implements StudioPort {
     try {
       decoded = jsonDecode(documentJson);
     } on FormatException {
-      return Err(_failure(
-        path: '/',
-        expected: 'valid JSON',
-        actual: 'unparseable',
-      ));
+      return Err(
+        _failure(path: '/', expected: 'valid JSON', actual: 'unparseable'),
+      );
     }
 
     if (decoded is! Map<String, Object?>) {
-      return Err(_failure(
-        path: '/',
-        expected: 'a JSON object',
-        actual: decoded.runtimeType.toString(),
-      ));
+      return Err(
+        _failure(
+          path: '/',
+          expected: 'a JSON object',
+          actual: decoded.runtimeType.toString(),
+        ),
+      );
     }
 
-    return const UiScreenBoundaryParser().parse(decoded).fold(
-      (document) => Ok(jsonEncode(document.toWire())),
-      (error) => Err(_failureFromViolations(error.violations)),
-    );
+    return const UiScreenBoundaryParser()
+        .parse(decoded)
+        .fold(
+          (document) => Ok(jsonEncode(document.toWire())),
+          (error) => Err(_failureFromViolations(error.violations)),
+        );
   }
 
   AppFailure _failure({
@@ -49,7 +51,8 @@ final class UiScreenDocumentStudioAdapter implements StudioPort {
     required String expected,
     required String actual,
   }) => AppFailure.boundaryViolation(
-    message: 'UiScreenDocument invalid at $path: expected $expected, got $actual',
+    message:
+        'UiScreenDocument invalid at $path: expected $expected, got $actual',
     violations: <FieldViolation>[
       FieldViolation(path: path, expected: expected, actual: actual),
     ],
@@ -58,7 +61,8 @@ final class UiScreenDocumentStudioAdapter implements StudioPort {
   AppFailure _failureFromViolations(List<FieldViolation> violations) {
     final first = violations.first;
     return AppFailure.boundaryViolation(
-      message: 'UiScreenDocument invalid at ${first.path} '
+      message:
+          'UiScreenDocument invalid at ${first.path} '
           '(${first.code ?? first.expected}): ${first.actual}',
       violations: violations,
     );

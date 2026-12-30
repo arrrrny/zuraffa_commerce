@@ -7,7 +7,10 @@ import 'package:zuraffa_ui/zfa.dart';
 import 'package:zuraffa_commerce_example/src/presentation/studio/studio_view.dart';
 
 /// A valid document: a root column with a text node and a hero slot.
-String _json({String heading = 'Initial heading', String hero = 'Initial sale'}) {
+String _json({
+  String heading = 'Initial heading',
+  String hero = 'Initial sale',
+}) {
   final document = UiScreenDocument.fromTrusted(
     screenId: 'home',
     title: 'Home',
@@ -34,8 +37,9 @@ List<String> _contractIds(WidgetTester tester) => tester
     .toList();
 
 void main() {
-  testWidgets('workbench previews a valid document with a valid banner',
-      (tester) async {
+  testWidgets('workbench previews a valid document with a valid banner', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1400, 1800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -54,18 +58,20 @@ void main() {
     expect(find.textContaining('Invalid'), findsNothing);
   });
 
-  testWidgets('workbench flags an invalid initial document and shows no preview',
-      (tester) async {
-    tester.view.physicalSize = const Size(1400, 1800);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'workbench flags an invalid initial document and shows no preview',
+    (tester) async {
+      tester.view.physicalSize = const Size(1400, 1800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
-      MaterialApp(home: StudioView(initialDocumentJson: '{not json')),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        MaterialApp(home: StudioView(initialDocumentJson: '{not json')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.textContaining('Invalid'), findsOneWidget);
-    expect(find.textContaining('No valid preview yet'), findsOneWidget);
-  });
+      expect(find.textContaining('Invalid'), findsOneWidget);
+      expect(find.textContaining('No valid preview yet'), findsOneWidget);
+    },
+  );
 }

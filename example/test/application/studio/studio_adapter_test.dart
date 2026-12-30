@@ -10,17 +10,17 @@ import 'package:zuraffa_commerce_example/src/application/studio/studio_service.d
 /// A valid two-node storefront document: a root column holding one text node
 /// whose scalar `text` is the editable value.
 UiScreenDocument _document(String heading) => UiScreenDocument.fromTrusted(
-      screenId: 'home',
-      title: 'Home',
-      schemaVersion: 1,
-      root: ZfaColumnNode.fromTrusted(
-        contractId: 'home.root',
-        children: <UiNode>[
-          ZfaTextNode.fromTrusted(contractId: 'home.heading', text: heading),
-        ],
-      ),
-      initialLocalParams: const <String, Object?>{},
-    );
+  screenId: 'home',
+  title: 'Home',
+  schemaVersion: 1,
+  root: ZfaColumnNode.fromTrusted(
+    contractId: 'home.root',
+    children: <UiNode>[
+      ZfaTextNode.fromTrusted(contractId: 'home.heading', text: heading),
+    ],
+  ),
+  initialLocalParams: const <String, Object?>{},
+);
 
 String _json(UiScreenDocument document) => jsonEncode(document.toWire());
 
@@ -32,7 +32,9 @@ Map<String, Object?> _withDuplicateContractId() {
   final wire = _wire(_document('Hello'));
   final root = wire['root']! as Map<String, Object?>;
   final children = root['children']! as List<Object?>;
-  final duplicate = Map<String, Object?>.of(children.first as Map<String, Object?>);
+  final duplicate = Map<String, Object?>.of(
+    children.first as Map<String, Object?>,
+  );
   children.add(duplicate);
   return wire;
 }
@@ -83,7 +85,9 @@ void main() {
     });
 
     test('a duplicate contractId is a typed failure naming the path', () async {
-      final result = await adapter.validate(jsonEncode(_withDuplicateContractId()));
+      final result = await adapter.validate(
+        jsonEncode(_withDuplicateContractId()),
+      );
       expect(result.isErr, isTrue);
       expect(result.errorOrNull?.message, contains('duplicate_contract_id'));
       expect(result.errorOrNull?.message, contains('contractId'));
@@ -96,62 +100,70 @@ void main() {
     });
 
     test('an unsupported schemaVersion is a typed failure', () async {
-      final result = await adapter.validate(jsonEncode(_withFutureSchemaVersion()));
+      final result = await adapter.validate(
+        jsonEncode(_withFutureSchemaVersion()),
+      );
       expect(result.isErr, isTrue);
-      expect(result.errorOrNull?.message, contains('unsupported_schema_version'));
+      expect(
+        result.errorOrNull?.message,
+        contains('unsupported_schema_version'),
+      );
     });
   });
 
   group('StudioService with the real adapter', () {
-    test('a valid edit previews and a one-node edit diffs by contractId',
-        () async {
-      final service = StudioService(port: adapter);
-      final base = _json(_document('Hello'));
+    test(
+      'a valid edit previews and a one-node edit diffs by contractId',
+      () async {
+        final service = StudioService(port: adapter);
+        final base = _json(_document('Hello'));
 
-      final first = await service.edit(
-        draftId: 'd1',
-        documentJson: base,
-        ruleSnippet: '',
-        context: ctx,
-      );
-      expect(first.valueOrNull?.valid, isTrue);
-      final canonicalBase = first.valueOrNull!.lastValidTreeJson!;
+        final first = await service.edit(
+          draftId: 'd1',
+          documentJson: base,
+          ruleSnippet: '',
+          context: ctx,
+        );
+        expect(first.valueOrNull?.valid, isTrue);
+        final canonicalBase = first.valueOrNull!.lastValidTreeJson!;
 
-      final edited = _json(_document('Goodbye'));
-      final second = await service.edit(
-        draftId: 'd1',
-        documentJson: edited,
-        ruleSnippet: '',
-        context: ctx,
-      );
-      expect(second.valueOrNull?.valid, isTrue);
-      final canonicalEdited = second.valueOrNull!.lastValidTreeJson!;
+        final edited = _json(_document('Goodbye'));
+        final second = await service.edit(
+          draftId: 'd1',
+          documentJson: edited,
+          ruleSnippet: '',
+          context: ctx,
+        );
+        expect(second.valueOrNull?.valid, isTrue);
+        final canonicalEdited = second.valueOrNull!.lastValidTreeJson!;
 
-      final changed = service.diff(canonicalBase, canonicalEdited, ctx);
-      expect(changed.valueOrNull, <String>['home.heading']);
-    });
+        final changed = service.diff(canonicalBase, canonicalEdited, ctx);
+        expect(changed.valueOrNull, <String>['home.heading']);
+      },
+    );
 
-    test('an invalid edit keeps the last valid tree and reports the path',
-        () async {
-      final service = StudioService(port: adapter);
-      await service.edit(
-        draftId: 'd1',
-        documentJson: _json(_document('Hello')),
-        ruleSnippet: '',
-        context: ctx,
-      );
-      final kept = (await service.edit(
-        draftId: 'd1',
-        documentJson: jsonEncode(_withEmptyContractId()),
-        ruleSnippet: '',
-        context: ctx,
-      ))
-          .valueOrNull!;
-      expect(kept.valid, isFalse);
-      expect(kept.validationPath, isNotNull);
-      expect(kept.validationPath, contains('contractId'));
-      // the last valid tree is unchanged
-      expect(kept.lastValidTreeJson, isNotNull);
-    });
+    test(
+      'an invalid edit keeps the last valid tree and reports the path',
+      () async {
+        final service = StudioService(port: adapter);
+        await service.edit(
+          draftId: 'd1',
+          documentJson: _json(_document('Hello')),
+          ruleSnippet: '',
+          context: ctx,
+        );
+        final kept = (await service.edit(
+          draftId: 'd1',
+          documentJson: jsonEncode(_withEmptyContractId()),
+          ruleSnippet: '',
+          context: ctx,
+        )).valueOrNull!;
+        expect(kept.valid, isFalse);
+        expect(kept.validationPath, isNotNull);
+        expect(kept.validationPath, contains('contractId'));
+        // the last valid tree is unchanged
+        expect(kept.lastValidTreeJson, isNotNull);
+      },
+    );
   });
 }

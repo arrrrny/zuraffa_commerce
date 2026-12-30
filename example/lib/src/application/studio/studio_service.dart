@@ -141,7 +141,9 @@ final class StudioService {
         // The fleet wire keys the stable id `contractId`; the scripted stand-in
         // and older fixtures use `id`. Prefer `contractId`, fall back to `id`,
         // so a one-node edit implicates that node on either wire format.
-        final id = node['contractId'] is String ? node['contractId'] : node['id'];
+        final id = node['contractId'] is String
+            ? node['contractId']
+            : node['id'];
         if (id is String) {
           out[id] = jsonEncode(<String, Object?>{
             for (final entry in node.entries)

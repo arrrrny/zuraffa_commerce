@@ -55,9 +55,12 @@ class _DemoSandbox implements RuleSandboxPort {
     Map<String, int> inputs,
   ) async {
     if (source.startsWith('wasm:')) {
-      return Err(AppFailure.unexpected(
-        message: 'wasm: rule needs the native runtime behind the sandbox port: $source',
-      ));
+      return Err(
+        AppFailure.unexpected(
+          message:
+              'wasm: rule needs the native runtime behind the sandbox port: $source',
+        ),
+      );
     }
     return Ok(inputs['subtotalMinor'] ?? 0);
   }
