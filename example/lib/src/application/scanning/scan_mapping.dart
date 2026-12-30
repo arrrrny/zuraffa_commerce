@@ -17,6 +17,7 @@ final class ScanMapper {
   /// The product a barcode scan opens, or `null` when the scan is not a
   /// barcode or carried no usable SKU.
   static ScanBarcodeIntent? toScanBarcodeIntent(ScanResult scan) {
+    if (scan.kind != 'barcode') return null;
     final sku = scan.parsedSku?.trim();
     if (sku == null || sku.isEmpty) return null;
     return ScanBarcodeIntent(sku: sku, scanResultId: scan.scanResultId);
@@ -29,6 +30,7 @@ final class ScanMapper {
     ScanResult scan, {
     required String orderId,
   }) {
+    if (scan.kind != 'receipt' && scan.kind != 'giftCard') return null;
     final total = scan.parsedTotalMinor;
     final gift = scan.parsedGiftCode?.trim();
     if (total == null && (gift == null || gift.isEmpty)) return null;

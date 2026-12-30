@@ -113,5 +113,36 @@ void main() {
         isNull,
       );
     });
+
+    test('a non-barcode scan carrying a SKU maps to no barcode intent (fail closed by kind)', () {
+      expect(
+        ScanMapper.toScanBarcodeIntent(
+          _scan(
+            scanResultId: 'scan-7',
+            kind: 'receipt',
+            rawText: 'SKU-1 TOTAL 129.99',
+            parsedTotalMinor: 12999,
+            parsedSku: 'SKU-1',
+          ),
+        ),
+        isNull,
+      );
+    });
+
+    test('a barcode scan carrying a total maps to no return-claim draft (fail closed by kind)', () {
+      expect(
+        ScanMapper.toReturnClaimDraft(
+          _scan(
+            scanResultId: 'scan-8',
+            kind: 'barcode',
+            rawText: 'SKU-1',
+            parsedSku: 'SKU-1',
+            parsedTotalMinor: 12999,
+          ),
+          orderId: 'order-4',
+        ),
+        isNull,
+      );
+    });
   });
 }
