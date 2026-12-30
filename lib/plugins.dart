@@ -27,7 +27,8 @@ export 'package:zuraffa_minio/zuraffa_minio.dart'
         RedirectCopyWith,
         RedirectFields,
         RedirectLenses,
-        RedirectMockData;
+        RedirectMockData,
+        MinioClient;
 export 'package:zuraffa_notifications/zuraffa_notifications.dart';
 export 'package:zuraffa_observability/zuraffa_observability.dart';
 export 'package:zuraffa_permissions/zuraffa_permissions.dart' hide EntityQuery;
