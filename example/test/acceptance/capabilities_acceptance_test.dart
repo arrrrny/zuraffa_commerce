@@ -10,6 +10,9 @@ import 'package:zuraffa_commerce_example/src/application/scanning/scan_service.d
 import 'package:zuraffa_commerce_example/src/application/studio/studio_service.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/browser/price_match.dart';
 import 'package:zuraffa_commerce/native.dart';
+import 'package:zuraffa_ui/zfa.dart';
+
+import 'package:zuraffa_commerce_example/src/infrastructure/studio/studio_adapter.dart';
 
 final class _TextOcr implements OcrEnginePort {
   _TextOcr(this.text);
@@ -51,16 +54,30 @@ final class _SpinningSandbox implements RuleSandboxPort {
   ) => _pending.future;
 }
 
-final class _StudioPort implements StudioPort {
-  @override
-  Future<Result<String, AppFailure>> validate(String documentJson) async =>
-      Ok(documentJson);
+/// A valid fleet document: a root column with a text node and a hero slot.
+String validDocument({String heading = 'A'}) {
+  final document = UiScreenDocument.fromTrusted(
+    screenId: 'home',
+    title: 'Home',
+    schemaVersion: 1,
+    root: ZfaColumnNode.fromTrusted(
+      contractId: 'home.root',
+      children: <UiNode>[
+        ZfaTextNode.fromTrusted(contractId: 'home.heading', text: heading),
+        SlotUiNode.fromTrusted(
+          contractId: 'home.hero',
+          slotName: 'hero',
+          slotParams: <String, Object?>{'title': 'Initial sale'},
+        ),
+      ],
+    ),
+    initialLocalParams: const <String, Object?>{},
+  );
+  return jsonEncode(document.toWire());
 }
 
 void main() {
   final ctx = ZfaContext.root();
-  const treeA = '{"id":"root","children":[{"id":"node-1","text":"A"}]}';
-  const treeB = '{"id":"root","children":[{"id":"node-1","text":"A!"}]}';
 
   test(
     'A8-A10 scanning routes a receipt, a barcode and an unreadable image',
@@ -139,30 +156,54 @@ void main() {
     },
   );
 
-  test('A16-A18 studio previews a valid edit, keeps the last tree on invalid, '
+  test('A16-A18 studio previews a valid edit, keeps the last valid tree on invalid, '
       'and recomputes a rule', () async {
     final service = StudioService(
-      port: _StudioPort(),
+      port: const UiScreenDocumentStudioAdapter(),
       engine: PromoEngine(sandbox: _EchoSandbox()),
     );
 
-    await service.edit(
+    final first = (await service.edit(
       draftId: 'd1',
-      documentJson: treeA,
+      documentJson: validDocument(heading: 'A'),
       ruleSnippet: 'tier:10',
       context: ctx,
-    );
+    ))
+        .valueOrNull!;
     final firstTotal = service.lastPreviewTotalMinor(ctx).valueOrNull;
-    await service.edit(
+    final second = (await service.edit(
       draftId: 'd1',
-      documentJson: treeB,
+      documentJson: validDocument(heading: 'B'),
       ruleSnippet: 'tier:20',
       context: ctx,
-    );
+    ))
+        .valueOrNull!;
 
-    expect(service.diff(treeA, treeB, ctx).valueOrNull, ['node-1']);
+    expect(first.valid, isTrue);
+    expect(second.valid, isTrue);
+    // one node (home.heading) changed, by stable contractId
+    expect(
+      service.diff(
+        first.lastValidTreeJson!,
+        second.lastValidTreeJson!,
+        ctx,
+      ).valueOrNull,
+      <String>['home.heading'],
+    );
     expect(firstTotal, 9000);
     expect(service.lastPreviewTotalMinor(ctx).valueOrNull, 8000);
+
+    // an invalid edit keeps the last valid tree and reports the path
+    final invalid = (await service.edit(
+      draftId: 'd1',
+      documentJson: '{not json',
+      ruleSnippet: 'tier:20',
+      context: ctx,
+    ))
+        .valueOrNull!;
+    expect(invalid.valid, isFalse);
+    expect(invalid.validationPath, isNotNull);
+    expect(invalid.lastValidTreeJson, second.lastValidTreeJson); // last valid kept
   });
 
   test(
