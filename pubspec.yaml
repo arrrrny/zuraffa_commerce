@@ -2,7 +2,7 @@ name: zuraffa_commerce
 description: >-
   Fat umbrella bundle barrel-exporting the entire Zuraffa v8 ecosystem plus a
   Shopify-like rich showcase example app.
-version: 8.0.0-dev.70
+version: 8.0.0-dev.72
 repository: https://github.com/arrrrny/zuraffa_commerce
 environment:
   sdk: ^3.14.0
@@ -23,12 +23,12 @@ dependencies:
   # risky (code_editor/webview dev.68 APIs) and the merged tree passes
   # #149 at consistent dev.70 — so the consistent dev.70 train is kept.
   zuraffa_core: ^8.0.0-dev.70
-  zuraffa_flutter: ^8.0.0-dev.70
-  zuraffa_ui: ^8.0.0-dev.70
+  zuraffa_flutter: ^8.0.0-dev.72
+  zuraffa_ui: ^8.0.0-dev.72
 
   # Commerce & GraphQL
-  zuraffa_graphql: ^8.0.0-dev.70
-  vendure: ^8.0.0-dev.70
+  zuraffa_graphql: ^8.0.0-dev.72
+  vendure: ^8.0.0-dev.72
 
   # Identity, Storage & Ops
   # The dev.58+ fleet train, held together as one set: zuraffa_auth
@@ -36,30 +36,30 @@ dependencies:
   # fromTrusted/fromWire API it now calls), and zuraffa_storage 8.0.0-dev.59
   # consumes the zuraffa_minio 8.0.0-dev.59 Result API.
   # Held-set chore: arrrrny/zuraffa_commerce#84.
-  zuraffa_auth: ^8.0.0-dev.70
-  zuraffa_session: ^8.0.0-dev.70
-  zuraffa_purchase: ^8.0.0-dev.70
-  zuraffa_subscriptions: ^8.0.0-dev.70
-  zuraffa_storage: ^8.0.0-dev.70
-  zuraffa_minio: ^8.0.0-dev.70
-  zuraffa_permissions: ^8.0.0-dev.70
-  zuraffa_notifications: ^8.0.0-dev.70
-  zuraffa_messaging: ^8.0.0-dev.70
-  zuraffa_file_picker: ^8.0.0-dev.70
-  zuraffa_intents: ^8.0.0-dev.70
-  zuraffa_webview: ^8.0.0-dev.70
-  zuraffa_observability: ^8.0.0-dev.70
-  zuraffa_dashboard: ^8.0.0-dev.70
+  zuraffa_auth: ^8.0.0-dev.72
+  zuraffa_session: ^8.0.0-dev.72
+  zuraffa_purchase: ^8.0.0-dev.72
+  zuraffa_subscriptions: ^8.0.0-dev.72
+  zuraffa_storage: ^8.0.0-dev.72
+  zuraffa_minio: ^8.0.0-dev.72
+  zuraffa_permissions: ^8.0.0-dev.72
+  zuraffa_notifications: ^8.0.0-dev.72
+  zuraffa_messaging: ^8.0.0-dev.72
+  zuraffa_file_picker: ^8.0.0-dev.72
+  zuraffa_intents: ^8.0.0-dev.72
+  zuraffa_webview: ^8.0.0-dev.72
+  zuraffa_observability: ^8.0.0-dev.72
+  zuraffa_dashboard: ^8.0.0-dev.72
 
   # AI, Native, WASM & Terminal
-  zuraffa_agent: ^8.0.0-dev.70
-  zuraffa_markdown: ^8.0.0-dev.70
-  zuraffa_code_editor: ^8.0.0-dev.70
-  zuraffa_ffi: ^8.0.0-dev.70
-  zuraffa_html_to_markdown_ffi: ^8.0.0-dev.70
-  zuraffa_wasm: ^8.0.0-dev.70
-  zuraffa_ocr: ^8.0.0-dev.70
-  zuraffa_tesseract: ^8.0.0-dev.70
+  zuraffa_agent: ^8.0.0-dev.72
+  zuraffa_markdown: ^8.0.0-dev.72
+  zuraffa_code_editor: ^8.0.0-dev.72
+  zuraffa_ffi: ^8.0.0-dev.72
+  zuraffa_html_to_markdown_ffi: ^8.0.0-dev.72
+  zuraffa_wasm: ^8.0.0-dev.72
+  zuraffa_ocr: ^8.0.0-dev.72
+  zuraffa_tesseract: ^8.0.0-dev.72
 
 dev_dependencies:
   flutter_test:
@@ -79,6 +79,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+# Fleet dev policy: sibling fleet checkouts resolve
+# not-yet-published constraints locally (dev mode;
+# stripped on publish).
 
 # Fleet dev policy: sibling fleet checkouts resolve
 # not-yet-published constraints locally (dev mode;

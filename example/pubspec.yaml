@@ -1,7 +1,7 @@
 name: zuraffa_commerce_example
 description: Shopify-like showcase app for zuraffa_commerce.
 publish_to: none
-version: 8.0.0-dev.70
+version: 8.0.0-dev.72
 environment:
   sdk: ^3.14.0
 
@@ -11,12 +11,12 @@ dependencies:
   material_ui: ^1.14.0
   zuraffa_commerce:
     path: ../
-  zuraffa_tesseract: ^8.0.0-dev.70
-  zuraffa_ocr: ^8.0.0-dev.70
+  zuraffa_tesseract: ^8.0.0-dev.72
+  zuraffa_ocr: ^8.0.0-dev.72
   sqlite3: ^3.0.0
-  zuraffa_tui: ^8.0.0-dev.70
-  zuraffa_flutter: ^8.0.0-dev.70
-  zuraffa_ui: ^8.0.0-dev.70
+  zuraffa_tui: ^8.0.0-dev.72
+  zuraffa_flutter: ^8.0.0-dev.72
+  zuraffa_ui: ^8.0.0-dev.72
   # Core is on the consistent dev.70 train with master's merged
   # base-green fixes (test/export_conflicts_test.dart passes on this
   # merge). Holding core at dev.68 is not reachable without downgrading
@@ -26,7 +26,7 @@ dependencies:
   # is risky; the consistent dev.70 train (with master's base-green
   # fixes) passes #149, so it is kept. See the root pubspec.yaml comment.
   zuraffa_core: ^8.0.0-dev.70
-  zuraffa_wasm_platform_interface: ^8.0.0-dev.70
+  zuraffa_wasm_platform_interface: ^8.0.0-dev.72
   zorphy_annotation: ^3.11.4
 dev_dependencies:
   zorphy: ^3.11.4
@@ -37,13 +37,17 @@ dev_dependencies:
   test: ^1.32.0
   zuraffa_mutation_test: ^2.0.7
   zuraffa_ci: ^1.5.8
-  vendure: ^8.0.0-dev.70
-  zuraffa_minio: ^8.0.0-dev.70
-  zuraffa_webview: ^8.0.0-dev.70
+  vendure: ^8.0.0-dev.72
+  zuraffa_minio: ^8.0.0-dev.72
+  zuraffa_webview: ^8.0.0-dev.72
   zuraffa_mutation_gate: ^0.19.0
 
 flutter:
   uses-material-design: true
+
+# Fleet dev policy: sibling fleet checkouts resolve
+# not-yet-published constraints locally (dev mode;
+# stripped on publish).
 
 # Fleet dev policy: sibling fleet checkouts resolve
 # not-yet-published constraints locally (dev mode;
