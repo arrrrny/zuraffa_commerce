@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_commerce/ui.dart';
 import 'package:zuraffa_commerce_example/app.dart';
 import 'package:zuraffa_commerce_example/src/infrastructure/vendure/fake_catalog.dart';
@@ -29,11 +28,7 @@ Future<void> pumpShell(
 }
 
 class _ShellHarness extends StatefulWidget {
-  const _ShellHarness({
-    required this.market,
-    this.versionGate,
-    this.breaker,
-  });
+  const _ShellHarness({required this.market, this.versionGate, this.breaker});
 
   final ZfaMarketContext market;
   final AppVersionGateService? versionGate;
@@ -125,9 +120,7 @@ void main() {
     expect(find.textContaining('gate blocked'), findsOneWidget);
 
     // softUpgradeAvailable -> updateRequired
-    gate.applyPolicy(
-      const ZfaAppVersionPolicy(latestVersion: '99.0.0'),
-    );
+    gate.applyPolicy(const ZfaAppVersionPolicy(latestVersion: '99.0.0'));
     await refreshDashboard(tester);
     expect(find.textContaining('gate updateRequired'), findsOneWidget);
   });
@@ -151,9 +144,8 @@ void main() {
       await breaker.intercept(
         1,
         ZfaContext.root(),
-        (intent, ctx) async => Err<Object?, AppFailure>(
-          AppFailure.timeout(message: 'boom'),
-        ),
+        (intent, ctx) async =>
+            Err<Object?, AppFailure>(AppFailure.timeout(message: 'boom')),
       );
     }
     await refreshDashboard(tester);
