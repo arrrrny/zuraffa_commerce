@@ -31,9 +31,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: CommerceTabShell(notificationInbox: _FailingNotificationInbox()),
-      ),
+      CommerceTabShell(notificationInbox: _FailingNotificationInbox()),
     );
     await tester.pumpAndSettle();
 
