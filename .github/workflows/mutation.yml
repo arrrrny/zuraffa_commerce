@@ -1,13 +1,28 @@
 name: mutation
-on: [pull_request]
+
+# One daily full-scope sharded sweep with its reports, off the pull-request
+# path. Pull requests no longer pay for a mutation slice; the shards upload
+# their artifacts and the aggregate grades the whole scope together.
+on:
+  schedule:
+    - cron: '13 4 * * *'
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   mutation:
     uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@66c43ebef1b56ffcce62034e8600611ac0c5b579
     with:
-      mode: diff
+      mode: sharded
+      shards: 4
       min-kill-rate: 100
+      aggregate-shards: true
       # Explicit scope: the root zuraffa_commerce umbrella manifest
       # (mutation-scope.xml) instead of auto-discovering hand-written sources.
       auto-scope: false
