@@ -4,6 +4,7 @@ import 'package:zuraffa_ui/dynamic_ui.dart';
 // Pinned deep import: no public barrel in zuraffa_ui re-exports this overlay
 // (only zfa_xray_* is re-exported via dynamic_ui.dart); revisit when upstream
 // exports it from a barrel.
+// ignore: implementation_imports
 import 'package:zuraffa_ui/src/devtools/zfa_contract_inspector_overlay.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
@@ -82,11 +83,11 @@ Widget storefrontDocumentView({
   required ZfaStore store,
   ZfaWidgetRegistry? registry,
 }) => ZfaContractInspectorOverlay(
-      root: document.root,
-      child: UiScreenRenderer.fromDocument(
-        document,
-        controller: controller,
-        store: store,
-        registry: registry ?? storefrontRegistry(),
-      ),
-    );
+  root: document.root,
+  child: UiScreenRenderer.fromDocument(
+    document,
+    controller: controller,
+    store: store,
+    registry: registry ?? storefrontRegistry(),
+  ),
+);

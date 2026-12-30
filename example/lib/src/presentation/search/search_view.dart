@@ -37,7 +37,8 @@ class _SearchViewState extends State<SearchView> {
         Expanded(
           child: ListView(
             children: <Widget>[
-              for (final product in matches) ListTile(title: Text(product.title)),
+              for (final product in matches)
+                ListTile(title: Text(product.title)),
             ],
           ),
         ),

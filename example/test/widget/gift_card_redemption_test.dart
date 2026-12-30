@@ -15,27 +15,27 @@ import 'package:zuraffa_commerce_example/src/application/checkout/monetization.d
 /// A monetization whose gift-card purchase fails, so `_buyGiftCard` takes the
 /// failure branch and shows `failure.message` (commerce_tab_shell_state:244).
 MonetizationService _failingMonetization() => MonetizationService(
-      purchases: PurchaseService(
-        port: ScriptedPurchasePort(failure: PurchaseException.cancelled()),
-      ),
-      subscriptions: SubscriptionService(
-        store: InMemorySubscriptionStore(
-          products: <Product>[
-            Product.fromTrusted(
-              id: 'plus-entitlement',
-              storeId: MonetizationService.zuraffaPlusProductId,
-              title: 'Zuraffa Plus',
-              description: 'VIP membership',
-              priceMicros: 9990000,
-              currency: 'USD',
-              period: 'P1M',
-            ),
-          ],
+  purchases: PurchaseService(
+    port: ScriptedPurchasePort(failure: PurchaseException.cancelled()),
+  ),
+  subscriptions: SubscriptionService(
+    store: InMemorySubscriptionStore(
+      products: <Product>[
+        Product.fromTrusted(
+          id: 'plus-entitlement',
+          storeId: MonetizationService.zuraffaPlusProductId,
+          title: 'Zuraffa Plus',
+          description: 'VIP membership',
+          priceMicros: 9990000,
+          currency: 'USD',
+          period: 'P1M',
         ),
-        now: () => 1700000000000,
-      ),
-      userId: 'cust-1',
-    );
+      ],
+    ),
+    now: () => 1700000000000,
+  ),
+  userId: 'cust-1',
+);
 
 void main() {
   testWidgets('buying a gift card from the account tab runs the redemption', (

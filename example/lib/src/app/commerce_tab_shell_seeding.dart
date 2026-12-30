@@ -10,24 +10,22 @@ import '../presentation/notifications/notification_queue_feedback.dart';
 /// tool call, so the Dashboard's inspector feed and the notification inbox are
 /// never empty on first launch.
 class ShellSeeder {
-  ShellSeeder({
-    required this.center,
-    required this.toolCalls,
-    required this.context,
-  });
+  ShellSeeder({required this.center, required this.toolCalls});
 
   final NotificationCenter center;
   final InMemoryZfaStore<ToolCall> toolCalls;
-  final BuildContext context;
 
-  /// Queues the demo notifications (showing feedback) and the inspector seed.
-  Future<void> seed() async {
+  /// Queues the demo notifications (showing feedback on [context]) and the
+  /// inspector seed.
+  Future<void> seed(BuildContext context) async {
     await _queue(
+      context,
       kind: 'shipment',
       targetRef: 'o-1',
       title: 'Order o-1 shipped',
     );
     await _queue(
+      context,
       kind: 'backInStock',
       targetRef: FakeCatalog.products().first.sku,
       title: 'Back in stock',
@@ -44,7 +42,8 @@ class ShellSeeder {
     );
   }
 
-  Future<void> _queue({
+  Future<void> _queue(
+    BuildContext context, {
     required String kind,
     required String targetRef,
     required String title,

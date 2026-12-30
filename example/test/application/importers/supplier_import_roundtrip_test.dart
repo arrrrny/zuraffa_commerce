@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/importers/supplier_import_off_isolate.dart';
+import 'package:zuraffa_commerce_example/src/application/importers/supplier_import_service.dart';
 import 'package:zuraffa_wasm_platform_interface/zuraffa_wasm_platform_interface.dart';
 
 /// Sendable (top-level) probe: reports the isolate that runs the work.
@@ -77,6 +78,12 @@ void main() {
         expect(exploded.errorOrNull, isA<AppFailure>());
       },
     );
+
+    test('the off-isolate factory defaults to the isolate compute pool', () {
+      final service = createSupplierImportService();
+      expect(service, isA<SupplierImportService>());
+      expect(service.pool, isA<IsolateComputePool>());
+    });
 
     test(
       'the off-isolate factory imports the fixture to clean product Markdown',

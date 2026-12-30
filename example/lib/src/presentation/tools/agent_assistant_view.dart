@@ -11,7 +11,12 @@ import '../../infrastructure/vendure/fake_catalog.dart';
 /// real [ConciergeService]; proposals stay pending until the shopper approves
 /// them, which runs the guarded add-to-cart.
 class AgentAssistantView extends StatefulWidget {
-  const AgentAssistantView({super.key, this.concierge, this.maxPriceMinor, this.proposeOverride});
+  const AgentAssistantView({
+    super.key,
+    this.concierge,
+    this.maxPriceMinor,
+    this.proposeOverride,
+  });
 
   /// The concierge brain; defaults to one over the fake catalog and the
   /// approval gate.
@@ -29,23 +34,25 @@ class AgentAssistantView extends StatefulWidget {
 }
 
 class _AgentAssistantViewState extends State<AgentAssistantView> {
-  late final ConciergeService _concierge = widget.concierge ??
+  late final ConciergeService _concierge =
+      widget.concierge ??
       ConciergeService(
-    approvals: ToolApprovalService(
-      toolCalls: InMemoryZfaStore<ToolCall>(
-        store: ZfaStore(registry: ZfaTypeRegistry([ToolCall.descriptor])),
-        descriptor: ToolCall.descriptor,
-      ),
-      addToCart: (sku) async {
-        setState(() => _cart.add(sku));
-        return const Ok<void, AppFailure>(null);
-      },
-      stockOf: _stockOf,
-      transcript: (entry) => setState(() => _messages.add(_Msg.assistant(entry))),
-    ),
-    priceOf: _priceOf,
-    stockOf: _stockOf,
-  );
+        approvals: ToolApprovalService(
+          toolCalls: InMemoryZfaStore<ToolCall>(
+            store: ZfaStore(registry: ZfaTypeRegistry([ToolCall.descriptor])),
+            descriptor: ToolCall.descriptor,
+          ),
+          addToCart: (sku) async {
+            setState(() => _cart.add(sku));
+            return const Ok<void, AppFailure>(null);
+          },
+          stockOf: _stockOf,
+          transcript: (entry) =>
+              setState(() => _messages.add(_Msg.assistant(entry))),
+        ),
+        priceOf: _priceOf,
+        stockOf: _stockOf,
+      );
 
   final List<String> _cart = <String>[];
   final List<_Msg> _messages = <_Msg>[
@@ -57,12 +64,13 @@ class _AgentAssistantViewState extends State<AgentAssistantView> {
   String? _error;
 
   static Map<String, int> _priceBySku() => <String, int>{
-        for (final variant in FakeCatalog.variants()) variant.sku: variant.price.amountMinor,
-      };
+    for (final variant in FakeCatalog.variants())
+      variant.sku: variant.price.amountMinor,
+  };
 
   static Map<String, int> _stockBySku() => <String, int>{
-        for (final variant in FakeCatalog.variants()) variant.sku: variant.stock,
-      };
+    for (final variant in FakeCatalog.variants()) variant.sku: variant.stock,
+  };
 
   static final Map<String, int> _prices = _priceBySku();
   static final Map<String, int> _stocks = _stockBySku();
@@ -99,10 +107,12 @@ class _AgentAssistantViewState extends State<AgentAssistantView> {
           if (value.isEmpty) {
             _messages.add(_Msg.assistant('No products match "$query".'));
           } else {
-            _messages.add(_Msg.assistant(
-              'Found ${value.length}: '
-                  '${value.map((product) => product.title).join(', ')}',
-            ));
+            _messages.add(
+              _Msg.assistant(
+                'Found ${value.length}: '
+                '${value.map((product) => product.title).join(', ')}',
+              ),
+            );
           }
         });
     }
@@ -135,7 +145,9 @@ class _AgentAssistantViewState extends State<AgentAssistantView> {
         note = 'Could not ${approve ? 'add' : 'reject'}: ${failure.message}';
     }
     setState(() {
-      _pending.removeWhere((candidate) => candidate.toolCallId == call.toolCallId);
+      _pending.removeWhere(
+        (candidate) => candidate.toolCallId == call.toolCallId,
+      );
       _messages.add(_Msg.assistant(note));
       _error = null;
     });
@@ -198,7 +210,9 @@ class _AgentAssistantViewState extends State<AgentAssistantView> {
             Expanded(
               child: TextField(
                 controller: _input,
-                decoration: const InputDecoration(labelText: 'Ask the assistant…'),
+                decoration: const InputDecoration(
+                  labelText: 'Ask the assistant…',
+                ),
                 onSubmitted: (_) => _send(),
               ),
             ),
@@ -219,12 +233,12 @@ class _Msg {
   final bool _isUser;
 
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Text(
-          '${_isUser ? 'You' : 'Assistant'}: $text',
-          style: TextStyle(
-            fontWeight: _isUser ? FontWeight.bold : FontWeight.normal,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Text(
+      '${_isUser ? 'You' : 'Assistant'}: $text',
+      style: TextStyle(
+        fontWeight: _isUser ? FontWeight.bold : FontWeight.normal,
+      ),
+    ),
+  );
 }
