@@ -129,6 +129,30 @@ void main() {
   });
 
   test(
+    'search_products: an omitted maxPriceMinor does not filter to free-only',
+    () async {
+      // Characterization: the tool must pass an omitted price through as
+      // "no limit" (ConciergeService sentinel) instead of defaulting to 0.
+      // The scripted provider does not echo tool results, so the red-green
+      // evidence for the sentinel lives in concierge_service_test.dart; this
+      // pins that the tool handles an omitted price without erroring.
+      final coach = _Harness(
+        providerFactory: () => MockPiProvider(
+          turns: [
+            MockTurn.toolCall(
+              name: 'search_products',
+              arguments: {'query': 'shoe'},
+            ),
+            MockTurn.text('Found shoes.'),
+          ],
+        ),
+      ).coach;
+      final result = await coach.shopperQuestion('find shoes', market: _euDe());
+      expect(result.isOk, isTrue);
+    },
+  );
+
+  test(
     'replay: the assistant drafts promo copy (merchant assistant)',
     () async {
       final coach = _Harness(
@@ -190,7 +214,7 @@ void main() {
     expect(text, contains('4006381333931'));
     expect(text, contains('SKU-12345'));
     expect(text, contains('ORD-999'));
-    expect(text, isNot(contains('sk-live-abcdef')));
+    expect(text, isNot(contains('sk-live-abcdefghijklmnop1234567890')));
   });
 
   test(

@@ -243,7 +243,7 @@ class AgentCoach implements CoachPort {
         name: 'search_products',
         description:
             'Find in-stock products matching a query at or under a price '
-            '(amount in minor units).',
+            '(amount in minor units). Omit maxPriceMinor for no price limit.',
         parameters: {
           'type': 'object',
           'properties': {
@@ -257,7 +257,7 @@ class AgentCoach implements CoachPort {
             return _toolError('agent.cost_cap', 'spend cap exhausted');
           }
           final query = (params['query'] as String?) ?? '';
-          final max = (params['maxPriceMinor'] as int?) ?? 0;
+          final max = params['maxPriceMinor'] as int?;
           final result = _concierge.search(
             catalog: catalog,
             query: query,
@@ -301,7 +301,7 @@ class AgentCoach implements CoachPort {
               ],
               details: {'sku': product.sku},
             );
-          } catch (failure) {
+          } on AppFailure catch (failure) {
             _recordSpend(_toolSpend);
             return _toolError('product_not_found', '$failure');
           }

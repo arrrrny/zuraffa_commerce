@@ -34,24 +34,13 @@ abstract interface class CoachPort {
   });
 }
 
-/// One assistant answer: scrubbed text, any structured references, and the
-/// minor-unit spend the turn recorded against the cost ledger.
+/// One assistant answer: scrubbed text and the minor-unit spend the turn
+/// recorded against the cost ledger.
 class CoachReply {
-  const CoachReply({
-    required this.text,
-    this.products,
-    this.promotion,
-    this.costMinor = 0,
-  });
+  const CoachReply({required this.text, this.costMinor = 0});
 
   final String text;
 
-  /// Products the answer is about, when the assistant surfaced any.
-  final List<StoreProduct>? products;
-
-  /// The promotion the answer explains, when it explained one.
-  final PromotionRule? promotion;
-
-  /// Spend recorded for this turn (minor units), for the ledger cap.
+  /// Spend recorded for this turn (minor units), for the cost ledger.
   final int costMinor;
 }

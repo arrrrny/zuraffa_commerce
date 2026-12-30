@@ -66,6 +66,21 @@ void main() {
       expect(telemetry.spans.single.status, 'error');
     });
 
+    test(
+      'U44 a null max price means no price limit: priced products are returned',
+      () {
+        final telemetry = Telemetry();
+        final result = concierge(telemetry).search(
+          catalog: [product('s1', 'Trail Shoe'), product('s2', 'Paid Shoe')],
+          query: 'shoe',
+          maxPriceMinor: null,
+          context: ctx,
+        );
+        expect(result.isOk, isTrue);
+        expect(result.valueOrNull, hasLength(2));
+      },
+    );
+
     test('U44 a proposal emits a span with its status', () async {
       final telemetry = Telemetry();
 
