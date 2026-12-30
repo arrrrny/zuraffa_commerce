@@ -32,10 +32,12 @@ final class ScriptedRuleSandboxPort implements RuleSandboxPort {
   ) async {
     final subtotal = inputs['subtotalMinor'] ?? 0;
     if (source.trim().isEmpty) {
-      return Err(AppFailure.boundaryViolation(
-        message: 'empty rule script',
-        violations: const <FieldViolation>[],
-      ));
+      return Err(
+        AppFailure.boundaryViolation(
+          message: 'empty rule script',
+          violations: const <FieldViolation>[],
+        ),
+      );
     }
     return Ok(subtotal - (subtotal ~/ 10));
   }
@@ -48,16 +50,20 @@ final class ScriptedStudioPort implements StudioPort {
   Future<Result<String, AppFailure>> validate(String documentJson) async {
     final decoded = _tryParse(documentJson);
     if (decoded == null) {
-      return Err(AppFailure.boundaryViolation(
-        message: 'document must be a JSON object',
-        violations: const <FieldViolation>[],
-      ));
+      return Err(
+        AppFailure.boundaryViolation(
+          message: 'document must be a JSON object',
+          violations: const <FieldViolation>[],
+        ),
+      );
     }
     if (!decoded.containsKey('root')) {
-      return Err(AppFailure.boundaryViolation(
-        message: 'document is missing its root node',
-        violations: const <FieldViolation>[],
-      ));
+      return Err(
+        AppFailure.boundaryViolation(
+          message: 'document is missing its root node',
+          violations: const <FieldViolation>[],
+        ),
+      );
     }
     return Ok(_canonical(decoded));
   }
@@ -69,10 +75,12 @@ final class FixtureOcrEngine implements OcrEnginePort {
   @override
   Future<Result<String, AppFailure>> extractText(List<int> image) async {
     if (image.isEmpty) {
-      return Err(AppFailure.boundaryViolation(
-        message: 'empty image',
-        violations: const <FieldViolation>[],
-      ));
+      return Err(
+        AppFailure.boundaryViolation(
+          message: 'empty image',
+          violations: const <FieldViolation>[],
+        ),
+      );
     }
     return Ok('ACME STORE\nSKU-001 TOTAL 12999');
   }
@@ -103,10 +111,7 @@ String _htmlToMarkdown(String html) => html
       RegExp(r'<h2>(.*?)</h2>'),
       (match) => '## ${match.group(1)}',
     )
-    .replaceAllMapped(
-      RegExp(r'<p>(.*?)</p>'),
-      (match) => match.group(1)!,
-    )
+    .replaceAllMapped(RegExp(r'<p>(.*?)</p>'), (match) => match.group(1)!)
     .replaceAll(RegExp(r'<br\s*/?>'), '\n')
     .replaceAll(RegExp(r'<[^>]+>'), '');
 

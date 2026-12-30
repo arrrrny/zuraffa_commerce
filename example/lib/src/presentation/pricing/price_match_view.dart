@@ -21,7 +21,8 @@ class PriceMatchView extends StatefulWidget {
 }
 
 class _PriceMatchViewState extends State<PriceMatchView> {
-  late final PriceMatchService _service = widget.service ??
+  late final PriceMatchService _service =
+      widget.service ??
       PriceMatchService(
         agent: MockCommerceBrowserAgentPort(
           state: CommerceScenarioState.happyPath,

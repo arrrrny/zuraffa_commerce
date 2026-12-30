@@ -22,7 +22,11 @@ dependencies:
   # A whole-train downgrade to dev.68/66 would be the alternative but is
   # risky (code_editor/webview dev.68 APIs) and the merged tree passes
   # #149 at consistent dev.70 — so the consistent dev.70 train is kept.
-  zuraffa_core: ^8.0.0-dev.70
+  # Pinned exact: zuraffa_core 8.0.0-dev.72 published ahead of the rest of
+  # the fleet train (dev.72 packages remain unpublished on pub.dev), so a
+  # caret here resolves core/72 against dev.70 plugins and breaks the
+  # dev.70 api.txt golden. Unpin when the full dev.72 train publishes.
+  zuraffa_core: 8.0.0-dev.70
   zuraffa_flutter: ^8.0.0-dev.70
   zuraffa_ui: ^8.0.0-dev.70
 

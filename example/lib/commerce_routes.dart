@@ -6,8 +6,8 @@ import 'src/application/routing/guards.dart';
 /// One tab of the commerce tab shell: the router route name, the location,
 /// the chrome label and the icon the `NavigationBar` shows.
 ///
-/// The five tabs mirror the app's shell (`Home`, `Search`, `Cart`,
-/// `Dashboard`, `Account`) and are the `ZfaTabDestination` entries of the
+/// The seven tabs mirror the app's shell (`Home`, `Search`, `Cart`, `Dashboard`,
+/// `Account`, `Tools`, `Studio`) and are the `ZfaTabDestination` entries of the
 /// router's tab shell (issue #130, ZC-009).
 class CommerceTab {
   const CommerceTab({
@@ -30,7 +30,7 @@ class CommerceTab {
   final IconData icon;
 }
 
-/// The five tabs of the commerce shell, in order.
+/// The seven tabs of the commerce shell, in order.
 const List<CommerceTab> commerceTabs = <CommerceTab>[
   CommerceTab(id: 'home', path: '/home', label: 'Home', icon: Icons.storefront),
   CommerceTab(
@@ -57,6 +57,8 @@ const List<CommerceTab> commerceTabs = <CommerceTab>[
     label: 'Account',
     icon: Icons.person,
   ),
+  CommerceTab(id: 'tools', path: '/tools', label: 'Tools', icon: Icons.build),
+  CommerceTab(id: 'studio', path: '/studio', label: 'Studio', icon: Icons.code),
 ];
 
 /// Typed `@ZfaRoute` entries (issue #130): one per routed destination, with

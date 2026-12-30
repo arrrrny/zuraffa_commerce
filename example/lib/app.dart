@@ -111,13 +111,10 @@ class _ZuraffaCommerceExampleAppState extends State<ZuraffaCommerceExampleApp> {
     bootstrap: ZuraffaCommerceExampleApp.boot,
     builder: (context, bootstrap) => ZfaMarketScope(
       market: _market,
-      child: MaterialApp(
-        title: 'zuraffa_commerce_example',
-        home: Directionality(
-          textDirection: _market.isRtl ? TextDirection.rtl : TextDirection.ltr,
-          child: CommerceTabShell(
-            onMarketChanged: (market) => setState(() => _market = market),
-          ),
+      child: Directionality(
+        textDirection: _market.isRtl ? TextDirection.rtl : TextDirection.ltr,
+        child: CommerceTabShell(
+          onMarketChanged: (market) => setState(() => _market = market),
         ),
       ),
     ),

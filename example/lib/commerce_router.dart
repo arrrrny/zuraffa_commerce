@@ -52,10 +52,10 @@ class _ChromeController {
   }
 }
 
-/// The app chrome around the router's five-tab shell: the `AppBar` (title
+/// The app chrome around the router's seven-tab shell: the `AppBar` (title
 /// follows the current tab; the notifications/support actions push their
 /// routes), the `NavigationBar` (switches tabs through the router), and the
-/// digit shortcuts (1–5 select tabs, guarded while an editable field owns
+/// digit shortcuts (1–7 select tabs, guarded while an editable field owns
 /// the focus — the same rule the monolith shell applied).
 class _ChromeShell extends StatelessWidget {
   const _ChromeShell({
@@ -74,6 +74,8 @@ class _ChromeShell extends StatelessWidget {
     LogicalKeyboardKey.digit3,
     LogicalKeyboardKey.digit4,
     LogicalKeyboardKey.digit5,
+    LogicalKeyboardKey.digit6,
+    LogicalKeyboardKey.digit7,
   ];
 
   void _selectTab(int index) {
@@ -96,7 +98,7 @@ class _ChromeShell extends StatelessWidget {
         ctx.widget is EditableText;
   }
 
-  /// Root-level digit shortcuts (1–5 select tabs). A root `Focus.onKey` — rather
+  /// Root-level digit shortcuts (1–7 select tabs). A root `Focus.onKey` — rather
   /// than `CallbackShortcuts` — keeps working when a tab's content takes focus,
   /// so tab switching never gets stuck after the first digit. Digits typed into
   /// an editable field are left to the field (they are text there).
@@ -183,7 +185,7 @@ class CommerceRouterBundle {
 }
 
 /// Builds the commerce router over the route table: a `ZfaRouterDelegate`
-/// (implements [ZfaNavigationPort]) with the five-tab shell and the guarded
+/// (implements [ZfaNavigationPort]) with the seven-tab shell and the guarded
 /// push routes, a `ZfaRouteInformationParser`, and the `ZfaAppRouter` bundle.
 ///
 /// [tabContent] renders a tab body and [routeBuilder] a push-route body;

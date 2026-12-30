@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/ai.dart';
 import 'package:zuraffa_commerce/ui.dart';
 
+import '../../commerce_router.dart';
+import '../../commerce_routes.dart';
 import '../application/agent/inspector.dart';
 import '../application/cart/cart_session.dart';
 import '../application/checkout/monetization.dart';
@@ -13,6 +15,7 @@ import '../application/media/gallery_service.dart';
 import '../application/media/return_photo_service.dart' show FilePickPort;
 import '../application/operations/dashboard_service.dart';
 import '../application/pricing/promo_engine.dart';
+import '../application/routing/guards.dart';
 import '../domain/domain.dart';
 import '../infrastructure/media/media_bucket.dart';
 import '../infrastructure/messaging/support_chat.dart';
@@ -61,19 +64,14 @@ class _DemoSandbox implements RuleSandboxPort {
   }
 }
 
-/// The shell state: the shared services, the [CartSession], the X-Ray probe and
-/// the tab dispatch. [CommerceTabShell] (in `commerce_tab_shell.dart`) is the
-/// widget; this is the state behind it.
+/// The shell state: the shared services, the [CartSession], the router bundle,
+/// the X-Ray probe and the tab and route bodies. [CommerceTabShell] (in
+/// `commerce_tab_shell.dart`) is the widget; this is the state behind it.
 class CommerceTabShellState extends State<CommerceTabShell> {
-  int _index = 0;
   final ZfaContext _ctx = ZfaContext.root();
-  late final MonetizationService _monetization = widget.monetization ??
+  late final MonetizationService _monetization =
+      widget.monetization ??
       monetizationFrom(MonetizationService.demo(context: _ctx));
-
-  /// The deterministic promo sandbox for the Studio workbench: the engine
-  /// computes `tier:`/`vat:` itself and this seam only sees `wasm:` rules, which
-  /// need the native runtime behind the port (known ZC-005 gap), so they are
-  /// reported as a typed failure rather than silently passing.
   late final PromoEngine _promoEngine = PromoEngine(sandbox: _DemoSandbox());
   final Map<String, int> _stock = <String, int>{
     for (final variant in FakeCatalog.variants())
@@ -87,6 +85,12 @@ class CommerceTabShellState extends State<CommerceTabShell> {
   late Future<Result<List<StoreProduct>, AppFailure>> _catalogFuture =
       _loadCatalog();
   late final ZfaXray _probe;
+  CommerceRouterBundle? _bundle;
+
+  /// A router-owned content context (under MaterialApp.router, so it has the
+  /// ScaffoldMessenger and Navigator the State's own context lacks in router
+  /// mode). Set by the first tab build; used for State-level snackbars/dialogs.
+  BuildContext? _uiContext;
 
   late final ZfaStore _tenantRoot = ZfaStore(
     registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
@@ -173,18 +177,45 @@ class CommerceTabShellState extends State<CommerceTabShell> {
   @override
   void initState() {
     super.initState();
-    _probe = ZfaXray()..attach(routeStack: _routes, tree: _tree, store: _store);
-    _seeder = ShellSeeder(
-      center: _notificationCenter,
-      toolCalls: _toolCalls,
-      context: context,
+    _router; // creates the bundle, the delegate and the chrome controller
+    _bindProbe();
+    _seeder = ShellSeeder(center: _notificationCenter, toolCalls: _toolCalls);
+    // Seed after the first frame so the router-owned context (_uiContext) is
+    // available for the feedback snackbars; seeding in initState would run
+    // before MaterialApp.router exists below CommerceTabShell.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(_seeder.seed(_uiContext ?? context)),
     );
-    unawaited(_seeder.seed());
     _refreshPlus();
+  }
+
+  /// The live router bundle (delegate + parser + app router), built once.
+  CommerceRouterBundle get _router {
+    final existing = _bundle;
+    if (existing != null) return existing;
+    final created = createCommerceRouter(
+      tabContent: buildTabContent,
+      routeBuilder: _buildRoute,
+      session: _guardSession,
+      labels: localizedLabels,
+      context: _ctx,
+    );
+    _bundle = created;
+    return created;
+  }
+
+  ZfaRouterDelegate get _delegate => _router.delegate;
+
+  void _bindProbe() {
+    _probe = ZfaXray()..attach(routeStack: _routes, tree: _tree, store: _store);
+    _router.delegate.addListener(() {
+      _probe.attach(routeStack: _routes, tree: _tree, store: _store);
+    });
   }
 
   @override
   void dispose() {
+    _bundle?.dispose();
     _probe.dispose();
     // Only the instance this shell created is ours to close; an injected
     // service stays owned by its caller.
@@ -192,8 +223,9 @@ class CommerceTabShellState extends State<CommerceTabShell> {
     super.dispose();
   }
 
-  List<String> get _routes => <String>['/${CommerceTabShell.tabs[_index].label.toLowerCase()}'];
-  String get _tree => 'CommerceTabShell/${CommerceTabShell.tabs[_index].label}';
+  List<String> get _routes => <String>[commerceTabs[_delegate.currentTab].path];
+  String get _tree =>
+      'CommerceTabShell/${commerceTabs[_delegate.currentTab].label}';
   Map<String, Object?> get _store => <String, Object?>{
     'StoreProduct': FakeCatalog.products().length,
   };
@@ -205,17 +237,6 @@ class CommerceTabShellState extends State<CommerceTabShell> {
   ZcLocale get _locale => ZcMessages.forLanguageTag(
     ZfaMarketScope.maybeOf(context)?.languageTag ?? 'en-US',
   );
-
-  /// The tab labels in the active locale, in tab order.
-  List<String> get _tabLabels => <String>[
-    ZcMessages.of(_locale, ZcMessage.home),
-    ZcMessages.of(_locale, ZcMessage.search),
-    ZcMessages.of(_locale, ZcMessage.cart),
-    ZcMessages.of(_locale, ZcMessage.dashboard),
-    ZcMessages.of(_locale, ZcMessage.account),
-    'Tools',
-    'Studio',
-  ];
 
   Future<Result<List<StoreProduct>, AppFailure>> _loadCatalog() =>
       ScenarioDriver(state: _scenario, now: DateTime.now).catalog();
@@ -255,8 +276,10 @@ class CommerceTabShellState extends State<CommerceTabShell> {
   Future<void> _scan() async {
     final result = await _permissions.ensure('camera');
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(result.valueOrNull ?? result.errorOrNull!.message)),
+    ScaffoldMessenger.of(_uiContext ?? context).showSnackBar(
+      SnackBar(
+        content: Text(result.valueOrNull ?? result.errorOrNull!.message),
+      ),
     );
   }
 
@@ -268,7 +291,7 @@ class CommerceTabShellState extends State<CommerceTabShell> {
     if (!mounted) return;
     final failure = redeemed.errorOrNull;
     final credit = redeemed.valueOrNull;
-    ScaffoldMessenger.of(context).showSnackBar(
+    ScaffoldMessenger.of(_uiContext ?? context).showSnackBar(
       SnackBar(
         content: Text(
           failure?.message ??
@@ -284,153 +307,239 @@ class CommerceTabShellState extends State<CommerceTabShell> {
     await _refreshPlus();
   }
 
-  void _selectTab(int index) {
-    setState(() {
-      _index = index;
-      _probe.attach(routeStack: _routes, tree: _tree, store: _store);
-    });
-  }
-
-  /// Selects [index] from a digit shortcut unless an editable field owns the
-  /// focus: a plain digit is text there, so the shell does not switch tabs
-  /// while the shopper types.
-  void _selectTabFromShortcut(int index) {
-    final focusContext = FocusManager.instance.primaryFocus?.context;
-    if (focusContext?.findAncestorWidgetOfExactType<EditableText>() != null) {
-      return;
+  /// Drives the cart checkout and reports its typed failure through the
+  /// router-owned snackbar context.
+  Future<void> _beginCheckout() async {
+    final context = _uiContext ?? this.context;
+    if (_cart.checkoutRunning) return;
+    final future = _cart.beginCheckout(_currency, context);
+    setState(() {});
+    await future;
+    if (!mounted) return;
+    final failure = _cart.lastFailure;
+    if (failure != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(failure.message)));
     }
-    _selectTab(index);
+    setState(() {});
   }
 
-  Widget _body() {
-    switch (_index) {
-      case 0:
-        return HomeView(
-          catalogFuture: _catalogFuture,
-          priceFor: _marketPrice,
+  /// The localized tab labels for [context]'s market — the chrome's
+  /// `AppBar` title / `NavigationBar` labels (made reactive to the market so
+  /// the chrome updates on a market switch).
+  List<String> localizedLabels(BuildContext context) {
+    final locale = ZcMessages.forLanguageTag(
+      ZfaMarketScope.maybeOf(context)?.languageTag ?? 'en-US',
+    );
+    return <String>[
+      ZcMessages.of(locale, ZcMessage.home),
+      ZcMessages.of(locale, ZcMessage.search),
+      ZcMessages.of(locale, ZcMessage.cart),
+      ZcMessages.of(locale, ZcMessage.dashboard),
+      ZcMessages.of(locale, ZcMessage.account),
+      'Tools',
+      'Studio',
+    ];
+  }
+
+  /// The guard session the `/checkout` and `/admin/*` guards read.
+  GuardSession _guardSession() => GuardSession(
+    authenticated: _session.current(_ctx).valueOrNull != null,
+    admin: _tenants.activeTenantId == 'admin',
+  );
+
+  /// Opens a product through the router (`/product/:sku`).
+  void _pushProduct(StoreProduct product) => _router.delegate.pushNamed(
+    'productDetail',
+    pathParameters: <String, String>{'slug': product.sku},
+    queryParameters: const <String, String>{},
+    context: _ctx,
+  );
+
+  /// Opens a notification target (`orders/<id>` or `product/<ref>`) through
+  /// the router, so the notifications flow stays on the single router path.
+  void _pushNotificationTarget(String location) => _router.delegate.pushNamed(
+    'notificationTarget',
+    pathParameters: const <String, String>{},
+    queryParameters: <String, String>{'location': location},
+    context: _ctx,
+  );
+
+  /// Builds a push route's body from its location.
+  Widget _buildRoute(BuildContext context, ZfaRouteState state) {
+    if (state.path.startsWith('/product/')) {
+      final slug = state.pathParameters['slug'] ?? '';
+      final product = FakeCatalog.products()
+          .where((p) => p.sku == slug)
+          .firstOrNull;
+      if (product == null) {
+        return Scaffold(
+          appBar: AppBar(title: Text('Product $slug')),
+          body: Center(child: Text('No product for $slug')),
+        );
+      }
+      return ProductDetailScreen(product: product, onAdd: _addToCart);
+    }
+    switch (state.path) {
+      case '/notifications':
+        return NotificationCenterScreen(
+          center: _notificationCenter,
+          onOpen: _pushNotificationTarget,
+        );
+      case '/support':
+        return SupportChatView(
+          chat: _supportChat,
+          threadId: 'thread-1',
+          initialMessages: <SupportMessage>[_welcomeSupport],
+        );
+      case '/notification/target':
+        return NotificationTargetScreen(
+          location: state.queryParameters['location'] ?? '',
+          products: FakeCatalog.products(),
           onAdd: _addToCart,
-          onOpenProduct: (product) => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => ProductDetailScreen(
-                product: product,
-                onAdd: _addToCart,
-              ),
+        );
+      case '/checkout':
+        return Scaffold(
+          appBar: AppBar(title: const Text('Checkout')),
+          body: Center(
+            child: FilledButton(
+              onPressed: _beginCheckout,
+              child: const Text('Begin checkout'),
             ),
           ),
         );
-      case 1:
-        return SearchView(products: FakeCatalog.products());
-      case 2:
-        return CartView(
-          lines: _cart.lines,
-          total: _cart.total(_currency),
-          lineLabel: (line) => _cart.lineLabel(line, _currency),
-          checkout: _cart.checkout,
-          checkoutRunning: _cart.checkoutRunning,
-          lastGiftCard: _cart.lastGiftCard,
-          vipUnlocked: _cart.vipUnlocked,
-          orders: _cart.orders,
-          claims: _cart.claims,
-          redeemGiftCard: _cart.redeemGiftCard,
-          applyVipPromo: _cart.applyVipPromo,
-          onDecrement: (key) {
-            _cart.decrement(key);
-            setState(() {});
-          },
-          onBeginCheckout: () async {
-            if (_cart.checkoutRunning) return;
-            final future = _cart.beginCheckout(_currency, context);
-            setState(() {});
-            await future;
-            if (!mounted) return;
-            final failure = _cart.lastFailure;
-            if (failure != null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(failure.message)),
-              );
-            }
-            setState(() {});
-          },
-          onCancelCheckout: () async {
-            await _cart.cancelCheckout();
-            if (mounted) setState(() {});
-          },
-          onReturnClaim: () {
-            _cart.returnClaim();
-            setState(() {});
-          },
-          onChangedRedeemGiftCard: (value) {
-            _cart.redeemGiftCard = value;
-            setState(() {});
-          },
-          onChangedApplyVipPromo: (value) {
-            _cart.applyVipPromo = value;
-            setState(() {});
-          },
-          emptyCartText: ZcMessages.of(_locale, ZcMessage.emptyCart),
-          beginCheckoutText: ZcMessages.of(_locale, ZcMessage.beginCheckout),
+      case '/admin/studio':
+      case '/admin/importer':
+      case '/admin/promos':
+      case '/assistant':
+      case '/scanner':
+        return Scaffold(
+          appBar: AppBar(title: Text(state.path)),
+          body: Center(child: Text('${state.path} is not built yet.')),
         );
-      case 3:
-        return Column(
-          children: <Widget>[
-            Expanded(
-              child: DashboardView(
-                dashboard: _dashboard,
-                inspector: _inspector,
-                scenario: _scenario,
-                onScenarioChanged: _selectScenario,
-                stock: _stock,
-                onRestock: (key) =>
-                    setState(() => _stock[key] = (_stock[key] ?? 0) + 1),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: GalleryUploadView(
-                service: GalleryService(
-                  bucket: _galleryBucket,
-                  picker: _galleryPicker,
-                  tenantId: _tenants.activeTenantId,
-                ),
-              ),
-            ),
-          ],
-        );
-      case 5:
-        return const ToolsView();
-      case 6:
-        return StudioView(promoEngine: _promoEngine);
       default:
-        return AccountView(
-          session: _session,
-          tenants: _tenants,
-          profiles: _profiles,
-          availableProfiles: _profileTenants,
-          onSignInChanged: () => setState(() {}),
-          onProfileChanged: () => setState(() {}),
-          onScanPressed: _scan,
-          onBuyGiftCard: _buyGiftCard,
-          giftBalanceText:
-              'Balance ${_monetization.balanceMinor(_ctx).valueOrNull ?? 0}'
-              ' minor units',
-          plusActive: _plusActive,
-          onSubscribePressed: _subscribePlus,
-          market: ZfaMarketScope.maybeOf(context),
-          markets: FakeCatalog.marketContexts(),
-          onMarketChanged:
-              widget.onMarketChanged ?? (ZfaMarketContext _) {},
-        );
+        return const SizedBox.shrink();
     }
   }
 
-  @override
-  Widget build(BuildContext context) => CommerceTabShell.buildShell(this, context);
-
-  List<String> get tabLabels => _tabLabels;
-  int get index => _index;
-  Widget get body => _body();
-  void selectTab(int index) => _selectTab(index);
-  void selectTabFromShortcut(int index) => _selectTabFromShortcut(index);
+  /// Builds the tab body for [tabId] on a router-owned [context].
+  Widget buildTabContent(BuildContext context, String tabId) {
+    // Remember a router-owned context (under MaterialApp.router) for State-level
+    // feedback; the first tab stays mounted (the shell uses an IndexedStack).
+    _uiContext ??= context;
+    if (tabId == 'home') {
+      return HomeView(
+        catalogFuture: _catalogFuture,
+        priceFor: _marketPrice,
+        onAdd: _addToCart,
+        onOpenProduct: _pushProduct,
+      );
+    }
+    if (tabId == 'search') {
+      return SearchView(products: FakeCatalog.products());
+    }
+    if (tabId == 'cart') {
+      return CartView(
+        lines: _cart.lines,
+        total: _cart.total(_currency),
+        lineLabel: (line) => _cart.lineLabel(line, _currency),
+        checkout: _cart.checkout,
+        checkoutRunning: _cart.checkoutRunning,
+        lastGiftCard: _cart.lastGiftCard,
+        vipUnlocked: _cart.vipUnlocked,
+        orders: _cart.orders,
+        claims: _cart.claims,
+        redeemGiftCard: _cart.redeemGiftCard,
+        applyVipPromo: _cart.applyVipPromo,
+        onDecrement: (key) {
+          _cart.decrement(key);
+          setState(() {});
+        },
+        onBeginCheckout: _beginCheckout,
+        onCancelCheckout: () async {
+          await _cart.cancelCheckout();
+          if (mounted) setState(() {});
+        },
+        onReturnClaim: () {
+          _cart.returnClaim();
+          setState(() {});
+        },
+        onChangedRedeemGiftCard: (value) {
+          _cart.redeemGiftCard = value;
+          setState(() {});
+        },
+        onChangedApplyVipPromo: (value) {
+          _cart.applyVipPromo = value;
+          setState(() {});
+        },
+        emptyCartText: ZcMessages.of(_locale, ZcMessage.emptyCart),
+        beginCheckoutText: ZcMessages.of(_locale, ZcMessage.beginCheckout),
+      );
+    }
+    if (tabId == 'dashboard') {
+      return Column(
+        children: <Widget>[
+          Expanded(
+            child: DashboardView(
+              dashboard: _dashboard,
+              inspector: _inspector,
+              scenario: _scenario,
+              onScenarioChanged: _selectScenario,
+              stock: _stock,
+              onRestock: (key) =>
+                  setState(() => _stock[key] = (_stock[key] ?? 0) + 1),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: GalleryUploadView(
+              service: GalleryService(
+                bucket: _galleryBucket,
+                picker: _galleryPicker,
+                tenantId: _tenants.activeTenantId,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    if (tabId == 'tools') {
+      return const ToolsView();
+    }
+    if (tabId == 'studio') {
+      return StudioView(promoEngine: _promoEngine);
+    }
+    // The Account tab is the last destination.
+    final market = ZfaMarketScope.maybeOf(context);
+    // The active market is always selectable: a market outside the curated
+    // catalog (e.g. a de-CH locale in tests) would otherwise leave the
+    // DropdownButton's value with no matching item.
+    final catalogMarkets = FakeCatalog.marketContexts();
+    final markets = <ZfaMarketContext>[
+      if (market != null &&
+          !catalogMarkets.any((c) => c.countryCode == market.countryCode))
+        market,
+      ...catalogMarkets,
+    ];
+    return AccountView(
+      session: _session,
+      tenants: _tenants,
+      profiles: _profiles,
+      availableProfiles: _profileTenants,
+      onSignInChanged: () => setState(() {}),
+      onProfileChanged: () => setState(() {}),
+      onScanPressed: _scan,
+      onBuyGiftCard: _buyGiftCard,
+      giftBalanceText:
+          'Balance ${_monetization.balanceMinor(_ctx).valueOrNull ?? 0}'
+          ' minor units',
+      plusActive: _plusActive,
+      onSubscribePressed: _subscribePlus,
+      market: market,
+      markets: markets,
+      onMarketChanged: widget.onMarketChanged ?? (ZfaMarketContext _) {},
+    );
+  }
 
   static final SupportMessage _welcomeSupport = SupportMessage.fromTrusted(
     threadId: 'thread-1',
@@ -441,40 +550,15 @@ class CommerceTabShellState extends State<CommerceTabShell> {
     reactions: <String>[],
   );
 
-  /// The app bar actions (notifications + support chat), built here so the
-  /// widget's chrome stays a thin composition over the state.
-  List<Widget> appBarActions(BuildContext context) => <Widget>[
-    IconButton(
-      icon: const Icon(Icons.notifications),
-      tooltip: 'Notifications',
-      onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => NotificationCenterScreen(
-            center: _notificationCenter,
-            onOpen: (location) => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => NotificationTargetScreen(
-                  location: location,
-                  products: FakeCatalog.products(),
-                  onAdd: _addToCart,
-                ),
-              ),
-            ),
-          ),
-        ),
+  @override
+  Widget build(BuildContext context) {
+    final router = _router;
+    return ZfaScope<ZfaNavigationPort>(
+      value: router.port,
+      child: MaterialApp.router(
+        title: 'zuraffa_commerce_example',
+        routerConfig: router.appRouter.routerConfig,
       ),
-    ),
-    IconButton(
-      icon: const Icon(Icons.support_agent),
-      onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => SupportChatView(
-            chat: _supportChat,
-            threadId: 'thread-1',
-            initialMessages: <SupportMessage>[_welcomeSupport],
-          ),
-        ),
-      ),
-    ),
-  ];
+    );
+  }
 }

@@ -37,6 +37,7 @@ class CartSession {
   CheckoutSession? checkout;
   bool checkoutRunning = false;
   int checkoutSeq = 0;
+
   /// The failure of the last checkout attempt, for the shell's snackbar; null
   /// on success or before the first attempt.
   AppFailure? lastFailure;
@@ -56,7 +57,9 @@ class CartSession {
       orElse: () => variants.first,
     );
     if (variant.stock <= 0) return;
-    final index = lines.indexWhere((line) => line.variantKey == variant.variantId);
+    final index = lines.indexWhere(
+      (line) => line.variantKey == variant.variantId,
+    );
     if (index < 0) {
       lines.add(
         CartLine.fromTrusted(
@@ -145,13 +148,15 @@ class CartSession {
     // no order, but its committed cancel record must never be re-addressed by
     // the next checkout. A retry of the in-flight checkout keeps its id.
     final checkoutId = checkout?.checkoutId ?? 'co-${++checkoutSeq}';
-    checkout = checkout ?? CheckoutSession.fromTrusted(
-      checkoutId: checkoutId,
-      cartId: 'cart-1',
-      step: 'reserve',
-      idempotencyKey: 'idem-$checkoutId',
-      paymentRef: null,
-    );
+    checkout =
+        checkout ??
+        CheckoutSession.fromTrusted(
+          checkoutId: checkoutId,
+          cartId: 'cart-1',
+          step: 'reserve',
+          idempotencyKey: 'idem-$checkoutId',
+          paymentRef: null,
+        );
     try {
       final result = await _checkoutFlow.run(
         CheckoutRequest(
