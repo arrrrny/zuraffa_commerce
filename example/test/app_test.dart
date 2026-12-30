@@ -48,8 +48,9 @@ class _ShellHarnessState extends State<_ShellHarness> {
   @override
   Widget build(BuildContext context) => ZfaMarketScope(
     market: _market,
-    child: MaterialApp(
-      home: CommerceTabShell(
+    child: Directionality(
+      textDirection: _market.isRtl ? TextDirection.rtl : TextDirection.ltr,
+      child: CommerceTabShell(
         profiles: widget.profiles,
         session: widget.session,
         onMarketChanged: (market) => setState(() => _market = market),

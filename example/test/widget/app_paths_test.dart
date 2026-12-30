@@ -26,17 +26,15 @@ void main() {
     'an unseeded market currency falls back to the seeded variant price',
     (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: ZfaMarketScope(
-            market: ZfaMarketContext(
-              languageTag: 'de-CH',
-              countryCode: 'CH',
-              timeZoneId: 'Europe/Zurich',
-              currencyCode: 'CHF',
-              isRtl: false,
-            ),
-            child: const CommerceTabShell(),
+        ZfaMarketScope(
+          market: ZfaMarketContext(
+            languageTag: 'de-CH',
+            countryCode: 'CH',
+            timeZoneId: 'Europe/Zurich',
+            currencyCode: 'CHF',
+            isRtl: false,
           ),
+          child: const CommerceTabShell(),
         ),
       );
       await tester.pumpAndSettle();
@@ -63,12 +61,10 @@ void main() {
   testWidgets('a failed sign-in reports its failure', (tester) async {
     final tenants = TenantStore(ZfaStore(registry: ZfaTypeRegistry([])));
     await tester.pumpWidget(
-      MaterialApp(
-        home: CommerceTabShell(
-          session: ShopperSessionService(
-            sessions: _FailingSessionStore(),
-            tenants: tenants,
-          ),
+      CommerceTabShell(
+        session: ShopperSessionService(
+          sessions: _FailingSessionStore(),
+          tenants: tenants,
         ),
       ),
     );
@@ -85,12 +81,10 @@ void main() {
   testWidgets('a failed profile switch reports its failure', (tester) async {
     final tenants = TenantStore(ZfaStore(registry: ZfaTypeRegistry([])));
     await tester.pumpWidget(
-      MaterialApp(
-        home: CommerceTabShell(
-          profiles: ProfileSwitchService(
-            tenants: tenants,
-            profiles: const <ProfileTenant>[],
-          ),
+      CommerceTabShell(
+        profiles: ProfileSwitchService(
+          tenants: tenants,
+          profiles: const <ProfileTenant>[],
         ),
       ),
     );
