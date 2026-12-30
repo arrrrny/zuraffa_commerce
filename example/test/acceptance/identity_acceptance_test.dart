@@ -80,9 +80,7 @@ void main() {
     'A12 a denied camera permission is a typed failure naming the capability',
     (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: CommerceTabShell(permissionDialogs: _DeniedDialogs()),
-        ),
+        const CommerceTabShell(permissionDialogs: _DeniedDialogs()),
       );
       await tester.pumpAndSettle();
 

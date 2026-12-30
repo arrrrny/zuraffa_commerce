@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/ai.dart';
 import 'package:zuraffa_commerce/commerce.dart'
@@ -8,6 +7,8 @@ import 'package:zuraffa_commerce/commerce.dart'
 import 'package:zuraffa_commerce/plugins.dart' show PickedFile;
 import 'package:zuraffa_commerce/ui.dart';
 
+import 'commerce_router.dart';
+import 'commerce_routes.dart';
 import 'src/data/datasources/store_cart_data_source.dart';
 import 'src/data/datasources/store_checkout_session_data_source.dart';
 import 'src/data/datasources/store_collection_data_source.dart';
@@ -21,6 +22,7 @@ import 'src/presentation/money_format.dart';
 import 'src/presentation/localization/zc_messages.dart';
 
 import 'src/application/agent/inspector.dart';
+import 'src/application/routing/guards.dart';
 import 'src/application/checkout/checkout_flow.dart';
 import 'src/application/checkout/monetization.dart';
 import 'src/application/checkout/three_ds.dart';
@@ -135,13 +137,10 @@ class _ZuraffaCommerceExampleAppState extends State<ZuraffaCommerceExampleApp> {
     bootstrap: ZuraffaCommerceExampleApp.boot,
     builder: (context, bootstrap) => ZfaMarketScope(
       market: _market,
-      child: MaterialApp(
-        title: 'zuraffa_commerce_example',
-        home: Directionality(
-          textDirection: _market.isRtl ? TextDirection.rtl : TextDirection.ltr,
-          child: CommerceTabShell(
-            onMarketChanged: (market) => setState(() => _market = market),
-          ),
+      child: Directionality(
+        textDirection: _market.isRtl ? TextDirection.rtl : TextDirection.ltr,
+        child: CommerceTabShell(
+          onMarketChanged: (market) => setState(() => _market = market),
         ),
       ),
     ),
@@ -184,16 +183,6 @@ class CommerceTabShell extends StatefulWidget {
 }
 
 class _CommerceTabShellState extends State<CommerceTabShell> {
-  static const List<({String label, IconData icon})> _tabs =
-      <({String label, IconData icon})>[
-        (label: 'Home', icon: Icons.storefront),
-        (label: 'Search', icon: Icons.search),
-        (label: 'Cart', icon: Icons.shopping_cart),
-        (label: 'Dashboard', icon: Icons.dashboard),
-        (label: 'Account', icon: Icons.person),
-      ];
-
-  int _index = 0;
   String _query = '';
   final List<CartLine> _lines = <CartLine>[];
   final Set<String> _wishlist = <String>{};
@@ -231,6 +220,13 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   late Future<Result<List<StoreProduct>, AppFailure>> _catalogFuture =
       _loadCatalog();
   late final ZfaXray _probe;
+  CommerceRouterBundle? _bundle;
+  bool _probeBound = false;
+
+  /// A router-owned content context (under MaterialApp.router, so it has the
+  /// ScaffoldMessenger and Navigator the State's own context lacks in router
+  /// mode). Set by the first tab build; used for State-level snackbars/dialogs.
+  BuildContext? _uiContext;
 
   late final ZfaStore _tenantRoot = ZfaStore(
     registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
@@ -292,6 +288,11 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     outboxPending: () => _outboxPending,
   );
   DashboardSnapshot? _snapshot;
+  // True while the dashboard tab is active. The delegate listener in
+  // _bindProbe refreshes _snapshot on entry (the monolith refreshed it on
+  // every tab select; the router version only refreshed in initState and on
+  // flag toggles).
+  bool _onDashboard = false;
   late final InMemoryZfaStore<ToolCall> _toolCalls = InMemoryZfaStore<ToolCall>(
     store: _tenantRoot,
     descriptor: ToolCall.descriptor,
@@ -312,11 +313,52 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   @override
   void initState() {
     super.initState();
-    _probe = ZfaXray()..attach(routeStack: _routes, tree: _tree, store: _store);
+    _router; // creates the bundle, the delegate and the chrome controller
+    _bindProbe();
     _snapshot = _dashboard.snapshot(_ctx).valueOrNull;
     _seedInspector();
-    unawaited(_seedNotifications());
+    // Seed after the first frame so the router-owned context (_uiContext) is
+    // available for the feedback snackbars; seeding in initState would run
+    // before MaterialApp.router exists below CommerceTabShell.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(_seedNotifications()),
+    );
     _refreshPlus();
+  }
+
+  /// The live router bundle (delegate + parser + app router), built once.
+  CommerceRouterBundle get _router {
+    final existing = _bundle;
+    if (existing != null) return existing;
+    final created = createCommerceRouter(
+      tabContent: buildTabContent,
+      routeBuilder: _buildRoute,
+      session: _guardSession,
+      labels: localizedLabels,
+      context: _ctx,
+    );
+    _bundle = created;
+    return created;
+  }
+
+  void _bindProbe() {
+    if (_probeBound) return;
+    _probeBound = true;
+    _probe = ZfaXray();
+    _probe.attach(routeStack: _routes, tree: _tree, store: _store);
+    _router.delegate.addListener(() {
+      _probe.attach(routeStack: _routes, tree: _tree, store: _store);
+      final index = _delegate.currentTab.clamp(0, commerceTabs.length - 1);
+      final onDashboard = commerceTabs[index].id == 'dashboard';
+      if (onDashboard && !_onDashboard) {
+        _onDashboard = true;
+        if (mounted) {
+          setState(() => _snapshot = _dashboard.snapshot(_ctx).valueOrNull);
+        }
+      } else if (!onDashboard) {
+        _onDashboard = false;
+      }
+    });
   }
 
   Future<void> _seedNotifications() async {
@@ -342,7 +384,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
       targetRef: targetRef,
       title: title,
     );
-    showQueueFeedback(context, queued);
+    showQueueFeedback(_uiContext ?? context, queued);
   }
 
   void _seedInspector() {
@@ -358,14 +400,18 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     );
   }
 
-  List<String> get _routes => <String>['/${_tabs[_index].label.toLowerCase()}'];
-  String get _tree => 'CommerceTabShell/${_tabs[_index].label}';
+  ZfaRouterDelegate get _delegate => _router.delegate;
+
+  List<String> get _routes => <String>[commerceTabs[_delegate.currentTab].path];
+  String get _tree =>
+      'CommerceTabShell/${commerceTabs[_delegate.currentTab].label}';
   Map<String, Object?> get _store => <String, Object?>{
     'StoreProduct': FakeCatalog.products().length,
   };
 
   @override
   void dispose() {
+    _bundle?.dispose();
     _probe.dispose();
     // Only the instance this shell created is ours to close; an injected
     // service stays owned by its caller.
@@ -511,7 +557,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
               : null,
           applyVipPromo: _applyVipPromo,
         ),
-        threeDs: _DialogThreeDsChallenge(context),
+        threeDs: _DialogThreeDsChallenge(_uiContext ?? context),
         monetization: _monetization,
         context: _ctx,
       );
@@ -528,7 +574,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
           await _refreshPlus();
         case Err(:final failure):
           setState(() => _checkout = _checkout?.copyWith(step: 'payment'));
-          ScaffoldMessenger.of(context)
+          ScaffoldMessenger.of(_uiContext ?? context)
               .showSnackBar(SnackBar(content: Text(failure.message)));
       }
     } finally {
@@ -641,14 +687,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
                             ),
                           ],
                         ),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => ProductDetailScreen(
-                              product: product,
-                              onAdd: _addToCart,
-                            ),
-                          ),
-                        ),
+                        onTap: () => _pushProduct(product),
                       ),
                   ],
                 ),
@@ -657,8 +696,103 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     );
   }
 
-  Widget _body() {
-    if (_index == 0) {
+  /// The localized tab labels for [context]'s market — the chrome's
+  /// `AppBar` title / `NavigationBar` labels (the monolith's `_tabLabels`,
+  /// made reactive to the market so the chrome updates on a market switch).
+  List<String> localizedLabels(BuildContext context) {
+    final locale = ZcMessages.forLanguageTag(
+      ZfaMarketScope.maybeOf(context)?.languageTag ?? 'en-US',
+    );
+    return <String>[
+      ZcMessages.of(locale, ZcMessage.home),
+      ZcMessages.of(locale, ZcMessage.search),
+      ZcMessages.of(locale, ZcMessage.cart),
+      ZcMessages.of(locale, ZcMessage.dashboard),
+      ZcMessages.of(locale, ZcMessage.account),
+    ];
+  }
+
+  /// The guard session the `/checkout` and `/admin/*` guards read.
+  GuardSession _guardSession() => GuardSession(
+    authenticated: _session.current(_ctx).valueOrNull != null,
+    admin: _tenants.activeTenantId == 'admin',
+  );
+
+  /// Opens a product through the router (`/product/:sku`).
+  void _pushProduct(StoreProduct product) => _router.delegate.pushNamed(
+    'productDetail',
+    pathParameters: <String, String>{'slug': product.sku},
+    queryParameters: const <String, String>{},
+    context: _ctx,
+  );
+
+  /// Opens a notification target (`orders/<id>` or `product/<ref>`) through
+  /// the router, so the notifications flow stays on the single router path.
+  void _pushNotificationTarget(String location) => _router.delegate.pushNamed(
+    'notificationTarget',
+    pathParameters: const <String, String>{},
+    queryParameters: <String, String>{'location': location},
+    context: _ctx,
+  );
+
+  /// Builds a push route's body from its location.
+  Widget _buildRoute(BuildContext context, ZfaRouteState state) {
+    if (state.path.startsWith('/product/')) {
+      final slug = state.pathParameters['slug'] ?? '';
+      final product = FakeCatalog.products()
+          .where((p) => p.sku == slug)
+          .firstOrNull;
+      if (product == null) {
+        return Scaffold(
+          appBar: AppBar(title: Text('Product $slug')),
+          body: Center(child: Text('No product for $slug')),
+        );
+      }
+      return ProductDetailScreen(product: product, onAdd: _addToCart);
+    }
+    switch (state.path) {
+      case '/notifications':
+        return NotificationCenterScreen(
+          center: _notificationCenter,
+          onOpen: _pushNotificationTarget,
+        );
+      case '/support':
+        return const SupportChatScreen();
+      case '/notification/target':
+        return NotificationTargetScreen(
+          location: state.queryParameters['location'] ?? '',
+          products: FakeCatalog.products(),
+          onAdd: _addToCart,
+        );
+      case '/checkout':
+        return Scaffold(
+          appBar: AppBar(title: const Text('Checkout')),
+          body: Center(
+            child: FilledButton(
+              onPressed: _beginCheckout,
+              child: const Text('Begin checkout'),
+            ),
+          ),
+        );
+      case '/admin/studio':
+      case '/admin/importer':
+      case '/admin/promos':
+      case '/assistant':
+      case '/scanner':
+        return Scaffold(
+          appBar: AppBar(title: Text(state.path)),
+          body: Center(child: Text('${state.path} is not built yet.')),
+        );
+      default:
+        return const SizedBox.shrink();
+    }
+  }
+
+  Widget buildTabContent(BuildContext context, String tabId) {
+    // Remember a router-owned context (under MaterialApp.router) for State-level
+    // feedback; the first tab stays mounted (the shell uses an IndexedStack).
+    _uiContext ??= context;
+    if (tabId == 'home') {
       // The scenario driver feeds the catalog until the generated application
       // layer lands (zuraffa_codegen#947).
       return FutureBuilder<Result<List<StoreProduct>, AppFailure>>(
@@ -678,7 +812,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
         },
       );
     }
-    if (_index == 3) {
+    if (tabId == 'dashboard') {
       return Column(
         children: <Widget>[
           if (_snapshot case final snapshot?)
@@ -759,7 +893,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
         ],
       );
     }
-    if (_index == 1) {
+    if (tabId == 'search') {
       final matches = FakeCatalog.products()
           .where(
             (product) =>
@@ -786,7 +920,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
         ],
       );
     }
-    if (_index == 2) {
+    if (tabId == 'cart') {
       return Column(
         children: <Widget>[
           Expanded(
@@ -887,6 +1021,16 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     // The Account tab is the last destination: it is the tail of _body.
     final market = ZfaMarketScope.maybeOf(context);
     final session = _session.current(_ctx).valueOrNull;
+    // The active market is always selectable: a market outside the curated
+    // catalog (e.g. a de-CH locale in tests) would otherwise leave the
+    // DropdownButton's value with no matching item.
+    final catalogMarkets = FakeCatalog.marketContexts();
+    final markets = <ZfaMarketContext>[
+      if (market != null &&
+          !catalogMarkets.any((c) => c.countryCode == market.countryCode))
+        market,
+      ...catalogMarkets,
+    ];
     return ListView(
       children: <Widget>[
         ListTile(
@@ -1007,13 +1151,13 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
           child: DropdownButton<String>(
             value: market?.countryCode ?? 'US',
             onChanged: (country) {
-              final picked = FakeCatalog.marketContexts().firstWhere(
+              final picked = markets.firstWhere(
                 (candidate) => candidate.countryCode == country,
               );
               widget.onMarketChanged?.call(picked);
             },
             items: <DropdownMenuItem<String>>[
-              for (final candidate in FakeCatalog.marketContexts())
+              for (final candidate in markets)
                 DropdownMenuItem<String>(
                   value: candidate.countryCode,
                   child: Text(
@@ -1033,106 +1177,18 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     ZfaMarketScope.maybeOf(context)?.languageTag ?? 'en-US',
   );
 
-  /// The tab labels in the active locale, in tab order.
-  List<String> get _tabLabels => <String>[
-    ZcMessages.of(_locale, ZcMessage.home),
-    ZcMessages.of(_locale, ZcMessage.search),
-    ZcMessages.of(_locale, ZcMessage.cart),
-    ZcMessages.of(_locale, ZcMessage.dashboard),
-    ZcMessages.of(_locale, ZcMessage.account),
-  ];
-
-  void _selectTab(int index) {
-    setState(() {
-      _index = index;
-      if (_index == 3) _snapshot = _dashboard.snapshot(_ctx).valueOrNull;
-      _probe.attach(routeStack: _routes, tree: _tree, store: _store);
-    });
-  }
-
-  /// The digit shortcuts for the five tabs, in tab order.
-  static const List<LogicalKeyboardKey> _tabKeys = <LogicalKeyboardKey>[
-    LogicalKeyboardKey.digit1,
-    LogicalKeyboardKey.digit2,
-    LogicalKeyboardKey.digit3,
-    LogicalKeyboardKey.digit4,
-    LogicalKeyboardKey.digit5,
-  ];
-
-  /// Selects [index] from a digit shortcut unless an editable field owns the
-  /// focus: a plain digit is text there, and `EditableText` declares no
-  /// shortcut for character keys, so the shell would otherwise switch tabs
-  /// while the shopper types.
-  void _selectTabFromShortcut(int index) {
-    final focusContext = FocusManager.instance.primaryFocus?.context;
-    if (focusContext?.findAncestorWidgetOfExactType<EditableText>() != null) {
-      return;
-    }
-    _selectTab(index);
-  }
-
   @override
   Widget build(BuildContext context) {
-    assert(_tabs.length == _tabKeys.length, 'every tab has a digit shortcut');
-    return _buildShell(context);
-  }
-
-  Widget _buildShell(BuildContext context) => CallbackShortcuts(
-    bindings: <ShortcutActivator, VoidCallback>{
-      for (var index = 0; index < _tabs.length; index++)
-        SingleActivator(_tabKeys[index]): () => _selectTabFromShortcut(index),
-    },
-    child: Focus(
-      autofocus: true,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(_tabLabels[_index]),
-          actions: <Widget>[
-            IconButton(
-              icon: const Icon(Icons.notifications),
-              tooltip: 'Notifications',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => NotificationCenterScreen(
-                    center: _notificationCenter,
-                    onOpen: (location) => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => NotificationTargetScreen(
-                          location: location,
-                          products: FakeCatalog.products(),
-                          onAdd: _addToCart,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.support_agent),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const SupportChatScreen(),
-                ),
-              ),
-            ),
-          ],
-        ),
-        body: _body(),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: _selectTab,
-          destinations: <Widget>[
-            for (var index = 0; index < _tabs.length; index++)
-              NavigationDestination(
-                icon: Icon(_tabs[index].icon),
-                label: _tabLabels[index],
-              ),
-          ],
-        ),
+    _bindProbe();
+    final router = _router;
+    return ZfaScope<ZfaNavigationPort>(
+      value: router.port,
+      child: MaterialApp.router(
+        title: 'zuraffa_commerce_example',
+        routerConfig: router.appRouter.routerConfig,
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Product detail: every variant as a swatch with its stock badge.
