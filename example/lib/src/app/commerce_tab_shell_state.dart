@@ -14,6 +14,7 @@ import '../application/identity/session_service.dart';
 import '../application/media/gallery_service.dart';
 import '../application/media/return_photo_service.dart' show FilePickPort;
 import '../application/operations/dashboard_service.dart';
+import '../application/pricing/promo_engine.dart';
 import '../application/routing/guards.dart';
 import '../domain/domain.dart';
 import '../infrastructure/media/media_bucket.dart';
@@ -34,6 +35,7 @@ import '../presentation/notifications/notification_center_view.dart';
 import '../presentation/pdp/product_detail_screen.dart';
 import '../presentation/media/demo_gallery_picker.dart';
 import '../presentation/search/search_view.dart';
+import '../presentation/studio/studio_view.dart';
 import '../presentation/support/support_chat_view.dart';
 import '../presentation/tools/tools_view.dart';
 import '../xray/zfa_xray.dart';
@@ -41,6 +43,28 @@ import 'commerce_tab_shell.dart';
 import 'commerce_tab_shell_seeding.dart';
 
 const String _appVersion = '8.0.0-dev.70';
+
+/// The deterministic promo sandbox for the Studio workbench: the engine
+/// computes `tier:`/`vat:` itself and this seam only sees `wasm:` rules, which
+/// need the native runtime behind the port (known ZC-005 gap), so they are
+/// reported as a typed failure rather than silently passing.
+class _DemoSandbox implements RuleSandboxPort {
+  @override
+  Future<Result<int, AppFailure>> evaluate(
+    String source,
+    Map<String, int> inputs,
+  ) async {
+    if (source.startsWith('wasm:')) {
+      return Err(
+        AppFailure.unexpected(
+          message:
+              'wasm: rule needs the native runtime behind the sandbox port: $source',
+        ),
+      );
+    }
+    return Ok(inputs['subtotalMinor'] ?? 0);
+  }
+}
 
 /// The shell state: the shared services, the [CartSession], the router bundle,
 /// the X-Ray probe and the tab and route bodies. [CommerceTabShell] (in
@@ -50,6 +74,7 @@ class CommerceTabShellState extends State<CommerceTabShell> {
   late final MonetizationService _monetization =
       widget.monetization ??
       monetizationFrom(MonetizationService.demo(context: _ctx));
+  late final PromoEngine _promoEngine = PromoEngine(sandbox: _DemoSandbox());
   final Map<String, int> _stock = <String, int>{
     for (final variant in FakeCatalog.variants())
       variant.variantId: variant.stock,
@@ -405,6 +430,7 @@ class CommerceTabShellState extends State<CommerceTabShell> {
       ZcMessages.of(locale, ZcMessage.dashboard),
       ZcMessages.of(locale, ZcMessage.account),
       'Tools',
+      'Studio',
     ];
   }
 
@@ -573,6 +599,9 @@ class CommerceTabShellState extends State<CommerceTabShell> {
     }
     if (tabId == 'tools') {
       return const ToolsView();
+    }
+    if (tabId == 'studio') {
+      return StudioView(promoEngine: _promoEngine);
     }
     // The Account tab is the last destination.
     final market = ZfaMarketScope.maybeOf(context);

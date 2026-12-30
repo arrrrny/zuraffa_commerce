@@ -10,7 +10,8 @@ import '../infrastructure/permissions/permission_gateway.dart';
 import '../presentation/permissions/always_granted_dialogs.dart';
 import 'commerce_tab_shell_state.dart';
 
-/// The six-tab commerce shell: Home, Search, Cart, Dashboard, Account, Tools.
+/// The seven-tab commerce shell: Home, Search, Cart, Dashboard, Account, Tools,
+/// Studio.
 ///
 /// The widget is the seam holder (market change, permission/session/profile/
 /// notification/monetization seams); [CommerceTabShellState] (in

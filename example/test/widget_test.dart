@@ -8,14 +8,25 @@ import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
 import 'support/pump_app.dart';
 
 void main() {
-  testWidgets('boots and mounts the home tab of the six-tab shell', (
+  testWidgets('boots and mounts the home tab of the seven-tab shell', (
     tester,
   ) async {
     await pumpExampleApp(tester);
 
     expect(find.byType(CommerceTabShell), findsOneWidget);
-    expect(find.byType(NavigationDestination), findsNWidgets(6));
+    expect(find.byType(NavigationDestination), findsNWidgets(7));
     expect(find.text('Trail Runner'), findsOneWidget);
+    expect(find.text('Studio'), findsOneWidget);
+  });
+
+  testWidgets('the Studio tab mounts the live workbench', (tester) async {
+    await pumpExampleApp(tester);
+
+    await tester.tap(find.text('Studio'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('documentEditor')), findsOneWidget);
+    expect(find.byKey(const Key('ruleEditor')), findsOneWidget);
   });
 
   testWidgets('selecting a destination mounts that surface', (tester) async {
