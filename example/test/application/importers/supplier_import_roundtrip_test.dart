@@ -30,8 +30,8 @@ String? _nativeLibraryPath() {
   final libraryName = Platform.isWindows
       ? 'html_to_markdown_ffi.dll'
       : (Platform.isMacOS || Platform.isIOS
-          ? 'libhtml_to_markdown_ffi.dylib'
-          : 'libhtml_to_markdown_ffi.so');
+            ? 'libhtml_to_markdown_ffi.dylib'
+            : 'libhtml_to_markdown_ffi.so');
   final path = '$home/.html_to_markdown_ffi/$libraryName';
   return File(path).existsSync() ? path : null;
 }
@@ -51,75 +51,84 @@ void main() {
   final enginePath = _nativeLibraryPath();
 
   group('supplier HTML off-isolate round-trip', () {
-    test('the isolate pool runs off the UI isolate and honors its contract',
-        () async {
-      final pool = IsolateComputePool();
+    test(
+      'the isolate pool runs off the UI isolate and honors its contract',
+      () async {
+        final pool = IsolateComputePool();
 
-      final uiId = Isolate.current.hashCode;
-      final probe = await pool.run<int, int>(0, _runningIsolateId);
-      expect(probe.isOk, isTrue);
-      expect(probe.valueOrNull, isNot(uiId));
+        final uiId = Isolate.current.hashCode;
+        final probe = await pool.run<int, int>(0, _runningIsolateId);
+        expect(probe.isOk, isTrue);
+        expect(probe.valueOrNull, isNot(uiId));
 
-      final aborted = ZfaContext.root(
-        cancellation: CancellationToken()..cancel(),
-      );
-      final cancelled = await pool.run<int, int>(
-        1,
-        _runningIsolateId,
-        context: aborted,
-      );
-      expect(cancelled.isErr, isTrue);
-      expect(cancelled.errorOrNull, isA<CancelledFailure>());
-
-      final exploded = await pool.run<int, int>(2, _explodingWorker);
-      expect(exploded.isErr, isTrue);
-      expect(exploded.errorOrNull, isA<AppFailure>());
-    });
-
-    test('the off-isolate factory imports the fixture to clean product Markdown',
-        () async {
-      if (enginePath == null) {
-        markTestSkipped(
-          'no native markdown engine on this host; the round-trip needs one '
-          '(set ZURAFFA_HTML_TO_MARKDOWN_FFI_LIB_PATH or install '
-          '~/.html_to_markdown_ffi/libhtml_to_markdown_ffi.so)',
+        final aborted = ZfaContext.root(
+          cancellation: CancellationToken()..cancel(),
         );
-        return;
-      }
-      final pool = IsolateComputePool();
-      final service = createSupplierImportService(
-        libraryPath: enginePath,
-        pool: pool,
-      );
+        final cancelled = await pool.run<int, int>(
+          1,
+          _runningIsolateId,
+          context: aborted,
+        );
+        expect(cancelled.isErr, isTrue);
+        expect(cancelled.errorOrNull, isA<CancelledFailure>());
 
-      // The import runs its conversion and sanitization on the isolate pool,
-      // which the test above proves executes off the UI isolate.
-      final context = ZfaContext.root();
-      final first = await service.import(
-        documentId: 'supplier-fixture-1',
-        html: _supplierHtml,
-        context: context,
-      );
-      final second = await service.import(
-        documentId: 'supplier-fixture-1',
-        html: _supplierHtml,
-        context: context,
-      );
+        final exploded = await pool.run<int, int>(2, _explodingWorker);
+        expect(exploded.isErr, isTrue);
+        expect(exploded.errorOrNull, isA<AppFailure>());
+      },
+    );
 
-      expect(first.isOk, isTrue, reason: 'first import failed: '
-          '${first.errorOrNull?.message}');
-      expect(second.isOk, isTrue);
+    test(
+      'the off-isolate factory imports the fixture to clean product Markdown',
+      () async {
+        if (enginePath == null) {
+          markTestSkipped(
+            'no native markdown engine on this host; the round-trip needs one '
+            '(set ZURAFFA_HTML_TO_MARKDOWN_FFI_LIB_PATH or install '
+            '~/.html_to_markdown_ffi/libhtml_to_markdown_ffi.so)',
+          );
+          return;
+        }
+        final pool = IsolateComputePool();
+        final service = createSupplierImportService(
+          libraryPath: enginePath,
+          pool: pool,
+        );
 
-      // The description landed as clean product Markdown.
-      final markdown = first.valueOrNull!.markdown;
-      expect(markdown, contains('Trail Runner'));
-      expect(markdown, contains('Size'));
-      expect(markdown, contains('42'));
-      expect(markdown, isNot(contains('steal-me')));
-      expect(markdown, isNot(contains('window.__leak')));
-      expect(markdown, isNot(contains('<script')));
-      // Round-trip: re-importing the same fixture is byte-identical.
-      expect(second.valueOrNull!.markdown, markdown);
-    });
+        // The import runs its conversion and sanitization on the isolate pool,
+        // which the test above proves executes off the UI isolate.
+        final context = ZfaContext.root();
+        final first = await service.import(
+          documentId: 'supplier-fixture-1',
+          html: _supplierHtml,
+          context: context,
+        );
+        final second = await service.import(
+          documentId: 'supplier-fixture-1',
+          html: _supplierHtml,
+          context: context,
+        );
+
+        expect(
+          first.isOk,
+          isTrue,
+          reason:
+              'first import failed: '
+              '${first.errorOrNull?.message}',
+        );
+        expect(second.isOk, isTrue);
+
+        // The description landed as clean product Markdown.
+        final markdown = first.valueOrNull!.markdown;
+        expect(markdown, contains('Trail Runner'));
+        expect(markdown, contains('Size'));
+        expect(markdown, contains('42'));
+        expect(markdown, isNot(contains('steal-me')));
+        expect(markdown, isNot(contains('window.__leak')));
+        expect(markdown, isNot(contains('<script')));
+        // Round-trip: re-importing the same fixture is byte-identical.
+        expect(second.valueOrNull!.markdown, markdown);
+      },
+    );
   });
 }
