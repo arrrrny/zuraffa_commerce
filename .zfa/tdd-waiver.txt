@@ -1,0 +1,2 @@
+# Test-after waivers (zuraffa-tdd-gate). One entry per line: <lib path-or-glob> <reason>.
+example/lib/src/domain/domain.dart barrel re-export of the new ScanBarcodeIntent; no behaviour change (the intent is consumed via direct imports; the barrel exposes it for consumers).
