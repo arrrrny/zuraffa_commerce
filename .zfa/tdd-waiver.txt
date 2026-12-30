@@ -1,0 +1,1 @@
+example/lib/app.dart  Studio tab wiring landed in the green lib commit 572c1d2 before the shell test (widget_test.dart six-tab + mount) was updated in 2b7d01e; covering tests pass. Genuine test-after for the example app shell wiring.
