@@ -11,6 +11,7 @@
 // - PortableSession:  zuraffa_session wins; zuraffa_webview hides it
 // - AuthCredentials:  zuraffa_auth wins; zuraffa_webview hides it
 // - Redirect (+ companions): zuraffa_webview wins; zuraffa_minio hides it
+// - MinioClient: zuraffa_storage wins; zuraffa_minio hides it
 library;
 
 export 'package:zuraffa_auth/zuraffa_auth.dart';
@@ -27,7 +28,8 @@ export 'package:zuraffa_minio/zuraffa_minio.dart'
         RedirectCopyWith,
         RedirectFields,
         RedirectLenses,
-        RedirectMockData;
+        RedirectMockData,
+        MinioClient;
 export 'package:zuraffa_notifications/zuraffa_notifications.dart';
 export 'package:zuraffa_observability/zuraffa_observability.dart';
 export 'package:zuraffa_permissions/zuraffa_permissions.dart' hide EntityQuery;
