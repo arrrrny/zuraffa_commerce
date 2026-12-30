@@ -29,6 +29,9 @@ final class _FakeTesseractPort implements TesseractPort {
   String? lastImage;
 
   @override
+  String verifyToken() => tesseractPlatformContractToken;
+
+  @override
   Future<Result<bool, AppFailure>> isSupported(ZfaContext context) async =>
       const Result.ok(true);
 
@@ -71,7 +74,8 @@ final class _FakeTesseractPort implements TesseractPort {
 
   @override
   Future<void> dispose() async {}
-}
+
+  }
 
 /// A controllable [OcrPort] for the zuraffa_ocr selector branch.
 final class _FakeOcrPort implements OcrPort {
