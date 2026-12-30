@@ -280,3 +280,20 @@ class BeginCheckoutIntentWireFixtures {
     return maps;
   }
 }
+
+final class BeginCheckoutIntentWireCodecs {
+  BeginCheckoutIntentWireCodecs._();
+
+  static final ZorphyWireCodecTable<BeginCheckoutIntent> table =
+      ZorphyWireCodecTable<BeginCheckoutIntent>(
+        <ZorphyWireCodecEntry<BeginCheckoutIntent>>[
+          ZorphyWireCodecEntry<BeginCheckoutIntent>(
+            typeName: 'begin_checkout_intent',
+            matches: (Object? value) => value is BeginCheckoutIntent,
+            encode: (BeginCheckoutIntent value) => value.toWire(),
+            decode: (Map<String, Object?> wire) =>
+                BeginCheckoutIntent.fromWire(wire).valueOrNull,
+          ),
+        ],
+      );
+}

@@ -767,7 +767,11 @@ abstract final class StorefrontPageFields {
 
 /// The reflection-free descriptor for [StorefrontPage] (issue #251).
 final class _StorefrontPageDescriptor
-    implements ZorphySingleKeyDescriptor<StorefrontPage> {
+    implements
+        ZorphySingleKeyDescriptor<StorefrontPage>,
+        ZorphyPatchWireDecodable<StorefrontPage>,
+        ZorphyKeyMapDigestible<StorefrontPage>,
+        ZorphySingleKeyDigestible<StorefrontPage> {
   const _StorefrontPageDescriptor._();
 
   String get typeName {
@@ -818,6 +822,13 @@ final class _StorefrontPageDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'slug', 'expected String');
+    }
+    return _keySegment('slug', key);
   }
 
   Object? keyComponent(StorefrontPage entity, String field) {
@@ -902,6 +913,30 @@ final class _StorefrontPageDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return StorefrontPage.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<StorefrontPage>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return StorefrontPagePatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<StorefrontPage>>>(
+          (value) => BoundaryOk<ZorphyPatch<StorefrontPage>>(value),
+          (error) => BoundaryErr<ZorphyPatch<StorefrontPage>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('slug', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(StorefrontPage entity) {

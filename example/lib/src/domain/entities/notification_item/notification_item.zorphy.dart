@@ -1169,7 +1169,11 @@ abstract final class NotificationItemFields {
 
 /// The reflection-free descriptor for [NotificationItem] (issue #251).
 final class _NotificationItemDescriptor
-    implements ZorphySingleKeyDescriptor<NotificationItem> {
+    implements
+        ZorphySingleKeyDescriptor<NotificationItem>,
+        ZorphyPatchWireDecodable<NotificationItem>,
+        ZorphyKeyMapDigestible<NotificationItem>,
+        ZorphySingleKeyDigestible<NotificationItem> {
   const _NotificationItemDescriptor._();
 
   String get typeName {
@@ -1220,6 +1224,13 @@ final class _NotificationItemDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'notificationId', 'expected String');
+    }
+    return _keySegment('notificationId', key);
   }
 
   Object? keyComponent(NotificationItem entity, String field) {
@@ -1319,6 +1330,30 @@ final class _NotificationItemDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return NotificationItem.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<NotificationItem>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return NotificationItemPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<NotificationItem>>>(
+          (value) => BoundaryOk<ZorphyPatch<NotificationItem>>(value),
+          (error) => BoundaryErr<ZorphyPatch<NotificationItem>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('notificationId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(NotificationItem entity) {

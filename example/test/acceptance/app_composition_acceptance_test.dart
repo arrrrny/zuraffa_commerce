@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_commerce/commerce.dart';
-
+// Boots the GENERATED AppComposition, so it uses the generated ZuraffaBootstrap
+// (from the bootstrap import), not core's copy re-exported by commerce.dart.
+import 'package:zuraffa_commerce/commerce.dart' hide ZuraffaBootstrap;
+import 'package:zuraffa_commerce_example/src/app/zuraffa_commerce_example_bootstrap.dart';
 // The testing surface is separate in the hosted resolution.
 // ignore: unnecessary_import
 import 'package:zuraffa_core/testing.dart';

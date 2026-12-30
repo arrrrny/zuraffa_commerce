@@ -320,3 +320,20 @@ class SwitchProfileIntentWireFixtures {
     return maps;
   }
 }
+
+final class SwitchProfileIntentWireCodecs {
+  SwitchProfileIntentWireCodecs._();
+
+  static final ZorphyWireCodecTable<SwitchProfileIntent> table =
+      ZorphyWireCodecTable<SwitchProfileIntent>(
+        <ZorphyWireCodecEntry<SwitchProfileIntent>>[
+          ZorphyWireCodecEntry<SwitchProfileIntent>(
+            typeName: 'switch_profile_intent',
+            matches: (Object? value) => value is SwitchProfileIntent,
+            encode: (SwitchProfileIntent value) => value.toWire(),
+            decode: (Map<String, Object?> wire) =>
+                SwitchProfileIntent.fromWire(wire).valueOrNull,
+          ),
+        ],
+      );
+}

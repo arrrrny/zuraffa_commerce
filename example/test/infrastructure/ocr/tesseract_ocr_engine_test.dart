@@ -29,6 +29,9 @@ final class _FakeTesseractPort implements TesseractPort {
   String? lastImage;
 
   @override
+  String verifyToken() => tesseractPlatformContractToken;
+
+  @override
   Future<Result<bool, AppFailure>> isSupported(ZfaContext context) async =>
       const Result.ok(true);
 

@@ -1,4 +1,8 @@
 // Native domain barrel.
+//
+// Conflict resolution: the package exported first owns a shared symbol name
+// and later packages hide it.
+// - ChannelInvoke: zuraffa_tesseract wins; zuraffa_wasm hides it
 library;
 
 export 'package:zuraffa_ffi/zuraffa_ffi.dart';
