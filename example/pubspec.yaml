@@ -17,6 +17,7 @@ dependencies:
   zuraffa_flutter: ^8.0.0-dev.70
   zuraffa_ui: ^8.0.0-dev.70
   zuraffa_core: ^8.0.0-dev.70
+  zuraffa_wasm: ^8.0.0-dev.70
   zorphy_annotation: ^3.11.4
 dev_dependencies:
   zorphy: ^3.11.4

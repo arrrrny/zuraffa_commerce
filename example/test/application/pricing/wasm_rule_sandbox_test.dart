@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_commerce_example/src/application/pricing/promo_engine.dart';
 import 'package:zuraffa_commerce_example/src/application/pricing/wasm_rule_sandbox.dart';
 
@@ -23,28 +22,27 @@ String _wasm(String script) => 'wasm:$script';
 PromoEngine _engine({
   required Duration sandboxTimeout,
   Duration? engineTimeout,
-}) =>
-    PromoEngine(
-      sandbox: WasmRuleSandbox(timeout: sandboxTimeout),
-      timeout: engineTimeout ?? const Duration(seconds: 5),
-    );
+}) => PromoEngine(
+  sandbox: WasmRuleSandbox(timeout: sandboxTimeout),
+  timeout: engineTimeout ?? const Duration(seconds: 5),
+);
 
 void main() {
   group('WasmRuleSandbox golden vectors (issue 126)', () {
-    test('a tier-discount rule computes the discounted total in the sandbox',
-        () async {
-      final engine = _engine(
-        sandboxTimeout: const Duration(seconds: 2),
-      );
+    test(
+      'a tier-discount rule computes the discounted total in the sandbox',
+      () async {
+        final engine = _engine(sandboxTimeout: const Duration(seconds: 2));
 
-      final outcome = await engine.evaluate(
-        source: _wasm(_tier15),
-        regionCode: 'US',
-        subtotalMinor: 100000,
-      );
+        final outcome = await engine.evaluate(
+          source: _wasm(_tier15),
+          regionCode: 'US',
+          subtotalMinor: 100000,
+        );
 
-      expect(outcome.valueOrNull?.totalMinor, 85000); // 100000 * 85 / 100
-    });
+        expect(outcome.valueOrNull?.totalMinor, 85000); // 100000 * 85 / 100
+      },
+    );
 
     test('a tier-discount rule scales to a larger subtotal', () async {
       final engine = _engine(sandboxTimeout: const Duration(seconds: 2));
@@ -58,31 +56,38 @@ void main() {
       expect(outcome.valueOrNull?.totalMinor, 850000); // 1000000 * 85 / 100
     });
 
-    test('a tiered bundle rule (buy 3, pay 2) computes the bundled total',
-        () async {
-      final engine = _engine(sandboxTimeout: const Duration(seconds: 2));
+    test(
+      'a tiered bundle rule (buy 3, pay 2) computes the bundled total',
+      () async {
+        final engine = _engine(sandboxTimeout: const Duration(seconds: 2));
 
-      final outcome = await engine.evaluate(
-        source: _wasm(_bundle3for2),
-        regionCode: 'US',
-        subtotalMinor: 30000,
-      );
+        final outcome = await engine.evaluate(
+          source: _wasm(_bundle3for2),
+          regionCode: 'US',
+          subtotalMinor: 30000,
+        );
 
-      expect(outcome.valueOrNull?.totalMinor, 20000); // 30000 * 2 / 3
-    });
+        expect(outcome.valueOrNull?.totalMinor, 20000); // 30000 * 2 / 3
+      },
+    );
 
-    test('a bundle rule truncates the division the same way the engine does',
-        () async {
-      final engine = _engine(sandboxTimeout: const Duration(seconds: 2));
+    test(
+      'a bundle rule truncates the division the same way the engine does',
+      () async {
+        final engine = _engine(sandboxTimeout: const Duration(seconds: 2));
 
-      final outcome = await engine.evaluate(
-        source: _wasm(_bundle3for2),
-        regionCode: 'US',
-        subtotalMinor: 10001,
-      );
+        final outcome = await engine.evaluate(
+          source: _wasm(_bundle3for2),
+          regionCode: 'US',
+          subtotalMinor: 10001,
+        );
 
-      expect(outcome.valueOrNull?.totalMinor, 6667); // 10001 * 2 / 3 truncated
-    });
+        expect(
+          outcome.valueOrNull?.totalMinor,
+          6667,
+        ); // 10001 * 2 / 3 truncated
+      },
+    );
 
     test('a VAT rule applies the regional rate inside the sandbox', () async {
       final engine = _engine(sandboxTimeout: const Duration(seconds: 2));
@@ -152,37 +157,39 @@ void main() {
   });
 
   group('fail closed (issue 126)', () {
-    test('a malformed module is a typed failure, not a hang or a crash',
-        () async {
-      final engine = _engine(sandboxTimeout: const Duration(seconds: 2));
-      final bad =
-          'wasm:${base64Url.encode(<int>[1, 2, 3, 4, 5])}';
+    test(
+      'a malformed module is a typed failure, not a hang or a crash',
+      () async {
+        final engine = _engine(sandboxTimeout: const Duration(seconds: 2));
+        final bad = 'wasm:${base64Url.encode(<int>[1, 2, 3, 4, 5])}';
 
-      final outcome = await engine.evaluate(
-        source: bad,
-        regionCode: 'US',
-        subtotalMinor: 100000,
-      );
+        final outcome = await engine.evaluate(
+          source: bad,
+          regionCode: 'US',
+          subtotalMinor: 100000,
+        );
 
-      expect(outcome.isErr, isTrue);
-      expect(outcome.errorOrNull?.code, 'wasm_invalid_module');
-    });
+        expect(outcome.isErr, isTrue);
+        expect(outcome.errorOrNull?.code, 'wasm_invalid_module');
+      },
+    );
 
-    test('a script that is not base64url is a typed boundary failure',
-        () async {
-      final sandbox = WasmRuleSandbox();
+    test(
+      'a script that is not base64url is a typed boundary failure',
+      () async {
+        final sandbox = WasmRuleSandbox();
 
-      final outcome = await sandbox.evaluate(
-        'wasm:!!!not base64!!!',
-        const <String, int>{'subtotalMinor': 1000},
-      );
+        final outcome = await sandbox.evaluate(
+          'wasm:!!!not base64!!!',
+          const <String, int>{'subtotalMinor': 1000},
+        );
 
-      expect(outcome.isErr, isTrue);
-      expect(outcome.errorOrNull?.message, contains('base64url'));
-    });
+        expect(outcome.isErr, isTrue);
+        expect(outcome.errorOrNull?.message, contains('base64url'));
+      },
+    );
 
-    test('a missing subtotalMinor input is a typed boundary failure',
-        () async {
+    test('a missing subtotalMinor input is a typed boundary failure', () async {
       final sandbox = WasmRuleSandbox();
 
       final outcome = await sandbox.evaluate(
