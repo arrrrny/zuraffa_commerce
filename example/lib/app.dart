@@ -190,6 +190,8 @@ class CommerceTabShell extends StatefulWidget {
     this.profiles,
     this.notificationInbox,
     this.notificationCenter,
+    this.versionGate,
+    this.breaker,
   });
 
   /// The real composition root when the app boots it; null in the standalone
@@ -214,6 +216,14 @@ class CommerceTabShell extends StatefulWidget {
 
   /// The notification center seam; the shell builds the app's when null.
   final NotificationCenter? notificationCenter;
+
+  /// The version-gate seam; the shell builds the app's when null. Tests pass a
+  /// pre-configured gate to exercise every dashboard label arm.
+  final AppVersionGateService? versionGate;
+
+  /// The circuit-breaker seam; the shell builds the app's when null. Tests pass
+  /// a virtual-clock breaker to drive the open/half-open label arms.
+  final CircuitBreakerMiddleware<Object?, Object?>? breaker;
 
   @override
   State<CommerceTabShell> createState() => _CommerceTabShellState();
@@ -322,11 +332,14 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   late final ZfaOutboxStorage _outboxStorage =
       _bootstrap?.outboxStorage ?? InMemoryOutboxStorage();
   late final ZfaConnectivityService _connectivity = ZfaConnectivityService();
-  late final AppVersionGateService _versionGate = AppVersionGateService(
-    market: _market,
-    currentVersion: _appVersion,
-  );
+  late final AppVersionGateService _versionGate =
+      widget.versionGate ??
+      AppVersionGateService(
+        market: _market,
+        currentVersion: _appVersion,
+      );
   late final CircuitBreakerMiddleware<Object?, Object?> _breaker =
+      widget.breaker ??
       CircuitBreakerMiddleware(clock: _clock, channel: 'commerce-dashboard');
   late final ZfaFlightRecorder _flightRecorder = ZfaFlightRecorder(
     clock: _clock,
