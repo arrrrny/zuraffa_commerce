@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite3;
 import 'package:zuraffa_commerce/commerce.dart'
     hide Collection, Order, ProductVariant;
 import 'package:zuraffa_commerce/ui.dart';
@@ -18,12 +19,28 @@ import 'src/infrastructure/vendure/fake_catalog.dart';
 export 'src/app/commerce_tab_shell.dart';
 export 'src/presentation/pdp/product_detail_screen.dart';
 
+const String _defaultDatabasePath = 'zuraffa_durable.db';
+
 /// The application composition root.
 class ZuraffaCommerceExampleApp extends StatefulWidget {
-  const ZuraffaCommerceExampleApp({super.key});
+  const ZuraffaCommerceExampleApp({super.key, this.persistence});
 
-  /// Boots the application root and registers the commerce use cases.
-  static Future<Result<ZuraffaBootstrap, AppFailure>> boot() async {
+  /// Overrides the boot persistence. Null (default) boots the real file-backed
+  /// sqlite durable storage. Tests running in the fake-async zone pass an
+  /// in-memory descriptor — the file bootstrap cannot complete there.
+  final ZfaPersistenceDescriptor? persistence;
+
+  /// Boots the application root on the real sqlite durable storage and
+  /// registers the commerce use cases. Use [bootWith] to inject the storage
+  /// (path or an open sqlite connection) for pure-Dart tests.
+  static Future<Result<ZuraffaBootstrap, AppFailure>> boot() =>
+      bootWith(persistence: const SqlitePersistenceDescriptor());
+
+  static Future<Result<ZuraffaBootstrap, AppFailure>> bootWith({
+    ZfaPersistenceDescriptor persistence = const SqlitePersistenceDescriptor(),
+    String sqliteDatabasePath = _defaultDatabasePath,
+    sqlite3.Database? sqliteDatabase,
+  }) async {
     final booted = await ZuraffaBootstrap.run(
       descriptors: const <ZorphyEntityDescriptor>[
         Cart.descriptor,
@@ -34,7 +51,9 @@ class ZuraffaCommerceExampleApp extends StatefulWidget {
       modules: <ZfaModule>[
         ZuraffaCommerceBundle(config: ZuraffaCommerceConfig()),
       ],
-      persistence: const ZfaPersistenceDescriptor.inMemory(),
+      persistence: persistence,
+      sqliteDatabasePath: sqliteDatabasePath,
+      sqliteDatabase: sqliteDatabase,
     );
     final bootstrap = booted.valueOrNull;
     if (bootstrap != null) {
@@ -107,16 +126,24 @@ class _ZuraffaCommerceExampleAppState extends State<ZuraffaCommerceExampleApp> {
   ZfaMarketContext _market = FakeCatalog.marketContexts().first;
 
   @override
-  Widget build(BuildContext context) => ZuraffaAppRunner(
-    bootstrap: ZuraffaCommerceExampleApp.boot,
-    builder: (context, bootstrap) => ZfaMarketScope(
-      market: _market,
-      child: Directionality(
-        textDirection: _market.isRtl ? TextDirection.rtl : TextDirection.ltr,
-        child: CommerceTabShell(
-          onMarketChanged: (market) => setState(() => _market = market),
+  Widget build(BuildContext context) {
+    final boot = widget.persistence == null
+        ? ZuraffaCommerceExampleApp.boot
+        : () => ZuraffaCommerceExampleApp.bootWith(
+            persistence: widget.persistence!,
+          );
+    return ZuraffaAppRunner(
+      bootstrap: boot,
+      builder: (context, bootstrap) => ZfaMarketScope(
+        market: _market,
+        child: Directionality(
+          textDirection: _market.isRtl ? TextDirection.rtl : TextDirection.ltr,
+          child: CommerceTabShell(
+            bootstrap: bootstrap,
+            onMarketChanged: (market) => setState(() => _market = market),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -40,6 +40,8 @@ import '../xray/zfa_xray.dart';
 import 'commerce_tab_shell.dart';
 import 'commerce_tab_shell_seeding.dart';
 
+const String _appVersion = '8.0.0-dev.70';
+
 /// The shell state: the shared services, the [CartSession], the router bundle,
 /// the X-Ray probe and the tab and route bodies. [CommerceTabShell] (in
 /// `commerce_tab_shell.dart`) is the widget; this is the state behind it.
@@ -55,6 +57,7 @@ class CommerceTabShellState extends State<CommerceTabShell> {
   late final CartSession _cart = CartSession(
     monetization: _monetization,
     ctx: _ctx,
+    journal: _walJournal,
   );
   CommerceScenarioState _scenario = CommerceScenarioState.happyPath;
   late Future<Result<List<StoreProduct>, AppFailure>> _catalogFuture =
@@ -109,8 +112,37 @@ class CommerceTabShellState extends State<CommerceTabShell> {
     profiles: _profiles,
   );
   final Map<String, bool> _flags = <String, bool>{'checkout_v2': false};
-  final int _walPending = 0;
-  final int _outboxPending = 0;
+
+  // Real storage and services: the bootstrap's sqlite-backed journal/outbox
+  // when the app boots it, otherwise real in-memory implementations for the
+  // standalone shell (tests). Nothing here is a hardcoded stub.
+  ZfaMarketContext _market = FakeCatalog.marketContexts().first;
+  late final ZuraffaBootstrap? _bootstrap = widget.bootstrap;
+  late final ZfaClock _clock = ZfaSystemClock();
+  late final ZfaWalJournal _walJournal =
+      _bootstrap?.walJournal ?? ZfaWalJournal(InMemoryJournalStorage());
+  late final ZfaOutboxStorage _outboxStorage =
+      _bootstrap?.outboxStorage ?? InMemoryOutboxStorage();
+  late final ZfaConnectivityService _connectivity = ZfaConnectivityService();
+  late final AppVersionGateService _versionGate =
+      widget.versionGate ??
+      AppVersionGateService(market: _market, currentVersion: _appVersion);
+  late final CircuitBreakerMiddleware<Object?, Object?> _breaker =
+      widget.breaker ??
+      CircuitBreakerMiddleware(clock: _clock, channel: 'commerce-dashboard');
+  late final ZfaFlightRecorder _flightRecorder = ZfaFlightRecorder(
+    clock: _clock,
+    maxEntries: 200,
+    maxBytes: 256 * 1024,
+  );
+  late final String _bootId = DateTime.now().toUtc().toIso8601String();
+
+  // Live counters, refreshed from the real journal/outbox before each snapshot
+  // (see _refreshCounters) — never hardcoded. Default 0 so a read before the
+  // first refresh cannot throw LateInitializationError.
+  int _walPending = 0;
+  int _outboxPending = 0;
+
   late final DashboardService _dashboard = DashboardService(
     trackedFlags: _flags.keys.toList(),
     flagEnabled: (flag) => _flags[flag] ?? false,
@@ -118,9 +150,9 @@ class CommerceTabShellState extends State<CommerceTabShell> {
       _flags[flag] = enabled;
       return Ok<bool, AppFailure>(enabled);
     },
-    versionGate: () => 'allowed',
-    breakerState: () => 'closed',
-    connectivity: () => 'online',
+    versionGate: () => _gateLabel(),
+    breakerState: () => _breakerLabel(),
+    connectivity: () => _connectivityLabel(),
     walPending: () => _walPending,
     outboxPending: () => _outboxPending,
   );
@@ -154,6 +186,10 @@ class CommerceTabShellState extends State<CommerceTabShell> {
     super.initState();
     _router; // creates the bundle, the delegate and the chrome controller
     _bindProbe();
+    _flightRecorder.recordBootMilestone('commerce_example_boot');
+    _flightRecorder.recordMarketContext(_market);
+    _flightRecorder.recordConnectivity(_connectivity.current);
+    unawaited(_refreshCounters());
     _seeder = ShellSeeder(center: _notificationCenter, toolCalls: _toolCalls);
     // Seed after the first frame so the router-owned context (_uiContext) is
     // available for the feedback snackbars; seeding in initState would run
@@ -246,6 +282,62 @@ class CommerceTabShellState extends State<CommerceTabShell> {
     // A store failure keeps the last known membership instead of downgrading
     // a paying member to "not subscribed".
     setState(() => _plusActive = status.valueOrNull ?? _plusActive);
+  }
+
+  /// Reads the pending WAL records and outbox entries from the real storage.
+  /// Returns false, leaving the last-known counters untouched, when either read
+  /// fails, so a transient sqlite/disk error can't wedge the live counters.
+  Future<bool> _refreshCounters() async {
+    try {
+      final walPending = (await _walJournal.readUncommitted()).length;
+      final outboxPending = (await _outboxStorage.readPending()).length;
+      _walPending = walPending;
+      _outboxPending = outboxPending;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  String _gateLabel() => switch (_versionGate.status) {
+    AppVersionStatus.supported => 'allowed',
+    AppVersionStatus.softUpgradeAvailable => 'updateRequired',
+    AppVersionStatus.forceUpgradeRequired => 'blocked',
+    AppVersionStatus.regionalMaintenance => 'blocked',
+  };
+
+  String _breakerLabel() => switch (_breaker.state) {
+    ZfaCircuitState.closed => 'closed',
+    ZfaCircuitState.open => 'open',
+    ZfaCircuitState.halfOpen => 'halfOpen',
+  };
+
+  String _connectivityLabel() =>
+      _connectivity.current.isOnline ? 'online' : 'offline';
+
+  /// One-tap diagnostic export: freezes the recorder's ring into a PII-safe
+  /// incident bundle and shows its canonical `.zfa.trace.json` artifact.
+  Future<void> _exportDiagnosticBundle() async {
+    final bundle = _flightRecorder.export(
+      appVersion: _appVersion,
+      bootId: _bootId,
+    );
+    if (!mounted) return;
+    await showDialog<void>(
+      context: _uiContext ?? context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('ZfaFlightRecorder diagnostic bundle'),
+        content: SingleChildScrollView(
+          child: SelectableText(bundle.toTraceJson()),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _scan() async {
@@ -462,6 +554,8 @@ class CommerceTabShellState extends State<CommerceTabShell> {
               stock: _stock,
               onRestock: (key) =>
                   setState(() => _stock[key] = (_stock[key] ?? 0) + 1),
+              onRefresh: _refreshCounters,
+              onExportDiagnosticBundle: _exportDiagnosticBundle,
             ),
           ),
           Padding(
@@ -523,6 +617,12 @@ class CommerceTabShellState extends State<CommerceTabShell> {
 
   @override
   Widget build(BuildContext context) {
+    final scopeMarket = ZfaMarketScope.maybeOf(context);
+    if (scopeMarket != null && scopeMarket != _market) {
+      _market = scopeMarket;
+      _versionGate.market = scopeMarket;
+      _flightRecorder.recordMarketContext(scopeMarket);
+    }
     final router = _router;
     return ZfaScope<ZfaNavigationPort>(
       value: router.port,

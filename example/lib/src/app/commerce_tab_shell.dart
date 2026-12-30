@@ -19,6 +19,7 @@ import 'commerce_tab_shell_state.dart';
 class CommerceTabShell extends StatefulWidget {
   const CommerceTabShell({
     super.key,
+    this.bootstrap,
     this.onMarketChanged,
     this.permissionDialogs = const AlwaysGrantedDialogs(),
     this.session,
@@ -26,7 +27,13 @@ class CommerceTabShell extends StatefulWidget {
     this.notificationInbox,
     this.notificationCenter,
     this.monetization,
+    this.versionGate,
+    this.breaker,
   });
+
+  /// The real composition root when the app boots it; null in the standalone
+  /// shell (tests), which falls back to real in-memory storage.
+  final ZuraffaBootstrap? bootstrap;
 
   /// Called from the Account tab when the shopper picks another market.
   final ValueChanged<ZfaMarketContext>? onMarketChanged;
@@ -50,6 +57,14 @@ class CommerceTabShell extends StatefulWidget {
   /// The monetization seam; the shell builds the demo composition when null.
   /// Injecting a failing service exercises the redemption-failure snackbar.
   final MonetizationService? monetization;
+
+  /// The version-gate seam; the shell builds its own when null. Tests pass a
+  /// pre-configured gate to exercise every dashboard label arm.
+  final AppVersionGateService? versionGate;
+
+  /// The circuit-breaker seam; the shell builds its own when null. Tests pass
+  /// a virtual-clock breaker to drive the open/half-open label arms.
+  final CircuitBreakerMiddleware<Object?, Object?>? breaker;
 
   @override
   State<CommerceTabShell> createState() => CommerceTabShellState();
