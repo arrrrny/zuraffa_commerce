@@ -4,6 +4,7 @@ publish_to: none
 version: 8.0.0-dev.70
 environment:
   sdk: ^3.14.0
+
 dependencies:
   flutter:
     sdk: flutter
@@ -16,6 +17,14 @@ dependencies:
   zuraffa_tui: ^8.0.0-dev.70
   zuraffa_flutter: ^8.0.0-dev.70
   zuraffa_ui: ^8.0.0-dev.70
+  # Core is on the consistent dev.70 train with master's merged
+  # base-green fixes (test/export_conflicts_test.dart passes on this
+  # merge). Holding core at dev.68 is not reachable without downgrading
+  # the whole train — dev.70 packages (code_editor, ui, notifications,
+  # webview) require ^8.0.0-dev.70 of their deps, forcing core to dev.70.
+  # The whole-train downgrade to dev.68/66 would be the alternative but
+  # is risky; the consistent dev.70 train (with master's base-green
+  # fixes) passes #149, so it is kept. See the root pubspec.yaml comment.
   zuraffa_core: ^8.0.0-dev.70
   zorphy_annotation: ^3.11.4
 dev_dependencies:

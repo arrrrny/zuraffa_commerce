@@ -1,4 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_commerce/ui.dart';
+import 'package:zuraffa_ui/dynamic_ui.dart';
+// Pinned deep import: no public barrel in zuraffa_ui re-exports this overlay
+// (only zfa_xray_* is re-exported via dynamic_ui.dart); revisit when upstream
+// exports it from a barrel.
+import 'package:zuraffa_ui/src/devtools/zfa_contract_inspector_overlay.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
 /// The storefront's native slot allowlist over the engine's default registry.
@@ -66,3 +72,21 @@ List<String> duplicateContractIds(UiNode root) {
   }
   return List<String>.unmodifiable(duplicates);
 }
+
+/// Renders [document] through the storefront allowlist inside the contract
+/// inspector overlay: debug builds get the inspect toggle and the details
+/// panel over the rendered tree, release builds const-fold the overlay away.
+Widget storefrontDocumentView({
+  required UiScreenDocument document,
+  required ZfaController<Object, ZorphyIntentBase, Object> controller,
+  required ZfaStore store,
+  ZfaWidgetRegistry? registry,
+}) => ZfaContractInspectorOverlay(
+      root: document.root,
+      child: UiScreenRenderer.fromDocument(
+        document,
+        controller: controller,
+        store: store,
+        registry: registry ?? storefrontRegistry(),
+      ),
+    );
