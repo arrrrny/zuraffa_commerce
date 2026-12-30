@@ -87,7 +87,9 @@ class _StudioViewState extends State<StudioView> {
       text: widget.initialDocumentJson ?? _defaultDocumentJson(),
     );
     _ruleController = CodeController(text: widget.initialRuleSnippet);
-    _store = ZfaStore(registry: ZfaTypeRegistry(const <ZorphyEntityDescriptor>[]));
+    _store = ZfaStore(
+      registry: ZfaTypeRegistry(const <ZorphyEntityDescriptor>[]),
+    );
     _service = StudioService(
       port: const UiScreenDocumentStudioAdapter(),
       engine: widget.promoEngine,
@@ -116,34 +118,37 @@ class _StudioViewState extends State<StudioView> {
           context: _ctx,
         )
         .then((result) async {
-      if (!mounted) return;
-      switch (result) {
-        case Ok(:final value):
-          final lastValid = value.lastValidTreeJson; // new valid, else previous valid (null on first invalid)
-          setState(() {
-            if (value.valid && lastValid != null) {
-              _changedIds = _lastValidJson == null
-                  ? const <String>[]
-                  : (_service.diff(_lastValidJson!, lastValid, _ctx).valueOrNull ??
-                      const <String>[]);
-              _lastValidJson = lastValid;
-              _validationPath = null;
-            } else {
-              // Invalid: keep the last valid preview, report the path, and
-              // still show the banner (an invalid-first edit has no previous
-              // tree, so the preview reads "No valid preview yet").
-              _changedIds = const <String>[];
-              _validationPath = value.validationPath;
-              if (lastValid != null) _lastValidJson = lastValid;
-            }
-            _lastValidDocument = _parseValid(lastValid ?? '');
-            _previewTotalMinor =
-                _service.lastPreviewTotalMinor(_ctx).valueOrNull;
-          });
-        case Err(:final failure):
-          setState(() => _validationPath = failure.message);
-      }
-    });
+          if (!mounted) return;
+          switch (result) {
+            case Ok(:final value):
+              final lastValid = value.lastValidTreeJson; // new valid, else previous valid (null on first invalid)
+              setState(() {
+                if (value.valid && lastValid != null) {
+                  _changedIds = _lastValidJson == null
+                      ? const <String>[]
+                      : (_service
+                                .diff(_lastValidJson!, lastValid, _ctx)
+                                .valueOrNull ??
+                            const <String>[]);
+                  _lastValidJson = lastValid;
+                  _validationPath = null;
+                } else {
+                  // Invalid: keep the last valid preview, report the path, and
+                  // still show the banner (an invalid-first edit has no previous
+                  // tree, so the preview reads "No valid preview yet").
+                  _changedIds = const <String>[];
+                  _validationPath = value.validationPath;
+                  if (lastValid != null) _lastValidJson = lastValid;
+                }
+                _lastValidDocument = _parseValid(lastValid ?? '');
+                _previewTotalMinor = _service
+                    .lastPreviewTotalMinor(_ctx)
+                    .valueOrNull;
+              });
+            case Err(:final failure):
+              setState(() => _validationPath = failure.message);
+          }
+        });
   }
 
   UiScreenDocument? _parseValid(String canonicalJson) {
@@ -151,29 +156,40 @@ class _StudioViewState extends State<StudioView> {
       final raw = jsonDecode(canonicalJson);
       if (raw is! Map<String, Object?>) return null;
       final parsed = const UiScreenBoundaryParser().parse(raw);
-      return parsed.fold<UiScreenDocument?>((document) => document, (_) => null);
+      return parsed.fold<UiScreenDocument?>(
+        (document) => document,
+        (_) => null,
+      );
     } catch (_) {
       return null;
     }
   }
 
   String _defaultDocumentJson() => jsonEncode(
-        buildStorefrontDocument(
-          screenId: 'home',
-          title: 'Storefront',
-          slots: <StorefrontSlot>[
-            const StorefrontSlot('hero', params: <String, Object?>{'title': 'Summer sale'}),
-            const StorefrontSlot('flash-collection'),
-            const StorefrontSlot('promo-grid', params: <String, Object?>{'itemCount': 3}),
-          ],
-        ).valueOrNull!.toWire(),
-      );
+    buildStorefrontDocument(
+      screenId: 'home',
+      title: 'Storefront',
+      slots: <StorefrontSlot>[
+        const StorefrontSlot(
+          'hero',
+          params: <String, Object?>{'title': 'Summer sale'},
+        ),
+        const StorefrontSlot('flash-collection'),
+        const StorefrontSlot(
+          'promo-grid',
+          params: <String, Object?>{'itemCount': 3},
+        ),
+      ],
+    ).valueOrNull!.toWire(),
+  );
 
   @override
   Widget build(BuildContext context) {
     final document = _lastValidDocument;
     return Scaffold(
-      appBar: AppBar(title: const Text('Store Admin — Live SDUI & Promo Studio')),
+      appBar: AppBar(
+        title: const Text('Store Admin — Live SDUI & Promo Studio'),
+      ),
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -185,8 +201,10 @@ class _StudioViewState extends State<StudioView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   _validationBanner(),
-                  const Text('Screen document (UiScreenDocument JSON)',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Screen document (UiScreenDocument JSON)',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 8),
                   SizedBox(
                     height: 340,
@@ -199,8 +217,10 @@ class _StudioViewState extends State<StudioView> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text('Promo rule snippet',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Promo rule snippet',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 4),
                   SizedBox(
                     height: 160,
@@ -219,10 +239,7 @@ class _StudioViewState extends State<StudioView> {
             ),
           ),
           const VerticalDivider(width: 1),
-          Expanded(
-            flex: 4,
-            child: _previewPane(document),
-          ),
+          Expanded(flex: 4, child: _previewPane(document)),
         ],
       ),
     );
@@ -234,8 +251,8 @@ class _StudioViewState extends State<StudioView> {
     final total = _previewTotalMinor;
     final label = path == null
         ? (total == null
-            ? 'Valid — preview live'
-            : 'Valid — preview live · promo total: $total minor')
+              ? 'Valid — preview live'
+              : 'Valid — preview live · promo total: $total minor')
         : 'Invalid — $path\nPreview keeps the last valid document';
     return Container(
       width: double.infinity,
@@ -251,19 +268,27 @@ class _StudioViewState extends State<StudioView> {
 
   Widget _diffPanel() {
     if (_changedIds.isEmpty) {
-      return const Text('No pending node changes.', style: TextStyle(fontSize: 12));
+      return const Text(
+        'No pending node changes.',
+        style: TextStyle(fontSize: 12),
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const Text('Changed nodes (by contractId):',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+        const Text(
+          'Changed nodes (by contractId):',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+        ),
         const SizedBox(height: 4),
         Wrap(
           spacing: 6,
           runSpacing: 4,
           children: _changedIds
-              .map((id) => Chip(label: Text(id, style: const TextStyle(fontSize: 11))))
+              .map(
+                (id) =>
+                    Chip(label: Text(id, style: const TextStyle(fontSize: 11))),
+              )
               .toList(),
         ),
       ],
@@ -274,23 +299,24 @@ class _StudioViewState extends State<StudioView> {
     if (document == null) {
       return const Center(child: Text('No valid preview yet.'));
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        const Padding(
-          padding: EdgeInsets.all(12),
-          child: Text('Live preview',
-              style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-        Expanded(
-          child: UiScreenRenderer.fromDocument(
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          const Text(
+            'Live preview',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 12),
+          UiScreenRenderer.fromDocument(
             document,
             controller: _previewController,
             store: _store,
             registry: storefrontRegistry(),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
