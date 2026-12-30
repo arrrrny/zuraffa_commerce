@@ -280,7 +280,7 @@ abstract interface class ToolCallCopyWith {
     String? toolName,
     String? argumentsJson,
     String? state,
-    String? outcomeJson,
+    Object? outcomeJson = _sentinel,
   });
 }
 

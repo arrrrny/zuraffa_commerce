@@ -333,9 +333,9 @@ abstract interface class ScanResultCopyWith {
     String? kind,
     String? rawText,
     double? confidence,
-    int? parsedTotalMinor,
-    String? parsedGiftCode,
-    String? parsedSku,
+    Object? parsedTotalMinor = _sentinel,
+    Object? parsedGiftCode = _sentinel,
+    Object? parsedSku = _sentinel,
     DateTime? scannedAt,
   });
 }

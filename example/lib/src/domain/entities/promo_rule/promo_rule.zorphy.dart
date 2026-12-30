@@ -264,8 +264,8 @@ abstract interface class PromoRuleCopyWith {
     String? ruleId,
     String? source,
     String? regionCode,
-    String? lastOutcome,
-    int? lastComputedTotalMinor,
+    Object? lastOutcome = _sentinel,
+    Object? lastComputedTotalMinor = _sentinel,
   });
 }
 

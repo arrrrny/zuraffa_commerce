@@ -230,7 +230,7 @@ final class ZuraffaCommerceConfig
 abstract interface class ZuraffaCommerceConfigCopyWith {
   ZuraffaCommerceConfig call({
     ZfaMarketContext? initialMarket,
-    Uri? vendureEndpoint,
+    Object? vendureEndpoint = _sentinel,
   });
 }
 

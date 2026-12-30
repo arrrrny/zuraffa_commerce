@@ -255,7 +255,7 @@ abstract interface class CheckoutSessionCopyWith {
     String? cartId,
     String? step,
     String? idempotencyKey,
-    String? paymentRef,
+    Object? paymentRef = _sentinel,
   });
 }
 

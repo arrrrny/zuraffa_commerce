@@ -305,8 +305,8 @@ abstract interface class NotificationItemCopyWith {
     String? targetRef,
     String? title,
     DateTime? createdAt,
-    DateTime? readAt,
-    DateTime? consumedAt,
+    Object? readAt = _sentinel,
+    Object? consumedAt = _sentinel,
   });
 }
 

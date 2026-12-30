@@ -248,7 +248,7 @@ abstract interface class CartCopyWith {
     String? cartId,
     String? tenantId,
     String? marketCode,
-    String? appliedPromo,
+    Object? appliedPromo = _sentinel,
     bool? locked,
   });
 }

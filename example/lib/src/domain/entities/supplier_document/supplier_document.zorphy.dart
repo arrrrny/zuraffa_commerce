@@ -259,9 +259,9 @@ abstract interface class SupplierDocumentCopyWith {
   SupplierDocument call({
     String? documentId,
     String? rawHtml,
-    String? markdown,
+    Object? markdown = _sentinel,
     String? outcome,
-    DateTime? convertedAt,
+    Object? convertedAt = _sentinel,
   });
 }
 

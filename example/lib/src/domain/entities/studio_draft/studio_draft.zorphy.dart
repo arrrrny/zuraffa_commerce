@@ -282,8 +282,8 @@ abstract interface class StudioDraftCopyWith {
     String? documentJson,
     String? ruleSnippet,
     bool? valid,
-    String? validationPath,
-    String? lastValidTreeJson,
+    Object? validationPath = _sentinel,
+    Object? lastValidTreeJson = _sentinel,
   });
 }
 

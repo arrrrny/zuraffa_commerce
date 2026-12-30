@@ -263,10 +263,10 @@ final class CustomerSession
 abstract interface class CustomerSessionCopyWith {
   CustomerSession call({
     String? customerSessionId,
-    String? customerId,
+    Object? customerId = _sentinel,
     String? activeTenantId,
     String? restoreToken,
-    DateTime? signedInAt,
+    Object? signedInAt = _sentinel,
   });
 }
 
