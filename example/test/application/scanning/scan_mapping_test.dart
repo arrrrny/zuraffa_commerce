@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce_example/src/application/scanning/scan_mapping.dart';
 import 'package:zuraffa_commerce_example/src/domain/entities/scan_result/scan_result.dart';
-import 'package:zuraffa_commerce_example/src/domain/intents/scan_barcode_intent/scan_barcode_intent.dart';
 
 ScanResult _scan({
   required String scanResultId,
