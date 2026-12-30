@@ -912,7 +912,11 @@ final class InventoryItemKeyField {
 
 /// The reflection-free descriptor for [InventoryItem] (issue #251).
 final class _InventoryItemDescriptor
-    implements ZorphyCompositeKeyDescriptor<InventoryItem, InventoryItemKey> {
+    implements
+        ZorphyCompositeKeyDescriptor<InventoryItem, InventoryItemKey>,
+        ZorphyPatchWireDecodable<InventoryItem>,
+        ZorphyKeyMapDigestible<InventoryItem>,
+        ZorphyCompositeKeyDigestible<InventoryItem, InventoryItemKey> {
   const _InventoryItemDescriptor._();
 
   String get typeName {
@@ -968,6 +972,11 @@ final class _InventoryItemDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(InventoryItemKey key) {
+    return _keySegment('warehouseId', key.warehouseId) +
+        _keySegment('sku', key.sku);
   }
 
   Object? keyComponent(InventoryItem entity, String field) {
@@ -1067,6 +1076,33 @@ final class _InventoryItemDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return InventoryItem.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<InventoryItem>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return InventoryItemPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<InventoryItem>>>(
+          (value) => BoundaryOk<ZorphyPatch<InventoryItem>>(value),
+          (error) => BoundaryErr<ZorphyPatch<InventoryItem>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(
+        _keySegment('warehouseId', value.warehouseId) +
+            _keySegment('sku', value.sku),
+      ),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Field<InventoryItem, Object?>? fieldByPath(String jsonPointer) {

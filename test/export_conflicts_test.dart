@@ -3,7 +3,11 @@ import 'package:vendure/vendure.dart' as vendure;
 import 'package:zuraffa_commerce/plugins.dart';
 import 'package:zuraffa_commerce/zuraffa_commerce.dart' as root;
 import 'package:zuraffa_minio/zuraffa_minio.dart' as minio;
+import 'package:zuraffa_storage/zuraffa_storage.dart' as storage;
 import 'package:zuraffa_webview/zuraffa_webview.dart' as webview;
+import 'package:zuraffa_core/zuraffa_core.dart' as core;
+import 'package:zuraffa_flutter/zuraffa_flutter.dart' as flutter;
+import 'package:zuraffa_notifications/zuraffa_notifications.dart' as notif;
 
 void main() {
   test('every conflicted symbol resolves to exactly one declaration', () {
@@ -21,9 +25,17 @@ void main() {
       RedirectFields,
       RedirectLenses,
       RedirectMockData,
+      MinioClient,
     ];
 
-    expect(resolved, hasLength(11));
+    expect(resolved, hasLength(12));
+  });
+
+  test('MinioClient is owned by zuraffa_minio', () {
+    // zuraffa_storage also exports the MinioClient name; zuraffa_minio is
+    // exported first in the plugins barrel, so its declaration wins.
+    expect(MinioClient, minio.MinioClient);
+    expect(MinioClient, isNot(storage.MinioClient));
   });
 
   test('the Redirect family is owned by zuraffa_webview', () {
@@ -49,4 +61,31 @@ void main() {
     expect(root.TagLenses, vendure.TagLenses);
     expect(root.TagMockData, vendure.TagMockData);
   });
+
+  // On the aligned 8.0.0-dev.70 train zuraffa_flutter re-exports the
+  // zuraffa_core barrel and zuraffa_notifications/zuraffa_permissions
+  // re-export core's canonical EntityQuery, so every DI/query name resolves to
+  // exactly one declaration: core's.
+  test(
+    'the umbrella exposes the canonical core DI and EntityQuery declarations',
+    () {
+      expect(
+        root.ProcessIdempotencyOwnerProvider,
+        core.ProcessIdempotencyOwnerProvider,
+      );
+      expect(
+        root.ProcessIdempotencyOwnerProvider,
+        flutter.ProcessIdempotencyOwnerProvider,
+      );
+      expect(root.ZuraffaBootstrap, core.ZuraffaBootstrap);
+      expect(root.ZuraffaBootstrap, flutter.ZuraffaBootstrap);
+      expect(root.ZfaStartupReport, core.ZfaStartupReport);
+      expect(root.ZfaStartupReport, flutter.ZfaStartupReport);
+      expect(root.ZfaContainer, core.ZfaContainer);
+      expect(root.ZfaContainer, flutter.ZfaContainer);
+      expect(root.EntityQuery, core.EntityQuery);
+      expect(root.EntityQuery, notif.EntityQuery);
+      expect(EntityQuery, core.EntityQuery); // bare, via plugins.dart
+    },
+  );
 }

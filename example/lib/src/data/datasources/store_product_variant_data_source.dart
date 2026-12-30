@@ -2,7 +2,6 @@
 
 import 'dart:async';
 
-import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import '../../domain/entities/product_variant/product_variant.dart';
@@ -23,6 +22,8 @@ final class StoreProductVariantDataSource implements ProductVariantRepository {
     String id,
     ZfaContext ctx,
   ) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     final result = await adapter.read(id);
     switch (result) {
       case Ok(:final value):
@@ -45,6 +46,8 @@ final class StoreProductVariantDataSource implements ProductVariantRepository {
     ZfaQuery<ProductVariant> query,
     ZfaContext ctx,
   ) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     return _snapshot(query);
   }
 
@@ -53,6 +56,12 @@ final class StoreProductVariantDataSource implements ProductVariantRepository {
     ZfaQuery<ProductVariant> query,
     ZfaContext ctx,
   ) {
+    final abort = ctx.abortFailure;
+    if (abort != null) {
+      return Stream<Result<List<ProductVariant>, AppFailure>>.value(
+        Result.err(abort),
+      );
+    }
     final controller =
         StreamController<Result<List<ProductVariant>, AppFailure>>();
     late final StreamSubscription<void> subscription;
@@ -114,6 +123,8 @@ final class StoreProductVariantDataSource implements ProductVariantRepository {
     ProductVariant Function(ProductVariant? current) next,
     ZfaContext ctx,
   ) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     final result = await adapter.compareAndSet(id, predicate, next);
     switch (result) {
       case Ok(:final value):
@@ -128,6 +139,8 @@ final class StoreProductVariantDataSource implements ProductVariantRepository {
 
   @override
   Future<Result<void, AppFailure>> delete(String id, ZfaContext ctx) async {
+    final abort = ctx.abortFailure;
+    if (abort != null) return Result.err(abort);
     final result = await adapter.delete(id);
     switch (result) {
       case Ok():
@@ -155,6 +168,7 @@ final class StoreProductVariantDataSource implements ProductVariantRepository {
     _changes.add(null);
   }
 
+  @override
   Future<void> dispose() {
     return _changes.close();
   }

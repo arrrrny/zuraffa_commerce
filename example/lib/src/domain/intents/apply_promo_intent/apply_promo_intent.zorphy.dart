@@ -314,3 +314,20 @@ class ApplyPromoIntentWireFixtures {
     return maps;
   }
 }
+
+final class ApplyPromoIntentWireCodecs {
+  ApplyPromoIntentWireCodecs._();
+
+  static final ZorphyWireCodecTable<ApplyPromoIntent> table =
+      ZorphyWireCodecTable<ApplyPromoIntent>(
+        <ZorphyWireCodecEntry<ApplyPromoIntent>>[
+          ZorphyWireCodecEntry<ApplyPromoIntent>(
+            typeName: 'apply_promo_intent',
+            matches: (Object? value) => value is ApplyPromoIntent,
+            encode: (ApplyPromoIntent value) => value.toWire(),
+            decode: (Map<String, Object?> wire) =>
+                ApplyPromoIntent.fromWire(wire).valueOrNull,
+          ),
+        ],
+      );
+}

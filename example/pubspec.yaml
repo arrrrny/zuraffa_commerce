@@ -1,11 +1,9 @@
 name: zuraffa_commerce_example
 description: Shopify-like showcase app for zuraffa_commerce.
 publish_to: none
-version: 8.0.0-dev.66
+version: 8.0.0-dev.70
 environment:
   sdk: ^3.14.0
-dependency_overrides:
-  zuraffa_core: 8.0.0-dev.66
 
 dependencies:
   flutter:
@@ -13,15 +11,13 @@ dependencies:
   material_ui: ^1.14.0
   zuraffa_commerce:
     path: ../
-  zuraffa_tesseract: ^8.0.0-dev.63
-  zuraffa_ocr: ^8.0.0-dev.63
+  zuraffa_tesseract: ^8.0.0-dev.70
+  zuraffa_ocr: ^8.0.0-dev.70
   sqlite3: ^3.0.0
-  zuraffa_tui: ^8.0.0-dev.66
-  zuraffa_flutter: ^8.0.0-dev.66
-  zuraffa_ui: ^8.0.0-dev.66
-  # Same dev.58 train as the root (vendure's bounded cart documents need
-  # core ^8.0.0-dev.58; the old HiveCe hold, arrrrny/zuraffa#2507, is closed).
-  zuraffa_core: ^8.0.0-dev.58
+  zuraffa_tui: ^8.0.0-dev.70
+  zuraffa_flutter: ^8.0.0-dev.70
+  zuraffa_ui: ^8.0.0-dev.70
+  zuraffa_core: ^8.0.0-dev.70
   zorphy_annotation: ^3.11.4
 dev_dependencies:
   zorphy: ^3.11.4
@@ -32,8 +28,14 @@ dev_dependencies:
   test: ^1.32.0
   zuraffa_mutation_test: ^2.0.7
   zuraffa_ci: ^1.5.8
-  zuraffa_webview: ^8.0.0-dev.66
+  vendure: ^8.0.0-dev.70
+  zuraffa_minio: ^8.0.0-dev.70
+  zuraffa_webview: ^8.0.0-dev.70
   zuraffa_mutation_gate: ^0.19.0
 
 flutter:
   uses-material-design: true
+
+# Fleet dev policy: sibling fleet checkouts resolve
+# not-yet-published constraints locally (dev mode;
+# stripped on publish).

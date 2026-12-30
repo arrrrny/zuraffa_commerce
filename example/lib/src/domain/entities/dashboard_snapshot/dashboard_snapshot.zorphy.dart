@@ -1361,7 +1361,11 @@ abstract final class DashboardSnapshotFields {
 
 /// The reflection-free descriptor for [DashboardSnapshot] (issue #251).
 final class _DashboardSnapshotDescriptor
-    implements ZorphySingleKeyDescriptor<DashboardSnapshot> {
+    implements
+        ZorphySingleKeyDescriptor<DashboardSnapshot>,
+        ZorphyPatchWireDecodable<DashboardSnapshot>,
+        ZorphyKeyMapDigestible<DashboardSnapshot>,
+        ZorphySingleKeyDigestible<DashboardSnapshot> {
   const _DashboardSnapshotDescriptor._();
 
   String get typeName {
@@ -1412,6 +1416,13 @@ final class _DashboardSnapshotDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'snapshotId', 'expected String');
+    }
+    return _keySegment('snapshotId', key);
   }
 
   Object? keyComponent(DashboardSnapshot entity, String field) {
@@ -1517,6 +1528,30 @@ final class _DashboardSnapshotDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return DashboardSnapshot.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<DashboardSnapshot>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return DashboardSnapshotPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<DashboardSnapshot>>>(
+          (value) => BoundaryOk<ZorphyPatch<DashboardSnapshot>>(value),
+          (error) => BoundaryErr<ZorphyPatch<DashboardSnapshot>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('snapshotId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(DashboardSnapshot entity) {

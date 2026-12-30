@@ -23,6 +23,7 @@ that should remove it. Upstream issues are linked where one exists.
 | M15 | `zorphy create` writes `part '<name>.g.dart'` while the builder emits `<name>.zorphy.dart` | `zorphy` ([#1171](https://github.com/arrrrny/zorphy/issues/1171)) | The part directive is corrected in each spec before `zorphy build` | When #1171 lands |
 | M16 | The plan names `UiScreenDocument` and a `UiNode` tree/diff, which do not exist in the current fleet API (`zuraffa_ui` 8.0.0-dev.45 exports `ZfaSlotNode` only) | `zuraffa_ui` / plan vocabulary | 003 SDUI behaviors (A1-A4, U1-U5) recorded blocked; no hand-written SDUI subsystem invented | When the SDUI document model ships |
 | M17 | `zmutation_gate --auto-scope --measure-weights <table>` deletes the `auto-scope.xml` it just materialized (the stale-report cleanup clears every `*.xml` in the out dir) and dies with `PathNotFoundException` | `zuraffa_mutation_gate` ([#50](https://github.com/arrrrny/zuraffa_mutation_gate/issues/50)) | Emit the changed scope with `--emit-changed-config` and run `dart run mutation_test -f all -o <out> <scope>.xml` directly | When #50 lands |
+| M18 | Clean resolution pulls `zuraffa_core 8.0.0-dev.68`, whose DI exports collide with the dev.66 `zuraffa` facade's copies (`ZfaContainer`, `ZuraffaBootstrap`, `ZfaStartupReport`, `ProcessIdempotencyOwnerProvider`), breaking every umbrella import | `zuraffa_commerce` conflict policy ([#145](https://github.com/arrrrny/zuraffa_commerce/issues/145)); upstream facade re-emit in `arrrrny/zuraffa#2614` | `example/pubspec.yaml` pins `zuraffa_core: 8.0.0-dev.67`; full record in `.workarounds/umbrella-di-dev68/workaround.md` | When `zuraffa`/`zuraffa_flutter` ship the dev.68 re-emit and the umbrella conflict policy is pinned |
 
 ## Notes
 
@@ -42,3 +43,7 @@ that should remove it. Upstream issues are linked where one exists.
 - **M2** resolved by `zuraffa_vendure#35`: `lib/commerce.dart` exports `package:vendure/vendure.dart hide GraphqlOperation`, and `test/commerce_barrel_test.dart` pins the package in the resolved graph (`U37` DONE).
 - **M9** resolved by `zuraffa_ci` 1.4.0: `zci coverage --min 100` now reads the lcov it writes - `92 / 92 executable lines covered (100.00%)`, exit 0.
 - **M10** resolved by `zuraffa_codegen` 8.0.0-dev.51: `zfa audit` ships and reports `audit: OK` (the two `prefer_initializing_formals` suppressions it flagged were removed).
+
+## Resolved (2026-12-29)
+
+- **M18** resolved by the aligned `8.0.0-dev.70` fleet train: `zuraffa_flutter` re-exports `zuraffa_core`'s DI declarations and `zuraffa_notifications`/`zuraffa_permissions` re-export core's canonical `EntityQuery`. The `zuraffa_core` dev.68 pin and `.workarounds/umbrella-di-dev68` record were removed; root and example resolve cleanly on dev.70.

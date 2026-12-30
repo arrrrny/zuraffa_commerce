@@ -361,3 +361,20 @@ class AddToCartIntentWireFixtures {
     return maps;
   }
 }
+
+final class AddToCartIntentWireCodecs {
+  AddToCartIntentWireCodecs._();
+
+  static final ZorphyWireCodecTable<AddToCartIntent> table =
+      ZorphyWireCodecTable<AddToCartIntent>(
+        <ZorphyWireCodecEntry<AddToCartIntent>>[
+          ZorphyWireCodecEntry<AddToCartIntent>(
+            typeName: 'add_to_cart_intent',
+            matches: (Object? value) => value is AddToCartIntent,
+            encode: (AddToCartIntent value) => value.toWire(),
+            decode: (Map<String, Object?> wire) =>
+                AddToCartIntent.fromWire(wire).valueOrNull,
+          ),
+        ],
+      );
+}
