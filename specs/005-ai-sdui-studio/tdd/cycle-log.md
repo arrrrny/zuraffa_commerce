@@ -530,3 +530,12 @@ output.
 - red: `+0 -1` Expected: 'DE' Actual: 'US' (the scope keeps the old market)
 - restored: the pick updates `ZfaMarketScope`; the test passes
 - note: the market context is carried by `ZfaMarketScope` (the recorded drop reason); this pins the carrier, not a private prompt builder
+
+## Cycle 12: off-isolate supplier HTML import round-trip (AC1+AC2)
+
+- test: `example/test/application/importers/supplier_import_roundtrip_test.dart` (new, 2 tests) + the `zuraffa_wasm_platform_interface` direct dependency
+- red: `+0 -1` compile — `createSupplierImportService` undefined (`Error when reading '.../supplier_import_off_isolate.dart'`)
+- green: `createSupplierImportService` wires the real `NativeMarkdownConversionPort` (engine `~/.html_to_markdown_ffi/libhtml_to_markdown_ffi.so`) over the fleet `IsolateComputePool` with the service sanitizer; the pool-contract test proves off-UI execution, `CancelledFailure` on abort, and typed `AppFailure` on throwing work; the round-trip proves clean product Markdown (table kept, `<script>`/payload stripped) and a byte-identical re-import; `+2: All tests passed!` (slice: 15/15 incl. A11-A12 and U26-U44)
+- refactor: none
+- deviation: slice cycle — used the fleet's existing Layer-3 pool (zuraffa_core#349) instead of a bespoke one
+- note: AC1 (off UI isolate, importer dart:io-free) and AC2 (product Markdown + round-trip fixture) with the real FFI port, not a mock; AC3 `zfa tdd verify --branch` PASS (1/1 test-first)
