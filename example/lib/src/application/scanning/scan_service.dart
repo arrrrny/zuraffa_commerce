@@ -86,41 +86,63 @@ final class ScanService {
 
   /// Scans [image] as [kind] (`receipt` | `giftCard` | `barcode`).
   Future<Result<({ScanResult scan, String? resolvedProductTitle}), AppFailure>>
-  scan(
-    String kind,
-    List<int> image,
-    ZfaContext context,
-  ) => tracedResult(telemetry, 'scan.scan', () async {
-    final extracted = await engine.extractText(image);
-    switch (extracted) {
-      case Err(:final failure):
-        return Err(
-          AppFailure.unexpected(
-            message: 'scan $kind failed: ${failure.message}',
-          ),
-        );
-      case Ok(:final value):
-        final int? total = kind == 'receipt' ? _parseTotalMinor(value) : null;
-        final String? gift = kind == 'giftCard' ? _parseGiftCode(value) : null;
-        final String? sku = kind == 'barcode' ? value.trim() : null;
-        final scan = ScanResult.fromTrusted(
-          scanResultId: 'scan-$_instanceId-${_sequence++}',
-          kind: kind,
-          rawText: value,
-          confidence: 1,
-          parsedTotalMinor: total,
-          parsedGiftCode: gift,
-          parsedSku: sku,
-          scannedAt: _clock(),
-        );
-        return Ok((
-          scan: scan,
-          resolvedProductTitle: sku == null ? null : catalogBySku(sku),
-        ));
-    }
-  }, attributes: <String, String>{'scan.kind': kind});
+  scan(String kind, List<int> image, ZfaContext context) =>
+      tracedResult(telemetry, 'scan.scan', () async {
+        final extracted = await engine.extractText(image);
+        switch (extracted) {
+          case Err(:final failure):
+            return Err(
+              AppFailure.unexpected(
+                message: 'scan $kind failed: ${failure.message}',
+              ),
+            );
+          case Ok(:final value):
+            return Ok(_buildScan(kind, value));
+        }
+      }, attributes: <String, String>{'scan.kind': kind});
 
-  int? _parseTotalMinor(String text) {
+  /// Parses [rawText] into a [ScanResult] for [kind] with the given [scanId]
+  /// and [scannedAt]. Pure and synchronous — the stage the intake runs on its
+  /// [ZfaComputePool] so it never lands on the UI isolate.
+  static ScanResult parseScan({
+    required String kind,
+    required String rawText,
+    required String scanId,
+    required DateTime scannedAt,
+  }) {
+    final int? total = kind == 'receipt' ? _parseTotalMinor(rawText) : null;
+    final String? gift = kind == 'giftCard' ? _parseGiftCode(rawText) : null;
+    final String? sku = kind == 'barcode' ? rawText.trim() : null;
+    return ScanResult.fromTrusted(
+      scanResultId: scanId,
+      kind: kind,
+      rawText: rawText,
+      confidence: 1,
+      parsedTotalMinor: total,
+      parsedGiftCode: gift,
+      parsedSku: sku,
+      scannedAt: scannedAt,
+    );
+  }
+
+  /// Builds the scan record and resolves the catalog title for its SKU.
+  ({ScanResult scan, String? resolvedProductTitle}) _buildScan(
+    String kind,
+    String rawText,
+  ) {
+    final scan = parseScan(
+      kind: kind,
+      rawText: rawText,
+      scanId: 'scan-$_instanceId-${_sequence++}',
+      scannedAt: _clock(),
+    );
+    return (scan: scan, resolvedProductTitle: _resolveTitle(scan));
+  }
+
+  String? _resolveTitle(ScanResult scan) =>
+      scan.parsedSku == null ? null : catalogBySku(scan.parsedSku!);
+
+  static int? _parseTotalMinor(String text) {
     final match = RegExp(
       r'TOTAL\s*:?\s*[A-Z$\u20ac\u00a3\u20ba]*\s*([0-9][0-9.,]*)',
       caseSensitive: false,
@@ -131,7 +153,7 @@ final class ScanService {
 
   /// Parses a localized amount: the rightmost separator followed by exactly
   /// two digits is the decimal one; every other separator is thousands.
-  int? _parseAmountMinor(String raw) {
+  static int? _parseAmountMinor(String raw) {
     var value = raw;
     final lastComma = value.lastIndexOf(',');
     final lastDot = value.lastIndexOf('.');
@@ -154,7 +176,7 @@ final class ScanService {
     return parsed == null ? null : (parsed * 100).round();
   }
 
-  String? _parseGiftCode(String text) {
+  static String? _parseGiftCode(String text) {
     final match =
         RegExp(
           r'CODE\s*:\s*([A-Z0-9-]+)',
