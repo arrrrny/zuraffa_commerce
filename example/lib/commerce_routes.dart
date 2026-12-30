@@ -33,15 +33,30 @@ class CommerceTab {
 /// The five tabs of the commerce shell, in order.
 const List<CommerceTab> commerceTabs = <CommerceTab>[
   CommerceTab(id: 'home', path: '/home', label: 'Home', icon: Icons.storefront),
-  CommerceTab(id: 'search', path: '/search', label: 'Search', icon: Icons.search),
-  CommerceTab(id: 'cart', path: '/cart', label: 'Cart', icon: Icons.shopping_cart),
+  CommerceTab(
+    id: 'search',
+    path: '/search',
+    label: 'Search',
+    icon: Icons.search,
+  ),
+  CommerceTab(
+    id: 'cart',
+    path: '/cart',
+    label: 'Cart',
+    icon: Icons.shopping_cart,
+  ),
   CommerceTab(
     id: 'dashboard',
     path: '/dashboard',
     label: 'Dashboard',
     icon: Icons.dashboard,
   ),
-  CommerceTab(id: 'account', path: '/account', label: 'Account', icon: Icons.person),
+  CommerceTab(
+    id: 'account',
+    path: '/account',
+    label: 'Account',
+    icon: Icons.person,
+  ),
 ];
 
 /// Typed `@ZfaRoute` entries (issue #130): one per routed destination, with
@@ -53,15 +68,20 @@ const List<CommerceTab> commerceTabs = <CommerceTab>[
 /// target under the router (the monolith pushed it with a full-screen route).
 const ZfaRoute _homeRoute = ZfaRoute(path: '/home', name: 'home');
 const ZfaRoute _searchRoute = ZfaRoute(path: '/search', name: 'search');
-const ZfaRoute _productRoute =
-    ZfaRoute(path: '/product/:slug', name: 'productDetail');
+const ZfaRoute _productRoute = ZfaRoute(
+  path: '/product/:slug',
+  name: 'productDetail',
+);
 const ZfaRoute _cartRoute = ZfaRoute(path: '/cart', name: 'cart');
 const ZfaRoute _checkoutRoute = ZfaRoute(
   path: '/checkout',
   name: 'checkout',
   middleware: <Type>[CheckoutGuard],
 );
-const ZfaRoute _dashboardRoute = ZfaRoute(path: '/dashboard', name: 'dashboard');
+const ZfaRoute _dashboardRoute = ZfaRoute(
+  path: '/dashboard',
+  name: 'dashboard',
+);
 const ZfaRoute _adminStudioRoute = ZfaRoute(
   path: '/admin/studio',
   name: 'adminStudio',
@@ -79,16 +99,23 @@ const ZfaRoute _adminPromosRoute = ZfaRoute(
 );
 const ZfaRoute _accountRoute = ZfaRoute(path: '/account', name: 'account');
 const ZfaRoute _supportRoute = ZfaRoute(path: '/support', name: 'support');
-const ZfaRoute _assistantRoute = ZfaRoute(path: '/assistant', name: 'assistant');
+const ZfaRoute _assistantRoute = ZfaRoute(
+  path: '/assistant',
+  name: 'assistant',
+);
 const ZfaRoute _scannerRoute = ZfaRoute(path: '/scanner', name: 'scanner');
-const ZfaRoute _notificationsRoute =
-    ZfaRoute(path: '/notifications', name: 'notifications');
+const ZfaRoute _notificationsRoute = ZfaRoute(
+  path: '/notifications',
+  name: 'notifications',
+);
 // Supporting routes for the app's existing notifications flow, which must
 // stay on the single router path (the shell's notifications action and the
 // notification target the center opens). Not part of the issue's 13 primary
 // routes; they preserve pre-existing behavior under the router.
-const ZfaRoute _notificationTargetRoute =
-    ZfaRoute(path: '/notification/target', name: 'notificationTarget');
+const ZfaRoute _notificationTargetRoute = ZfaRoute(
+  path: '/notification/target',
+  name: 'notificationTarget',
+);
 
 /// Every typed route entry, in table order (the 13 issue routes + the shell
 /// + the notification-center action target).
@@ -126,9 +153,11 @@ Future<String?> _guardedRedirect(
     state.location,
     guardsFor: (String location) => switch (location) {
       '/checkout' => <ZfaRouteGuard>[
-          CheckoutGuard(session(), loginLocation: '/account'),
-        ],
-      _ when location.startsWith('/admin') => <ZfaRouteGuard>[AdminGuard(session())],
+        CheckoutGuard(session(), loginLocation: '/account'),
+      ],
+      _ when location.startsWith('/admin') => <ZfaRouteGuard>[
+        AdminGuard(session()),
+      ],
       _ => const <ZfaRouteGuard>[],
     },
     context: context,
@@ -149,16 +178,15 @@ Future<String?> _guardedRedirect(
 /// chrome (the router's shell chrome).
 List<ZfaDestination> commerceDestinations({
   required Widget Function(BuildContext context, String tabId) tabContent,
-  required Widget Function(BuildContext context, ZfaRouteState state) routeBuilder,
+  required Widget Function(BuildContext context, ZfaRouteState state)
+  routeBuilder,
   required GuardSession Function() session,
   Widget Function(ZfaTabShellNavigator navigator)? tabShellBuilder,
 }) {
-  Widget plain(ZfaRouteState state) => Builder(
-    builder: (context) => routeBuilder(context, state),
-  );
-  Widget tabBody(String tabId) => Builder(
-    builder: (context) => tabContent(context, tabId),
-  );
+  Widget plain(ZfaRouteState state) =>
+      Builder(builder: (context) => routeBuilder(context, state));
+  Widget tabBody(String tabId) =>
+      Builder(builder: (context) => tabContent(context, tabId));
 
   return <ZfaDestination>[
     ZfaDestination(
