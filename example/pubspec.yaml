@@ -26,6 +26,7 @@ dependencies:
   # is risky; the consistent dev.70 train (with master's base-green
   # fixes) passes #149, so it is kept. See the root pubspec.yaml comment.
   zuraffa_core: ^8.0.0-dev.70
+  zuraffa_wasm_platform_interface: ^8.0.0-dev.70
   zorphy_annotation: ^3.11.4
 dev_dependencies:
   zorphy: ^3.11.4
