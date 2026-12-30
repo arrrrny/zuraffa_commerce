@@ -71,6 +71,11 @@ final class _FakeTesseractPort implements TesseractPort {
 
   @override
   Future<void> dispose() async {}
+
+  // The fake implements (not extends) TesseractPort, so it must redeclare
+  // the concrete verifyToken default instead of inheriting it.
+  @override
+  String verifyToken() => tesseractPlatformContractToken;
 }
 
 /// A controllable [OcrPort] for the zuraffa_ocr selector branch.
