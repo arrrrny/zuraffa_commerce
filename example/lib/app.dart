@@ -41,6 +41,27 @@ import 'src/presentation/dashboard/gallery_upload_view.dart';
 import 'src/presentation/notifications/notification_center_view.dart';
 import 'src/presentation/notifications/notification_queue_feedback.dart';
 import 'src/xray/zfa_xray.dart';
+import 'src/application/pricing/promo_engine.dart';
+import 'src/presentation/studio/studio_view.dart';
+
+/// The deterministic promo sandbox for the admin workbench demo: the engine
+/// computes `tier:`/`vat:` itself and this seam only sees `wasm:` rules, which
+/// need the native runtime behind the port (known ZC-005 gap), so they are
+/// reported as a typed failure rather than silently passing.
+class _DemoSandbox implements RuleSandboxPort {
+  @override
+  Future<Result<int, AppFailure>> evaluate(
+    String source,
+    Map<String, int> inputs,
+  ) async {
+    if (source.startsWith('wasm:')) {
+      return Err(AppFailure.unexpected(
+        message: 'wasm: rule needs the native runtime behind the sandbox port: $source',
+      ));
+    }
+    return Ok(inputs['subtotalMinor'] ?? 0);
+  }
+}
 
 /// The application composition root.
 class ZuraffaCommerceExampleApp extends StatefulWidget {
@@ -191,6 +212,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
         (label: 'Cart', icon: Icons.shopping_cart),
         (label: 'Dashboard', icon: Icons.dashboard),
         (label: 'Account', icon: Icons.person),
+        (label: 'Studio', icon: Icons.code),
       ];
 
   int _index = 0;
@@ -210,6 +232,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   late final MonetizationService _monetization = monetizationFrom(
     MonetizationService.demo(context: _ctx),
   );
+  late final PromoEngine _promoEngine = PromoEngine(sandbox: _DemoSandbox());
   late final CheckoutFlow _checkoutFlow = CheckoutFlow(
     journal: CheckoutJournal(
       journal: ZfaWalJournal(InMemoryJournalStorage()),
@@ -658,6 +681,9 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
   }
 
   Widget _body() {
+    if (_index == 5) {
+      return StudioView(promoEngine: _promoEngine);
+    }
     if (_index == 0) {
       // The scenario driver feeds the catalog until the generated application
       // layer lands (zuraffa_codegen#947).
@@ -1040,6 +1066,7 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     ZcMessages.of(_locale, ZcMessage.cart),
     ZcMessages.of(_locale, ZcMessage.dashboard),
     ZcMessages.of(_locale, ZcMessage.account),
+    'Studio',
   ];
 
   void _selectTab(int index) {
@@ -1050,13 +1077,14 @@ class _CommerceTabShellState extends State<CommerceTabShell> {
     });
   }
 
-  /// The digit shortcuts for the five tabs, in tab order.
+  /// The digit shortcuts for the six tabs, in tab order.
   static const List<LogicalKeyboardKey> _tabKeys = <LogicalKeyboardKey>[
     LogicalKeyboardKey.digit1,
     LogicalKeyboardKey.digit2,
     LogicalKeyboardKey.digit3,
     LogicalKeyboardKey.digit4,
     LogicalKeyboardKey.digit5,
+    LogicalKeyboardKey.digit6,
   ];
 
   /// Selects [index] from a digit shortcut unless an editable field owns the
