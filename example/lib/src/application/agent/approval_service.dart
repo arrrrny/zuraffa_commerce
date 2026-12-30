@@ -39,7 +39,7 @@ final class ToolApprovalService {
     _tail = _tail.then((_) async {
       try {
         completer.complete(await action());
-      } catch (error, stackTrace) {
+      } on Object catch (error, stackTrace) {
         completer.completeError(error, stackTrace);
       }
     });

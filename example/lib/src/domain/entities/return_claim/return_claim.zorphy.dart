@@ -788,7 +788,11 @@ final class ReturnClaimKeyField {
 
 /// The reflection-free descriptor for [ReturnClaim] (issue #251).
 final class _ReturnClaimDescriptor
-    implements ZorphyCompositeKeyDescriptor<ReturnClaim, ReturnClaimKey> {
+    implements
+        ZorphyCompositeKeyDescriptor<ReturnClaim, ReturnClaimKey>,
+        ZorphyPatchWireDecodable<ReturnClaim>,
+        ZorphyKeyMapDigestible<ReturnClaim>,
+        ZorphyCompositeKeyDigestible<ReturnClaim, ReturnClaimKey> {
   const _ReturnClaimDescriptor._();
 
   String get typeName {
@@ -844,6 +848,11 @@ final class _ReturnClaimDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(ReturnClaimKey key) {
+    return _keySegment('orderId', key.orderId) +
+        _keySegment('claimId', key.claimId);
   }
 
   Object? keyComponent(ReturnClaim entity, String field) {
@@ -935,6 +944,33 @@ final class _ReturnClaimDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return ReturnClaim.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<ReturnClaim>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return ReturnClaimPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<ReturnClaim>>>(
+          (value) => BoundaryOk<ZorphyPatch<ReturnClaim>>(value),
+          (error) => BoundaryErr<ZorphyPatch<ReturnClaim>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(
+        _keySegment('orderId', value.orderId) +
+            _keySegment('claimId', value.claimId),
+      ),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Field<ReturnClaim, Object?>? fieldByPath(String jsonPointer) {

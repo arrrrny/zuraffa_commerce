@@ -272,3 +272,20 @@ class SearchCatalogIntentWireFixtures {
     return maps;
   }
 }
+
+final class SearchCatalogIntentWireCodecs {
+  SearchCatalogIntentWireCodecs._();
+
+  static final ZorphyWireCodecTable<SearchCatalogIntent> table =
+      ZorphyWireCodecTable<SearchCatalogIntent>(
+        <ZorphyWireCodecEntry<SearchCatalogIntent>>[
+          ZorphyWireCodecEntry<SearchCatalogIntent>(
+            typeName: 'search_catalog_intent',
+            matches: (Object? value) => value is SearchCatalogIntent,
+            encode: (SearchCatalogIntent value) => value.toWire(),
+            decode: (Map<String, Object?> wire) =>
+                SearchCatalogIntent.fromWire(wire).valueOrNull,
+          ),
+        ],
+      );
+}

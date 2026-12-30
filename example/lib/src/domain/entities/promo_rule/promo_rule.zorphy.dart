@@ -899,7 +899,11 @@ abstract final class PromoRuleFields {
 
 /// The reflection-free descriptor for [PromoRule] (issue #251).
 final class _PromoRuleDescriptor
-    implements ZorphySingleKeyDescriptor<PromoRule> {
+    implements
+        ZorphySingleKeyDescriptor<PromoRule>,
+        ZorphyPatchWireDecodable<PromoRule>,
+        ZorphyKeyMapDigestible<PromoRule>,
+        ZorphySingleKeyDigestible<PromoRule> {
   const _PromoRuleDescriptor._();
 
   String get typeName {
@@ -950,6 +954,13 @@ final class _PromoRuleDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'ruleId', 'expected String');
+    }
+    return _keySegment('ruleId', key);
   }
 
   Object? keyComponent(PromoRule entity, String field) {
@@ -1034,6 +1045,30 @@ final class _PromoRuleDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return PromoRule.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<PromoRule>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return PromoRulePatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<PromoRule>>>(
+          (value) => BoundaryOk<ZorphyPatch<PromoRule>>(value),
+          (error) => BoundaryErr<ZorphyPatch<PromoRule>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('ruleId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(PromoRule entity) {

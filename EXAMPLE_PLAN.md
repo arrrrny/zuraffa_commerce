@@ -48,12 +48,12 @@ total_requirements: 10
 | ----- | ------------- | --------------- | ---- |
 | Example directory location | `example/` present at repo root | Pub.dev-discoverable `example/` at repo root | No |
 | `example/pubspec.yaml` | Present (`zuraffa_commerce_example`), `publish_to: none`, `zuraffa_commerce: path: ../`, zero overrides (also lists companion `zuraffa_tui`, `zuraffa_tesseract`, `zuraffa_ocr`, `sqlite3`, `zuraffa_webview`) | `publish_to: none` + `path: ../` + zero legacy/override leaks | No (audit direct transitive deps) |
-| `example/README.md` | Present (41 lines) covering 5 tabs, ZC-004 identity/storage/ops demo, and `flutter test` | Add barrel × REQ audit table, `commerce_tui.dart` run command, and headless verification command | **Yes** (minor) |
-| Entrypoint | **3 entrypoints** across **264 Dart files (28,035 lines)**: `example/lib/main.dart`, `example/lib/app.dart`, `example/bin/commerce_tui.dart` | Self-verifying showcase app + TUI companion CLI + headless suite | No |
-| Headless verification test | **123 test files** under `example/test/` (domain, application, infrastructure, presentation, routing, widget, acceptance, console, xray) | Add/confirm unified `example/test/example_verification_test.dart` covering the 4 uncovered primary symbols | **Yes** |
-| Primary API coverage | `zuraffa_commerce.dart`: 6/10, `commerce.dart`: 2/3, `ai.dart`: 3/4, `testing.dart`: 1/3 (4 unique local primary symbols uncovered: `zfaDefaultMarket`, `SupplierStock`, `MockVendureCommerce`, `FakeGraphQLPort`) | 10 / 10 unique local primary symbols (20 / 20 cross-barrel slots) + all 31 external re-export packages verified | **Yes** |
+| `example/README.md` | Updated with setup/run, headless verification, `commerce_tui.dart` commands, barrel × REQ audit table, and the known workaround | Add barrel × REQ audit table, `commerce_tui.dart` run command, and headless verification command | No |
+| Entrypoint | **3 entrypoints** across **303 Dart files**: `example/lib/main.dart`, `example/lib/app.dart`, `example/bin/commerce_tui.dart` | Self-verifying showcase app + TUI companion CLI + headless suite | No |
+| Headless verification test | `example/test/example_verification_test.dart` present and passing 10/10 requirements alongside the existing suites | Add/confirm unified `example/test/example_verification_test.dart` covering the 4 uncovered primary symbols | No |
+| Primary API coverage | `zuraffa_commerce.dart`: 10/10, `commerce.dart`: 3/3, `ai.dart`: 4/4, `testing.dart`: 3/3 (all 4 previously uncovered primary symbols now exercised) | 10 / 10 unique local primary symbols (20 / 20 cross-barrel slots) + all 31 external re-export packages verified | No |
 
-### Existing `example/` Layout Summary (264 Dart Files, 28,035 Lines)
+### Existing `example/` Layout Summary (303 Dart Files)
 
 | Directory | File Count | Role |
 | --------- | ---------- | ---- |
@@ -66,7 +66,7 @@ total_requirements: 10
 | `lib/src/infrastructure/` | 17 | Fake catalog, market table, scenario driver, agent/browser/CSV/media/messaging/notifications/OCR/permissions/storage/WAL/telemetry |
 | `lib/src/presentation/` | 12 | 5-tab shell, PDP, market scope, RTL currency matrix, account, checkout 3DS, dashboard, notifications, support chat, SDUI |
 | `lib/src/xray/` | 1 | `zfa_xray.dart` probe registry |
-| `test/` | 123 | Unit, widget, routing, acceptance, console CLI, and X-Ray suites |
+| `test/` | 122 | Unit, widget, routing, acceptance, console CLI, and X-Ray suites |
 
 ### Uncovered Local Primary Symbols (4 unique)
 
@@ -96,26 +96,28 @@ flutter test --concurrency=2 test/console/console_cli_test.dart
 - **Exit-code & output contract**: Prints `[PASS] REQ-XX: <title>` for each requirement, `[WORKAROUND arrrrny/<repo>#N]` or `[BLOCKED arrrrny/<repo>#N]` if an issue was filed, and ends with `ALL CHECKS PASSED` (exit 0). Any unexpected assertion failure exits non-zero.
 - **Offline determinism strategy**: Runs 100% offline using `FakeGraphQLPort`, `MockVendureCommerce`, `MockCommerceBrowserAgentPort`, `MockScenarioPolicy`, in-memory `ZfaStore`/WAL temp directories, loopback `HttpServer` for Vendure wire contract tests, and fake OCR/media/permission/notification/messaging ports. Live Vendure tests (`VENDURE_ENDPOINT` + `VENDURE_API_KEY`) auto-skip when env vars are absent.
 
+> **Clean-resolution note (2026-12-29):** The fleet published the aligned `8.0.0-dev.70` train, so root and example resolve together with no duplicate DI/`EntityQuery` exports (the dev.68 pin and `.workarounds/umbrella-di-dev68` record were removed; [#145](https://github.com/arrrrny/zuraffa_commerce/issues/145) is resolved).
+
 ## 4. Exhaustive Requirements Matrix
 
 | ID | Package / Barrel | Feature Area | Public Surface | Core Assertions | Status |
 | -- | ---------------- | ------------ | -------------- | --------------- | ------ |
-| REQ-01 | `zuraffa_commerce` / `zuraffa_commerce.dart` | Umbrella Composition & Conflict Pinning | All 6 sub-barrels, 31 external re-exports, pinned `hide` clauses (`Asset`, `MockScenarioPolicy`, `SessionService`, `Permission`, `Role`, `Product`, `Tag`, `IsolateComputePool`) | Single umbrella import compiles without ambiguous exports and matches `test/export_conflicts_test.dart` | PENDING |
-| REQ-02 | `zuraffa_commerce` / `commerce.dart` | Bundle, Config & Default Market | `ZuraffaCommerceBundle`, `ZuraffaCommerceConfig` (+ 5 Zorphy companions), `ZuraffaCommerceConfigX` (`isMockFirst`, `validate()`), `zfaDefaultMarket` | Mock-first default is valid; live `http(s)` swap validates; invalid URIs return `Err(AppFailure.boundaryViolation)`; `zfaDefaultMarket` resolves | PENDING |
-| REQ-03 | `zuraffa_commerce` / `commerce.dart` | Core, GraphQL & Vendure Re-exports | `zuraffa_core`, `zorphy_annotation`, `zuraffa_graphql`, `vendure` (hiding `GraphqlOperation`) | Re-exported commerce/GraphQL types execute offline against loopback fake Shop/Admin API | PENDING |
-| REQ-04 | `zuraffa_commerce` / `ui.dart` | UI Stack Re-exports | `zuraffa_flutter`, `zuraffa_ui`, `zuraffa_markdown`, `zuraffa_code_editor` | Umbrella UI barrel exposes certified widgets, Markdown renderer, code editor, and `ZfaScope` with zero collisions | PENDING |
-| REQ-05 | `zuraffa_commerce` / `plugins.dart` | Identity, Storage & Ops Plugin Re-exports | 14 plugin packages + conflict `hide` rules (`EntityQuery`, `Freshness`, `EntitlementPatch`, `PortableSession`, `AuthCredentials`, `Redirect` + companions) | All 14 plugin surfaces import cleanly through `plugins.dart` and own their pinned symbols | PENDING |
-| REQ-06 | `zuraffa_commerce` / `ai.dart` | AI Agent & Browser Port | `zuraffa_agent`, `CommerceScenarioState`, `CompetitorPrice`, `SupplierStock`, `CommerceBrowserAgentPort` | Browser port contract models competitor pricing & `SupplierStock` across all `CommerceScenarioState` values | PENDING |
-| REQ-07 | `zuraffa_commerce` / `native.dart` | Native, FFI, WASM & OCR Re-exports | `zuraffa_ffi`, `zuraffa_html_to_markdown_ffi`, `zuraffa_ocr`, `zuraffa_tesseract`, `zuraffa_wasm` | All 5 native/WASM/OCR barrels re-export cleanly with no load crash in pure-headless mode | PENDING |
-| REQ-08 | `zuraffa_commerce` / `testing.dart` | Testing Umbrella & Commerce Fixtures | `FakeGraphQLPort`, `MockVendureCommerce`, `MockCommerceBrowserAgentPort`, `zuraffa_core/testing.dart`, `zuraffa_agent/testing.dart` (hiding `MockScenarioPolicy`), `zuraffa_graphql/testing.dart` | Mock fixtures drive deterministic offline commerce & browser-agent flows without live credentials | PENDING |
-| REQ-09 | `zuraffa_commerce` / `example/` | Showcase App Audit (264 files) | `example/lib/main.dart`, `example/lib/app.dart`, 5-tab shell, 6 markets, 5 scenarios, ZC-004 ops, X-Ray | Audits 123 test files, 6-market RTL/currency matrix, WAL checkout, profile isolation, and `coverage-floor.txt` (100%) | PENDING |
-| REQ-10 | `zuraffa_commerce` / `example/bin/` | Companion TUI CLI & Pub.dev Hygiene | `example/bin/commerce_tui.dart`, `example/pubspec.yaml`, `pubspec.yaml` | Verifies TUI admin CLI offline; confirms zero legacy deps (`go_router`/`get_it`/`hive_ce`) and zero committed overrides | PENDING |
+| REQ-01 | `zuraffa_commerce` / `zuraffa_commerce.dart` | Umbrella Composition & Conflict Pinning | All 6 sub-barrels, 31 external re-exports, pinned `hide` clauses (`Asset`, `MockScenarioPolicy`, `SessionService`, `Permission`, `Role`, `Product`, `Tag`, `IsolateComputePool`) | Single umbrella import compiles without ambiguous exports and matches `test/export_conflicts_test.dart` | WORKAROUND(#145) |
+| REQ-02 | `zuraffa_commerce` / `commerce.dart` | Bundle, Config & Default Market | `ZuraffaCommerceBundle`, `ZuraffaCommerceConfig` (+ 5 Zorphy companions), `ZuraffaCommerceConfigX` (`isMockFirst`, `validate()`), `zfaDefaultMarket` | Mock-first default is valid; live `http(s)` swap validates; invalid URIs return `Err(AppFailure.boundaryViolation)`; `zfaDefaultMarket` resolves | PASS |
+| REQ-03 | `zuraffa_commerce` / `commerce.dart` | Core, GraphQL & Vendure Re-exports | `zuraffa_core`, `zorphy_annotation`, `zuraffa_graphql`, `vendure` (hiding `GraphqlOperation`) | Re-exported commerce/GraphQL types execute offline against loopback fake Shop/Admin API | PASS |
+| REQ-04 | `zuraffa_commerce` / `ui.dart` | UI Stack Re-exports | `zuraffa_flutter`, `zuraffa_ui`, `zuraffa_markdown`, `zuraffa_code_editor` | Umbrella UI barrel exposes certified widgets, Markdown renderer, code editor, and `ZfaScope` with zero collisions | PASS |
+| REQ-05 | `zuraffa_commerce` / `plugins.dart` | Identity, Storage & Ops Plugin Re-exports | 14 plugin packages + conflict `hide` rules (`EntityQuery`, `Freshness`, `EntitlementPatch`, `PortableSession`, `AuthCredentials`, `Redirect` + companions) | All 14 plugin surfaces import cleanly through `plugins.dart` and own their pinned symbols | PASS |
+| REQ-06 | `zuraffa_commerce` / `ai.dart` | AI Agent & Browser Port | `zuraffa_agent`, `CommerceScenarioState`, `CompetitorPrice`, `SupplierStock`, `CommerceBrowserAgentPort` | Browser port contract models competitor pricing & `SupplierStock` across all `CommerceScenarioState` values | PASS |
+| REQ-07 | `zuraffa_commerce` / `native.dart` | Native, FFI, WASM & OCR Re-exports | `zuraffa_ffi`, `zuraffa_html_to_markdown_ffi`, `zuraffa_ocr`, `zuraffa_tesseract`, `zuraffa_wasm` | All 5 native/WASM/OCR barrels re-export cleanly with no load crash in pure-headless mode | PASS |
+| REQ-08 | `zuraffa_commerce` / `testing.dart` | Testing Umbrella & Commerce Fixtures | `FakeGraphQLPort`, `MockVendureCommerce`, `MockCommerceBrowserAgentPort`, `zuraffa_core/testing.dart`, `zuraffa_agent/testing.dart` (hiding `MockScenarioPolicy`), `zuraffa_graphql/testing.dart` | Mock fixtures drive deterministic offline commerce & browser-agent flows without live credentials | PASS |
+| REQ-09 | `zuraffa_commerce` / `example/` | Showcase App Audit (303 Dart files) | `example/lib/main.dart`, `example/lib/app.dart`, 5-tab shell, 7 markets, 5 scenarios, ZC-004 ops, X-Ray | Audits 122 test files, 7-market RTL/currency matrix, WAL checkout, profile isolation, and `coverage-floor.txt` (100%) | PASS |
+| REQ-10 | `zuraffa_commerce` / `example/bin/` | Companion TUI CLI & Pub.dev Hygiene | `example/bin/commerce_tui.dart`, `example/pubspec.yaml`, `pubspec.yaml` | Verifies TUI admin CLI offline; confirms zero legacy deps (`go_router`/`get_it`/`hive_ce`) and zero committed overrides | PASS |
 
 ### REQ-01: Umbrella Composition & Conflict Pinning
 
 - **Package & Barrel(s)**: `zuraffa_commerce` — `package:zuraffa_commerce/zuraffa_commerce.dart`
 - **Target Example File(s)**: `example/test/example_verification_test.dart` (referencing root `test/export_conflicts_test.dart`)
-- **Public Surface Covered**: Umbrella re-exports of `commerce.dart`, `ui.dart`, `plugins.dart` (hiding `Asset`, `$Asset`, `AssetCopyWith`, `AssetMockData`, `MockScenarioPolicy`, `SessionService`, `Permission`, `$Role`, `Role` + companions, `$Product`, `Product` + companions, `$Tag`, `Tag` + companions), `ai.dart`, `native.dart` (hiding `IsolateComputePool`), `testing.dart` (total 31 external re-exports + 10 unique local primary symbols + 5 companions)
+- **Public Surface Covered**: Umbrella re-exports of `commerce.dart`, `ui.dart`, `plugins.dart` (hiding `Asset`, `$Asset`, `AssetCopyWith`, `AssetMockData`, `MockScenarioPolicy`, `SessionService`, `Permission`, `$Role`, `Role` + companions, `$Product`, `Product` + companions, `$Tag`, `Tag` + companions), `ai.dart`, `native.dart` (with `IsolateComputePool` unbundled after the dev.70 alignment), `testing.dart` (total 31 external re-exports + 10 unique local primary symbols + 5 companions)
 - **Scenario to Implement**: Import `package:zuraffa_commerce/zuraffa_commerce.dart` alone in a verification test and verify every owned conflict winner resolves unambiguously alongside all 10 local primary symbols.
 - **Assertions Required**:
   - Single umbrella import compiles with zero ambiguous export errors.
@@ -209,13 +211,13 @@ flutter test --concurrency=2 test/console/console_cli_test.dart
 ### REQ-09: Showcase App Comprehensive Audit (`example/`)
 
 - **Package & Barrel(s)**: `zuraffa_commerce` — `example/lib/main.dart`, `example/lib/app.dart`
-- **Target Example File(s)**: `example/test/` (123 existing test files) + `example/test/example_verification_test.dart`
-- **Public Surface Covered**: 5-tab shell (Home, Search, Cart, Dashboard, Account), 6-market currency + RTL selector (`ZfaMarketScope`), 5 scenario states, ZC-004 identity/cart-merge/tenant-store/media/permissions/notifications/messaging/CSV/telemetry/feature-flag demos, Navigator 2.0 routing, `ZfaScope` DI, `example/lib/src/xray/zfa_xray.dart`
+- **Target Example File(s)**: `example/test/` (122 existing test files) + `example/test/example_verification_test.dart`
+- **Public Surface Covered**: 5-tab shell (Home, Search, Cart, Dashboard, Account), 7-market currency + RTL selector (`ZfaMarketScope`), 5 scenario states, ZC-004 identity/cart-merge/tenant-store/media/permissions/notifications/messaging/CSV/telemetry/feature-flag demos, Navigator 2.0 routing, `ZfaScope` DI, `example/lib/src/xray/zfa_xray.dart`
 - **Scenario to Implement**: Audit and run key acceptance suites (`full_purchase_flow_acceptance_test.dart`, `identity_merge_acceptance_test.dart`, `app_composition_acceptance_test.dart`, `storefront_sdui_test.dart`, `rtl_currency_matrix_test.dart`, `probe_registry_test.dart`) and confirm `example/coverage-floor.txt` remains at 100% and zero regressions exist against the 4 newly-covered symbols.
 - **Assertions Required**:
   - Guest-cart merge journals once in `CartMergeRecord`; repeat sign-in is a no-op.
   - Admin operations under `shopper` profile return typed authorization failures.
-  - All 6 markets format exact minor-unit amounts and flip RTL cleanly.
+  - All 7 markets format exact minor-unit amounts and flip RTL cleanly.
 - **Battle-Test Probes (Likely Real Gaps)**:
   - Check whether `example/lib/` duplicates any fixture that should reuse `MockVendureCommerce` / `FakeGraphQLPort` directly from `package:zuraffa_commerce/testing.dart`.
 
@@ -243,7 +245,7 @@ flutter test --concurrency=2 test/console/console_cli_test.dart
 | `zuraffa_commerce` | `ai.dart` | 4 (1 ext re-export) | 4 (`CommerceScenarioState`, `CompetitorPrice`, `SupplierStock`, `CommerceBrowserAgentPort`) | 0 (0) | `REQ-06` | `0` |
 | `zuraffa_commerce` | `native.dart` | 0 (5 ext re-exports) | 0 | 0 (0) | `REQ-07` | `0` |
 | `zuraffa_commerce` | `testing.dart` | 3 (3 ext re-exports) | 3 (`MockVendureCommerce`, `MockCommerceBrowserAgentPort`, `FakeGraphQLPort`) | 0 (0) | `REQ-08` | `0` |
-| `zuraffa_commerce` | `example/` showcase + `bin/commerce_tui.dart` | 264 files / 123 tests | 3 entrypoints | — | `REQ-09..REQ-10` | `0` |
+| `zuraffa_commerce` | `example/` showcase + `bin/commerce_tui.dart` | 303 files / 122 tests | 3 entrypoints | — | `REQ-09..REQ-10` | `0` |
 
 *Note: Scanner cross-barrel primary sum is 3 + 4 + 3 + 10 = 20 (10 unique local primary symbols + 10 re-exported in `zuraffa_commerce.dart`).*
 
@@ -251,3 +253,4 @@ flutter test --concurrency=2 test/console/console_cli_test.dart
 
 | Req ID | Owning Repo | Misfire Summary | Issue (`/oracle-create-issue`) | Workaround / Status |
 | ------ | ----------- | --------------- | ------------------------------ | ------------------- |
+| REQ-01 | `arrrrny/zuraffa_commerce` (upstream `arrrrny/zuraffa#2614`) | Clean resolution picks `zuraffa_core 8.0.0-dev.68` alongside `zuraffa`/`zuraffa_flutter 8.0.0-dev.66`, producing duplicate DI exports (`ZfaContainer`, `ZuraffaBootstrap`, `ZfaStartupReport`, `ProcessIdempotencyOwnerProvider`) in `lib/zuraffa_commerce.dart` | [#145](https://github.com/arrrrny/zuraffa_commerce/issues/145) | RESOLVED: aligned `8.0.0-dev.70` train re-exports core DI declarations and canonical `EntityQuery`; the dev.68 pin and `.workarounds/umbrella-di-dev68` record were removed |

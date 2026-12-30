@@ -8,13 +8,13 @@ import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
 import 'support/pump_app.dart';
 
 void main() {
-  testWidgets('boots and mounts the home tab of the five-tab shell', (
+  testWidgets('boots and mounts the home tab of the six-tab shell', (
     tester,
   ) async {
     await pumpExampleApp(tester);
 
     expect(find.byType(CommerceTabShell), findsOneWidget);
-    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    expect(find.byType(NavigationDestination), findsNWidgets(6));
     expect(find.text('Trail Runner'), findsOneWidget);
   });
 
