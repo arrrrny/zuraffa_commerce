@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_commerce/ai.dart';
 import 'package:zuraffa_commerce/commerce.dart';
@@ -20,6 +22,8 @@ class DashboardView extends StatefulWidget {
     this.onScenarioChanged,
     this.stock,
     this.onRestock,
+    this.onRefresh,
+    this.onExportDiagnosticBundle,
   });
 
   final DashboardService dashboard;
@@ -33,22 +37,44 @@ class DashboardView extends StatefulWidget {
   final Map<String, int>? stock;
   final ValueChanged<String>? onRestock;
 
+  /// Refreshes the shell-side live counters before a snapshot is captured.
+  final Future<void> Function()? onRefresh;
+
+  /// Opens the shell's one-tap diagnostic bundle export when provided.
+  final VoidCallback? onExportDiagnosticBundle;
+
   @override
   State<DashboardView> createState() => _DashboardViewState();
 }
 
 class _DashboardViewState extends State<DashboardView> {
-  late DashboardSnapshot _snapshot = widget.dashboard.snapshot().valueOrNull!;
+  late DashboardSnapshot _snapshot;
+
+  @override
+  void initState() {
+    super.initState();
+    _snapshot = widget.dashboard.snapshot().valueOrNull!;
+    if (widget.onRefresh != null) unawaited(_reload());
+  }
 
   Map<String, bool> get _flags => <String, bool>{
     for (final entry in _snapshot.featureFlags)
       entry.split('=').first: entry.split('=').last == 'true',
   };
 
+  Future<void> _reload() async {
+    final onRefresh = widget.onRefresh;
+    if (onRefresh != null) {
+      await onRefresh();
+      if (!mounted) return;
+    }
+    setState(() => _snapshot = widget.dashboard.snapshot().valueOrNull!);
+  }
+
   Future<void> _toggle(String flag) async {
     await widget.dashboard.toggleFlag(flag);
     if (!mounted) return;
-    setState(() => _snapshot = widget.dashboard.snapshot().valueOrNull!);
+    await _reload();
   }
 
   @override
@@ -65,9 +91,17 @@ class _DashboardViewState extends State<DashboardView> {
           ),
           subtitle: Text(
             'WAL ${_snapshot.walPending} · outbox '
-            '${_snapshot.outboxPending} (demo data)',
+            '${_snapshot.outboxPending}',
           ),
         ),
+        if (widget.onExportDiagnosticBundle case final onExport?)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: FilledButton(
+              onPressed: onExport,
+              child: const Text('Export diagnostic bundle (ZfaFlightRecorder)'),
+            ),
+          ),
         for (final flag in _flags.entries)
           SwitchListTile(
             dense: true,

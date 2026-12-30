@@ -17,16 +17,18 @@ import '../checkout/monetization.dart';
 /// redeem/apply toggles. [total] and [lineLabel] are market-aware: callers pass
 /// the active market's currency code.
 class CartSession {
-  CartSession({required this.monetization, required this.ctx});
+  CartSession({
+    required this.monetization,
+    required this.ctx,
+    ZfaWalJournal? journal,
+  }) : _journal = journal ?? ZfaWalJournal(InMemoryJournalStorage());
 
   final MonetizationService monetization;
   final ZfaContext ctx;
+  final ZfaWalJournal _journal;
 
   late final CheckoutFlow _checkoutFlow = CheckoutFlow(
-    journal: CheckoutJournal(
-      journal: ZfaWalJournal(InMemoryJournalStorage()),
-      completed: <String>{},
-    ),
+    journal: CheckoutJournal(journal: _journal, completed: <String>{}),
     placeOrder: placeOrder,
     lockCart: () {},
     restoreCart: () {},
