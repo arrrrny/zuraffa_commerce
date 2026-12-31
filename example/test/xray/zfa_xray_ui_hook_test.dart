@@ -75,6 +75,23 @@ void main() {
     expect(diff['changed'], containsAll(<String>['a', 'b']));
   });
 
+  test('diffJson reports a node that disappears in the after tree '
+      '(issue #176 coverage)', () {
+    final before = <String, Object?>{
+      'contractId': 'a',
+      'v': 1,
+      'gone': <String, Object?>{'contractId': 'b', 'v': 2},
+    };
+    final after = <String, Object?>{'contractId': 'a', 'v': 1};
+    final diff = hook.diffJson(before, after);
+    expect(diff['removed'], contains('b'));
+    expect(diff['added'], isEmpty);
+    expect(
+      diff['changed'],
+      contains('a'),
+    ); // 'a' subtree lost the removed 'gone' child
+  });
+
   test('with a mounted probe it serves the live tree and delegates actions '
       '(issue #176 coverage)', () async {
     final handler = _FakeHandler(
