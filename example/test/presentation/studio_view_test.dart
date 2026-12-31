@@ -6,6 +6,7 @@ import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
 import 'package:zuraffa_commerce_example/src/application/pricing/promo_engine.dart';
+import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/presentation/studio/studio_view.dart';
 
 /// A valid document: a root column with a text node and a hero slot.
@@ -69,6 +70,28 @@ class _FakeSandbox implements RuleSandboxPort {
     Map<String, int> inputs,
   ) async => Ok(4242);
 }
+
+/// A draft store whose upsert always fails, so the studio service's Err path
+/// (persistence refusal) is reached through the widget.
+final class _FailingDraftStore implements ZfaStoreAdapter<StudioDraft> {
+  @override
+  ZorphyEntityDescriptor<StudioDraft> get descriptor => StudioDraft.descriptor;
+
+  @override
+  Future<Result<StudioDraft?, AppFailure>> read(Object key) async =>
+      Err(AppFailure.notFound(message: 'no draft'));
+
+  @override
+  Future<Result<StudioDraft, AppFailure>> upsert(StudioDraft entity) async =>
+      Err(AppFailure.storage(message: 'disk full'));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A bare intent: the preview controller's dispatch seam throws before any
+/// intent-specific logic runs.
+final class _FakeIntent implements ZorphyIntentBase {}
 
 List<String> _contractIds(WidgetTester tester) => tester
     .widgetList<ZfaContractMarker>(find.byType(ZfaContractMarker))
@@ -190,4 +213,49 @@ void main() {
 
     expect(find.textContaining('promo total: 4242 minor'), findsOneWidget);
   });
+
+  testWidgets(
+    'the preview controller exposes its state and a throwing dispatch seam',
+    (tester) async {
+      tester.view.physicalSize = const Size(1400, 1800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final view = StudioView(initialDocumentJson: _json());
+      await tester.pumpWidget(MaterialApp(home: view));
+      await tester.pumpAndSettle();
+
+      final controller = view.previewController;
+      expect(controller.state.value, isNotNull);
+
+      await expectLater(
+        controller.dispatch(_FakeIntent(), ZfaContext.root()),
+        throwsA(isA<UnimplementedError>()),
+      );
+    },
+  );
+
+  testWidgets(
+    'a failing draft store surfaces the service error and keeps the last valid preview',
+    (tester) async {
+      tester.view.physicalSize = const Size(1400, 1800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final view = StudioView(
+        initialDocumentJson: _json(),
+        drafts: _FailingDraftStore(),
+      );
+      await tester.pumpWidget(MaterialApp(home: view));
+      await tester.pumpAndSettle();
+
+      // a valid edit whose upsert refuses: the service returns Err, the widget
+      // reports it on the banner and keeps the previous valid preview
+      view.updateDocument(_jsonWithFooter());
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Invalid — disk full'), findsOneWidget);
+      expect(find.textContaining('home.footer'), findsNothing);
+    },
+  );
 }

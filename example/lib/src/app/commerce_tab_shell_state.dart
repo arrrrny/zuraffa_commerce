@@ -74,7 +74,18 @@ class CommerceTabShellState extends State<CommerceTabShell> {
   late final MonetizationService _monetization =
       widget.monetization ??
       monetizationFrom(MonetizationService.demo(context: _ctx));
-  late final PromoEngine _promoEngine = PromoEngine(sandbox: _DemoSandbox());
+  late final _DemoSandbox _demoSandbox = _DemoSandbox();
+  late final PromoEngine _promoEngine = PromoEngine(sandbox: _demoSandbox);
+
+  /// Test seam: evaluates a promo rule through the deterministic demo sandbox
+  /// directly — the `wasm:` arm reports a typed failure, any other arm passes
+  /// the subtotal through — so both sandbox branches are exercised without
+  /// driving the studio editor.
+  Future<Result<int, AppFailure>> evaluateDemoRule(
+    String source, {
+    Map<String, int> inputs = const <String, int>{'subtotalMinor': 1000},
+  }) => _demoSandbox.evaluate(source, inputs);
+
   final Map<String, int> _stock = <String, int>{
     for (final variant in FakeCatalog.variants())
       variant.variantId: variant.stock,

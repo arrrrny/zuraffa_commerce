@@ -9,6 +9,7 @@ import 'package:zuraffa_commerce_example/src/application/pricing/promo_engine.da
 import 'package:zuraffa_commerce_example/src/infrastructure/studio/studio_adapter.dart';
 import 'package:zuraffa_commerce_example/src/application/studio/studio_service.dart';
 import 'package:zuraffa_commerce_example/src/data/datasources/storefront_document_data_source.dart';
+import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/presentation/storefront/storefront_document.dart';
 
 /// The minimal presentation controller the preview needs: the studio preview
@@ -48,6 +49,7 @@ class StudioView extends StatefulWidget {
     this.initialDocumentJson,
     this.initialRuleSnippet = '',
     this.promoEngine,
+    this.drafts,
     this.draftId = 'studio-draft',
   });
 
@@ -62,6 +64,18 @@ class StudioView extends StatefulWidget {
 
   final String draftId;
 
+  /// The preview controller behind the live preview pane (test seam: exposes
+  /// its state and dispatch without driving the custom editor).
+  late final ZfaController<Object, ZorphyIntentBase, Object> _previewControllerRef;
+
+  ZfaController<Object, ZorphyIntentBase, Object> get previewController =>
+      _previewControllerRef;
+
+  /// Optional draft store wired into the studio service (test seam: a failing
+  /// store exercises the service's Err path, which the default widget does
+  /// not wire).
+  final ZfaStoreAdapter<StudioDraft>? drafts;
+
   /// Test seam: run the document editor's change path with new content, through
   /// the real draft pipeline (validate -> diff -> preview -> banner).
   void updateDocument(String documentJson) => _onDocumentChanged?.call(documentJson);
@@ -69,8 +83,8 @@ class StudioView extends StatefulWidget {
   /// Test seam: run the promo-rule editor's change path with new content.
   void updateRule(String ruleSnippet) => _onRuleChanged?.call(ruleSnippet);
 
-  void Function(String)? _onDocumentChanged;
-  void Function(String)? _onRuleChanged;
+  late final void Function(String)? _onDocumentChanged;
+  late final void Function(String)? _onRuleChanged;
 
   @override
   State<StudioView> createState() => _StudioViewState();
@@ -103,9 +117,11 @@ class _StudioViewState extends State<StudioView> {
     _service = StudioService(
       port: const UiScreenDocumentStudioAdapter(),
       engine: widget.promoEngine,
+      drafts: widget.drafts,
     );
     widget._onDocumentChanged = _onDocumentChanged;
     widget._onRuleChanged = _onRuleChanged;
+    widget._previewControllerRef = _previewController;
     _apply(_documentController.text, _ruleController.text);
   }
 
