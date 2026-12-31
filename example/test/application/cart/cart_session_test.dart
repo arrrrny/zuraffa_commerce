@@ -2,8 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'package:zuraffa_commerce_example/src/application/cart/cart_session.dart';
-import 'package:zuraffa_commerce_example/src/domain/domain.dart';
-import 'package:zuraffa_commerce_example/src/infrastructure/storage/checkout_journal.dart';
 import 'package:zuraffa_commerce_example/src/application/checkout/monetization.dart';
 
 /// Covers the [CartSession] constructor default-journal initializer

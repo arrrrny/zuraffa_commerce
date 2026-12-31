@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_ui/dynamic_ui.dart';
 
-import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
 import 'package:zuraffa_commerce_example/src/xray/zfa_xray_ui_hook.dart';
 
 class _FakeHandler implements ZfaXrayActionHandler {

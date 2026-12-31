@@ -21,6 +21,18 @@ void main() {
       await pumpExampleApp(tester);
 
       final wire = AddToCartIntentMockData.single().toWire();
+      final seed = jsonEncode(<String, Object?>{
+        'store': 'Cart',
+        'records': <Map<String, Object?>>[
+          <String, Object?>{
+            'cartId': 'cartid-0',
+            'tenantId': 'shopper',
+            'marketCode': 'US',
+            'locked': false,
+          },
+        ],
+      });
+      zfaXraySeedStoreJson(seed);
       final response = jsonEncode(<String, Object?>{
         'intent': 'AddToCart',
         'arguments': wire,
