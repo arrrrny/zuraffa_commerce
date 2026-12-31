@@ -13,8 +13,8 @@ import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/presentation/storefront/storefront_document.dart';
 
 /// The minimal presentation controller the preview needs: the studio preview
-/// is static (no intent is dispatched from it), so dispatch is a typed
-/// no-op that never runs for a preview render.
+/// is static (no intent is dispatched from it), so dispatch is a typed no-op
+/// that never runs for a preview render.
 final class _PreviewController
     extends ZfaController<Object, ZorphyIntentBase, Object> {
   _PreviewController() : _state = ZfaSignal<Object>(Object(), Object());
@@ -49,6 +49,7 @@ class StudioView extends StatefulWidget {
     this.initialDocumentJson,
     this.initialRuleSnippet = '',
     this.promoEngine,
+    this.service,
     this.draftId = 'studio-draft',
     this.port,
     this.drafts,
@@ -72,6 +73,11 @@ class StudioView extends StatefulWidget {
   final StudioPort? port;
 
   final String draftId;
+
+  /// Optional pre-built service; the default wires the real adapter and promo
+  /// engine. Kept injectable so the edit service's failure and diff paths can
+  /// be exercised deterministically in tests.
+  final StudioService? service;
 
   @override
   State<StudioView> createState() => _StudioViewState();
@@ -101,11 +107,13 @@ class _StudioViewState extends State<StudioView> {
     _store = ZfaStore(
       registry: ZfaTypeRegistry(const <ZorphyEntityDescriptor>[]),
     );
-    _service = StudioService(
-      port: widget.port ?? const UiScreenDocumentStudioAdapter(),
-      engine: widget.promoEngine,
-      drafts: widget.drafts,
-    );
+    _service =
+        widget.service ??
+        StudioService(
+          port: widget.port ?? const UiScreenDocumentStudioAdapter(),
+          engine: widget.promoEngine,
+          drafts: widget.drafts,
+        );
     _apply(_documentController.text, _ruleController.text);
   }
 
@@ -168,10 +176,7 @@ class _StudioViewState extends State<StudioView> {
       final raw = jsonDecode(canonicalJson);
       if (raw is! Map<String, Object?>) return null;
       final parsed = const UiScreenBoundaryParser().parse(raw);
-      return parsed.fold<UiScreenDocument?>(
-        (document) => document,
-        (_) => null,
-      );
+      return parsed.valueOrNull;
     } catch (_) {
       return null;
     }

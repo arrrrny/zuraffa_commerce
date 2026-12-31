@@ -18,12 +18,17 @@ import 'promo_engine.dart';
 /// tables, so a module cannot reach the host, and a malformed module fails
 /// closed as a typed failure.
 final class WasmRuleSandbox implements RuleSandboxPort {
-  WasmRuleSandbox({this.timeout = const Duration(seconds: 2)});
+  WasmRuleSandbox({
+    this.timeout = const Duration(seconds: 2),
+    WasmService? service,
+  }) : _service = service ?? WasmService(port: ZuraffaWasmPlatform.instance);
 
   /// The bound applied to every evaluation's [ZfaContext] deadline.
   final Duration timeout;
 
-  final WasmService _service = WasmService(port: ZuraffaWasmPlatform.instance);
+  /// The wasm runtime facade; injectable to test the failure and boundary
+  /// branches without a native module.
+  final WasmService _service;
   final Set<String> _compiled = <String>{};
 
   @override
