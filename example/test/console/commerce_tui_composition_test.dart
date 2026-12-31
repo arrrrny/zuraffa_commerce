@@ -94,10 +94,10 @@ final class _FakeNavigation implements ZfaNavigationPort {
 
   @override
   ZfaRouteState get currentState => const ZfaRouteState(
-        location: '/home',
-        path: '/home',
-        matchedLocation: '/home',
-      );
+    location: '/home',
+    path: '/home',
+    matchedLocation: '/home',
+  );
 
   @override
   Stream<ZfaRouteState> get stateStream => const Stream<ZfaRouteState>.empty();
@@ -111,10 +111,9 @@ final class _FakeNavigation implements ZfaNavigationPort {
     Map<String, String> pathParameters = const <String, String>{},
     Map<String, String> queryParameters = const <String, String>{},
     required ZfaContext context,
-  }) =>
-      Future<Result<void, AppFailure>>.value(
-        const Result<void, AppFailure>.ok(null),
-      );
+  }) => Future<Result<void, AppFailure>>.value(
+    const Result<void, AppFailure>.ok(null),
+  );
 
   @override
   Future<Result<void, AppFailure>> goNamedScoped(
@@ -125,13 +124,12 @@ final class _FakeNavigation implements ZfaNavigationPort {
     Map<String, String> pathParameters = const <String, String>{},
     Map<String, String> queryParameters = const <String, String>{},
     required ZfaContext context,
-  }) =>
-      goNamed(
-        name,
-        pathParameters: pathParameters,
-        queryParameters: queryParameters,
-        context: context,
-      );
+  }) => goNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    context: context,
+  );
 
   @override
   Future<Result<void, AppFailure>> pushNamed(
@@ -139,13 +137,12 @@ final class _FakeNavigation implements ZfaNavigationPort {
     Map<String, String> pathParameters = const <String, String>{},
     Map<String, String> queryParameters = const <String, String>{},
     required ZfaContext context,
-  }) =>
-      goNamed(
-        name,
-        pathParameters: pathParameters,
-        queryParameters: queryParameters,
-        context: context,
-      );
+  }) => goNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    context: context,
+  );
 
   @override
   Future<Result<void, AppFailure>> replaceNamed(
@@ -153,20 +150,18 @@ final class _FakeNavigation implements ZfaNavigationPort {
     Map<String, String> pathParameters = const <String, String>{},
     Map<String, String> queryParameters = const <String, String>{},
     required ZfaContext context,
-  }) =>
-      goNamed(
-        name,
-        pathParameters: pathParameters,
-        queryParameters: queryParameters,
-        context: context,
-      );
+  }) => goNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    context: context,
+  );
 
   @override
   Future<Result<void, AppFailure>> openDeepLink(
     Uri uri, {
     required ZfaContext context,
-  }) =>
-      goNamed(uri.path, context: context);
+  }) => goNamed(uri.path, context: context);
 
   @override
   Future<Result<void, AppFailure>> pop(ZfaContext context) =>
