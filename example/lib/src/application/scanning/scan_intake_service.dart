@@ -103,7 +103,7 @@ final class ScanIntakeService {
       kind: kind,
       rawText: rawText,
       scanId: 'scan-$_instanceId-${_sequence++}',
-      scannedAtMs: _clock().microsecondsSinceEpoch,
+      scannedAtMs: _clock().millisecondsSinceEpoch,
       orderId: orderId,
     );
     final parsed = await pool
