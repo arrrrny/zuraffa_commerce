@@ -43,7 +43,7 @@ final class _PreviewController
 /// JSON-pointer path — the service contract (FR-009) — so the admin always
 /// sees a coherent storefront while they edit.
 class StudioView extends StatefulWidget {
-  const StudioView({
+  StudioView({
     super.key,
     this.initialDocumentJson,
     this.initialRuleSnippet = '',
@@ -61,6 +61,16 @@ class StudioView extends StatefulWidget {
   final PromoEngine? promoEngine;
 
   final String draftId;
+
+  /// Test seam: run the document editor's change path with new content, through
+  /// the real draft pipeline (validate -> diff -> preview -> banner).
+  void updateDocument(String documentJson) => _onDocumentChanged?.call(documentJson);
+
+  /// Test seam: run the promo-rule editor's change path with new content.
+  void updateRule(String ruleSnippet) => _onRuleChanged?.call(ruleSnippet);
+
+  void Function(String)? _onDocumentChanged;
+  void Function(String)? _onRuleChanged;
 
   @override
   State<StudioView> createState() => _StudioViewState();
@@ -94,6 +104,8 @@ class _StudioViewState extends State<StudioView> {
       port: const UiScreenDocumentStudioAdapter(),
       engine: widget.promoEngine,
     );
+    widget._onDocumentChanged = _onDocumentChanged;
+    widget._onRuleChanged = _onRuleChanged;
     _apply(_documentController.text, _ruleController.text);
   }
 
