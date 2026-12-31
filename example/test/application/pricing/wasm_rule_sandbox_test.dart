@@ -1,8 +1,12 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce_example/src/application/pricing/promo_engine.dart';
 import 'package:zuraffa_commerce_example/src/application/pricing/wasm_rule_sandbox.dart';
+import 'package:zuraffa_wasm/zuraffa_wasm.dart';
+import 'package:zuraffa_wasm_platform_interface/zuraffa_wasm_platform_interface.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// Base64url-encoded WASM modules (issue 126 fixtures). Each exports
 /// `compute(i64) -> i64` and returns the total in minor units; they run on the
@@ -26,6 +30,35 @@ PromoEngine _engine({
   sandbox: WasmRuleSandbox(timeout: sandboxTimeout),
   timeout: engineTimeout ?? const Duration(seconds: 5),
 );
+
+/// A scripted [ZuraffaWasmPlatform] so the sandbox's fail-closed boundaries
+/// (compile error, wrong arity, wrong return type, non-round-tripping total)
+/// are reachable without crafting raw wasm binaries. Delegates to the real
+/// isolate runtime unless an override is installed.
+class _FakeWasmPlatform extends IsolateWasmPlatform {
+  _FakeWasmPlatform({this.compileOverride, this.invokeOverride});
+
+  final Result<CompiledWasmModule, AppFailure>? compileOverride;
+  final Result<List<WasmValue>, AppFailure>? invokeOverride;
+
+  @override
+  Future<Result<CompiledWasmModule, AppFailure>> compile({
+    required String id,
+    required Uint8List bytes,
+    required ZfaContext context,
+  }) async =>
+      compileOverride ?? super.compile(id: id, bytes: bytes, context: context);
+
+  @override
+  Future<Result<List<WasmValue>, AppFailure>> invoke({
+    required String id,
+    required String export,
+    List<WasmValue> args = const [],
+    required ZfaContext context,
+  }) async =>
+      invokeOverride ??
+      super.invoke(id: id, export: export, args: args, context: context);
+}
 
 void main() {
   group('WasmRuleSandbox golden vectors (issue 126)', () {
@@ -199,6 +232,79 @@ void main() {
 
       expect(outcome.isErr, isTrue);
       expect(outcome.errorOrNull?.message, contains('subtotalMinor'));
+    });
+  });
+
+  group('fail-closed boundaries via a scripted platform (issue 126)', () {
+    test('a compile failure other than already_compiled is a typed failure',
+        () async {
+      ZuraffaWasmPlatform.instance = _FakeWasmPlatform(
+        compileOverride: Err(
+          AppFailure.unexpected(message: 'compile boom', code: 'compile_boom'),
+        ),
+      );
+      addTearDown(ZuraffaWasmPlatform.resetForTesting);
+      final sandbox = WasmRuleSandbox();
+
+      final outcome = await sandbox.evaluate(
+        _wasm(_tier15),
+        const <String, int>{'subtotalMinor': 1000},
+      );
+
+      expect(outcome.isErr, isTrue);
+      expect(outcome.errorOrNull?.code, 'compile_boom');
+    });
+
+    test('a compute returning two values is a boundary violation', () async {
+      ZuraffaWasmPlatform.instance = _FakeWasmPlatform(
+        invokeOverride: Ok(<WasmValue>[
+          WasmI64(BigInt.from(1)),
+          WasmI64(BigInt.from(2)),
+        ]),
+      );
+      addTearDown(ZuraffaWasmPlatform.resetForTesting);
+      final sandbox = WasmRuleSandbox();
+
+      final outcome = await sandbox.evaluate(
+        _wasm(_tier15),
+        const <String, int>{'subtotalMinor': 1000},
+      );
+
+      expect(outcome.isErr, isTrue);
+      expect(outcome.errorOrNull?.message, contains('expected 1'));
+    });
+
+    test('a compute returning a non-i64 is a boundary violation', () async {
+      ZuraffaWasmPlatform.instance = _FakeWasmPlatform(
+        invokeOverride: Ok(<WasmValue>[WasmF64(1.5)]),
+      );
+      addTearDown(ZuraffaWasmPlatform.resetForTesting);
+      final sandbox = WasmRuleSandbox();
+
+      final outcome = await sandbox.evaluate(
+        _wasm(_tier15),
+        const <String, int>{'subtotalMinor': 1000},
+      );
+
+      expect(outcome.isErr, isTrue);
+      expect(outcome.errorOrNull?.message, contains('instead of i64'));
+    });
+
+    test('a total that does not round-trip through int is a boundary violation',
+        () async {
+      ZuraffaWasmPlatform.instance = _FakeWasmPlatform(
+        invokeOverride: Ok(<WasmValue>[WasmI64(BigInt.from(1) << 63)]),
+      );
+      addTearDown(ZuraffaWasmPlatform.resetForTesting);
+      final sandbox = WasmRuleSandbox();
+
+      final outcome = await sandbox.evaluate(
+        _wasm(_tier15),
+        const <String, int>{'subtotalMinor': 1000},
+      );
+
+      expect(outcome.isErr, isTrue);
+      expect(outcome.errorOrNull?.message, contains('does not fit in an int'));
     });
   });
 }

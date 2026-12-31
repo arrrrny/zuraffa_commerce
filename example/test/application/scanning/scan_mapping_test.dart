@@ -22,6 +22,11 @@ ScanResult _scan({
 
 void main() {
   group('ScanMapper', () {
+    test('ScanMapper can be instantiated', () {
+      final mapper = ScanMapper();
+      expect(mapper, isA<ScanMapper>());
+    });
+
     test('a barcode scan maps to a ScanBarcodeIntent carrying the SKU', () {
       final intent = ScanMapper.toScanBarcodeIntent(
         _scan(
