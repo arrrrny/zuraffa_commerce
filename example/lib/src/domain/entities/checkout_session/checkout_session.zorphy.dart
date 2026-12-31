@@ -255,7 +255,7 @@ abstract interface class CheckoutSessionCopyWith {
     String? cartId,
     String? step,
     String? idempotencyKey,
-    String? paymentRef,
+    Object? paymentRef = _sentinel,
   });
 }
 
@@ -891,7 +891,11 @@ abstract final class CheckoutSessionFields {
 
 /// The reflection-free descriptor for [CheckoutSession] (issue #251).
 final class _CheckoutSessionDescriptor
-    implements ZorphySingleKeyDescriptor<CheckoutSession> {
+    implements
+        ZorphySingleKeyDescriptor<CheckoutSession>,
+        ZorphyPatchWireDecodable<CheckoutSession>,
+        ZorphyKeyMapDigestible<CheckoutSession>,
+        ZorphySingleKeyDigestible<CheckoutSession> {
   const _CheckoutSessionDescriptor._();
 
   String get typeName {
@@ -942,6 +946,13 @@ final class _CheckoutSessionDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'checkoutId', 'expected String');
+    }
+    return _keySegment('checkoutId', key);
   }
 
   Object? keyComponent(CheckoutSession entity, String field) {
@@ -1031,6 +1042,30 @@ final class _CheckoutSessionDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return CheckoutSession.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<CheckoutSession>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return CheckoutSessionPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<CheckoutSession>>>(
+          (value) => BoundaryOk<ZorphyPatch<CheckoutSession>>(value),
+          (error) => BoundaryErr<ZorphyPatch<CheckoutSession>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('checkoutId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(CheckoutSession entity) {

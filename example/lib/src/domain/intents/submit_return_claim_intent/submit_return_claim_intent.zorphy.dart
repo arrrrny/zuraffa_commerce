@@ -325,3 +325,20 @@ class SubmitReturnClaimIntentWireFixtures {
     return maps;
   }
 }
+
+final class SubmitReturnClaimIntentWireCodecs {
+  SubmitReturnClaimIntentWireCodecs._();
+
+  static final ZorphyWireCodecTable<SubmitReturnClaimIntent> table =
+      ZorphyWireCodecTable<SubmitReturnClaimIntent>(
+        <ZorphyWireCodecEntry<SubmitReturnClaimIntent>>[
+          ZorphyWireCodecEntry<SubmitReturnClaimIntent>(
+            typeName: 'submit_return_claim_intent',
+            matches: (Object? value) => value is SubmitReturnClaimIntent,
+            encode: (SubmitReturnClaimIntent value) => value.toWire(),
+            decode: (Map<String, Object?> wire) =>
+                SubmitReturnClaimIntent.fromWire(wire).valueOrNull,
+          ),
+        ],
+      );
+}

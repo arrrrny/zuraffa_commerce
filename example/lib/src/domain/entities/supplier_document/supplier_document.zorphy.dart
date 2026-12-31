@@ -259,9 +259,9 @@ abstract interface class SupplierDocumentCopyWith {
   SupplierDocument call({
     String? documentId,
     String? rawHtml,
-    String? markdown,
+    Object? markdown = _sentinel,
     String? outcome,
-    DateTime? convertedAt,
+    Object? convertedAt = _sentinel,
   });
 }
 
@@ -927,7 +927,11 @@ abstract final class SupplierDocumentFields {
 
 /// The reflection-free descriptor for [SupplierDocument] (issue #251).
 final class _SupplierDocumentDescriptor
-    implements ZorphySingleKeyDescriptor<SupplierDocument> {
+    implements
+        ZorphySingleKeyDescriptor<SupplierDocument>,
+        ZorphyPatchWireDecodable<SupplierDocument>,
+        ZorphyKeyMapDigestible<SupplierDocument>,
+        ZorphySingleKeyDigestible<SupplierDocument> {
   const _SupplierDocumentDescriptor._();
 
   String get typeName {
@@ -978,6 +982,13 @@ final class _SupplierDocumentDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'documentId', 'expected String');
+    }
+    return _keySegment('documentId', key);
   }
 
   Object? keyComponent(SupplierDocument entity, String field) {
@@ -1067,6 +1078,30 @@ final class _SupplierDocumentDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return SupplierDocument.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<SupplierDocument>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return SupplierDocumentPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<SupplierDocument>>>(
+          (value) => BoundaryOk<ZorphyPatch<SupplierDocument>>(value),
+          (error) => BoundaryErr<ZorphyPatch<SupplierDocument>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('documentId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(SupplierDocument entity) {

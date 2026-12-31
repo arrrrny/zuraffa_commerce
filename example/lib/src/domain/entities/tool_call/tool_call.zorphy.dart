@@ -280,7 +280,7 @@ abstract interface class ToolCallCopyWith {
     String? toolName,
     String? argumentsJson,
     String? state,
-    String? outcomeJson,
+    Object? outcomeJson = _sentinel,
   });
 }
 
@@ -1006,7 +1006,12 @@ abstract final class ToolCallFields {
 }
 
 /// The reflection-free descriptor for [ToolCall] (issue #251).
-final class _ToolCallDescriptor implements ZorphySingleKeyDescriptor<ToolCall> {
+final class _ToolCallDescriptor
+    implements
+        ZorphySingleKeyDescriptor<ToolCall>,
+        ZorphyPatchWireDecodable<ToolCall>,
+        ZorphyKeyMapDigestible<ToolCall>,
+        ZorphySingleKeyDigestible<ToolCall> {
   const _ToolCallDescriptor._();
 
   String get typeName {
@@ -1057,6 +1062,13 @@ final class _ToolCallDescriptor implements ZorphySingleKeyDescriptor<ToolCall> {
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'toolCallId', 'expected String');
+    }
+    return _keySegment('toolCallId', key);
   }
 
   Object? keyComponent(ToolCall entity, String field) {
@@ -1145,6 +1157,30 @@ final class _ToolCallDescriptor implements ZorphySingleKeyDescriptor<ToolCall> {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return ToolCall.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<ToolCall>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return ToolCallPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<ToolCall>>>(
+          (value) => BoundaryOk<ZorphyPatch<ToolCall>>(value),
+          (error) => BoundaryErr<ZorphyPatch<ToolCall>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('toolCallId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(ToolCall entity) {

@@ -248,7 +248,7 @@ abstract interface class CartCopyWith {
     String? cartId,
     String? tenantId,
     String? marketCode,
-    String? appliedPromo,
+    Object? appliedPromo = _sentinel,
     bool? locked,
   });
 }
@@ -854,7 +854,12 @@ abstract final class CartFields {
 }
 
 /// The reflection-free descriptor for [Cart] (issue #251).
-final class _CartDescriptor implements ZorphySingleKeyDescriptor<Cart> {
+final class _CartDescriptor
+    implements
+        ZorphySingleKeyDescriptor<Cart>,
+        ZorphyPatchWireDecodable<Cart>,
+        ZorphyKeyMapDigestible<Cart>,
+        ZorphySingleKeyDigestible<Cart> {
   const _CartDescriptor._();
 
   String get typeName {
@@ -905,6 +910,13 @@ final class _CartDescriptor implements ZorphySingleKeyDescriptor<Cart> {
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'cartId', 'expected String');
+    }
+    return _keySegment('cartId', key);
   }
 
   Object? keyComponent(Cart entity, String field) {
@@ -988,6 +1000,30 @@ final class _CartDescriptor implements ZorphySingleKeyDescriptor<Cart> {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return Cart.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<Cart>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return CartPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<Cart>>>(
+          (value) => BoundaryOk<ZorphyPatch<Cart>>(value),
+          (error) => BoundaryErr<ZorphyPatch<Cart>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('cartId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(Cart entity) {

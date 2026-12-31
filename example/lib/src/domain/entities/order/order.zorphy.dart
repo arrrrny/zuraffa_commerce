@@ -137,11 +137,22 @@ final class Order
       violations,
     );
     final Object? raw_total = rawMap['total'];
-    final ZfaMoney? _total = _boundaryAs<ZfaMoney>(
-      raw_total,
-      totalPointer,
-      violations,
-    );
+    ZfaMoney? _total;
+    final map_total = _boundaryObject(raw_total, totalPointer, violations);
+    if (map_total != null) {
+      ZfaMoney.fromWire(
+        map_total,
+        mode: mode,
+        depth: depth + 1,
+        maxDepth: maxDepth,
+      ).fold(
+        (value) {
+          _total = value;
+        },
+        (error) =>
+            violations.addAll(_boundaryPrefix(error.violations, totalPointer)),
+      );
+    }
     final Object? raw_status = rawMap['status'];
     final String? _status = _boundaryAs<String>(
       raw_status,
@@ -177,7 +188,7 @@ final class Order
     final map = <String, Object?>{};
     map['orderId'] = this.orderId;
     map['checkoutId'] = this.checkoutId;
-    map['total'] = this.total;
+    map['total'] = this.total.toWire(depth: depth + 1, maxDepth: maxDepth);
     map['status'] = this.status;
     map['placedAt'] = this.placedAt.toIso8601String();
     return map;
@@ -455,7 +466,7 @@ final class OrderPatch implements ZorphyPatch<Order> {
     final wire = <String, Object?>{};
     if (this.orderId.isSet) wire['orderId'] = this.orderId.valueOrNull;
     if (this.checkoutId.isSet) wire['checkoutId'] = this.checkoutId.valueOrNull;
-    if (this.total.isSet) wire['total'] = this.total.valueOrNull;
+    if (this.total.isSet) wire['total'] = this.total.valueOrNull?.toWire();
     if (this.status.isSet) wire['status'] = this.status.valueOrNull;
     if (this.placedAt.isSet)
       wire['placedAt'] = this.placedAt.valueOrNull?.toIso8601String();
@@ -545,11 +556,23 @@ final class OrderPatch implements ZorphyPatch<Order> {
         violations,
       );
       totalValue = (() {
-        final totalDecoded = ZorphyPatchWire.as<ZfaMoney>(
-          rawValue,
-          '$prefix/total',
-          violations,
-        );
+        final totalDecoded = (() {
+          final map = ZorphyPatchWire.asObject(
+            rawValue,
+            '$prefix/total',
+            violations,
+          );
+          return map == null
+              ? null
+              : ZfaMoney.fromWire(map).fold<ZfaMoney?>((decoded) => decoded, (
+                  error,
+                ) {
+                  violations.addAll(
+                    ZorphyPatchWire.prefix(error.violations, '$prefix/total'),
+                  );
+                  return null;
+                });
+        })();
         return totalDecoded == null
             ? null
             : PatchValue<ZfaMoney>.set(totalDecoded);
@@ -683,6 +706,22 @@ String _boundaryDescribe(Object? value) {
   return '${value.runtimeType} ("$clipped")';
 }
 
+List<FieldViolation> _boundaryPrefix(
+  List<FieldViolation> violations,
+  String path,
+) {
+  return violations
+      .map(
+        (violation) => FieldViolation(
+          path: path + violation.path,
+          expected: violation.expected,
+          actual: violation.actual,
+          code: violation.code,
+        ),
+      )
+      .toList();
+}
+
 T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
   if (value is T) {
     return value;
@@ -691,6 +730,24 @@ T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
     FieldViolation(
       path: path,
       expected: '$T',
+      actual: _boundaryDescribe(value),
+    ),
+  );
+  return null;
+}
+
+Map<String, Object?>? _boundaryObject(
+  Object? value,
+  String path,
+  List<FieldViolation> violations,
+) {
+  if (value is Map<String, Object?>) {
+    return value;
+  }
+  violations.add(
+    FieldViolation(
+      path: path,
+      expected: 'Map<String, Object?>',
       actual: _boundaryDescribe(value),
     ),
   );
@@ -870,7 +927,12 @@ abstract final class OrderFields {
 }
 
 /// The reflection-free descriptor for [Order] (issue #251).
-final class _OrderDescriptor implements ZorphySingleKeyDescriptor<Order> {
+final class _OrderDescriptor
+    implements
+        ZorphySingleKeyDescriptor<Order>,
+        ZorphyPatchWireDecodable<Order>,
+        ZorphyKeyMapDigestible<Order>,
+        ZorphySingleKeyDigestible<Order> {
   const _OrderDescriptor._();
 
   String get typeName {
@@ -921,6 +983,13 @@ final class _OrderDescriptor implements ZorphySingleKeyDescriptor<Order> {
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'orderId', 'expected String');
+    }
+    return _keySegment('orderId', key);
   }
 
   Object? keyComponent(Order entity, String field) {
@@ -1004,6 +1073,30 @@ final class _OrderDescriptor implements ZorphySingleKeyDescriptor<Order> {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return Order.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<Order>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return OrderPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<Order>>>(
+          (value) => BoundaryOk<ZorphyPatch<Order>>(value),
+          (error) => BoundaryErr<ZorphyPatch<Order>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('orderId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(Order entity) {

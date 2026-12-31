@@ -1108,7 +1108,11 @@ abstract final class DiagnosticExportFields {
 
 /// The reflection-free descriptor for [DiagnosticExport] (issue #251).
 final class _DiagnosticExportDescriptor
-    implements ZorphySingleKeyDescriptor<DiagnosticExport> {
+    implements
+        ZorphySingleKeyDescriptor<DiagnosticExport>,
+        ZorphyPatchWireDecodable<DiagnosticExport>,
+        ZorphyKeyMapDigestible<DiagnosticExport>,
+        ZorphySingleKeyDigestible<DiagnosticExport> {
   const _DiagnosticExportDescriptor._();
 
   String get typeName {
@@ -1159,6 +1163,13 @@ final class _DiagnosticExportDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'exportId', 'expected String');
+    }
+    return _keySegment('exportId', key);
   }
 
   Object? keyComponent(DiagnosticExport entity, String field) {
@@ -1255,6 +1266,30 @@ final class _DiagnosticExportDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return DiagnosticExport.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<DiagnosticExport>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return DiagnosticExportPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<DiagnosticExport>>>(
+          (value) => BoundaryOk<ZorphyPatch<DiagnosticExport>>(value),
+          (error) => BoundaryErr<ZorphyPatch<DiagnosticExport>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('exportId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(DiagnosticExport entity) {

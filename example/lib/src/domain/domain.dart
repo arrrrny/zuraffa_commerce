@@ -34,6 +34,7 @@ export 'intents/apply_promo_intent/apply_promo_intent.dart';
 export 'intents/begin_checkout_intent/begin_checkout_intent.dart';
 export 'intents/browse_collection_intent/browse_collection_intent.dart';
 export 'intents/complete_order_intent/complete_order_intent.dart';
+export 'intents/scan_barcode_intent/scan_barcode_intent.dart';
 export 'intents/search_catalog_intent/search_catalog_intent.dart';
 export 'intents/submit_return_claim_intent/submit_return_claim_intent.dart';
 export 'intents/switch_market_intent/switch_market_intent.dart';

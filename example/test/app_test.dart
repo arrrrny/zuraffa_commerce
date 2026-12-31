@@ -48,8 +48,9 @@ class _ShellHarnessState extends State<_ShellHarness> {
   @override
   Widget build(BuildContext context) => ZfaMarketScope(
     market: _market,
-    child: MaterialApp(
-      home: CommerceTabShell(
+    child: Directionality(
+      textDirection: _market.isRtl ? TextDirection.rtl : TextDirection.ltr,
+      child: CommerceTabShell(
         profiles: widget.profiles,
         session: widget.session,
         onMarketChanged: (market) => setState(() => _market = market),
@@ -200,7 +201,8 @@ void main() {
     await openTab(tester, 'Dashboard');
 
     expect(find.text('gate allowed · breaker closed · online'), findsOneWidget);
-    expect(find.text('WAL 0 · outbox 0 (demo data)'), findsOneWidget);
+    expect(find.text('WAL 0 · outbox 0'), findsOneWidget);
+    expect(find.textContaining('demo data'), findsNothing);
     expect(
       find.text('cart.add executed {"sku":"SKU-1"} -> {"added":true}'),
       findsOneWidget,

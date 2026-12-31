@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_commerce_example/app.dart';
 
 /// The composition root registers every commerce use case, so each intent
@@ -7,7 +8,9 @@ import 'package:zuraffa_commerce_example/app.dart';
 /// the supervisor's "unregistered" answer.
 void main() {
   test('the composition root registers the commerce use cases', () async {
-    final booted = await ZuraffaCommerceExampleApp.boot();
+    final booted = await ZuraffaCommerceExampleApp.bootWith(
+      persistence: const InMemoryPersistenceDescriptor(),
+    );
     final failure = booted.errorOrNull;
     expect(failure, isNull, reason: '$failure');
     final app = booted.valueOrNull!;

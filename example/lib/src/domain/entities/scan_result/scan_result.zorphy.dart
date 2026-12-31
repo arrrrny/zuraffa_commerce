@@ -333,9 +333,9 @@ abstract interface class ScanResultCopyWith {
     String? kind,
     String? rawText,
     double? confidence,
-    int? parsedTotalMinor,
-    String? parsedGiftCode,
-    String? parsedSku,
+    Object? parsedTotalMinor = _sentinel,
+    Object? parsedGiftCode = _sentinel,
+    Object? parsedSku = _sentinel,
     DateTime? scannedAt,
   });
 }
@@ -1305,7 +1305,11 @@ abstract final class ScanResultFields {
 
 /// The reflection-free descriptor for [ScanResult] (issue #251).
 final class _ScanResultDescriptor
-    implements ZorphySingleKeyDescriptor<ScanResult> {
+    implements
+        ZorphySingleKeyDescriptor<ScanResult>,
+        ZorphyPatchWireDecodable<ScanResult>,
+        ZorphyKeyMapDigestible<ScanResult>,
+        ZorphySingleKeyDigestible<ScanResult> {
   const _ScanResultDescriptor._();
 
   String get typeName {
@@ -1356,6 +1360,13 @@ final class _ScanResultDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'scanResultId', 'expected String');
+    }
+    return _keySegment('scanResultId', key);
   }
 
   Object? keyComponent(ScanResult entity, String field) {
@@ -1454,6 +1465,30 @@ final class _ScanResultDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return ScanResult.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<ScanResult>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return ScanResultPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<ScanResult>>>(
+          (value) => BoundaryOk<ZorphyPatch<ScanResult>>(value),
+          (error) => BoundaryErr<ZorphyPatch<ScanResult>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('scanResultId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(ScanResult entity) {

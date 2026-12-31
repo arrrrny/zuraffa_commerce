@@ -44,5 +44,5 @@ export 'plugins.dart'
         TagLenses,
         TagMockData;
 export 'ai.dart';
-export 'native.dart' hide IsolateComputePool;
+export 'native.dart';
 export 'testing.dart';

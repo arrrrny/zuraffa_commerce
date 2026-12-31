@@ -1,7 +1,7 @@
 name: zuraffa_commerce_example
 description: Shopify-like showcase app for zuraffa_commerce.
 publish_to: none
-version: 8.0.0-dev.70
+version: 8.0.0-dev.72
 environment:
   sdk: ^3.14.0
 
@@ -11,50 +11,32 @@ dependencies:
   material_ui: ^1.14.0
   zuraffa_commerce:
     path: ../
-  zuraffa_tesseract: ^8.0.0-dev.66
-  zuraffa_ocr: ^8.0.0-dev.66
+  zuraffa_tesseract: ^8.0.0-dev.72
+  zuraffa_ocr: ^8.0.0-dev.72
   sqlite3: ^3.0.0
-  zuraffa_tui: ^8.0.0-dev.66
-  zuraffa_flutter: ^8.0.0-dev.66
-  zuraffa_ui: ^8.0.0-dev.66
-  # Anchor zuraffa_core at dev.67: the proof.v2 headers name core@dev.67 and
-  # core is the only fleet package with a dense dev.67 (63-70). Everything
-  # else floats ^dev.66 so pub resolves a coherent set — dev.70 where it is
-  # compatible with core dev.67, dev.66 for the packages that cap there
-  # (webview/tesseract/purchase/permissions/notifications/messaging/markdown/
-  # code_editor/wasm). No dependency_overrides (repo convention + manifest-check).
-  zuraffa_core: 8.0.0-dev.67
-  zuraffa_graphql: ^8.0.0-dev.66
-  zuraffa_session: ^8.0.0-dev.66
-  zuraffa_subscriptions: ^8.0.0-dev.66
-  zuraffa_minio: ^8.0.0-dev.66
-  zuraffa_file_picker: ^8.0.0-dev.66
-  zuraffa_intents: ^8.0.0-dev.66
-  zuraffa_agent: ^8.0.0-dev.66
-  zuraffa_ffi: ^8.0.0-dev.66
-  zuraffa_ast: ^8.0.0-dev.66
-  zuraffa_dashboard_android: ^8.0.0-dev.66
-  zuraffa_dashboard_ios: ^8.0.0-dev.66
-  zuraffa_dashboard_macos: ^8.0.0-dev.66
-  zuraffa_dashboard_platform_interface: ^8.0.0-dev.66
-  zuraffa_ffi_android: ^8.0.0-dev.66
-  zuraffa_ffi_ios: ^8.0.0-dev.66
-  zuraffa_ffi_macos: ^8.0.0-dev.66
-  zuraffa_ffi_platform_interface: ^8.0.0-dev.66
-  zuraffa_file_picker_platform_interface: ^8.0.0-dev.66
-  zuraffa_auth_platform_interface: ^8.0.0-dev.66
-  zorphy_annotation: ^3.11.4
+  zuraffa_tui: ^8.0.0-dev.72
+  zuraffa_flutter: ^8.0.0-dev.72
+  zuraffa_ui: ^8.0.0-dev.72
+  # Issue #149: the consistent dev.72 train passes (see the root
+  # pubspec.yaml comment); the full dev.72 line is published so core is
+  # caret again.
+  zuraffa_core: ^8.0.0-dev.72
+  zuraffa_wasm: ^8.0.0-dev.72
+  zuraffa_wasm_platform_interface: ^8.0.0-dev.72
+  zorphy_annotation: ^3.11.8
 dev_dependencies:
-  zorphy: ^3.11.4
+  zorphy: ^3.11.8
   build_runner: ^2.17.1
   flutter_test:
     sdk: flutter
   lints: ^6.1.0
   test: ^1.32.0
-  zuraffa_mutation_test: ^2.0.7
-  zuraffa_ci: ^1.5.8
-  zuraffa_webview: ^8.0.0-dev.66
-  zuraffa_mutation_gate: ^0.19.0
+  zuraffa_mutation_test: ^2.0.11
+  zuraffa_ci: ^1.5.14
+  vendure: ^8.0.0-dev.72
+  zuraffa_minio: ^8.0.0-dev.72
+  zuraffa_webview: ^8.0.0-dev.72
+  zuraffa_mutation_gate: ^0.20.2
 
 flutter:
   uses-material-design: true

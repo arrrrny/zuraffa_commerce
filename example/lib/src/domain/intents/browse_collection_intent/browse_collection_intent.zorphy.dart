@@ -290,3 +290,20 @@ class BrowseCollectionIntentWireFixtures {
     return maps;
   }
 }
+
+final class BrowseCollectionIntentWireCodecs {
+  BrowseCollectionIntentWireCodecs._();
+
+  static final ZorphyWireCodecTable<BrowseCollectionIntent> table =
+      ZorphyWireCodecTable<BrowseCollectionIntent>(
+        <ZorphyWireCodecEntry<BrowseCollectionIntent>>[
+          ZorphyWireCodecEntry<BrowseCollectionIntent>(
+            typeName: 'browse_collection_intent',
+            matches: (Object? value) => value is BrowseCollectionIntent,
+            encode: (BrowseCollectionIntent value) => value.toWire(),
+            decode: (Map<String, Object?> wire) =>
+                BrowseCollectionIntent.fromWire(wire).valueOrNull,
+          ),
+        ],
+      );
+}
