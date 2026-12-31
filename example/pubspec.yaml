@@ -21,6 +21,9 @@ dependencies:
   # pubspec.yaml comment); the full dev.72 line is published so core is
   # caret again.
   zuraffa_core: ^8.0.0-dev.72
+  zuraffa: ^8.0.0-dev.72
+  zuraffa_agent: ^8.0.0-dev.72
+  vm_service: ^15.4.0
   zuraffa_wasm: ^8.0.0-dev.72
   zuraffa_wasm_platform_interface: ^8.0.0-dev.72
   zorphy_annotation: ^3.11.8

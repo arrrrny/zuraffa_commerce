@@ -1,27 +1,24 @@
 // Live X-Ray E2E for #105: the generated ext.zuraffa.* seam driven through
-// XrayTestClient (in-process transport), the zuraffa_agent inspector hook, and
-// a release-mode guard proving the bridge tree-shakes out of an AOT binary.
+// XrayTestClient (in-process transport) against the real commerce kernel,
+// the zuraffa_agent inspector hook, live streams, and a release-mode guard
+// proving the bridge tree-shakes out of an AOT binary.
 //
-// The harness boots the commerce composition's pure-Dart kernel (the same
+// Each test boots the commerce composition's pure-Dart kernel (the same
 // ZuraffaBootstrap the VM CLI composition uses), installs the generated seam
-// over the real container, and drives every probe by name. The UiHook is the
+// over the real container, and drives every probe by name; the seam is
+// uninstalled in tearDown so no state leaks between tests. The UiHook is the
 // seam's designed injection point; the app wiring (commerce_tab_shell_state)
-// registers the zuraffa_ui-backed adapter in place of this test hook.
+// registers the zuraffa_ui-backed adapter in its place.
 import 'dart:async';
 import 'dart:convert';
-import 'dart:developer' as developer;
 import 'dart:io';
 
 import 'package:test/test.dart';
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_agent/zuraffa_agent.dart';
-import 'package:zuraffa_commerce/commerce.dart' hide Order;
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
-import 'package:zuraffa_commerce_example/src/domain/intents/add_to_cart_intent/'
-    'add_to_cart_intent.dart';
 import 'package:zuraffa_commerce_example/src/xray/xray_test_client.dart';
 import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
-import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 /// A navigation port that records the last routed location.
 final class _FakeNavigation implements ZfaNavigationPort {
@@ -68,13 +65,12 @@ final class _FakeNavigation implements ZfaNavigationPort {
     Map<String, String> pathParameters = const <String, String>{},
     Map<String, String> queryParameters = const <String, String>{},
     required ZfaContext context,
-  }) =>
-      goNamed(
-        name,
-        pathParameters: pathParameters,
-        queryParameters: queryParameters,
-        context: context,
-      );
+  }) => goNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    context: context,
+  );
 
   @override
   Future<Result<void, AppFailure>> pushNamed(
@@ -82,13 +78,12 @@ final class _FakeNavigation implements ZfaNavigationPort {
     Map<String, String> pathParameters = const <String, String>{},
     Map<String, String> queryParameters = const <String, String>{},
     required ZfaContext context,
-  }) =>
-      goNamed(
-        name,
-        pathParameters: pathParameters,
-        queryParameters: queryParameters,
-        context: context,
-      );
+  }) => goNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    context: context,
+  );
 
   @override
   Future<Result<void, AppFailure>> replaceNamed(
@@ -96,20 +91,18 @@ final class _FakeNavigation implements ZfaNavigationPort {
     Map<String, String> pathParameters = const <String, String>{},
     Map<String, String> queryParameters = const <String, String>{},
     required ZfaContext context,
-  }) =>
-      goNamed(
-        name,
-        pathParameters: pathParameters,
-        queryParameters: queryParameters,
-        context: context,
-      );
+  }) => goNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    context: context,
+  );
 
   @override
   Future<Result<void, AppFailure>> openDeepLink(
     Uri uri, {
     required ZfaContext context,
-  }) =>
-      goNamed(uri.path, context: context);
+  }) => goNamed(uri.path, context: context);
 
   @override
   Future<Result<void, AppFailure>> pop(ZfaContext context) =>
@@ -126,38 +119,33 @@ final class _FakeNavigation implements ZfaNavigationPort {
 final class _TestUiHook implements ZfaXrayUiHook {
   @override
   Map<String, Object?> treeJson() => <String, Object?>{
-        'root': <String, Object?>{
-          'contractId': 'home.screen',
-          'type': 'screen',
-          'children': <Object?>[
-            <String, Object?>{
-              'contractId': 'home.products',
-              'type': 'collection',
-            },
-          ],
-        },
-      };
+    'root': <String, Object?>{
+      'contractId': 'home.screen',
+      'type': 'screen',
+      'children': <Object?>[
+        <String, Object?>{'contractId': 'home.products', 'type': 'collection'},
+      ],
+    },
+  };
 
   @override
   Map<String, Object?> diffJson(
     Map<String, Object?> before,
     Map<String, Object?> after,
-  ) =>
-      <String, Object?>{
-        'before': before,
-        'after': after,
-        'added': const <String>[],
-        'removed': const <String>[],
-        'changed': const <String>[],
-      };
+  ) => <String, Object?>{
+    'before': before,
+    'after': after,
+    'added': const <String>[],
+    'removed': const <String>[],
+    'changed': const <String>[],
+  };
 
   @override
-  Map<String, Object?> query(Map<String, Object?> request) =>
-      <String, Object?>{
-        'contractId': request['contractId'],
-        'text': 'live',
-        'hitTestable': true,
-      };
+  Map<String, Object?> query(Map<String, Object?> request) => <String, Object?>{
+    'contractId': request['contractId'],
+    'text': 'live',
+    'hitTestable': true,
+  };
 
   @override
   Future<Map<String, Object?>> act(Map<String, Object?> request) async =>
@@ -169,7 +157,7 @@ final class _TestUiHook implements ZfaXrayUiHook {
 }
 
 void main() {
-  group('xray seam (live, #105)', () {
+  group('xray seam (live, #105) — commerce kernel, generated seam, agent', () {
     late ZuraffaBootstrap app;
     late _FakeNavigation nav;
     late XrayTestClient client;
@@ -177,7 +165,7 @@ void main() {
     /// A binding that fires an async dispatch through the seam's Future path.
     var asyncFired = false;
 
-    setUpAll(() async {
+    Future<void> installLiveSeam() async {
       final booted = await ZuraffaBootstrap.run(
         descriptors: <ZorphyEntityDescriptor>[Order.descriptor],
         modules: const <ZfaModule>[],
@@ -214,14 +202,27 @@ void main() {
             },
           ),
         },
+        streams: <String, ZfaXrayStreamBinding>{
+          'ticks': ZfaXrayStreamBinding(
+            open: (payload) => Stream<Map<String, Object?>>.fromIterable(
+              <Map<String, Object?>>[
+                <String, Object?>{'n': 1},
+                <String, Object?>{'n': 2},
+              ],
+            ),
+          ),
+        },
       );
       zfaXrayRegisterUiHook(_TestUiHook());
       client = XrayTestClient(
         XrayInProcessTransport(<String, FutureOr<String> Function(String)>{
-          XrayProbeSet.describe: zfaXrayDescribeJson,
+          XrayProbeSet.describe: (request) => zfaXrayDescribeJson(),
           XrayProbeSet.queryStore: zfaXrayQueryStoreJson,
           XrayProbeSet.dispatchIntent: zfaXrayDispatchIntentJson,
           XrayProbeSet.navigate: zfaXrayNavigateJson,
+          XrayProbeSet.openStream: zfaXrayOpenStreamJson,
+          XrayProbeSet.pollStream: zfaXrayPollStreamJson,
+          XrayProbeSet.cancelStream: zfaXrayCancelStreamJson,
           XrayProbeSet.tree: zfaXrayTreeJson,
           XrayProbeSet.diff: zfaXrayDiffJson,
           XrayProbeSet.uiAct: zfaXrayUiActJson,
@@ -230,34 +231,42 @@ void main() {
           XrayProbeSet.waitTaskIdle: zfaXrayWaitTaskIdleJson,
         }),
       );
-    });
+    }
 
+    setUp(installLiveSeam);
     tearDown(zfaXrayUninstall);
 
     test('describe answers the installed seam', () async {
       final described = await client.describe();
       expect(described, isNotEmpty);
+      expect(described['route'], '/');
+      expect(described['intents'], contains('AddToCart'));
+      expect(described['ui'], isTrue);
     });
 
-    test('queryStore answers a seeded Order positively', () async {
+    test('queryStore seeds and answers a seeded Order positively', () async {
       final seeded = await client.seedStore(
         store: 'Order',
         records: <Map<String, Object?>>[
           Order.fromTrusted(
             orderId: 'o-live-1',
+            checkoutId: 'co-live-1',
+            status: 'placed',
+            placedAt: DateTime.utc(2026, 12, 31),
             total: const ZfaMoney(amountMinor: 1000, currencyCode: 'USD'),
           ).toWire(),
         ],
       );
-      expect(seeded['accepted'], isTrue, reason: '$seeded');
+      expect(seeded['store'], 'Order');
+      expect(seeded['seeded'], 1, reason: '$seeded');
 
       final queried = await client.queryStore(store: 'Order');
-      expect(queried['records'], isNotNull);
+      expect(queried['total'], 1, reason: '$queried');
       final records = (queried['records'] as List)
           .map((e) => e as Map<String, Object?>)
           .toList();
       expect(
-        records.any((r) => r['orderId'] == 'o-live-1'),
+        records.any((r) => (r['value'] as Map)['orderId'] == 'o-live-1'),
         isTrue,
         reason: 'seeded order must come back from the live store',
       );
@@ -270,42 +279,70 @@ void main() {
         arguments: wire,
       );
       expect(result['accepted'], isTrue, reason: '$result');
-      expect(result['intentType'], contains('AddToCartIntent'));
+      expect(result['data'], isA<Map<String, Object?>>());
+      expect(
+        (result['data'] as Map)['intentType'],
+        contains('AddToCartIntent'),
+      );
     });
 
     test('dispatchIntent fires an async binding through the seam', () async {
       asyncFired = false;
       final wire = AddToCartIntentWireFixtures.validMap();
-      await client.dispatchIntent(intent: 'AsyncProbe', arguments: wire);
+      final result = await client.dispatchIntent(
+        intent: 'AsyncProbe',
+        arguments: wire,
+      );
+      expect(result['accepted'], isTrue, reason: '$result');
+      expect(
+        result['pending'],
+        isTrue,
+        reason: 'async use cases answer pending',
+      );
       await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(asyncFired, isTrue, reason: 'async binding must fire');
     });
 
-    test('dispatchIntent answers an unknown intent as a structured miss',
-        () async {
-      final result = await client.dispatchIntent(
-        intent: 'NoSuchIntent',
-        arguments: const <String, Object?>{},
-      );
-      expect(result['accepted'], isFalse);
-      expect(result['rejection'], isNotNull);
-    });
+    test(
+      'dispatchIntent answers an unknown intent as a structured miss',
+      () async {
+        await expectLater(
+          client.dispatchIntent(
+            intent: 'NoSuchIntent',
+            arguments: const <String, Object?>{},
+          ),
+          throwsA(isA<AppFailure>()),
+        );
+      },
+    );
 
-    test('dispatchIntent surfaces a fromWire rejection as the app verdict',
-        () async {
-      final corrupt = AddToCartIntentWireFixtures.corruptMaps().first;
-      final result = await client.dispatchIntent(
-        intent: 'AddToCart',
-        arguments: corrupt,
-      );
-      expect(result['accepted'], isFalse);
-      expect(result['rejection'], isNotNull);
-    });
+    test(
+      'dispatchIntent surfaces a fromWire rejection as the app verdict',
+      () async {
+        final corrupt = AddToCartIntentWireFixtures.corruptMaps().first;
+        final result = await client.dispatchIntent(
+          intent: 'AddToCart',
+          arguments: corrupt,
+        );
+        expect(result['accepted'], isFalse);
+        expect(result['rejection'], isNotNull);
+      },
+    );
 
     test('navigate moves the route and answers the port verdict', () async {
       final navResult = await client.navigate(name: 'cart');
-      expect(navResult['accepted'], isTrue, reason: '$navResult');
+      expect(navResult['ok'], isTrue, reason: '$navResult');
       expect(nav.currentState.location, '/cart');
+    });
+
+    test('stream open, poll, and cancel round-trip live', () async {
+      final opened = await client.openStream(stream: 'ticks');
+      final streamId = opened['streamId'] as String;
+      await Future<void>.delayed(Duration.zero);
+      final polled = await client.pollStream(streamId: streamId);
+      expect(polled['events'], hasLength(2));
+      final cancelled = await client.cancelStream(streamId: streamId);
+      expect(cancelled['cancelled'], isTrue);
     });
 
     test('tree and diff answer the attached UiNode hook', () async {
@@ -317,30 +354,40 @@ void main() {
 
     test('ui act and query answer the attached hook', () async {
       final act = await client.uiAct(action: 'tap', target: 'home.products');
-      expect(act['acted'], isTrue);
+      expect(act['action'], 'tap');
+      expect(act['target'], 'home.products');
+      expect((act['result'] as Map<String, Object?>)['acted'], isTrue);
       final query = await client.uiQuery(contractId: 'home.products');
-      expect(query['result']['contractId'], 'home.products');
+      expect(
+        (query['result'] as Map<String, Object?>)['contractId'],
+        'home.products',
+      );
     });
 
-    test('agent.* inspector extensions are registered and answer',
-        () async {
-      final describe =
-          await developer.invokeExtension('ext.zuraffa.agent.describe', {
+    test('agent.* inspector hook registers and answers', () async {
+      AgentXray.attach(sessionId: 'live-test');
+      expect(
+        registerAgentXrayExtensions(),
+        isTrue,
+        reason: 'the agent inspector registers in debug/profile builds',
+      );
+      expect(AgentXray.active, isNotNull, reason: 'an inspector is attached');
+
+      final describe = handleAgentXrayExtension('ext.zuraffa.agent.describe', {
         'request': jsonEncode(const <String, Object?>{}),
       });
-      expect(describe, isNot(contains('extensionError')));
-      final decoded = jsonDecode(describe.result as String);
-      expect(decoded, isA<Map<String, Object?>>());
+      expect(describe, isNotNull, reason: 'agent.describe must answer');
+      expect(jsonDecode(describe!), isA<Map<String, Object?>>());
 
-      final query =
-          await developer.invokeExtension('ext.zuraffa.agent.query', {
+      final query = handleAgentXrayExtension('ext.zuraffa.agent.query', {
         'request': jsonEncode(const <String, Object?>{'kind': 'all'}),
       });
-      expect(query, isNot(contains('extensionError')));
+      expect(query, isNotNull, reason: 'agent.query must answer');
     });
+  });
 
-    test('a release AOT binary carries no extension registration',
-        () async {
+  group('xray seam (live, #105) — release AOT guard', () {
+    test('a release AOT binary carries no extension registration', () async {
       final executable = Platform.resolvedExecutable;
       if (!executable.split(Platform.pathSeparator).last.startsWith('dart')) {
         markTestSkipped('AOT probe needs the Dart VM executable');
@@ -367,7 +414,11 @@ void main() {
         '--output=$binary',
         entrypoint.path,
       ]);
-      expect(compiled.exitCode, 0, reason: '${compiled.stdout}\n${compiled.stderr}');
+      expect(
+        compiled.exitCode,
+        0,
+        reason: '${compiled.stdout}\n${compiled.stderr}',
+      );
       final bytes = File(binary).readAsBytesSync();
       bool carries(String needle) {
         final pattern = utf8.encode(needle);

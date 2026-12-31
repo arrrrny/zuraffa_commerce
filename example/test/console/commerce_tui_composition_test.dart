@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart' hide Order;
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
+import 'package:zuraffa_commerce_example/src/xray/xray_test_client.dart';
 import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
 
 import '../../bin/commerce_tui.dart' show composeTui, runCli;
@@ -49,9 +52,30 @@ void main() {
       );
       expect(out.toString(), contains('checkout_v2=true'));
 
-      // X-Ray API is bound and queryable
-      expect(ZfaXray.current, same(session.probe));
-      expect(session.probe.query('orders'), isNotNull);
+      // X-Ray seam is bound to the real container store and queryable
+      final client = XrayTestClient(
+        XrayInProcessTransport(<String, FutureOr<String> Function(String)>{
+          XrayProbeSet.describe: (request) => zfaXrayDescribeJson(),
+          XrayProbeSet.queryStore: zfaXrayQueryStoreJson,
+          XrayProbeSet.dispatchIntent: zfaXrayDispatchIntentJson,
+          XrayProbeSet.navigate: zfaXrayNavigateJson,
+          XrayProbeSet.tree: zfaXrayTreeJson,
+          XrayProbeSet.diff: zfaXrayDiffJson,
+          XrayProbeSet.uiAct: zfaXrayUiActJson,
+          XrayProbeSet.uiQuery: zfaXrayUiQueryJson,
+          XrayProbeSet.seedStore: zfaXraySeedStoreJson,
+          XrayProbeSet.waitTaskIdle: zfaXrayWaitTaskIdleJson,
+        }),
+      );
+      final queried = await client.queryStore(store: 'Order');
+      expect(queried['records'], isNotNull);
+      expect(
+        (queried['records'] as List).any(
+          (r) => ((r as Map)['value'] as Map)['orderId'] == 'o-1',
+        ),
+        isTrue,
+        reason: 'the seam reads the real container store with the seeded order',
+      );
     },
   );
 }

@@ -3,34 +3,128 @@ import 'package:zuraffa_commerce_example/src/application/console/console_command
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
 
+/// A minimal navigation port for the seam install (the TUI composition has no
+/// router; the seam reads the live port for `navigate`).
+final class _FakeNavigation implements ZfaNavigationPort {
+  ZfaRouteState _state = const ZfaRouteState(
+    location: '/commerce_tui',
+    path: '/commerce_tui',
+    matchedLocation: '/commerce_tui',
+  );
+
+  @override
+  ZfaRouteState get currentState => _state;
+
+  @override
+  Stream<ZfaRouteState> get stateStream => const Stream<ZfaRouteState>.empty();
+
+  @override
+  List<ZfaRouteState> get windowStates => <ZfaRouteState>[_state];
+
+  @override
+  Future<Result<void, AppFailure>> goNamed(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) {
+    _state = ZfaRouteState(
+      location: '/$name',
+      path: name,
+      matchedLocation: name,
+      pathParameters: pathParameters,
+      queryParameters: queryParameters,
+    );
+    return Future<Result<void, AppFailure>>.value(
+      const Result<void, AppFailure>.ok(null),
+    );
+  }
+
+  @override
+  Future<Result<void, AppFailure>> goNamedScoped(
+    String name, {
+    String windowId = 'main',
+    String? tabId,
+    String? profileId,
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) => goNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    context: context,
+  );
+
+  @override
+  Future<Result<void, AppFailure>> pushNamed(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) => goNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    context: context,
+  );
+
+  @override
+  Future<Result<void, AppFailure>> replaceNamed(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) => goNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    context: context,
+  );
+
+  @override
+  Future<Result<void, AppFailure>> openDeepLink(
+    Uri uri, {
+    required ZfaContext context,
+  }) => goNamed(uri.path, context: context);
+
+  @override
+  Future<Result<void, AppFailure>> pop(ZfaContext context) =>
+      Future<Result<void, AppFailure>>.value(
+        const Result<void, AppFailure>.ok(null),
+      );
+
+  @override
+  Future<void> dispose() async {}
+}
+
 /// The live CLI session over the example's real composition.
 ///
 /// Binds to the exact same `ZuraffaCommerceBundle` / `ZuraffaBootstrap`
 /// composition root the UI boots (in-memory persistence), reads orders from
 /// the shared container store, and reports journal/outbox depths from the
 /// bootstrap's live `ZfaWalJournal` / `ZfaOutboxStorage` — not a demo
-/// stand-in. The X-Ray probe is attached so the same `ZfaXray` API the UI
-/// uses backs the session.
+/// stand-in. The generated X-Ray seam is installed over the same container so
+/// the `ext.zuraffa.*` surface backs the session.
 final class TuiSession {
   TuiSession({
     required this.commands,
     required this.bootstrap,
-    required this.probe,
     required this.orders,
   });
 
   final ConsoleCommands commands;
   final ZuraffaBootstrap bootstrap;
-  final ZfaXray probe;
   final InMemoryZfaStore<Order> orders;
 
   Future<void> dispose() async {
-    probe.dispose();
+    zfaXrayUninstall();
     await bootstrap.dispose();
   }
 }
 
-/// Boots the shared commerce composition and wires the console over it.
+/// Boots the shared commerce composition, wires the console over it, and
+/// installs the generated X-Ray seam over the composition container.
 Future<TuiSession> composeTui() async {
   final booted = await ZuraffaBootstrap.run(
     descriptors: const <ZorphyEntityDescriptor>[Order.descriptor],
@@ -50,13 +144,8 @@ Future<TuiSession> composeTui() async {
     descriptor: Order.descriptor,
   );
   bootstrap.container.registerStoreAdapter(orders);
-  final flags = <String, bool>{'checkout_v2': false};
-  final probe = ZfaXray()
-    ..attach(
-      routeStack: const <String>['commerce_tui'],
-      tree: null,
-      store: <String, Object?>{'orders': orders},
-    );
+  zfaXrayInstall(container: bootstrap.container, navigation: _FakeNavigation());
+  final flags = <String, bool>{};
   final commands = ConsoleCommands(
     orders: orders,
     flagEnabled: (flag) => flags[flag] ?? false,
@@ -69,10 +158,5 @@ Future<TuiSession> composeTui() async {
       outbox: (await bootstrap.outboxStorage.readPending()).length,
     ),
   );
-  return TuiSession(
-    commands: commands,
-    bootstrap: bootstrap,
-    probe: probe,
-    orders: orders,
-  );
+  return TuiSession(commands: commands, bootstrap: bootstrap, orders: orders);
 }
