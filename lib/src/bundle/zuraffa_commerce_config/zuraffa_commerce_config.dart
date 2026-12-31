@@ -1,5 +1,3 @@
-// ignore: unnecessary_import
-import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 part 'zuraffa_commerce_config.zorphy.dart';
