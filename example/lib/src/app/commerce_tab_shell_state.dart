@@ -48,7 +48,7 @@ const String _appVersion = '8.0.0-dev.70';
 /// computes `tier:`/`vat:` itself and this seam only sees `wasm:` rules, which
 /// need the native runtime behind the port (known ZC-005 gap), so they are
 /// reported as a typed failure rather than silently passing.
-class _DemoSandbox implements RuleSandboxPort {
+class DemoRuleSandbox implements RuleSandboxPort {
   @override
   Future<Result<int, AppFailure>> evaluate(
     String source,
@@ -74,7 +74,7 @@ class CommerceTabShellState extends State<CommerceTabShell> {
   late final MonetizationService _monetization =
       widget.monetization ??
       monetizationFrom(MonetizationService.demo(context: _ctx));
-  late final PromoEngine _promoEngine = PromoEngine(sandbox: _DemoSandbox());
+  late final PromoEngine _promoEngine = PromoEngine(sandbox: DemoRuleSandbox());
   final Map<String, int> _stock = <String, int>{
     for (final variant in FakeCatalog.variants())
       variant.variantId: variant.stock,
