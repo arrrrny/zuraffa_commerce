@@ -44,33 +44,26 @@ Future<void> _editDocument(WidgetTester tester, String json) async {
 /// covering the valid/invalid edit branches, the null last-valid first edit,
 /// and the diff panel — issue #176 coverage.
 void main() {
-  testWidgets(
-    'a valid document edit shows the diff panel and valid preview '
-    '(issue #176 coverage)',
-    (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: StudioView(initialDocumentJson: _validDoc()),
-        ),
-      );
-      await tester.pumpAndSettle();
+  testWidgets('a valid document edit shows the diff panel and valid preview '
+      '(issue #176 coverage)', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(home: StudioView(initialDocumentJson: _validDoc())),
+    );
+    await tester.pumpAndSettle();
 
-      await _editDocument(tester, _validDoc(heading: 'Edited heading'));
+    await _editDocument(tester, _validDoc(heading: 'Edited heading'));
 
-      expect(find.textContaining('Edited heading'), findsWidgets);
-      expect(find.textContaining('Changed nodes'), findsOneWidget);
-      expect(find.textContaining('Valid'), findsWidgets);
-    },
-  );
+    expect(find.textContaining('Edited heading'), findsWidgets);
+    expect(find.textContaining('Changed nodes'), findsOneWidget);
+    expect(find.textContaining('Valid'), findsWidgets);
+  });
 
   testWidgets(
     'an invalid edit after a valid one keeps the last valid preview and path '
     '(issue #176 coverage)',
     (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: StudioView(initialDocumentJson: _validDoc()),
-        ),
+        MaterialApp(home: StudioView(initialDocumentJson: _validDoc())),
       );
       await tester.pumpAndSettle();
 
@@ -79,8 +72,10 @@ void main() {
 
       await _editDocument(tester, '{not json');
       expect(find.textContaining('Invalid'), findsOneWidget);
-      expect(find.textContaining('Preview keeps the last valid document'),
-          findsOneWidget);
+      expect(
+        find.textContaining('Preview keeps the last valid document'),
+        findsOneWidget,
+      );
       expect(find.textContaining('First valid'), findsWidgets);
     },
   );
@@ -90,9 +85,7 @@ void main() {
     'branch (issue #176 coverage)',
     (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: StudioView(initialDocumentJson: '{not json'),
-        ),
+        MaterialApp(home: StudioView(initialDocumentJson: '{not json')),
       );
       await tester.pumpAndSettle();
 

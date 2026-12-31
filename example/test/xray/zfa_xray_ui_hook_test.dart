@@ -20,14 +20,14 @@ ZfaXrayNodeSnapshot _node(
   String id, {
   List<ZfaXrayNodeSnapshot> children = const <ZfaXrayNodeSnapshot>[],
 }) => ZfaXrayNodeSnapshot(
-      contractId: id,
-      nodeType: 'test',
-      visible: true,
-      enabled: true,
-      locale: 'en',
-      textDirection: 'ltr',
-      children: children,
-    );
+  contractId: id,
+  nodeType: 'test',
+  visible: true,
+  enabled: true,
+  locale: 'en',
+  textDirection: 'ltr',
+  children: children,
+);
 
 void main() {
   late CommerceZfaXrayUiHook hook;
@@ -41,14 +41,12 @@ void main() {
   test('with no mounted surface the hooks answer structured empties '
       '(issue #176 coverage)', () async {
     expect(hook.treeJson(), isEmpty);
-    expect(
-      hook.query(const <String, Object?>{'a': 1}),
-      {'error': 'no zuraffa_ui surface'},
-    );
-    expect(
-      await hook.act(const <String, Object?>{'a': 1}),
-      {'error': 'no zuraffa_ui surface'},
-    );
+    expect(hook.query(const <String, Object?>{'a': 1}), {
+      'error': 'no zuraffa_ui surface',
+    });
+    expect(await hook.act(const <String, Object?>{'a': 1}), {
+      'error': 'no zuraffa_ui surface',
+    });
   });
 
   test('diffJson classifies added/removed/changed and flattens nested maps and '

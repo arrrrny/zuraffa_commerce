@@ -17,13 +17,15 @@ class _FakeWasmPlatform extends IsolateWasmPlatform {
     String id,
     Uint8List bytes,
     ZfaContext context,
-  ) _onCompile;
+  )
+  _onCompile;
   final Future<Result<List<WasmValue>, AppFailure>> Function(
     String id,
     String export,
     List<WasmValue> args,
     ZfaContext context,
-  ) _onInvoke;
+  )
+  _onInvoke;
 
   @override
   Future<Result<CompiledWasmModule, AppFailure>> compile({
@@ -57,13 +59,15 @@ void main() {
       String,
       Uint8List,
       ZfaContext,
-    )? compile,
+    )?
+    compile,
     Future<Result<List<WasmValue>, AppFailure>> Function(
       String,
       String,
       List<WasmValue>,
       ZfaContext,
-    )? invoke,
+    )?
+    invoke,
   }) async {
     ZuraffaWasmPlatform.instance = _FakeWasmPlatform(
       compile ?? _okCompile,
@@ -81,64 +85,76 @@ void main() {
     addTearDown(ZuraffaWasmPlatform.resetForTesting);
   }
 
-  group('WasmRuleSandbox defensive branches (fake platform, issue #176 coverage)', () {
-    test('a compile error (not already_compiled) is a typed failure', () async {
-      await install(
-        compile: (id, bytes, context) async => Err(
-          AppFailure.boundaryViolation(
-            message: 'fake compile boom',
-            violations: const <FieldViolation>[],
-          ),
-        ),
+  group(
+    'WasmRuleSandbox defensive branches (fake platform, issue #176 coverage)',
+    () {
+      test(
+        'a compile error (not already_compiled) is a typed failure',
+        () async {
+          await install(
+            compile: (id, bytes, context) async => Err(
+              AppFailure.boundaryViolation(
+                message: 'fake compile boom',
+                violations: const <FieldViolation>[],
+              ),
+            ),
+          );
+          final outcome = await sandbox.evaluate(
+            'wasm:$script',
+            const <String, int>{'subtotalMinor': 1000},
+          );
+          expect(outcome.isErr, isTrue);
+          expect(outcome.errorOrNull?.message, contains('fake compile boom'));
+        },
       );
-      final outcome = await sandbox.evaluate(
-        'wasm:$script',
-        const <String, int>{'subtotalMinor': 1000},
-      );
-      expect(outcome.isErr, isTrue);
-      expect(outcome.errorOrNull?.message, contains('fake compile boom'));
-    });
 
-    test('a compute call returning the wrong value count fails closed', () async {
-      await install(
-        invoke: (id, export, args, context) async => Ok(<WasmValue>[
-          WasmI64(BigInt.one),
-          WasmI64(BigInt.two),
-        ]),
+      test(
+        'a compute call returning the wrong value count fails closed',
+        () async {
+          await install(
+            invoke: (id, export, args, context) async =>
+                Ok(<WasmValue>[WasmI64(BigInt.one), WasmI64(BigInt.two)]),
+          );
+          final outcome = await sandbox.evaluate(
+            'wasm:$script',
+            const <String, int>{'subtotalMinor': 1000},
+          );
+          expect(outcome.isErr, isTrue);
+          expect(outcome.errorOrNull?.message, contains('expected 1'));
+        },
       );
-      final outcome = await sandbox.evaluate(
-        'wasm:$script',
-        const <String, int>{'subtotalMinor': 1000},
-      );
-      expect(outcome.isErr, isTrue);
-      expect(outcome.errorOrNull?.message, contains('expected 1'));
-    });
 
-    test('a compute call returning a non-i64 value fails closed', () async {
-      await install(
-        invoke: (id, export, args, context) async =>
-            Ok(<WasmValue>[WasmF64(1.5)]),
-      );
-      final outcome = await sandbox.evaluate(
-        'wasm:$script',
-        const <String, int>{'subtotalMinor': 1000},
-      );
-      expect(outcome.isErr, isTrue);
-      expect(outcome.errorOrNull?.message, contains('instead of i64'));
-    });
+      test('a compute call returning a non-i64 value fails closed', () async {
+        await install(
+          invoke: (id, export, args, context) async =>
+              Ok(<WasmValue>[WasmF64(1.5)]),
+        );
+        final outcome = await sandbox.evaluate(
+          'wasm:$script',
+          const <String, int>{'subtotalMinor': 1000},
+        );
+        expect(outcome.isErr, isTrue);
+        expect(outcome.errorOrNull?.message, contains('instead of i64'));
+      });
 
-    test('a total that does not round-trip through int fails closed', () async {
-      await install(
-        invoke: (id, export, args, context) async => Ok(<WasmValue>[
-          WasmI64(BigInt.one << 70),
-        ]),
+      test(
+        'a total that does not round-trip through int fails closed',
+        () async {
+          await install(
+            invoke: (id, export, args, context) async =>
+                Ok(<WasmValue>[WasmI64(BigInt.one << 70)]),
+          );
+          final outcome = await sandbox.evaluate(
+            'wasm:$script',
+            const <String, int>{'subtotalMinor': 1000},
+          );
+          expect(outcome.isErr, isTrue);
+          expect(
+            outcome.errorOrNull?.message,
+            contains('does not fit in an int'),
+          );
+        },
       );
-      final outcome = await sandbox.evaluate(
-        'wasm:$script',
-        const <String, int>{'subtotalMinor': 1000},
-      );
-      expect(outcome.isErr, isTrue);
-      expect(outcome.errorOrNull?.message, contains('does not fit in an int'));
-    });
-  });
+    },
+  );
 }

@@ -37,12 +37,16 @@ void main() {
         'intent': 'AddToCart',
         'arguments': wire,
       });
-      final decoded = jsonDecode(zfaXrayDispatchIntentJson(response))
-          as Map<String, Object?>;
+      final decoded = jsonDecode(
+        zfaXrayDispatchIntentJson(response),
+      ) as Map<String, Object?>;
 
       expect(decoded['intent'], 'AddToCart');
-      expect(decoded['accepted'], isNot(false),
-          reason: 'AddToCart binding missing or wire rejected: $decoded');
+      expect(
+        decoded['accepted'],
+        isNot(false),
+        reason: 'AddToCart binding missing or wire rejected: $decoded',
+      );
     },
   );
 }
