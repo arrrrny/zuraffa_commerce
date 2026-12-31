@@ -1,10 +1,12 @@
 // commerce_tui.dart — the interactive zuraffa_tui admin console (#105 Part B).
 //
 // Launches a real interactive TUI dashboard (orders, live WAL/outbox depths,
-// live feature flags) bound to the commerce kernel's real stores, and keeps a
-// `--cli` headless mode sharing the exact same ConsoleCommands. The dashboard
-// is Flutter-coupled through DashboardService (as the app is) and is driven
-// headless by example/test/bin/commerce_tui_test.dart.
+// live feature flags) bound to the commerce kernel's real stores, and dispatches
+// an explicit command (or `--cli`) to the headless CLI sharing the same
+// ConsoleCommands; a bare launch starts the interactive TUI. The entrypoint is
+// pure Dart VM-safe — it reads the live services directly, with no
+// Flutter-coupled aggregator import — so `dart run bin/commerce_tui.dart` works
+// on the VM and is driven headless by example/test/bin/commerce_tui_test.dart.
 import 'dart:async';
 import 'dart:io';
 
@@ -13,9 +15,7 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_tui/zuraffa_tui.dart';
 
 import 'package:zuraffa_commerce_example/src/application/console/console_commands.dart';
-import 'package:zuraffa_commerce_example/src/application/operations/dashboard_service.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
-import 'package:zuraffa_commerce_example/src/infrastructure/vendure/fake_catalog.dart';
 
 const List<String> _trackedFlags = <String>['checkout_v2', 'new_dashboard'];
 
@@ -23,6 +23,18 @@ const List<ZfaFeatureFlag> _defaultFlags = <ZfaFeatureFlag>[
   ZfaFeatureFlag(key: 'checkout_v2'),
   ZfaFeatureFlag(key: 'new_dashboard'),
 ];
+
+/// The FeatureFlagService market for the entrypoint, built from pure
+/// `zuraffa_core` so the VM entrypoint never pulls the Flutter-coupled
+/// commerce umbrella (which reaches `dart:ui` via `zuraffa_intents`). Identical
+/// to the fake catalog's first market (USD/en-US).
+ZfaMarketContext get _entrypointMarket => ZfaMarketContext(
+  languageTag: 'en-US',
+  countryCode: 'US',
+  timeZoneId: 'America/New_York',
+  currencyCode: 'USD',
+  isRtl: false,
+);
 
 /// The live dashboard session: the real commerce kernel plus the dashboard's
 /// services, with synchronous caches the screen renders and an async refresh.
@@ -35,19 +47,6 @@ final class CommerceTuiSession {
   }) : _applied = <ZfaFeatureFlag>[...(initialFlags ?? _defaultFlags)],
        _wal = 0,
        _outbox = 0 {
-    dashboard = DashboardService(
-      trackedFlags: _trackedFlags,
-      flagEnabled: (flag) => flags.boolFlag(flag),
-      setFlag: (flag, enabled) {
-        _applyOne(flag, enabled);
-        return Future<Result<bool, AppFailure>>.value(Ok(enabled));
-      },
-      versionGate: () => 'open',
-      breakerState: () => 'closed',
-      connectivity: () => 'online',
-      walPending: () => _wal,
-      outboxPending: () => _outbox,
-    );
     commands = ConsoleCommands(
       orders: orders,
       flagEnabled: (flag) => flags.boolFlag(flag),
@@ -66,8 +65,10 @@ final class CommerceTuiSession {
   final ZuraffaBootstrap bootstrap;
   final InMemoryZfaStore<Order> orders;
   final FeatureFlagService flags;
-  late final DashboardService dashboard;
   late final ConsoleCommands commands;
+
+  /// The flag keys the dashboard renders; their values live in [flags].
+  List<String> get trackedFlags => _trackedFlags;
 
   List<ZfaFeatureFlag> _applied;
   int _wal;
@@ -192,7 +193,7 @@ Future<CommerceTuiSession> composeCommerceTui({
   );
   bootstrap.container.registerStoreAdapter(orders);
   final flags = FeatureFlagService(
-    market: FakeCatalog.marketContexts().first,
+    market: _entrypointMarket,
     appVersion: '8.0.0-dev.72',
     defaults: _defaultFlags,
   );
@@ -274,7 +275,7 @@ final class CommerceDashboardState
 
   void _dispatch(String action) {
     final orders = session.ordersWire;
-    final flags = session.dashboard.trackedFlags;
+    final flags = session.trackedFlags;
     switch (action) {
       case 'order.next':
         if (orders.isNotEmpty) {
@@ -305,7 +306,7 @@ final class CommerceDashboardState
   @override
   nocterm.Component buildScreen(nocterm.BuildContext context) {
     final orders = session.ordersWire;
-    final flags = session.dashboard.trackedFlags;
+    final flags = session.trackedFlags;
     final selectedFlag = flags.isEmpty
         ? ''
         : flags[_selectedFlag.clamp(0, flags.length - 1)];
@@ -456,23 +457,32 @@ Future<int> runCli(
       }
     default:
       errors.writeln(
-        'usage: commerce_tui --cli (orders | flags toggle <flag> | queues)',
+        'usage: commerce_tui [--cli] (orders | flags toggle <flag> | queues)',
       );
       return 64;
   }
 }
 
-/// Boots the session and runs the interactive TUI, or `--cli` headless.
+/// Whether [args] select the headless CLI: any explicit argument is a CLI
+/// invocation (a command, `--help`, or `--cli`); a bare launch with no
+/// arguments starts the interactive TUI.
+bool _isCliInvocation(List<String> args) => args.isNotEmpty;
+
+/// Boots the session and runs the interactive TUI, or a CLI command headless.
+///
+/// The CLI runs the pure-Dart in-memory composition with no demo seed (the
+/// pre-change VM behavior: `queues` reports `wal=0 outbox=0`); the TUI uses
+/// the default SQLite + seeded composition.
 Future<void> main(List<String> args) async {
-  final cli = args.contains('--cli');
-  final commandArgs = cli
-      ? args.where((a) => a != '--cli').toList()
-      : <String>['queues'];
-  final session = await composeCommerceTui();
+  final cli = _isCliInvocation(args);
+  final session = await composeCommerceTui(
+    persistence: cli ? const ZfaPersistenceDescriptor.inMemory() : null,
+    seed: cli ? false : true,
+  );
   try {
     if (cli) {
       exitCode = await runCli(
-        commandArgs,
+        args.where((a) => a != '--cli').toList(),
         session.commands,
         stdout,
         err: stderr,
