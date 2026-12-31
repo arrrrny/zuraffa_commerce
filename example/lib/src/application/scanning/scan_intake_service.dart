@@ -23,7 +23,7 @@ typedef _ParseMapInput = ({
   String kind,
   String rawText,
   String scanId,
-  int scannedAtMs,
+  int scannedAtUs,
   String? orderId,
 });
 
@@ -38,7 +38,10 @@ typedef _ParseMapInput = ({
     kind: input.kind,
     rawText: input.rawText,
     scanId: input.scanId,
-    scannedAt: DateTime.utc(input.scannedAtMs),
+    scannedAt: DateTime.fromMicrosecondsSinceEpoch(
+      input.scannedAtUs,
+      isUtc: true,
+    ),
   );
   return (
     scan,
@@ -103,7 +106,7 @@ final class ScanIntakeService {
       kind: kind,
       rawText: rawText,
       scanId: 'scan-$_instanceId-${_sequence++}',
-      scannedAtMs: _clock().millisecondsSinceEpoch,
+      scannedAtUs: _clock().microsecondsSinceEpoch,
       orderId: orderId,
     );
     final parsed = await pool

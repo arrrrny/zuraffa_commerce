@@ -597,19 +597,27 @@ void main() {
       );
       expect(repeat.valueOrNull!.record.outcome, 'alreadyMerged');
 
-      // X-Ray release-mode tree-shaking & debug attach/dispose.
-      final releaseProbe = ZfaXray(enabled: false)
-        ..attach(routeStack: const ['/home'], tree: 'UiNode', store: const {});
-      expect(releaseProbe.routeStack, isEmpty);
-      final debugProbe = ZfaXray(enabled: true)
-        ..attach(
-          routeStack: const ['/home'],
-          tree: 'UiNode(home)',
-          store: const {'Cart': 'empty'},
-        );
-      expect(debugProbe.query('Cart'), 'empty');
-      debugProbe.dispose();
-      expect(debugProbe.routeStack, isEmpty);
+      // X-Ray seam: install over a booted commerce kernel, describe, uninstall.
+      // Release-mode tree-shaking of the extension bridge is pinned by the
+      // live AOT guard (test/xray/live_xray_e2e_test.dart).
+      final booted = await commerce.ZuraffaBootstrap.run(
+        descriptors: <commerce.ZorphyEntityDescriptor>[Order.descriptor],
+        modules: const <commerce.ZfaModule>[],
+        persistence: const commerce.ZfaPersistenceDescriptor.inMemory(),
+      );
+      expect(booted.errorOrNull, isNull);
+      zfaXrayInstall(
+        container: booted.valueOrNull!.container,
+        navigation: const _FakeNavigation(),
+      );
+      expect(jsonDecode(zfaXrayDescribeJson()), isNotNull);
+      zfaXrayUninstall();
+      final afterUninstall =
+          jsonDecode(zfaXrayDescribeJson()) as Map<String, Object?>;
+      expect(
+        (afterUninstall['failure'] as Map<String, Object?>)['code'],
+        'xray.not-installed',
+      );
 
       passed.add('REQ-09');
       _pass('REQ-09', 'Showcase App Audit');
@@ -702,4 +710,94 @@ void main() {
     passed.add('REQ-10');
     _pass('REQ-10', 'Companion TUI CLI & Pub.dev Hygiene');
   }, timeout: const Timeout(Duration(minutes: 2)));
+}
+
+/// A static navigation port for the seam smoke: the describe probe reads the
+/// current location, every navigation answers ok without moving it.
+final class _FakeNavigation implements commerce.ZfaNavigationPort {
+  const _FakeNavigation();
+
+  @override
+  commerce.ZfaRouteState get currentState => const commerce.ZfaRouteState(
+    location: '/home',
+    path: '/home',
+    matchedLocation: '/home',
+  );
+
+  @override
+  Stream<commerce.ZfaRouteState> get stateStream =>
+      const Stream<commerce.ZfaRouteState>.empty();
+
+  @override
+  List<commerce.ZfaRouteState> get windowStates => <commerce.ZfaRouteState>[
+    currentState,
+  ];
+
+  @override
+  Future<commerce.Result<void, commerce.AppFailure>> goNamed(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required commerce.ZfaContext context,
+  }) => Future<commerce.Result<void, commerce.AppFailure>>.value(
+    const commerce.Result<void, commerce.AppFailure>.ok(null),
+  );
+
+  @override
+  Future<commerce.Result<void, commerce.AppFailure>> goNamedScoped(
+    String name, {
+    String windowId = 'main',
+    String? tabId,
+    String? profileId,
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required commerce.ZfaContext context,
+  }) => goNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    context: context,
+  );
+
+  @override
+  Future<commerce.Result<void, commerce.AppFailure>> pushNamed(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required commerce.ZfaContext context,
+  }) => goNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    context: context,
+  );
+
+  @override
+  Future<commerce.Result<void, commerce.AppFailure>> replaceNamed(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required commerce.ZfaContext context,
+  }) => goNamed(
+    name,
+    pathParameters: pathParameters,
+    queryParameters: queryParameters,
+    context: context,
+  );
+
+  @override
+  Future<commerce.Result<void, commerce.AppFailure>> openDeepLink(
+    Uri uri, {
+    required commerce.ZfaContext context,
+  }) => goNamed(uri.path, context: context);
+
+  @override
+  Future<commerce.Result<void, commerce.AppFailure>> pop(
+    commerce.ZfaContext context,
+  ) => Future<commerce.Result<void, commerce.AppFailure>>.value(
+    const commerce.Result<void, commerce.AppFailure>.ok(null),
+  );
+
+  @override
+  Future<void> dispose() async {}
 }

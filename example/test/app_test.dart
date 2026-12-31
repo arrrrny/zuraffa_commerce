@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -386,17 +388,21 @@ void main() {
     expect(find.text('12 in stock'), findsNWidgets(6));
   });
 
-  testWidgets('the X-Ray probe reports the active tab route and tree', (
+  testWidgets('the X-Ray seam reports the active tab route and tree', (
     tester,
   ) async {
-    await pumpShell(tester);
-    final probe = ZfaXray.current!;
-    expect(probe.routeStack, <String>['/home']);
-    expect(probe.tree(), 'CommerceTabShell/Home');
+    await pumpExampleApp(tester);
+
+    var described = jsonDecode(zfaXrayDescribeJson()) as Map<String, Object?>;
+    expect(described['route'], '/home');
+    var tree = jsonDecode(zfaXrayTreeJson('{}')) as Map<String, Object?>;
+    expect((tree['tree'] as Map<String, Object?>)['root'], isNotNull);
 
     await openTab(tester, 'Search');
-    expect(probe.routeStack, <String>['/search']);
-    expect(probe.tree(), 'CommerceTabShell/Search');
+    described = jsonDecode(zfaXrayDescribeJson()) as Map<String, Object?>;
+    expect(described['route'], '/search');
+    tree = jsonDecode(zfaXrayTreeJson('{}')) as Map<String, Object?>;
+    expect((tree['tree'] as Map<String, Object?>)['root'], isNotNull);
   });
 
   testWidgets('a failed sign-in reports through the snackbar', (tester) async {

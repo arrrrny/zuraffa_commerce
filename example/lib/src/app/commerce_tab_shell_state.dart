@@ -1,11 +1,14 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, kProfileMode;
 import 'package:zuraffa_commerce/ai.dart';
 import 'package:zuraffa_commerce/ui.dart';
 
+import '../domain/domain.dart';
+import '../application/operations/dashboard_service.dart';
+
 import '../../commerce_router.dart';
-import '../../commerce_routes.dart';
 import '../application/agent/inspector.dart';
 import '../application/cart/cart_session.dart';
 import '../application/checkout/monetization.dart';
@@ -13,10 +16,8 @@ import '../application/identity/profile_switch_service.dart';
 import '../application/identity/session_service.dart';
 import '../application/media/gallery_service.dart';
 import '../application/media/return_photo_service.dart' show FilePickPort;
-import '../application/operations/dashboard_service.dart';
 import '../application/pricing/promo_engine.dart';
 import '../application/routing/guards.dart';
-import '../domain/domain.dart';
 import '../infrastructure/media/media_bucket.dart';
 import '../infrastructure/messaging/support_chat.dart';
 import '../infrastructure/notifications/notification_center.dart';
@@ -39,6 +40,8 @@ import '../presentation/studio/studio_view.dart';
 import '../presentation/support/support_chat_view.dart';
 import '../presentation/tools/tools_view.dart';
 import '../xray/zfa_xray.dart';
+import '../xray/zfa_xray_ui_hook.dart';
+import '../domain/usecases/add_to_cart.dart';
 import 'commerce_tab_shell.dart';
 import 'commerce_tab_shell_seeding.dart';
 
@@ -87,7 +90,6 @@ class CommerceTabShellState extends State<CommerceTabShell> {
   CommerceScenarioState _scenario = CommerceScenarioState.happyPath;
   late Future<Result<List<StoreProduct>, AppFailure>> _catalogFuture =
       _loadCatalog();
-  late final ZfaXray _probe;
   CommerceRouterBundle? _bundle;
 
   /// A router-owned content context (under MaterialApp.router, so it has the
@@ -240,31 +242,41 @@ class CommerceTabShellState extends State<CommerceTabShell> {
     return created;
   }
 
-  ZfaRouterDelegate get _delegate => _router.delegate;
-
   void _bindProbe() {
-    _probe = ZfaXray()..attach(routeStack: _routes, tree: _tree, store: _store);
-    _router.delegate.addListener(() {
-      _probe.attach(routeStack: _routes, tree: _tree, store: _store);
-    });
+    final container = _bootstrap?.container;
+    if (container == null) return;
+    zfaXrayInstall(
+      container: container,
+      navigation: _router.port,
+      intents: <String, ZfaXrayIntentBinding>{
+        'AddToCart': ZfaXrayIntentBinding(
+          decode: (wire) => AddToCartIntent.fromWire(
+            wire,
+            mode: ZorphyWireMode.strict,
+          ).getOrThrow(),
+          dispatch: (intent) => container.require<AddToCartUseCase>().call(
+            intent as AddToCartIntent,
+            _ctx,
+          ),
+        ),
+      },
+    );
+    zfaXrayRegisterUiHook(CommerceZfaXrayUiHook());
+    if (kDebugMode || kProfileMode) {
+      AgentXray.attach(sessionId: _bootId);
+      registerAgentXrayExtensions();
+    }
   }
 
   @override
   void dispose() {
     _bundle?.dispose();
-    _probe.dispose();
+    zfaXrayUninstall();
     // Only the instance this shell created is ours to close; an injected
     // service stays owned by its caller.
     if (widget.profiles == null) _profiles.dispose(_ctx);
     super.dispose();
   }
-
-  List<String> get _routes => <String>[commerceTabs[_delegate.currentTab].path];
-  String get _tree =>
-      'CommerceTabShell/${commerceTabs[_delegate.currentTab].label}';
-  Map<String, Object?> get _store => <String, Object?>{
-    'StoreProduct': FakeCatalog.products().length,
-  };
 
   String get _currency =>
       ZfaMarketScope.maybeOf(context)?.currencyCode ?? 'USD';

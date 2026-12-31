@@ -10,6 +10,7 @@ import 'src/data/datasources/store_collection_data_source.dart';
 import 'src/data/datasources/store_promotion_rule_data_source.dart';
 import 'src/domain/domain.dart';
 import 'src/domain/usecases/apply_promo.dart';
+import 'src/domain/usecases/add_to_cart.dart';
 import 'src/domain/usecases/begin_checkout.dart';
 import 'src/domain/usecases/browse_collection.dart';
 import 'src/domain/usecases/complete_order.dart';
@@ -114,6 +115,13 @@ class ZuraffaCommerceExampleApp extends StatefulWidget {
       useCase: ApplyPromoUseCase(
         StorePromotionRuleDataSource(promotionAdapter),
       ),
+    );
+    final addToCartUseCase = AddToCartUseCase(StoreCartDataSource(cartAdapter));
+    bootstrap.container.register<AddToCartUseCase>(addToCartUseCase);
+    bootstrap.registerUseCase<AddToCartIntent, Cart>(
+      intentName: 'add_to_cart_intent',
+      decodeIntent: (wire) => AddToCartIntent.fromWire(wire).getOrThrow(),
+      useCase: addToCartUseCase,
     );
   }
 

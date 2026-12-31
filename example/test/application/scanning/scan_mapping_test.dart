@@ -144,5 +144,12 @@ void main() {
         isNull,
       );
     });
+
+    test(
+      'the mapper is constructible (const constructor, issue #176 coverage)',
+      () {
+        expect(const ScanMapper(), isA<ScanMapper>());
+      },
+    );
   });
 }

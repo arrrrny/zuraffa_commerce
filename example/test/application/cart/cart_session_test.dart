@@ -4,15 +4,29 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_commerce_example/src/application/cart/cart_session.dart';
 import 'package:zuraffa_commerce_example/src/application/checkout/monetization.dart';
 
+/// Covers the [CartSession] constructor default-journal initializer
+/// (`cart_session.dart:24`) — issue #176 coverage.
 void main() {
-  test('CartSession builds with a default in-memory WAL journal', () {
-    final ctx = ZfaContext.root();
-    final monetization = monetizationFrom(
-      MonetizationService.demo(context: ctx),
-    );
+  final ctx = ZfaContext.root();
 
-    final cart = CartSession(monetization: monetization, ctx: ctx);
+  group('CartSession construction', () {
+    test('defaults its journal when none is supplied', () {
+      final session = CartSession(
+        monetization: MonetizationService.demo(context: ctx).valueOrNull!,
+        ctx: ctx,
+      );
+      expect(session.lines, isEmpty);
+      expect(session.checkout, isNull);
+    });
 
-    expect(cart, isNotNull);
+    test('accepts an explicit journal', () {
+      final session = CartSession(
+        monetization: MonetizationService.demo(context: ctx).valueOrNull!,
+        ctx: ctx,
+        journal: ZfaWalJournal(InMemoryJournalStorage()),
+      );
+      expect(session.lines, isEmpty);
+      expect(session.checkout, isNull);
+    });
   });
 }

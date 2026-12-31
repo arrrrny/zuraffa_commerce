@@ -9,6 +9,7 @@ import 'package:zuraffa_commerce_example/src/application/pricing/promo_engine.da
 import 'package:zuraffa_commerce_example/src/infrastructure/studio/studio_adapter.dart';
 import 'package:zuraffa_commerce_example/src/application/studio/studio_service.dart';
 import 'package:zuraffa_commerce_example/src/data/datasources/storefront_document_data_source.dart';
+import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/presentation/storefront/storefront_document.dart';
 
 /// The minimal presentation controller the preview needs: the studio preview
@@ -50,6 +51,8 @@ class StudioView extends StatefulWidget {
     this.promoEngine,
     this.service,
     this.draftId = 'studio-draft',
+    this.port,
+    this.drafts,
   });
 
   /// Seed JSON; defaults to a valid storefront document built by the example.
@@ -60,6 +63,14 @@ class StudioView extends StatefulWidget {
 
   /// Optional promo engine; when present the preview total recomputes live.
   final PromoEngine? promoEngine;
+
+  /// Optional persistence seam for the draft; when absent edits are not
+  /// persisted (the default). Exposed so the edit-failure branch of the
+  /// pipeline is testable without changing the default behavior.
+  final ZfaStoreAdapter<StudioDraft>? drafts;
+
+  /// Optional validation seam; defaults to the fleet document adapter.
+  final StudioPort? port;
 
   final String draftId;
 
@@ -99,8 +110,9 @@ class _StudioViewState extends State<StudioView> {
     _service =
         widget.service ??
         StudioService(
-          port: const UiScreenDocumentStudioAdapter(),
+          port: widget.port ?? const UiScreenDocumentStudioAdapter(),
           engine: widget.promoEngine,
+          drafts: widget.drafts,
         );
     _apply(_documentController.text, _ruleController.text);
   }
