@@ -57,8 +57,9 @@ final class CommerceZfaXrayUiHook implements ZfaXrayUiHook {
   @override
   Map<String, Object?> query(Map<String, Object?> request) {
     final handler = _probe?.actionHandler;
-    if (handler == null)
+    if (handler == null) {
       return <String, Object?>{'error': 'no zuraffa_ui surface'};
+    }
     return handler.query(request);
   }
 

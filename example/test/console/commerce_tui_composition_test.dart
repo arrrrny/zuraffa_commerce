@@ -6,13 +6,16 @@ import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 import 'package:zuraffa_commerce_example/src/xray/xray_test_client.dart';
 import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
 
-import '../../bin/commerce_tui.dart' show composeTui, runCli;
+import '../../bin/commerce_tui.dart' show composeCommerceTui, runCli;
 
 void main() {
   test(
     'real composition: orders/flags/queues live against ZuraffaCommerceBundle',
     () async {
-      final session = await composeTui();
+      final session = await composeCommerceTui(
+        persistence: const ZfaPersistenceDescriptor.inMemory(),
+        seed: false,
+      );
       addTearDown(session.dispose);
 
       // orders are read from the shared container store, not a demo stand-in
@@ -53,6 +56,11 @@ void main() {
       expect(out.toString(), contains('checkout_v2=true'));
 
       // X-Ray seam is bound to the real container store and queryable
+      zfaXrayInstall(
+        container: session.bootstrap.container,
+        navigation: const _FakeNavigation(),
+      );
+      addTearDown(zfaXrayUninstall);
       final client = XrayTestClient(
         XrayInProcessTransport(<String, FutureOr<String> Function(String)>{
           XrayProbeSet.describe: (request) => zfaXrayDescribeJson(),
@@ -78,4 +86,94 @@ void main() {
       );
     },
   );
+}
+
+/// A static navigation port for the seam install in the composition test.
+final class _FakeNavigation implements ZfaNavigationPort {
+  const _FakeNavigation();
+
+  @override
+  ZfaRouteState get currentState => const ZfaRouteState(
+        location: '/home',
+        path: '/home',
+        matchedLocation: '/home',
+      );
+
+  @override
+  Stream<ZfaRouteState> get stateStream => const Stream<ZfaRouteState>.empty();
+
+  @override
+  List<ZfaRouteState> get windowStates => <ZfaRouteState>[currentState];
+
+  @override
+  Future<Result<void, AppFailure>> goNamed(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) =>
+      Future<Result<void, AppFailure>>.value(
+        const Result<void, AppFailure>.ok(null),
+      );
+
+  @override
+  Future<Result<void, AppFailure>> goNamedScoped(
+    String name, {
+    String windowId = 'main',
+    String? tabId,
+    String? profileId,
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) =>
+      goNamed(
+        name,
+        pathParameters: pathParameters,
+        queryParameters: queryParameters,
+        context: context,
+      );
+
+  @override
+  Future<Result<void, AppFailure>> pushNamed(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) =>
+      goNamed(
+        name,
+        pathParameters: pathParameters,
+        queryParameters: queryParameters,
+        context: context,
+      );
+
+  @override
+  Future<Result<void, AppFailure>> replaceNamed(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) =>
+      goNamed(
+        name,
+        pathParameters: pathParameters,
+        queryParameters: queryParameters,
+        context: context,
+      );
+
+  @override
+  Future<Result<void, AppFailure>> openDeepLink(
+    Uri uri, {
+    required ZfaContext context,
+  }) =>
+      goNamed(uri.path, context: context);
+
+  @override
+  Future<Result<void, AppFailure>> pop(ZfaContext context) =>
+      Future<Result<void, AppFailure>>.value(
+        const Result<void, AppFailure>.ok(null),
+      );
+
+  @override
+  Future<void> dispose() async {}
 }
