@@ -21,14 +21,15 @@ final class ConciergeService {
   final Telemetry? telemetry;
 
   /// Products whose title matches a [query] word, priced at or under
-  /// [maxPriceMinor], and in stock.
+  /// [maxPriceMinor] (a null [maxPriceMinor] means no price limit), and in
+  /// stock.
   Result<List<StoreProduct>, AppFailure> search({
     required List<StoreProduct> catalog,
     required String query,
-    required int maxPriceMinor,
+    required int? maxPriceMinor,
     required ZfaContext context,
   }) => tracedResultSync(telemetry, 'agent.concierge.search', () {
-    if (maxPriceMinor < 0) {
+    if (maxPriceMinor != null && maxPriceMinor < 0) {
       return Err(
         AppFailure.boundaryViolation(
           message: 'max price must be non-negative: $maxPriceMinor',
@@ -46,7 +47,8 @@ final class ConciergeService {
           .where(
             (product) =>
                 words.any(product.title.toLowerCase().contains) &&
-                priceOf(product.sku) <= maxPriceMinor &&
+                (maxPriceMinor == null ||
+                    priceOf(product.sku) <= maxPriceMinor) &&
                 stockOf(product.sku) > 0,
           )
           .toList(),
