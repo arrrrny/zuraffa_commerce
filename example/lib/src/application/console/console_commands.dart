@@ -1,4 +1,4 @@
-import 'package:zuraffa_commerce/commerce.dart' hide Order;
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 
 /// The TUI console's commands over the shared app composition.

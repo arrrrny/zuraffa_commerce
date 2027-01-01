@@ -3,17 +3,24 @@
 name: CI
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   ci:
-    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-flutter.yml@a9b1963098fcc9e8cdf2e864f9015345b4405a52
+    if: github.event.action != 'closed'
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-flutter.yml@2af131dc382db674da319dc224f14d3a6f2ce0c4
     with:
       test-concurrency: 1
       manifest-profile: ecosystem-flutter
   # `example/` is a separate pub package (no workspace), so the root caller's
   # `flutter test` never reaches example/test/**. Gate those tests here.
   example-tests:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     # flutter test plus the coverage suite (each runs the whole example suite).
     timeout-minutes: 45
@@ -36,6 +43,7 @@ jobs:
   # coverage, so it is wired here. The root suite is green, so the gate is
   # enforced at the 100% default instead of parked.
   root-coverage:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     # zci coverage re-runs the whole root suite with coverage.
     timeout-minutes: 45

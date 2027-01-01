@@ -1029,7 +1029,11 @@ final class MediaAssetKeyField {
 
 /// The reflection-free descriptor for [MediaAsset] (issue #251).
 final class _MediaAssetDescriptor
-    implements ZorphyCompositeKeyDescriptor<MediaAsset, MediaAssetKey> {
+    implements
+        ZorphyCompositeKeyDescriptor<MediaAsset, MediaAssetKey>,
+        ZorphyPatchWireDecodable<MediaAsset>,
+        ZorphyKeyMapDigestible<MediaAsset>,
+        ZorphyCompositeKeyDigestible<MediaAsset, MediaAssetKey> {
   const _MediaAssetDescriptor._();
 
   String get typeName {
@@ -1085,6 +1089,11 @@ final class _MediaAssetDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(MediaAssetKey key) {
+    return _keySegment('bucket', key.bucket) +
+        _keySegment('objectKey', key.objectKey);
   }
 
   Object? keyComponent(MediaAsset entity, String field) {
@@ -1186,6 +1195,33 @@ final class _MediaAssetDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return MediaAsset.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<MediaAsset>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return MediaAssetPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<MediaAsset>>>(
+          (value) => BoundaryOk<ZorphyPatch<MediaAsset>>(value),
+          (error) => BoundaryErr<ZorphyPatch<MediaAsset>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(
+        _keySegment('bucket', value.bucket) +
+            _keySegment('objectKey', value.objectKey),
+      ),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Field<MediaAsset, Object?>? fieldByPath(String jsonPointer) {

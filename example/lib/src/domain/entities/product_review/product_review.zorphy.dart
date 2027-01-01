@@ -1047,7 +1047,11 @@ final class ProductReviewKeyField {
 
 /// The reflection-free descriptor for [ProductReview] (issue #251).
 final class _ProductReviewDescriptor
-    implements ZorphyCompositeKeyDescriptor<ProductReview, ProductReviewKey> {
+    implements
+        ZorphyCompositeKeyDescriptor<ProductReview, ProductReviewKey>,
+        ZorphyPatchWireDecodable<ProductReview>,
+        ZorphyKeyMapDigestible<ProductReview>,
+        ZorphyCompositeKeyDigestible<ProductReview, ProductReviewKey> {
   const _ProductReviewDescriptor._();
 
   String get typeName {
@@ -1103,6 +1107,11 @@ final class _ProductReviewDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(ProductReviewKey key) {
+    return _keySegment('productKey', key.productKey) +
+        _keySegment('reviewId', key.reviewId);
   }
 
   Object? keyComponent(ProductReview entity, String field) {
@@ -1207,6 +1216,33 @@ final class _ProductReviewDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return ProductReview.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<ProductReview>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return ProductReviewPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<ProductReview>>>(
+          (value) => BoundaryOk<ZorphyPatch<ProductReview>>(value),
+          (error) => BoundaryErr<ZorphyPatch<ProductReview>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(
+        _keySegment('productKey', value.productKey) +
+            _keySegment('reviewId', value.reviewId),
+      ),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Field<ProductReview, Object?>? fieldByPath(String jsonPointer) {

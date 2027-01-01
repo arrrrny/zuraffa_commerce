@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/ai.dart';
@@ -8,14 +10,25 @@ import 'package:zuraffa_commerce_example/src/xray/zfa_xray.dart';
 import 'support/pump_app.dart';
 
 void main() {
-  testWidgets('boots and mounts the home tab of the five-tab shell', (
+  testWidgets('boots and mounts the home tab of the seven-tab shell', (
     tester,
   ) async {
     await pumpExampleApp(tester);
 
     expect(find.byType(CommerceTabShell), findsOneWidget);
-    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    expect(find.byType(NavigationDestination), findsNWidgets(7));
     expect(find.text('Trail Runner'), findsOneWidget);
+    expect(find.text('Studio'), findsOneWidget);
+  });
+
+  testWidgets('the Studio tab mounts the live workbench', (tester) async {
+    await pumpExampleApp(tester);
+
+    await tester.tap(find.text('Studio'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('documentEditor')), findsOneWidget);
+    expect(find.byKey(const Key('ruleEditor')), findsOneWidget);
   });
 
   testWidgets('selecting a destination mounts that surface', (tester) async {
@@ -27,21 +40,27 @@ void main() {
     expect(find.text('Your cart is empty'), findsOneWidget);
   });
 
-  testWidgets('the X-Ray probe reports the mounted route and unregisters', (
+  testWidgets('the X-Ray seam reports the mounted route and uninstalls', (
     tester,
   ) async {
     await pumpExampleApp(tester);
 
-    expect(ZfaXray.current, isNotNull);
-    expect(ZfaXray.current!.routeStack, <String>['/home']);
+    var described = jsonDecode(zfaXrayDescribeJson()) as Map<String, Object?>;
+    expect(described['route'], '/home');
 
     await tester.tap(find.text('Cart'));
     await tester.pumpAndSettle();
-    expect(ZfaXray.current!.routeStack, <String>['/cart']);
+    described = jsonDecode(zfaXrayDescribeJson()) as Map<String, Object?>;
+    expect(described['route'], '/cart');
 
-    // Leaving the app unregisters the probe.
+    // Leaving the app uninstalls the seam: describe answers a structured
+    // not-installed failure instead of a live surface.
     await tester.pumpWidget(const SizedBox());
-    expect(ZfaXray.current, isNull);
+    final after = jsonDecode(zfaXrayDescribeJson()) as Map<String, Object?>;
+    expect(
+      (after['failure'] as Map<String, Object?>)['code'],
+      'xray.not-installed',
+    );
   });
 
   testWidgets('the search tab filters the catalog live', (tester) async {

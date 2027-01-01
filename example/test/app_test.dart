@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,8 +50,9 @@ class _ShellHarnessState extends State<_ShellHarness> {
   @override
   Widget build(BuildContext context) => ZfaMarketScope(
     market: _market,
-    child: MaterialApp(
-      home: CommerceTabShell(
+    child: Directionality(
+      textDirection: _market.isRtl ? TextDirection.rtl : TextDirection.ltr,
+      child: CommerceTabShell(
         profiles: widget.profiles,
         session: widget.session,
         onMarketChanged: (market) => setState(() => _market = market),
@@ -200,7 +203,8 @@ void main() {
     await openTab(tester, 'Dashboard');
 
     expect(find.text('gate allowed · breaker closed · online'), findsOneWidget);
-    expect(find.text('WAL 0 · outbox 0 (demo data)'), findsOneWidget);
+    expect(find.text('WAL 0 · outbox 0'), findsOneWidget);
+    expect(find.textContaining('demo data'), findsNothing);
     expect(
       find.text('cart.add executed {"sku":"SKU-1"} -> {"added":true}'),
       findsOneWidget,
@@ -384,17 +388,21 @@ void main() {
     expect(find.text('12 in stock'), findsNWidgets(6));
   });
 
-  testWidgets('the X-Ray probe reports the active tab route and tree', (
+  testWidgets('the X-Ray seam reports the active tab route and tree', (
     tester,
   ) async {
-    await pumpShell(tester);
-    final probe = ZfaXray.current!;
-    expect(probe.routeStack, <String>['/home']);
-    expect(probe.tree(), 'CommerceTabShell/Home');
+    await pumpExampleApp(tester);
+
+    var described = jsonDecode(zfaXrayDescribeJson()) as Map<String, Object?>;
+    expect(described['route'], '/home');
+    var tree = jsonDecode(zfaXrayTreeJson('{}')) as Map<String, Object?>;
+    expect((tree['tree'] as Map<String, Object?>)['root'], isNotNull);
 
     await openTab(tester, 'Search');
-    expect(probe.routeStack, <String>['/search']);
-    expect(probe.tree(), 'CommerceTabShell/Search');
+    described = jsonDecode(zfaXrayDescribeJson()) as Map<String, Object?>;
+    expect(described['route'], '/search');
+    tree = jsonDecode(zfaXrayTreeJson('{}')) as Map<String, Object?>;
+    expect((tree['tree'] as Map<String, Object?>)['root'], isNotNull);
   });
 
   testWidgets('a failed sign-in reports through the snackbar', (tester) async {
