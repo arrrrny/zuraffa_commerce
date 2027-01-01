@@ -43,6 +43,45 @@ final bundle = ZuraffaCommerceBundle(config: config);
 cd example && flutter run -d macos
 ```
 
+## X-Ray E2E
+
+The showcase app and the package ship a 100% X-Ray E2E harness in
+`example/lib/src/xray/`: `XrayTestClient` drives probes over an `XrayProbeTransport`
+— `XrayInProcessTransport` headless (direct probe calls in the `dart test` isolate)
+or `XrayVmServiceTransport` live (generated `ext.zuraffa.*` VM-service extensions
+on a running app, `kZfaXrayExtensionPrefix = 'ext.zuraffa.'`), with the `UiNode`
+tree/diff and `ext.zuraffa.agent.*` completing the surface. Tests live in
+`example/test/xray/` (`zfa_xray_test.dart`, `live_xray_e2e_test.dart`,
+`zfa_xray_ui_hook_test.dart`, `commerce_tab_shell_binding_test.dart`).
+
+## Companion TUI
+
+The CLI/TUI companion is `example/bin/commerce_tui.dart` (with
+`tui_composition_flutter.dart` / `tui_composition_vm.dart`):
+
+```bash
+cd example
+dart run bin/commerce_tui.dart orders
+dart run bin/commerce_tui.dart flags toggle checkout_v2
+dart run bin/commerce_tui.dart queues
+dart run bin/commerce_tui.dart --help   # prints usage, exits 64
+```
+
+## Quality gates — 100% TDD, coverage & mutation
+
+- **100% TDD**: every behavior has a red-green-refactor cycle under
+  `specs/<n>/tdd/cycle-log.md`; `zfa tdd verify` audits test/pairing discipline.
+- **100% coverage**: `zci coverage` at a 100% floor, ratcheted in
+  `example/coverage-floor.txt` (100) and enforced by `scripts/check_coverage.sh`.
+- **100% mutation**: `zuraffa_mutation_gate` (`--auto-scope --auto-workspace`),
+  100% kill floor, scoped by `mutation-scope.xml`.
+- **Registry / publish gates** (zero warnings / overrides / leakage):
+  `dart pub publish --dry-run`, `zci publish-check --package zuraffa_commerce@<version>`,
+  `zci manifest-check --profile app` (see `release-checklist.jsonl`).
+- **Public surface / static**: `api.txt` goldens, `dart analyze --fatal-infos`,
+  `dart format`; CI runs the SHA-pinned reusable workflows in
+  `.github/workflows/` (`./scripts/local_ci.sh` locally).
+
 ## Development
 
 ### Vendure integration tests
@@ -82,6 +121,6 @@ and pins the API-key behavior.
 
 Known gaps are tracked as repository issues.
 
-- Local fleet resolution lives in a git-ignored `pubspec_overrides.yaml` (see `docs/fleet-misfires.md`); the published manifest carries hosted constraints only.
+- Local fleet resolution lives in a git-ignored `pubspec_overrides.yaml` (see `doc/fleet-misfires.md`); the published manifest carries hosted constraints only.
 - Gates: `flutter test`, `dart analyze --fatal-infos`, `zci manifest-check`, `zfa doctor` / `zfa proof check`, `api_summary --check`; CI uses the SHA-pinned reusable workflows in `.github/workflows/`.
-- Spec-driven work: `specs/` (spec, plan, tasks and TDD evidence per feature), `docs/fleet-misfires.md` (upstream fixes and temporary workarounds), `IMPLEMENTATION_PLAN.md` (the seven-phase roadmap).
+- Spec-driven work: `specs/` (spec, plan, tasks and TDD evidence per feature), `doc/fleet-misfires.md` (upstream fixes and temporary workarounds), `IMPLEMENTATION_PLAN.md` (the seven-phase roadmap).

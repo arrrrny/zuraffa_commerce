@@ -34,6 +34,38 @@ dart run bin/commerce_tui.dart queues
 dart run bin/commerce_tui.dart --help   # prints usage, exits 64
 ```
 
+## Workflow: live Vendure swap, X-Ray E2E, and 100% TDD/coverage/mutation
+
+**Live Vendure swap (one line)** — the bundle is mock-first by default; setting the
+endpoint swaps only the GraphQL transport and leaves every registration identical:
+
+```dart
+final live = ZuraffaCommerceBundle(
+  config: ZuraffaCommerceConfig(
+    vendureEndpoint: Uri.parse('https://your-vendure.example/shop-api'),
+  ),
+);
+```
+
+**X-Ray E2E** — `XrayTestClient` drives probes over `XrayInProcessTransport`
+(headless) or `XrayVmServiceTransport` (live, generated `ext.zuraffa.*` VM-service
+extensions), with the `UiNode` tree/diff and `ext.zuraffa.agent.*`; see
+`example/lib/src/xray/` and `example/test/xray/`.
+
+**100% TDD / coverage / mutation** — red-green-refactor cycles are recorded under
+`specs/<n>/tdd/cycle-log.md` and audited by `zfa tdd verify`; coverage is held at
+a 100% floor (`example/coverage-floor.txt`, enforced by `scripts/check_coverage.sh`);
+the mutation gate (`zuraffa_mutation_gate`, 100% kill floor) is scoped by
+`mutation-scope.xml`.
+
+**Registry / publish gates** (zero warnings / overrides / leakage):
+
+```bash
+dart pub publish --dry-run
+zci publish-check --package "zuraffa_commerce@$(sed -n 's/^version: //p' pubspec.yaml | tr -d '\r')"
+zci manifest-check --profile app
+```
+
 ## What the five tabs do
 
 | Tab | Surface |

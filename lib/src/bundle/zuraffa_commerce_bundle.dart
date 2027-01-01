@@ -35,7 +35,7 @@ import 'zuraffa_commerce_config/zuraffa_commerce_config_x.dart';
 /// `ZfaStore`-intent layer that decodes a typed intent and cannot wrap a
 /// GraphQL wire request, and the classifier/recorder are `zuraffa` runtime
 /// providers - `zuraffa` is not a direct dependency here
-/// (`docs/fleet-misfires.md` M8), so an app supplies them through its own
+/// (`doc/fleet-misfires.md` M8), so an app supplies them through its own
 /// bootstrap.
 final class ZuraffaCommerceBundle extends ZfaModule {
   factory ZuraffaCommerceBundle({
