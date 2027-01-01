@@ -82,6 +82,6 @@ and pins the API-key behavior.
 
 Known gaps are tracked as repository issues.
 
-- Local fleet resolution lives in a git-ignored `pubspec_overrides.yaml` (see `docs/fleet-misfires.md`); the published manifest carries hosted constraints only.
+- Local fleet resolution lives in a git-ignored `pubspec_overrides.yaml` (see `doc/fleet-misfires.md`); the published manifest carries hosted constraints only.
 - Gates: `flutter test`, `dart analyze --fatal-infos`, `zci manifest-check`, `zfa doctor` / `zfa proof check`, `api_summary --check`; CI uses the SHA-pinned reusable workflows in `.github/workflows/`.
-- Spec-driven work: `specs/` (spec, plan, tasks and TDD evidence per feature), `docs/fleet-misfires.md` (upstream fixes and temporary workarounds), `IMPLEMENTATION_PLAN.md` (the seven-phase roadmap).
+- Spec-driven work: `specs/` (spec, plan, tasks and TDD evidence per feature), `doc/fleet-misfires.md` (upstream fixes and temporary workarounds), `IMPLEMENTATION_PLAN.md` (the seven-phase roadmap).
