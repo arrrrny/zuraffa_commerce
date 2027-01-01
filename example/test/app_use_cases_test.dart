@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_commerce_example/app.dart';
+import 'package:zuraffa_commerce_example/src/domain/domain.dart';
 
 /// The composition root registers every commerce use case, so each intent
 /// reaches its generated use case and its store-backed repository instead of
@@ -15,6 +16,29 @@ void main() {
     expect(failure, isNull, reason: '$failure');
     final app = booted.valueOrNull!;
     addTearDown(app.dispose);
+
+    // app.dart:123 - the add_to_cart_intent decode closure registered by the
+    // composition root. Dispatched through the supervisor so the closure body
+    // executes; the cart is absent from the empty store, so it reaches the
+    // store-backed repository (store.missing) like the other intents.
+    final addToCartWire = <String, Object?>{
+      'kind': 'add_to_cart_intent',
+      ...AddToCartIntent(
+        cartId: 'cartid-0',
+        variantKey: 'variantkey-0',
+        quantity: 1,
+      ).toWire(),
+    };
+    final addToCart = await app.supervisor.dispatch(
+      'add_to_cart_intent',
+      addToCartWire,
+      ZfaContext.root(),
+    );
+    expect(
+      addToCart.errorOrNull?.code,
+      'store.missing',
+      reason: 'add_to_cart_intent did not reach its store-backed repository',
+    );
 
     const intents = <String, Map<String, Object?>>{
       'browse_collection_intent': <String, Object?>{'collectionId': 'missing'},
