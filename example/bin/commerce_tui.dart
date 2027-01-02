@@ -497,10 +497,14 @@ final class CommerceDashboardState
         : orders[_selectedOrder.clamp(0, orders.length - 1)]['orderId'];
     // The zuraffa_tui status-bar widget (leading identity, trailing hints).
     return StatusBar(
-      left: StatusItem(' order: $orderId · flag: $selectedFlag='
-          '${session.flags.boolFlag(selectedFlag)}'),
-      right: StatusItem(' j/k order  f flag  r refresh  q quit',
-          severity: TuiSeverity.info),
+      left: StatusItem(
+        ' order: $orderId · flag: $selectedFlag='
+        '${session.flags.boolFlag(selectedFlag)}',
+      ),
+      right: StatusItem(
+        ' j/k order  f flag  r refresh  q quit',
+        severity: TuiSeverity.info,
+      ),
     );
   }
 

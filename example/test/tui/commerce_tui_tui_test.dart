@@ -160,26 +160,28 @@ void main() {
       addTearDown(session.dispose);
     });
 
-    test('initial render: catalog, cart, orders, queues and flags panels',
-        () async {
-      final harness = TuiHarness();
-      addTearDown(harness.shutdown);
-      await harness.mount(buildDashboardApp(session));
-      await harness.pumpAndSettle();
+    test(
+      'initial render: catalog, cart, orders, queues and flags panels',
+      () async {
+        final harness = TuiHarness();
+        addTearDown(harness.shutdown);
+        await harness.mount(buildDashboardApp(session));
+        await harness.pumpAndSettle();
 
-      final frame = harness.lastFrameText;
-      // The #138 dashboard renders the commerce surfaces, not a stdout fallback.
-      expect(frame, contains('ORDERS'), reason: 'orders panel');
-      expect(frame, contains('QUEUES'), reason: 'queues/sync panel');
-      expect(frame, contains('FLAGS'), reason: 'flags panel');
-      expect(frame, contains('CATALOG'), reason: 'catalog panel (#138)');
-      expect(frame, contains('CART'), reason: 'cart panel (#138)');
-      // A seeded order record is rendered from the live store.
-      expect(frame, contains('o-seed-1'), reason: 'seeded order rendered');
-      // Queue depths are live, never hardcoded zeros.
-      expect(frame, contains('outbox=${session.outboxDepth()}'));
-      expect(frame, contains('wal=${session.walDepth()}'));
-    });
+        final frame = harness.lastFrameText;
+        // The #138 dashboard renders the commerce surfaces, not a stdout fallback.
+        expect(frame, contains('ORDERS'), reason: 'orders panel');
+        expect(frame, contains('QUEUES'), reason: 'queues/sync panel');
+        expect(frame, contains('FLAGS'), reason: 'flags panel');
+        expect(frame, contains('CATALOG'), reason: 'catalog panel (#138)');
+        expect(frame, contains('CART'), reason: 'cart panel (#138)');
+        // A seeded order record is rendered from the live store.
+        expect(frame, contains('o-seed-1'), reason: 'seeded order rendered');
+        // Queue depths are live, never hardcoded zeros.
+        expect(frame, contains('outbox=${session.outboxDepth()}'));
+        expect(frame, contains('wal=${session.walDepth()}'));
+      },
+    );
 
     test('catalog and cart panels list seeded live rows', () async {
       final harness = TuiHarness();
@@ -188,31 +190,42 @@ void main() {
       await harness.pumpAndSettle();
 
       final frame = harness.lastFrameText;
-      expect(session.catalogWire.length, greaterThan(0),
-          reason: 'catalog seeded through the live store');
-      expect(session.cartWire.length, greaterThan(0),
-          reason: 'cart seeded through the live store');
+      expect(
+        session.catalogWire.length,
+        greaterThan(0),
+        reason: 'catalog seeded through the live store',
+      );
+      expect(
+        session.cartWire.length,
+        greaterThan(0),
+        reason: 'cart seeded through the live store',
+      );
       // The first catalog and cart rows render into their panels.
       expect(frame, contains('${session.catalogWire.first['sku']}'));
       expect(frame, contains('${session.cartWire.first['cartId']}'));
     });
 
-    test('navigation moves the order selection and the frame follows',
-        () async {
-      final harness = TuiHarness();
-      addTearDown(harness.shutdown);
-      await harness.mount(buildDashboardApp(session));
-      await harness.pumpAndSettle();
+    test(
+      'navigation moves the order selection and the frame follows',
+      () async {
+        final harness = TuiHarness();
+        addTearDown(harness.shutdown);
+        await harness.mount(buildDashboardApp(session));
+        await harness.pumpAndSettle();
 
-      final before = harness.lastFrameText;
-      await harness.press('j');
-      await harness.pumpAndSettle();
-      expect(harness.lastFrameText, isNot(before),
-          reason: 'j moves the order selection');
-      await harness.press('k');
-      await harness.pumpAndSettle();
-      expect(harness.lastFrameText, isNotNull);
-    });
+        final before = harness.lastFrameText;
+        await harness.press('j');
+        await harness.pumpAndSettle();
+        expect(
+          harness.lastFrameText,
+          isNot(before),
+          reason: 'j moves the order selection',
+        );
+        await harness.press('k');
+        await harness.pumpAndSettle();
+        expect(harness.lastFrameText, isNotNull);
+      },
+    );
 
     test('f toggles a flag through the live FeatureFlagService', () async {
       final harness = TuiHarness();
@@ -224,59 +237,72 @@ void main() {
       final before = session.flags.boolFlag(flag);
       await harness.press('f');
       await harness.pumpAndSettle();
-      expect(session.flags.boolFlag(flag), isNot(before),
-          reason: 'f toggles the flag live');
+      expect(
+        session.flags.boolFlag(flag),
+        isNot(before),
+        reason: 'f toggles the flag live',
+      );
       expect(harness.lastFrameText, contains('$flag=${!before}'));
     });
 
-    test('order/outbox inspection: a real outbox entry surfaces as a live depth',
-        () async {
-      final harness = TuiHarness();
-      addTearDown(harness.shutdown);
-      await harness.mount(buildDashboardApp(session));
-      await harness.pumpAndSettle();
+    test(
+      'order/outbox inspection: a real outbox entry surfaces as a live depth',
+      () async {
+        final harness = TuiHarness();
+        addTearDown(harness.shutdown);
+        await harness.mount(buildDashboardApp(session));
+        await harness.pumpAndSettle();
 
-      final before = session.outboxDepth();
-      await session.seedOutboxEntry(); // enqueues through the real outbox store
-      await harness.press('r'); // refresh
-      await harness.pumpAndSettle();
+        final before = session.outboxDepth();
+        await session
+            .seedOutboxEntry(); // enqueues through the real outbox store
+        await harness.press('r'); // refresh
+        await harness.pumpAndSettle();
 
-      expect(session.outboxDepth(), greaterThan(before));
-      expect(harness.lastFrameText, contains('outbox=${session.outboxDepth()}'));
-    });
+        expect(session.outboxDepth(), greaterThan(before));
+        expect(
+          harness.lastFrameText,
+          contains('outbox=${session.outboxDepth()}'),
+        );
+      },
+    );
 
-    test('graceful exit: q fires the injected exit and shuts down cleanly',
-        () async {
-      var exited = false;
-      final harness = TuiHarness();
-      addTearDown(harness.shutdown);
-      await harness.mount(
-        buildDashboardApp(session, onExit: () => exited = true),
-      );
-      await harness.pumpAndSettle();
+    test(
+      'graceful exit: q fires the injected exit and shuts down cleanly',
+      () async {
+        var exited = false;
+        final harness = TuiHarness();
+        addTearDown(harness.shutdown);
+        await harness.mount(
+          buildDashboardApp(session, onExit: () => exited = true),
+        );
+        await harness.pumpAndSettle();
 
-      await harness.press('q');
-      await harness.pumpAndSettle();
-      expect(exited, isTrue, reason: 'q triggers the graceful exit handler');
-    });
+        await harness.press('q');
+        await harness.pumpAndSettle();
+        expect(exited, isTrue, reason: 'q triggers the graceful exit handler');
+      },
+    );
 
-    test('an empty composition renders the empty states (no fake rows)',
-        () async {
-      final empty = await composeCommerceTui(
-        persistence: const ZfaPersistenceDescriptor.inMemory(),
-        seed: false,
-      );
-      addTearDown(empty.dispose);
-      final harness = TuiHarness();
-      addTearDown(harness.shutdown);
-      await harness.mount(buildDashboardApp(empty));
-      await harness.pumpAndSettle();
+    test(
+      'an empty composition renders the empty states (no fake rows)',
+      () async {
+        final empty = await composeCommerceTui(
+          persistence: const ZfaPersistenceDescriptor.inMemory(),
+          seed: false,
+        );
+        addTearDown(empty.dispose);
+        final harness = TuiHarness();
+        addTearDown(harness.shutdown);
+        await harness.mount(buildDashboardApp(empty));
+        await harness.pumpAndSettle();
 
-      final frame = harness.lastFrameText;
-      expect(frame, contains('(no orders)'));
-      expect(frame, contains('(no catalog products)'));
-      expect(frame, contains('(no cart lines)'));
-    });
+        final frame = harness.lastFrameText;
+        expect(frame, contains('(no orders)'));
+        expect(frame, contains('(no catalog products)'));
+        expect(frame, contains('(no cart lines)'));
+      },
+    );
   });
 
   group('durable sqlite composition (acceptance 2)', () {
@@ -300,32 +326,47 @@ void main() {
       // A real sqlite database file was written — proof the durable storage is
       // genuinely sqlite-backed, not an in-memory stand-in (mirrors
       // example/test/app_real_storage_test.dart).
-      expect(File(dbFile).existsSync(), isTrue,
-          reason: 'sqlite database file written');
+      expect(
+        File(dbFile).existsSync(),
+        isTrue,
+        reason: 'sqlite database file written',
+      );
 
       // The runtime storages are the real sqlite ones, not the in-memory stubs.
       expect(session.bootstrap.taskStorage, isNot(isA<InMemoryTaskStorage>()));
-      expect(session.bootstrap.outboxStorage,
-          isNot(isA<InMemoryOutboxStorage>()));
-      expect(session.bootstrap.journalStorage,
-          isNot(isA<InMemoryJournalStorage>()));
-      expect(session.bootstrap.idempotencyStorage,
-          isNot(isA<InMemoryIdempotencyStorage>()));
+      expect(
+        session.bootstrap.outboxStorage,
+        isNot(isA<InMemoryOutboxStorage>()),
+      );
+      expect(
+        session.bootstrap.journalStorage,
+        isNot(isA<InMemoryJournalStorage>()),
+      );
+      expect(
+        session.bootstrap.idempotencyStorage,
+        isNot(isA<InMemoryIdempotencyStorage>()),
+      );
 
       // Read/write a real outbox entry through the durable storage and surface it.
       final before = session.outboxDepth();
       await session.seedOutboxEntry();
       expect(session.outboxDepth(), greaterThan(before));
       final pending = await session.bootstrap.outboxStorage.readPending();
-      expect(pending.length, greaterThan(0),
-          reason: 'entry readable from the sqlite outbox');
+      expect(
+        pending.length,
+        greaterThan(0),
+        reason: 'entry readable from the sqlite outbox',
+      );
 
       // And it is what the dashboard shows.
       final harness = TuiHarness();
       addTearDown(harness.shutdown);
       await harness.mount(buildDashboardApp(session));
       await harness.pumpAndSettle();
-      expect(harness.lastFrameText, contains('outbox=${session.outboxDepth()}'));
+      expect(
+        harness.lastFrameText,
+        contains('outbox=${session.outboxDepth()}'),
+      );
     });
   });
 }
