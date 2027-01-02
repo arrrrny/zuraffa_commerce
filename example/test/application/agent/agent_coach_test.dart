@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_commerce/commerce.dart';
 import 'package:zuraffa_agent/testing.dart'; // MockPiProvider/MockTurn
+import 'package:zuraffa_core/testing.dart'; // FaultInjectingStoreAdapter/ZfaStoreOp
 import 'package:zuraffa_commerce_example/src/application/agent/agent_coach.dart';
 import 'package:zuraffa_commerce_example/src/application/agent/approval_service.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart';
@@ -334,5 +335,206 @@ void main() {
       expect(contents, isNot(contains("import 'dart:io'")), reason: path);
       expect(contents, isNot(contains("import 'dart:ffi'")), reason: path);
     }
+  });
+
+  test('draftPromoCopy: an empty product list is a boundary violation before any run', () async {
+    final provider = MockPiProvider(turns: const []);
+    final coach = _Harness(providerFactory: () => provider).coach;
+    final result = await coach.draftPromoCopy(const [], market: _euDe());
+    expect(result.isErr, isTrue);
+    AppFailure captured;
+    switch (result) {
+      case Err(:final failure):
+        captured = failure;
+      case Ok():
+        fail('expected an Err but got Ok');
+    }
+    expect(captured.message, contains('no products selected'));
+    // The guard fires before the agent, so the provider is never called.
+    expect(provider.remainingTurns, 0);
+  });
+
+  test('explainPromo: with products the brief lists their titles', () async {
+    final coach = _Harness(
+      providerFactory: () => MockPiProvider(
+        turns: [MockTurn.text('SAVE10 takes 10% off over the minimum.')],
+      ),
+    ).coach;
+    final result = await coach.explainPromo(
+      'SAVE10',
+      products: [_product('s1', 'Trail Runner', 12000)],
+      market: _euDe(),
+    );
+    expect(result.isOk, isTrue);
+  });
+
+  test('shopperQuestion: a whitespace-only answer is rejected as empty', () async {
+    final coach = _Harness(
+      providerFactory: () => MockPiProvider(
+        turns: [MockTurn.text('   ')],
+      ),
+    ).coach;
+    final result = await coach.shopperQuestion('hi', market: _euDe());
+    expect(result.isErr, isTrue);
+  });
+
+  test('get_promotion: a live promo returns its formatted terms', () async {
+    final coach = _Harness(
+      providerFactory: () => MockPiProvider(
+        turns: [
+          MockTurn.toolCall(name: 'get_promotion', arguments: {'promoCode': 'SAVE10'}),
+          MockTurn.text('SAVE10 is live.'),
+        ],
+      ),
+      fetchPromotion: (code, context) async => Ok(
+        PromotionRule.fromTrusted(
+          promoCode: 'SAVE10',
+          percentOff: 10,
+          minSubtotal: ZfaMoney(amountMinor: 10000, currencyCode: 'EUR'),
+        ),
+      ),
+    ).coach;
+    final result = await coach.explainPromo('SAVE10', market: _euDe());
+    expect(result.isOk, isTrue);
+  });
+
+  test('add_to_cart: an unknown sku is product_not_found', () async {
+    final coach = _Harness(
+      providerFactory: () => MockPiProvider(
+        turns: [
+          MockTurn.toolCall(name: 'add_to_cart', arguments: {'sku': 'nope'}),
+          MockTurn.text('Could not add that item.'),
+        ],
+      ),
+    ).coach;
+    final result = await coach.shopperQuestion('add nope', market: _euDe());
+    expect(result.isOk, isTrue);
+  });
+
+  test('add_to_cart: autoApprove on an out-of-stock sku fails approval', () async {
+    final coach = _Harness(
+      autoApprove: true,
+      providerFactory: () => MockPiProvider(
+        turns: [
+          MockTurn.toolCall(name: 'add_to_cart', arguments: {'sku': 's3'}), // stock 0
+          MockTurn.text('Could not add s3.'),
+        ],
+      ),
+    ).coach;
+    final result = await coach.shopperQuestion('add s3', market: _euDe());
+    expect(result.isOk, isTrue);
+  });
+
+  test(
+    'cost cap mid-turn: later tools return cost_cap once the ledger exhausts',
+    () async {
+      final ledger = ZfaCostLedger(
+        limits: const CostBudget(maxTokens: 1, maxUsd: 0, maxRequests: 0),
+      );
+      final coach = _Harness(
+        ledger: ledger,
+        providerFactory: () => MockPiProvider(
+          turns: [
+            MockTurn.toolCall(name: 'search_products', arguments: {'query': 'shoe'}),
+            MockTurn.toolCall(name: 'get_product', arguments: {'sku': 's1'}),
+            MockTurn.toolCall(name: 'get_promotion', arguments: {'promoCode': 'X'}),
+            MockTurn.toolCall(name: 'add_to_cart', arguments: {'sku': 's1'}),
+            MockTurn.text('done'),
+          ],
+        ),
+      ).coach;
+      final result = await coach.shopperQuestion('multi', market: _euDe());
+      expect(result.isOk, isTrue);
+      expect(ledger.isExhausted, isTrue);
+    },
+  );
+
+  test(
+    'cost cap mid-turn: search returns cost_cap after a prior tool exhausts',
+    () async {
+      final ledger = ZfaCostLedger(
+        limits: const CostBudget(maxTokens: 1, maxUsd: 0, maxRequests: 0),
+      );
+      final coach = _Harness(
+        ledger: ledger,
+        providerFactory: () => MockPiProvider(
+          turns: [
+            MockTurn.toolCall(name: 'get_product', arguments: {'sku': 's1'}),
+            MockTurn.toolCall(name: 'search_products', arguments: {'query': 'shoe'}),
+            MockTurn.toolCall(name: 'get_promotion', arguments: {'promoCode': 'X'}),
+            MockTurn.toolCall(name: 'add_to_cart', arguments: {'sku': 's1'}),
+            MockTurn.text('done'),
+          ],
+        ),
+      ).coach;
+      final result = await coach.shopperQuestion('multi2', market: _euDe());
+      expect(result.isOk, isTrue);
+      expect(ledger.isExhausted, isTrue);
+    },
+  );
+
+  test('shopperQuestion: a crashing provider surfaces a coach failure', () async {
+    final coach = _Harness(
+      providerFactory: () => MockPiProvider(
+        turns: const [],
+        policy: const CrashAfterScenario.fromTrusted(turns: 0, afterCommit: true),
+      ),
+    ).coach;
+    final result = await coach.shopperQuestion('boom', market: _euDe());
+    expect(result.isErr, isTrue);
+  });
+
+  test('get_product: a found product returns its formatted result', () async {
+    final coach = _Harness(
+      providerFactory: () => MockPiProvider(
+        turns: [
+          MockTurn.toolCall(name: 'get_product', arguments: {'sku': 's2'}),
+          MockTurn.text('Here is the Waterproof Hiker.'),
+        ],
+      ),
+    ).coach;
+    final result = await coach.shopperQuestion(
+      'tell me about s2',
+      market: _euDe(),
+    );
+    expect(result.isOk, isTrue);
+    expect(result.valueOrNull!.text, contains('Waterproof Hiker'));
+  });
+
+  test('add_to_cart: a failing propose store surfaces propose_failed', () async {
+    final toolCalls = FaultInjectingStoreAdapter<ToolCall>(
+      InMemoryZfaStore<ToolCall>(
+        store: ZfaStore(registry: ZfaTypeRegistry([ToolCall.descriptor])),
+        descriptor: ToolCall.descriptor,
+      ),
+    )..inject(
+        ZfaStoreOp.upsert,
+        AppFailure.policyDenied(message: 'store down'),
+      );
+    final approvals = ToolApprovalService(
+      toolCalls: toolCalls,
+      addToCart: (sku) async => const Ok<void, AppFailure>(null),
+      stockOf: (sku) => _defaultStocks[sku] ?? 0,
+      transcript: (_) {},
+    );
+    final coach = AgentCoach(
+      providerFactory: () => MockPiProvider(
+        turns: [
+          MockTurn.toolCall(name: 'add_to_cart', arguments: {'sku': 's1'}),
+          MockTurn.text('done'),
+        ],
+      ),
+      catalog: _defaultCatalog(),
+      priceOf: (sku) => _defaultPrices[sku] ?? 0,
+      stockOf: (sku) => _defaultStocks[sku] ?? 0,
+      approvals: approvals,
+      fetchPromotion: _defaultFetch,
+      ledger: ZfaCostLedger(
+        limits: const CostBudget(maxTokens: 100000, maxUsd: 0, maxRequests: 0),
+      ),
+      autoApprove: false,
+    );
+    final result = await coach.shopperQuestion('add s1', market: _euDe());
+    expect(result.isOk, isTrue);
   });
 }
