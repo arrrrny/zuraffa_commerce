@@ -477,7 +477,7 @@ void main() {
     final coach = _Harness(
       providerFactory: () => MockPiProvider(
         turns: [MockTurn.text('one')],
-        policy: const CrashAfterScenario.fromTrusted(turns: 0, afterCommit: true),
+        policy: const CrashAfterScenario.fromTrusted(turns: 0, afterCommit: false),
       ),
     ).coach;
     final result = await coach.shopperQuestion('boom', market: _euDe());
