@@ -14,7 +14,7 @@ import 'package:test/test.dart';
 import 'package:zuraffa_commerce_example/src/domain/domain.dart'
     show SupportMessage, SupportMessageWireFixtures;
 import 'package:zuraffa_core/runtime.dart'
-    show ZfaCollectionPressure, ZfaSignalLeakDetector;
+    show ZfaSignalLeakDetector;
 import 'package:zuraffa_core/testing.dart';
 
 void main() {
@@ -54,7 +54,7 @@ void main() {
       'an unwatched node gone',
       () async {
         final detector = ZfaSignalLeakDetector();
-        final ZfaCollectionPressure pressure = () async {};
+        Future<void> pressure() async { return; }
 
         final kept = Object();
         detector.watch(kept);
