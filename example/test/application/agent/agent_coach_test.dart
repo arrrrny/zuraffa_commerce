@@ -476,7 +476,7 @@ void main() {
   test('shopperQuestion: a crashing provider surfaces a coach failure', () async {
     final coach = _Harness(
       providerFactory: () => MockPiProvider(
-        turns: const [],
+        turns: [MockTurn.text('one')],
         policy: const CrashAfterScenario.fromTrusted(turns: 0, afterCommit: true),
       ),
     ).coach;

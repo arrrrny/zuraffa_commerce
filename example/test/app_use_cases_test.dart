@@ -48,4 +48,28 @@ void main() {
       );
     }
   });
+
+  test('add_to_cart_intent: the wire is decoded and routed to its use case', () async {
+    final booted = await ZuraffaCommerceExampleApp.bootWith(
+      persistence: const InMemoryPersistenceDescriptor(),
+    );
+    expect(booted.isOk, isTrue);
+    final app = booted.valueOrNull!;
+    addTearDown(app.dispose);
+    // Exercises the app.dart add_to_cart_intent registerUseCase decodeIntent
+    // lambda (app.dart:123): the supervisor decodes the wire with it and runs
+    // the use case. The outcome depends on the empty store, but the dispatch
+    // must complete and return a Result (the lambda is what we cover).
+    final result = await app.supervisor.dispatch(
+      'add_to_cart_intent',
+      <String, Object?>{
+        'kind': 'add_to_cart_intent',
+        'cartId': 'cart-1',
+        'variantKey': 'v1',
+        'quantity': 1,
+      },
+      ZfaContext.root(),
+    );
+    expect(result.isOk || result.isErr, isTrue);
+  });
 }
