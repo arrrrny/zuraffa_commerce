@@ -13,7 +13,7 @@ permissions:
 jobs:
   ci:
     if: github.event.action != 'closed'
-    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-flutter.yml@2af131dc382db674da319dc224f14d3a6f2ce0c4
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-flutter.yml@b939c29f31738f863568095eb488b4fae9c25483
     with:
       test-concurrency: 1
       manifest-profile: ecosystem-flutter

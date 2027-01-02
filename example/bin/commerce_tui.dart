@@ -1,12 +1,15 @@
-// commerce_tui.dart — the interactive zuraffa_tui admin console (#105 Part B).
+// commerce_tui.dart — the interactive zuraffa_tui admin console (#105 Part B,
+// #138: catalog/cart surfaces + durable sqlite wiring + headless example/test/tui
+// coverage).
 //
-// Launches a real interactive TUI dashboard (orders, live WAL/outbox depths,
-// live feature flags) bound to the commerce kernel's real stores, and dispatches
-// an explicit command (or `--cli`) to the headless CLI sharing the same
-// ConsoleCommands; a bare launch starts the interactive TUI. The entrypoint is
-// pure Dart VM-safe — it reads the live services directly, with no
-// Flutter-coupled aggregator import — so `dart run bin/commerce_tui.dart` works
-// on the VM and is driven headless by example/test/bin/commerce_tui_test.dart.
+// Launches a real interactive TUI dashboard (orders, catalog products, cart
+// lines, live WAL/outbox depths, live feature flags) bound to the commerce
+// kernel's real stores, and dispatches an explicit command (or `--cli`) to the
+// headless CLI sharing the same ConsoleCommands; a bare launch starts the
+// interactive TUI. The entrypoint is pure Dart VM-safe — it reads the live
+// services directly, with no Flutter-coupled aggregator import — so
+// `dart run bin/commerce_tui.dart` works on the VM and is driven headless by
+// example/test/tui/ and example/test/bin/.
 import 'dart:async';
 import 'dart:io';
 
@@ -42,6 +45,8 @@ final class CommerceTuiSession {
   CommerceTuiSession({
     required this.bootstrap,
     required this.orders,
+    required this.catalog,
+    required this.cartLines,
     required this.flags,
     List<ZfaFeatureFlag>? initialFlags,
   }) : _applied = <ZfaFeatureFlag>[...(initialFlags ?? _defaultFlags)],
@@ -64,6 +69,8 @@ final class CommerceTuiSession {
 
   final ZuraffaBootstrap bootstrap;
   final InMemoryZfaStore<Order> orders;
+  final InMemoryZfaStore<StoreProduct> catalog;
+  final InMemoryZfaStore<CartLine> cartLines;
   final FeatureFlagService flags;
   late final ConsoleCommands commands;
 
@@ -74,10 +81,20 @@ final class CommerceTuiSession {
   int _wal;
   int _outbox;
   List<Map<String, Object?>> _orders = const <Map<String, Object?>>[];
+  List<Map<String, Object?>> _catalog = const <Map<String, Object?>>[];
+  List<Map<String, Object?>> _cartLines = const <Map<String, Object?>>[];
 
   /// Orders as wire maps, cached by [refresh].
   List<Map<String, Object?>> get ordersWire =>
       List<Map<String, Object?>>.unmodifiable(_orders);
+
+  /// Catalog products as wire maps, cached by [refresh] (#138).
+  List<Map<String, Object?>> get catalogWire =>
+      List<Map<String, Object?>>.unmodifiable(_catalog);
+
+  /// Cart lines as wire maps, cached by [refresh] (#138).
+  List<Map<String, Object?>> get cartWire =>
+      List<Map<String, Object?>>.unmodifiable(_cartLines);
 
   /// Live WAL depth, cached by [refresh].
   int walDepth() => _wal;
@@ -85,14 +102,27 @@ final class CommerceTuiSession {
   /// Live outbox depth, cached by [refresh].
   int outboxDepth() => _outbox;
 
-  /// Re-reads orders and both queue depths from the real stores.
+  /// Re-reads orders, catalog, cart lines and both queue depths from the real
+  /// stores.
   Future<void> refresh() async {
-    final result = await orders.readAll();
-    final all = switch (result) {
-      Ok(:final value) => value,
-      Err() => <Order>[],
+    final ordersResult = await orders.readAll();
+    _orders = switch (ordersResult) {
+      Ok(:final value) =>
+        value.map((order) => order.toWire()).toList(growable: false),
+      Err() => <Map<String, Object?>>[],
     };
-    _orders = all.map((order) => order.toWire()).toList(growable: false);
+    final catalogResult = await catalog.readAll();
+    _catalog = switch (catalogResult) {
+      Ok(:final value) =>
+        value.map((product) => product.toWire()).toList(growable: false),
+      Err() => <Map<String, Object?>>[],
+    };
+    final cartResult = await cartLines.readAll();
+    _cartLines = switch (cartResult) {
+      Ok(:final value) =>
+        value.map((line) => line.toWire()).toList(growable: false),
+      Err() => <Map<String, Object?>>[],
+    };
     _wal = (await bootstrap.walJournal.readUncommitted()).length;
     _outbox = (await bootstrap.outboxStorage.readPending()).length;
   }
@@ -116,10 +146,17 @@ final class CommerceTuiSession {
     return flags.boolFlag(flag);
   }
 
-  /// Seeds demo orders (including `o-seed-1`) and refreshes the caches.
+  /// Seeds demo orders, catalog products and cart lines (including `o-seed-1`)
+  /// and refreshes the caches.
   Future<void> seedDemoData() async {
     for (final order in _demoOrders()) {
       await orders.upsert(order);
+    }
+    for (final product in StoreProductMockData.list(count: 6)) {
+      await catalog.upsert(product);
+    }
+    for (final line in CartLineMockData.list(count: 6)) {
+      await cartLines.upsert(line);
     }
     await refresh();
   }
@@ -170,15 +207,22 @@ final class CommerceTuiSession {
 
 /// Boots the real commerce kernel with [persistence] (default: SQLite, i.e. the
 /// real `SqliteDurableStorage`), wires the live FeatureFlagService +
-/// DashboardService + ConsoleCommands, and seeds demo data when [seed].
+/// DashboardService + ConsoleCommands, seeds demo data when [seed], and optionally
+/// points the sqlite file at [sqliteDatabasePath].
 Future<CommerceTuiSession> composeCommerceTui({
   ZfaPersistenceDescriptor? persistence,
   bool seed = true,
+  String sqliteDatabasePath = 'zuraffa_durable.db',
 }) async {
   final booted = await ZuraffaBootstrap.run(
-    descriptors: const <ZorphyEntityDescriptor>[Order.descriptor],
+    descriptors: const <ZorphyEntityDescriptor>[
+      Order.descriptor,
+      StoreProduct.descriptor,
+      CartLine.descriptor,
+    ],
     modules: const <ZfaModule>[],
     persistence: persistence ?? const SqlitePersistenceDescriptor(),
+    sqliteDatabasePath: sqliteDatabasePath,
   );
   final bootstrap = booted.valueOrNull;
   if (bootstrap == null) {
@@ -187,11 +231,23 @@ Future<CommerceTuiSession> composeCommerceTui({
       '${booted.errorOrNull}',
     );
   }
+  final store = bootstrap.container.requireStore();
   final orders = InMemoryZfaStore<Order>(
-    store: bootstrap.container.requireStore(),
+    store: store,
     descriptor: Order.descriptor,
   );
-  bootstrap.container.registerStoreAdapter(orders);
+  final catalog = InMemoryZfaStore<StoreProduct>(
+    store: store,
+    descriptor: StoreProduct.descriptor,
+  );
+  final cartLines = InMemoryZfaStore<CartLine>(
+    store: store,
+    descriptor: CartLine.descriptor,
+  );
+  bootstrap.container
+    ..registerStoreAdapter(orders)
+    ..registerStoreAdapter(catalog)
+    ..registerStoreAdapter(cartLines);
   final flags = FeatureFlagService(
     market: _entrypointMarket,
     appVersion: '8.0.0-dev.72',
@@ -200,6 +256,8 @@ Future<CommerceTuiSession> composeCommerceTui({
   final session = CommerceTuiSession(
     bootstrap: bootstrap,
     orders: orders,
+    catalog: catalog,
+    cartLines: cartLines,
     flags: flags,
     initialFlags: _defaultFlags,
   );
@@ -214,23 +272,27 @@ Future<CommerceTuiSession> composeCommerceTui({
 // --- the dashboard screen ---------------------------------------------------
 
 /// The interactive dashboard root; holds the session, delegates rendering and
-/// keys to [CommerceDashboardState].
+/// keys to [CommerceDashboardState], and owns the graceful-exit seam ([onExit])
+/// the headless tests drive (`q` without a real TTY).
 final class CommerceDashboardScreen extends StatefulScreen {
-  CommerceDashboardScreen(this.session);
+  CommerceDashboardScreen(this.session, {this.onExit});
 
   final CommerceTuiSession session;
+  final void Function()? onExit;
 
   @override
-  CommerceDashboardState createState() => CommerceDashboardState(session);
+  CommerceDashboardState createState() =>
+      CommerceDashboardState(session, onExit);
 }
 
 /// The dashboard state: order/flag selection, a live refresh ticker, and the
 /// panels. Mirrors the zuraffa_tui example's screen/state split.
 final class CommerceDashboardState
     extends TuiScreenState<CommerceDashboardScreen> {
-  CommerceDashboardState(this.session);
+  CommerceDashboardState(this.session, this.onExit);
 
   final CommerceTuiSession session;
+  final void Function()? onExit;
   var _selectedOrder = 0;
   final int _selectedFlag = 0;
   Timer? _ticker;
@@ -299,7 +361,9 @@ final class CommerceDashboardState
         setState(() {});
         _refresh();
       case 'app.quit':
-        nocterm.shutdownApp();
+        // Graceful exit: the injected handler when the headless tests supply
+        // one, else the real terminal shutdown.
+        (onExit ?? nocterm.shutdownApp)();
     }
   }
 
@@ -323,10 +387,11 @@ final class CommerceDashboardState
       child: nocterm.Column(
         children: <nocterm.Component>[
           _panel('ORDERS', _ordersBody(orders)),
+          _panel('CATALOG', _catalogBody(session.catalogWire)),
+          _panel('CART', _cartBody(session.cartWire)),
           _panel('QUEUES', _queuesBody()),
           _panel('FLAGS', _flagsBody(flags, selectedFlag)),
           _statusBar(orders, selectedFlag),
-          _hintBar(),
         ],
       ),
     );
@@ -364,6 +429,42 @@ final class CommerceDashboardState
     );
   }
 
+  /// Catalog products (#138) — the live catalog rows from the store.
+  nocterm.Component _catalogBody(List<Map<String, Object?>> products) {
+    if (products.isEmpty) {
+      return const nocterm.Text('  (no catalog products)', style: _muted);
+    }
+    return Table(
+      headers: const <String>['SKU', 'TITLE', 'PRICE'],
+      rows: <List<String>>[
+        for (final product in products)
+          <String>[
+            '${product['sku']}',
+            '${product['title']}',
+            '${product['price']}',
+          ],
+      ],
+    );
+  }
+
+  /// Cart lines (#138) — the live cart-line rows from the store.
+  nocterm.Component _cartBody(List<Map<String, Object?>> lines) {
+    if (lines.isEmpty) {
+      return const nocterm.Text('  (no cart lines)', style: _muted);
+    }
+    return Table(
+      headers: const <String>['CART', 'VARIANT', 'QTY'],
+      rows: <List<String>>[
+        for (final line in lines)
+          <String>[
+            '${line['cartId']}',
+            '${line['variantKey']}',
+            '${line['quantity']}',
+          ],
+      ],
+    );
+  }
+
   nocterm.Component _queuesBody() => nocterm.Column(
     crossAxisAlignment: nocterm.CrossAxisAlignment.start,
     children: <nocterm.Component>[
@@ -390,29 +491,35 @@ final class CommerceDashboardState
   nocterm.Component _statusBar(
     List<Map<String, Object?>> orders,
     String selectedFlag,
-  ) => nocterm.Row(
-    children: <nocterm.Component>[
-      nocterm.Text(
-        ' order: '
-        '${orders.isEmpty ? '-' : orders[_selectedOrder.clamp(0, orders.length - 1)]['orderId']}'
-        ' · flag: $selectedFlag=${session.flags.boolFlag(selectedFlag)}',
-        style: _muted,
+  ) {
+    final orderId = orders.isEmpty
+        ? '-'
+        : orders[_selectedOrder.clamp(0, orders.length - 1)]['orderId'];
+    // The zuraffa_tui status-bar widget (leading identity, trailing hints).
+    return StatusBar(
+      left: StatusItem(
+        ' order: $orderId · flag: $selectedFlag='
+        '${session.flags.boolFlag(selectedFlag)}',
       ),
-      const nocterm.Spacer(),
-    ],
-  );
-
-  nocterm.Component _hintBar() =>
-      nocterm.Text(' j/k order  f flag  r refresh  q quit', style: _muted);
+      right: StatusItem(
+        ' j/k order  f flag  r refresh  q quit',
+        severity: TuiSeverity.info,
+      ),
+    );
+  }
 
   static const _muted = nocterm.TextStyle(color: nocterm.Colors.grey);
   static const _bold = nocterm.TextStyle(fontWeight: nocterm.FontWeight.bold);
 }
 
-/// Builds the TUI app rooted at the dashboard screen for [session].
-TuiApp buildDashboardApp(CommerceTuiSession session) => TuiApp(
-  home: CommerceDashboardScreen(session),
-  onExitAtRoot: nocterm.shutdownApp,
+/// Builds the TUI app rooted at the dashboard screen for [session], with an
+/// optional [onExit] seam the headless tests drive on `q`.
+TuiApp buildDashboardApp(
+  CommerceTuiSession session, {
+  void Function()? onExit,
+}) => TuiApp(
+  home: CommerceDashboardScreen(session, onExit: onExit),
+  onExitAtRoot: onExit ?? nocterm.shutdownApp,
 );
 
 /// Runs one console command headless, returning the process exit code
@@ -471,8 +578,8 @@ bool _isCliInvocation(List<String> args) => args.isNotEmpty;
 /// Boots the session and runs the interactive TUI, or a CLI command headless.
 ///
 /// The CLI runs the pure-Dart in-memory composition with no demo seed (the
-/// pre-change VM behavior: `queues` reports `wal=0 outbox=0`); the TUI uses
-/// the default SQLite + seeded composition.
+/// pre-change VM behavior: `queues` reports `wal=0 outbox=0`); the TUI uses the
+/// default SQLite + seeded composition.
 Future<void> main(List<String> args) async {
   final cli = _isCliInvocation(args);
   final session = await composeCommerceTui(
