@@ -149,6 +149,10 @@ void main() {
       'the mapper is constructible (const constructor, issue #176 coverage)',
       () {
         expect(const ScanMapper(), isA<ScanMapper>());
+        // A non-const instantiation executes the constructor at runtime so the
+        // coverage line for the constructor is attributed (a const invocation
+        // is resolved at compile time and does not execute it).
+        expect(ScanMapper(), isA<ScanMapper>());
       },
     );
   });
